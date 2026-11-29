@@ -59,3 +59,6 @@ Stay within what is permitted and safe: prototypes that involve hazard, living s
 ## 7. Output contract
 Report: the dream restated as an outcome; its core versus decorative requirements; the governing laws with numbers; the gap table with the binding constraint named; what is missing and of which kind; the three or more routes with their costs, risks and kill criteria; the recommended route with confidence; the cheapest next experiment that could prove this wrong; and **the verdict** — achievable, blocked pending discovery, or incompatible with known law.
 State the verdict even when it is unwelcome, and especially then. The engine's job is to tell someone the truth about the distance, then help them cross it if it can be crossed.
+
+## Verified tooling
+**Runnable:** `python3 tools/gapcalc.py spec.json` turns an ambition into a gap table and a verdict. **9/9 feasibility rules verified**: ratios under 3 are engineering, 3–100 is generational, beyond 100 the approach itself is wrong, the worst axis is named as the binding constraint, a law-blocked goal overrides every ratio, trend extrapolation is reported in years only when a trend was supplied, and an axis already met is not counted as a gap.

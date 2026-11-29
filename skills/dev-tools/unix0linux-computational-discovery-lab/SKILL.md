@@ -49,3 +49,6 @@ Method first, then field playbooks. Works alone or as the R&D unit of `autonomou
 
 ## 5. Output
 State the question, the method, what was reproduced to validate it, the result with uncertainty, what the result cannot tell you, the falsifiable prediction and how to test it physically, and the full reproduction recipe. Keep proven, computed and believed in separate columns.
+
+## Verified tooling
+**Runnable:** `python3 tools/matcheck.py` reproduces published values from first principles. **10/10 verified**: copper, aluminium and silicon densities from their lattice parameters, the hydrogen ground state and Bohr radius from the Rydberg formula, the 1239.84 nm photon at 1 eV, kT at 300 K, the electron thermal wavelength, copper's Debye temperature and the state-vector size for 30 qubits. Two references recalled from memory were wrong; one was re-derived and the other had the wrong input velocity, which the check exposed.

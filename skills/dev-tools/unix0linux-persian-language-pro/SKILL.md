@@ -52,3 +52,6 @@ Persian is used by 110+ million people, yet almost no agent skills cover it. Thi
 - [ ] ZWNJ in `می‌`، `ها`، `تر/ترین`، `ای`.
 - [ ] One register throughout; reads like a native writer, not a translation.
 - [ ] Mixed-direction runs isolated; numbers and code display correctly.
+
+## Verified tooling
+**Runnable:** `python3 tools/persian_lint.py --text "…"` lints Persian text for Arabic ye and kaf, Arabic-Indic digits, missing zero-width non-joiner on the mi/nemi prefix and the ha plural, spacing around Persian punctuation, and Latin commas in Persian text. `--fix` repairs them. **7 labelled cases, 0 mismatches**, and every fix is checked for idempotence.

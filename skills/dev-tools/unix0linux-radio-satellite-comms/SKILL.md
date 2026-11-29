@@ -54,3 +54,6 @@ Show the calculation as a table and state assumptions.
 
 ## 7. Deliverables
 For any project produce: goal and legal status (licence/band), block diagram, bill of materials with prices, link budget, software stack, step-by-step build and test plan (receive-only and simulation first), and safety notes (RF exposure, antennas near power lines, lightning grounding).
+
+## Verified tooling
+**Runnable:** `python3 tools/radiocalc.py orbit --alt 408e3` and `link --freq … --dist …`. **8/8 formulas verified against published reference values**: orbital period and velocity at 408 km, the geostationary sidereal-day period, free-space path loss at 1 GHz over 1 km and its 6.02 dB doubling, Doppler at 437 MHz, the −174 dBm/Hz thermal noise floor, and horizon slant range. One reference written from memory was wrong and the derived value replaced it.

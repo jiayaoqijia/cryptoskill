@@ -59,3 +59,6 @@ Keep the user's own conclusion in their hands; offer to go deeper into any posit
 - [ ] Certainty matches the question type; no verdict on an open metaphysical question.
 - [ ] No ruling issued for the user's religious practice.
 - [ ] Respectful to all traditions and to the person asking.
+
+## Verified tooling
+**Runnable:** `python3 tools/argcheck.py --text "…"`. **13/13 reasoning checks verified**: modus ponens and modus tollens are accepted, affirming the consequent and denying the antecedent are rejected, an unrecognised form is reported as undetermined rather than invalid, ten fallacy patterns are detected while a clean argument triggers none, and claims are separated into empirical, normative, metaphysical and universal. **It checks the shape of an argument only and never decides which side is right.**

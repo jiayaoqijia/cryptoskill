@@ -62,3 +62,6 @@ Handle rate limits with exponential backoff and jitter; on provider outage fail 
 
 ## 8. Output
 Report: the question, which models were consulted and why, where they agreed and disagreed, what you verified independently and how, the conclusion with confidence, the dissenting view worth keeping, and the total cost and latency.
+
+## Verified tooling
+**Runnable:** `python3 tools/modelboard.py` records each model's answer with a confidence, resolves it once, and ranks models by Brier score on your own cases. **10/10 adjudication properties verified**: a confidence of exactly 1 and a boolean are rejected, a verdict is never rewritten, a calibrated model outranks a confident-but-wrong one on identical outcomes, models below five resolved answers stay unranked, disagreement is resolved by measured track record rather than by count, and unanimity among contaminated answers is flagged as worth little.

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T18:26:51.949098+00:00",
+  "generated_at": "2026-11-29T00:49:12.133877+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -84475,6 +84475,68 @@
         },
         "can_execute_shell": {
           "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
+    "dev-tools/unix0linux-kaveh": {
+      "name": "kaveh",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -262729,11 +262791,11 @@
     }
   },
   "summary": {
-    "discovered": 4223,
-    "processed": 4223,
+    "discovered": 4224,
+    "processed": 4224,
     "skipped_no_skill_md": 0,
     "execution_models": {
-      "read_only": 2970,
+      "read_only": 2971,
       "router_orchestrator": 193,
       "unknown": 498,
       "analysis_only": 257,
@@ -262744,7 +262806,7 @@
     },
     "capability_counts": {
       "auto_invocable": 3,
-      "can_execute_shell": 1500,
+      "can_execute_shell": 1501,
       "can_install_code": 742,
       "can_write_files": 294,
       "can_browse_web": 342,

@@ -41,3 +41,6 @@ Rewrite it so a neutral judge could resolve it: **what** exactly, **by when** (d
 
 ## 7. Aggregate when stakes are high
 Make 3 independent estimates (different reference classes or a fresh-context subagent), then average them; averaging independent forecasts is usually more accurate than any single one.
+
+## Verified tooling
+**Runnable:** `python3 tools/zalos/ledger.py predict|resolve|score|calib` records a dated prediction with a probability, resolves it once and never rewrites it, then reports Brier score, skill against the base rate and calibration bins. **18 tests.** A probability of exactly 0 or 1 is rejected because no evidence could ever move it, and fewer than five resolved predictions is reported as too few to rank.

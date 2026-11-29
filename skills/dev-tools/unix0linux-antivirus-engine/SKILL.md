@@ -47,3 +47,6 @@ Python CLI: walk a folder -> skip excluded/huge files -> SHA-256 check -> YARA s
 
 ## 7. Honesty to the user
 A hobby AV will not match commercial products' detection; position it as a learning project or a second-opinion scanner, and recommend keeping the OS's built-in protection (e.g. Microsoft Defender) enabled.
+
+## Verified tooling
+**Runnable:** `python3 tools/avscan.py PATH` scans with SHA-256 signatures, behavioural pattern rules and entropy. **8 scanner cases pass**, including the EICAR test string, a download-piped-into-a-shell installer, base64-decode-and-execute, a recursive root delete, an autostart write, a clean file that must not trigger, a high-entropy blob and a hash match. **Detection only: it never executes, modifies, quarantines or deletes anything.**

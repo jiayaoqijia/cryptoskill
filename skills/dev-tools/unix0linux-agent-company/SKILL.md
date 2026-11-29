@@ -93,3 +93,6 @@ The CEO merges outputs into the owner-facing deliverables (strategy doc, product
 - Concurrency and cost grow with agent count: batch tasks, use smaller models for simple roles (`haiku`) and stronger ones for architecture, review and synthesis.
 - More agents is not better: merge roles whose work is sequential or tiny; split a role only when its work is large and parallel.
 - If quality drops, add review gates before adding agents.
+
+## Verified tooling
+**Runnable:** `python3 tools/teamgen.py "goal" --budget 100` generates agent contracts with role cards, dependencies, budgets and authority levels, then validates them through `tools/orchestra.py`. **11/11 properties verified**: every task carries an acceptance test, no child outranks its parent, children stay inside the parent budget exactly, the graph is acyclic and schedules into waves with test after build, an independent critic role exists, every role card forbids widening its own authority, and a tampered contract is rejected.

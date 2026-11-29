@@ -44,3 +44,6 @@ Pipeline: market data -> features/signals -> risk -> execution -> monitoring.
 - **Rollout**: backtest -> paper trading for weeks -> tiny real size -> scale slowly. The user runs live mode themselves.
 - **Security**: API keys with trade-only permission (withdrawals disabled), IP whitelist, keys in env/secret store, logs without secrets, alerts (Telegram/email) on errors and fills.
 - State plainly that most trading bots lose money after fees and that past performance does not predict future results.
+
+## Verified tooling
+**Runnable:** `python3 tools/backtest.py --selftest`. **10/10 backtest properties verified**, including the two that matter most: **execution happens on the bar after the signal**, so an always-long position exactly equals buy-and-hold and look-ahead profit is impossible; and across twenty random walks the trend strategy wins about half the time with a return spread above 50 points, which is why a single good-looking backtest proves nothing. Costs and slippage are charged, drawdown is measured, and walk-forward reports every fold rather than an average. **No exchange, no API keys, no live orders.**

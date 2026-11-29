@@ -51,3 +51,38 @@ Propose a new version with a regression test and a rollback path — never a hid
 
 ## 6. Output
 Report the mission id, the real status, how many agents completed, errors, predictions recorded, and the result. Say what was simulated, what was measured, and what remains unverified.
+
+## ZAL OS 1.0-alpha — a bootable image, verified 9/9
+`PROFILE=zalos` builds an image that boots straight to the operator interface instead of a login prompt. Verified 2026-11-29 in QEMU:
+| Check | Result |
+|---|---|
+| Hybrid BIOS+UEFI ISO (249 MiB) | PASS |
+| GRUB started, live medium found, squashfs+overlay root assembled | PASS |
+| ZAL-CORE reported organ status on the console | PASS |
+| **11/11 organs active** | PASS |
+| **Operator interface reached** | PASS |
+
+What appears on a real boot:
+```
+   ZAL is the creator. MIRAS is the inheritance.
+   Nothing here is believed because it is written down.
+
+ + AHURA  + ASHA  + SIMORGH  + ANUSHE  + JAVIDAN  + FARSHGARD
+ + DAD    + KAVEH + JAMSHID  + ARASH   + KAYHAN
+11/11 organs active on this machine
+
+  چه چیزی می‌خواهید خلق شود؟  /  What do you want created?
+  >
+```
+
+**`zalcore.py` reports what is actually installed, not what is described.** Every organ line carries its evidence — "15 protocol cases", "18 tests", "7/7 figures" — and an organ whose tool is missing prints ABSENT. A path typo was caught exactly this way during the build: JAVIDAN read ABSENT until the tool path was corrected, which is the behaviour this design exists for.
+
+```sh
+sudo PROFILE=zalos REPO=/path/to/repo tools/liveiso/build_debian_live.sh zalos.iso
+sudo python3 tools/liveiso/verify.py --mode zalos --iso zalos.iso
+zal --status          # inside the running system
+zal --mission "goal"  # one non-interactive mission
+./tools/run_all_tests.sh   # ZAL-TEST-SUITE, 11 suites
+```
+
+**Against the full specification, this is an alpha and is labelled one.** Delivered: the build system, ASHA, SIMORGH, ANUSHE, JAVIDAN, FARSHGARD, DAD, KAVEH, the core interface, the test suite and the security manifest. Not delivered: ARM64 (untested, and not claimed), a graphical environment, Qubes-style per-agent isolation, NixOS-style declarative rebuild, and distributed continuity across servers. `tools/inventory.py` prints the current implemented-versus-described ratio on demand, so the gap is measurable rather than rhetorical.

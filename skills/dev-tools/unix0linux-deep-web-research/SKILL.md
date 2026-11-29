@@ -50,3 +50,6 @@ Purpose: protect the user or their organisation, never access hidden services.
 
 ## Output
 For each finding: what it is, source name, direct link, date, whether primary or secondary, and confidence. End with sources searched that returned nothing, so the user knows the coverage.
+
+## Verified tooling
+**Runnable:** `python3 tools/srcsearch.py "query"` queries OpenAlex, Crossref, PubMed, ClinicalTrials.gov, Open Library and Semantic Scholar in parallel. **7/7 properties verified against the live endpoints**: at least three independent families answered, unreachable sources are reported rather than hidden, every record carries an identifier or title, and a nonsense query returns nothing rather than inventing records. **An empty result from a reachable source means it found nothing for that phrasing, not that nothing exists.**

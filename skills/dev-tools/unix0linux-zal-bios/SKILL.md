@@ -78,3 +78,6 @@ Every output of this mission is a brief for researchers at qualified institution
 
 ## 6. Output contract
 Deliver: the question as framed; the search strategy, so the review is reproducible; what is established and how strongly, by evidence grade; what is contested and the candidate reasons; what failed and what the failure taught; the gaps, prioritised; the hypotheses with evidence for, evidence against, novelty check, and falsification test; the uncertainties and missing data; and who would need to evaluate or run the next step. Keep **observation, inference, hypothesis and speculation** labelled separately throughout. Where a test was proposed but not performed, say so in those words.
+
+## Verified tooling
+**Runnable:** `python3 tools/srcsearch.py "query"` reaches PubMed and ClinicalTrials.gov alongside OpenAlex and Crossref, verified live. The literature side of this skill now runs rather than being described.

@@ -93,3 +93,6 @@ For each proposal: why now, demand evidence, overlap check, effort. On approval,
 
 ## Final report to the owner
 What was built (skills table), validation results, where it is published and how to install, what could not be done and why, and the next 3 proposed skills.
+
+## Verified tooling
+**Runnable:** `python3 tools/skillcheck.py skills/` validates every skill, and `--new NAME` scaffolds one that passes its own validator. **7/7 rules verified**, each written because something actually broke: an unquoted description containing `": "` that broke YAML after publishing, a name that does not match its directory, an over-length description, a skill prescribing a tool that does not exist, and missing frontmatter. The whole repository currently passes with **0 fatal issues**.

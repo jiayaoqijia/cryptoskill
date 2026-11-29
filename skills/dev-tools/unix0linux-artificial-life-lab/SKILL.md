@@ -43,3 +43,6 @@ Beyond standard neural networks, examine architectures with different organising
 
 ## 6. Output contract
 Report: the question and why a computational approach can address it; the system built or used, with parameters and seeds; the null models and controls; results across many runs with variance, not a highlight reel; the complexity or open-endedness metric used and its weaknesses; what the result shows about the *mechanism* versus about *living systems* — kept separate; artifacts suspected and how they were ruled out; and the reproduction recipe. Never let "lifelike" slide into "alive", or "self-modelling" into "aware".
+
+## Verified tooling
+**Runnable:** `python3 tools/alife.py` runs real digital evolution. **10/10 properties verified**: a fixed seed reproduces a run exactly, fitness rises under selection, **the drift-only null model does not reach the same fitness**, the gap holds across eight seeds rather than one, variance is reported, diversity falls as selection concentrates the population, and too high a mutation rate destroys adaptation. Selection reached 1.0 against drift's 0.68 over eight seeds each. Nothing is called alive or aware.

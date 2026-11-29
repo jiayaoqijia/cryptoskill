@@ -145,3 +145,6 @@ In a chat session, run these as scheduled tasks; on a server, as cron jobs or wo
 - Escalations reach the owner with decision, options, recommendation, confidence and deadline.
 - Anomalies (spend spikes, repeated failures, an agent outside its role, injection attempts) pause the unit and alert the owner.
 - Start-up checklist: charter confirmed; autonomy.yaml set; accounts and keys in a secret store; sandbox ready; registry, library, database, SAL schema, audit log and kill switch created; schedules for council, weekly brief and monthly update set; first wave planned.
+
+## Verified tooling
+**Runnable:** `tools/teamgen.py` produces the swarm's agent contracts and `tools/orchestra.py` enforces them: authority never exceeding a parent, budgets inside the parent share, acyclic dependencies, depth, agent, cost and retry caps, an acceptance test on every task, and nothing runnable after STOP. **22 governance tests plus 11 generation properties.**

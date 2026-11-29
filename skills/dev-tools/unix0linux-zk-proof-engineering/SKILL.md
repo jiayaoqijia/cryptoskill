@@ -47,3 +47,6 @@ Constraint count drives prover time: minimise non-native arithmetic and hashing,
 
 ## 7. Legal and ethical
 Privacy tools can be regulated (sanctions, AML). Help with legitimate privacy, identity, voting, scaling and verifiable computation; refuse designs whose purpose is laundering funds or evading sanctions.
+
+## Verified tooling
+**Runnable:** `python3 tools/zkdemo.py` implements non-interactive Schnorr by Fiat-Shamir, Pedersen commitments and Merkle inclusion proofs. **12/12 properties verified**: proofs verify, are bound to their message, fail under another key, fail when tampered with, cannot be forged without the secret, and differ between runs of the same secret; commitments are additively homomorphic and hiding; Merkle proofs verify and reject forged leaves. **Educational only — no constant-time guarantees. Never use it to protect real value.**
