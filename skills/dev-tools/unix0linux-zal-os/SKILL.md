@@ -82,7 +82,7 @@ sudo PROFILE=zalos REPO=/path/to/repo tools/liveiso/build_debian_live.sh zalos.i
 sudo python3 tools/liveiso/verify.py --mode zalos --iso zalos.iso
 zal --status          # inside the running system
 zal --mission "goal"  # one non-interactive mission
-./tools/run_all_tests.sh   # ZAL-TEST-SUITE, 11 suites
+./tools/run_all_tests.sh   # ZAL-TEST-SUITE, 29 suites
 ```
 
 **Against the full specification, this is an alpha and is labelled one.** Delivered: the build system, ASHA, SIMORGH, ANUSHE, JAVIDAN, FARSHGARD, DAD, KAVEH, the core interface, the test suite and the security manifest. Not delivered: ARM64 (untested, and not claimed), a graphical environment, Qubes-style per-agent isolation, NixOS-style declarative rebuild, and distributed continuity across servers. `tools/inventory.py` prints the current implemented-versus-described ratio on demand, so the gap is measurable rather than rhetorical.

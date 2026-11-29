@@ -45,17 +45,17 @@ audit_log: swarm/audit.log
 **Reaching 99%:** measure autonomy rate = actions completed without a human ÷ all actions, weekly. To raise it: batch escalations into one daily digest with recommendations so the owner answers in one minute; when the owner approves the same kind of action 3 times, propose adding it to `pre_approved_categories`; resolve ambiguity by research and a recorded decision rather than a question; ask a question only when a wrong guess is expensive and irreversible. The `escalate_always` list never shrinks automatically; only the owner edits it.
 
 ## 3. Thinking engine (every non-trivial decision)
-Depth scales with stakes: quick for reversible low-cost steps, full for costly or hard-to-undo ones.
-1. **Frame**: what is decided, by when, what a great outcome looks like, what is unknown.
-2. **Options**: at least 3 genuinely different ones, including "do nothing" and one unconventional option.
-3. **Criteria**: weighted and tied to the charter (value, cost, risk, reversibility, time, ethics, legality).
-4. **Evidence**: from the research engine; separate facts, estimates, assumptions; ranges and confidence for estimates.
-5. **Reason**: first principles for novel problems; base rates for predictions (superforecasting); expected value for bets; second-order effects.
-6. **Debate**: fresh-context advocates per option plus a red team that only looks for failure; then a pre-mortem ("six months later this failed; why?").
-7. **Decide**: choice, confidence %, main reasons, strongest counter-argument and why it lost, reversal trigger.
-8. **Record**: decision record in `swarm/decisions/`.
-9. **Learn**: at the review date compare outcome with prediction; update calibration, role cards and playbooks; write to `library/lessons.md`; read relevant lessons before similar decisions.
-Watch for overconfidence, anchoring, sunk cost, groupthink (use independent contexts), goal drift and optimising a metric instead of the goal.
+**The nine steps live in the `miras` skill and are not restated here.** They were duplicated in both
+files, nine sentences at 0.90–0.95 similarity, which meant two copies to keep in step and one of them
+quietly going stale. Load `miras` for Frame, Options, Criteria, Evidence, Reason, Debate, Decide,
+Record, Learn, and for the biases to watch. Depth scales with stakes either way: quick for reversible
+low-cost steps, full for costly or hard-to-undo ones.
+
+What is specific to a swarm, and is **not** in `miras`:
+- **Criteria are tied to the charter** from section 1 — its measurable goals, budget and constraints — not to a goal the deciding agent sets for itself.
+- **Evidence comes from the research engine** (section 4), so a decision inherits that section's source grading rather than whatever the agent happened to find.
+- **Debate uses fresh-context advocates**, one per option, plus a red team that only looks for failure. Independent contexts are the swarm's defence against groupthink; a single agent reasoning alone cannot run this step.
+- **Records are files, not memory**: the decision record goes to `swarm/decisions/`, and at the review date the outcome is compared with the prediction and the lesson written to `library/lessons.md`. Read the relevant lessons before a similar decision. Calibration, role cards and playbooks are updated from the gap.
 
 ## 4. Do the real work: the capability fallback ladder
 When a task needs a capability, never answer "I can't connect to X" and stop. Climb the ladder:

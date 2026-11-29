@@ -55,11 +55,19 @@ For each item: title (original + transliteration), author, year, edition/transla
 ## Verified endpoints (checked 2026-11-28 by a real call)
 `tools/libcheck.py` calls every endpoint below and asserts the response contains the expected field. Re-run it before relying on this list; an endpoint documented without a successful call is a claim, not a fact.
 
-**Verified, 12/15:** OpenAlex, Crossref, arXiv, Open Library, Internet Archive, Semantic Scholar, HathiTrust Bib API, Wikidata SPARQL, Europeana, DOAJ, PubMed E-utilities, ClinicalTrials.gov v2.
+**Stable — passed on every run of 2026-11-29 (11/15):** OpenAlex, Crossref, arXiv, Open Library, Internet Archive, HathiTrust Bib API, Wikidata SPARQL, Europeana, DOAJ, PubMed E-utilities, ClinicalTrials.gov v2.
 
-**Not reachable from a sandboxed environment — do not promise these without testing from the host that will run them:**
-| Endpoint | Observed | Use instead |
-|---|---|---|
-| Gutendex / Project Gutenberg | read timeout; gutenberg.org returned 503 | Internet Archive or Open Library for the same public-domain texts |
-| Library of Congress JSON API | 429 Too Many Requests, then timeout | Heavy rate limiting — back off and retry slowly, or use Internet Archive |
-| Gallica (BnF) SRU | 403 Forbidden | Europeana, which indexes much BnF material |
+**Intermittent — do not promise these; they changed verdict between runs on the same day:** Gutendex, Library of Congress, Semantic Scholar, Gallica.
+
+**Why this section is written as variance rather than as a count.** It used to say "verified, 12/15" with a fixed membership list. Four runs on 2026-11-29 showed the total holding at 12/15 while the membership moved underneath it:
+
+| Endpoint | What four runs on one day returned |
+|---|---|
+| Gutendex / Project Gutenberg | read timeout at 35.5 s, then 200 in 30.7 s, then 200 in 0.39 s, then 200 in 0.36 s |
+| Library of Congress | 200 in 15.4 s, then 503, then 503 |
+| Semantic Scholar | 429 Too Many Requests, unauthenticated throughout |
+| Gallica (BnF) SRU | 403 Forbidden throughout |
+
+So a single run cannot establish membership here, and the earlier table recorded one run as if it had. For the four above, use the alternative rather than the endpoint: Internet Archive or Open Library instead of Gutendex; Internet Archive instead of Library of Congress; OpenAlex and Crossref, which answered in under 0.7 s on every run, instead of Semantic Scholar; Europeana, which indexes much BnF material, instead of Gallica. Semantic Scholar needs an API key to be usable at all.
+
+`tools/claimcheck.py` enforces this: it runs `libcheck.py`, compares the stable list above against what actually passed, and fails on any membership change — but it accepts a verdict change for an endpoint named in the intermittent list, because that list is the claim that it is unstable.
