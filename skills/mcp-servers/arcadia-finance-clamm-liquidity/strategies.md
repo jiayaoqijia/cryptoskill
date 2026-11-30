@@ -5,7 +5,7 @@ These are templates and examples, not the only valid approaches. Adapt parameter
 ## Key Parameter Notes
 
 - **`write_account_add_liquidity`** capital sources: `deposits` array (wallet tokens), `use_account_assets=true` (existing account collateral), or both. Supports depositing multiple tokens and minting multiple LP positions in one tx. The backend swaps everything to the optimal ratio for the LP. You do NOT need to `write_account_deposit` first: `write_account_add_liquidity` handles the wallet transfer atomically. Check allowances first (`read_wallet_allowances`), then approve if needed (`write_wallet_approve`).
-- **V4 spot accounts CAN mint LP** but cannot leverage (set `leverage: 0`). V3 margin accounts (created with a `creditor`) can both mint LP and leverage. If the user wants leveraged LP, create a V3 margin account with a creditor (`account_version: 3`).
+- **V4 spot accounts CAN mint LP** but cannot leverage (set `leverage: 0`). Margin accounts (created with a `creditor`) can both mint LP and leverage. If the user wants leveraged LP, create a margin account with a creditor (`account_version: 5`).
 - **`numeraire`** in `write_account_deleverage`: the debt token you're repaying (e.g. WETH when repaying WETH debt). `write_account_add_liquidity` auto-detects numeraire: no param needed.
 - **`leverage`**: `0` = no leverage. `2` = 2x. Do NOT use `1` for no leverage: use `0`. When `leverage > 0`, borrowing is handled internally by `write_account_add_liquidity`: do NOT call `write_account_borrow` separately.
 - **LP NFT details**: after `write_account_add_liquidity`, call `read_account_info` to find `asset_address` (the position manager contract) and `asset_id` (NFT token ID) in the positions list: needed for unstake/remove/claim actions.
@@ -23,7 +23,7 @@ These are templates and examples, not the only valid approaches. Adapt parameter
 ```
 Open:    check allowances → approve tokens if needed → create account → add liquidity (atomic: deposit + swap + mint + borrow) → enable automation
 Monitor: read_account_info (health), read_account_pnl (profitability)
-Adjust:  add collateral or repay debt if health drops; remove + re-add liquidity to manually rebalance range
+Adjust:  add collateral or repay debt if health drops; write_account_adjust_range to move a position to a new range
 Close:   disable rebalancer → unstake → atomic close (burn LP + swap + repay) → withdraw
 ```
 
@@ -65,10 +65,10 @@ read_pool_list(chain_id: 8453)
 → Find the WETH lending pool (address: 0x803ea69c7e87D1d6C86adeB40CB636cC0E6B98E2)
 → If borrow_apy > fee_apy → stop, strategy not profitable
 
-// 3. CREATE MARGIN ACCOUNT (V3 + creditor = can borrow/leverage)
+// 3. CREATE MARGIN ACCOUNT (V5 + creditor = can borrow/leverage)
 write_account_create(
   salt: <random uint32, e.g. 3141592653>,
-  account_version: 3,   // V3 margin, required for leverage
+  account_version: 5,   // V5 margin, required for leverage
   creditor: "0x803ea69c7e87D1d6C86adeB40CB636cC0E6B98E2",  // WETH lending pool, enables borrow
   chain_id: 8453
 )
@@ -282,10 +282,10 @@ write_wallet_approve(token_address: <token>, spender_address: <account>, amount:
 
 // 2. Create account (separate from retail positions)
 // For POL without leverage, a spot account (V4) works fine.
-// Use V3 + creditor only if you want the option to leverage later.
+// Use V5 + creditor only if you want the option to leverage later.
 write_account_create(
   salt: <random uint32>,
-  account_version: 0,  // V4 spot, no leverage needed for POL
+  account_version: 4,  // V4 spot, no leverage needed for POL
   chain_id: 8453
 )
 

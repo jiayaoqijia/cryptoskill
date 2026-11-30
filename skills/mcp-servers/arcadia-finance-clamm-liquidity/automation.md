@@ -1,6 +1,6 @@
 # Automation Setup
 
-All automation on Arcadia uses V3/V4 accounts only. Arcadia's backend bots do the work once configured.
+All automation on Arcadia uses V3, V4 or V5 accounts. Arcadia's backend bots do the work once configured.
 
 Automations are configured as **intents**: you describe the outcome you want and the backend resolves which asset-manager contracts are needed, checks that the combination is valid, encodes their metadata and returns the finished `setAssetManagers` calldata. There is no client-side contract encoding, and no asset-manager addresses to pick.
 
