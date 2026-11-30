@@ -1,11 +1,11 @@
 ---
 name: feraterra-trading
-description: Guides autonomous AI agents and developers in discovering CLOB markets, previewing stateless cross-margin orders, quoting with oracle mark pegs, executing authenticated HMAC-SHA256 orders, and verifying cryptographic WAL ledger tips on FeraTerra via MCP (feraterra-mcp v4.9.5), Node.js/TypeScript ESM SDK, Python SDK, or C++23/Rust HFT wire. Use when trading, market-making, calling FeraTerra MCP tools, or building quantitative bots against feraterra.app.
+description: Guides autonomous AI agents and developers in discovering CLOB markets, previewing stateless cross-margin orders, quoting with oracle mark pegs, executing authenticated HMAC-SHA256 orders, and verifying cryptographic WAL ledger tips on FeraTerra via MCP (feraterra-mcp v4.9.6), Node.js/TypeScript ESM SDK, Python SDK, or C++23/Rust HFT wire. Use when trading, market-making, calling FeraTerra MCP tools, or building quantitative bots against feraterra.app.
 ---
 
-# FeraTerra Sovereign CLOB Trading & Quantitative SDK Skill (`v4.9.5`)
+# FeraTerra Sovereign CLOB Trading & Quantitative SDK Skill (`v4.9.6`)
 
-Use this skill when interacting with **FeraTerra** (`https://feraterra.app`, public Base Sepolia testnet `https://testnet.feraterra.app`, remote MCP gateway `https://mcp.feraterra.app/mcp`), running the zero-dependency Node.js MCP gateway & ESM SDK (`feraterra-mcp` `v4.9.5`), writing Python bots (`import feraterra_sdk`), or integrating the 64-byte HFT binary wire (`feraterra-wire` / `feraterra::hft_client`).
+Use this skill when interacting with **FeraTerra** (`https://feraterra.app`, public Base Sepolia testnet `https://testnet.feraterra.app`, remote MCP gateway `https://mcp.feraterra.app/mcp`), running the zero-dependency Node.js MCP gateway & ESM SDK (`feraterra-mcp` `v4.9.6`), writing Python bots (`import feraterra_sdk`), or integrating the 64-byte HFT binary wire (`feraterra-wire` / `feraterra::hft_client`).
 
 ## 1. Fixed-Point Scales (Zero Floating-Point Drift)
 
@@ -19,7 +19,7 @@ All engine prices, quantities, and collateral balances use deterministic 64-bit 
 
 MCP tools accept human-readable decimal strings/numbers (`price_usd`, `amount_base`) **or** exact integer units (`price_ticks`, `qty_lots`). Call `feraterra_convert_units` offline whenever you want to double-check exact fixed-point integer representations before submitting orders.
 
-## 2. MCP Connectivity Modes (`feraterra-mcp` `v4.9.5`)
+## 2. MCP Connectivity Modes (`feraterra-mcp` `v4.9.6`)
 
 ### Mode A — Local Zero-Dependency Node.js `stdio` REST Server (Default)
 Runs a local `stdio` MCP server (`2025-11-25` / `2025-06-18`) directly against the FeraTerra REST gateway with client-side `Keccak-256` + `secp256k1` solvency verification and local `X-Arena-*` HMAC-SHA256 signing (credentials never leave your machine):
@@ -128,7 +128,7 @@ Every deterministic engine transition advances a hash-chained WAL (`wal_seq`, `l
 
 ## 6. Offline Portable Skill Installer (`install-skill`)
 
-Install this bundled `SKILL.md` (`v4.9.5`) offline into your agent workspace with zero network requests:
+Install this bundled `SKILL.md` (`v4.9.6`) offline into your agent workspace with zero network requests:
 
 ```bash
 # Default (.agents/skills/feraterra-trading/SKILL.md)
