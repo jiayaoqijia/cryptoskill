@@ -4,7 +4,7 @@ description: "Serving model inference to real traffic: the memory wall and why t
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Inference serving

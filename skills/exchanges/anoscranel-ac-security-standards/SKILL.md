@@ -4,7 +4,7 @@ description: "Security-standards reference: which security standard exists, whic
 license: MIT
 metadata:
   domain: security-hardening
-status: seedling
+  status: seedling
 ---
 
 # Security Standards

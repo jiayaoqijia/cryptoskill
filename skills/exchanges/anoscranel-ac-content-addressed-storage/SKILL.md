@@ -4,7 +4,7 @@ description: "Storing data by its content rather than its location: content addr
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Content-addressed storage

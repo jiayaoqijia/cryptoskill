@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: Python syntax check
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Compile all scripts
+        run: python -m compileall -q scripts
+      - name: Import smoke check
+        run: |
+          python - <<'PY'
+          import importlib.util, pathlib, sys
+          failed = []
+          for path in sorted(pathlib.Path("scripts").glob("*.py")):
+              spec = importlib.util.spec_from_file_location(path.stem, path)
+              mod = importlib.util.module_from_spec(spec)
+              try:
+                  spec.loader.exec_module(mod)
+              except SystemExit:
+                  pass
+              except Exception as exc:
+                  failed.append(f"{path}: {type(exc).__name__}: {exc}")
+          if failed:
+              print("\n".join(failed))
+              sys.exit(1)
+          print("all scripts import cleanly")
+          PY

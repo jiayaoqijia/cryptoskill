@@ -4,7 +4,7 @@ description: "The middleware layer that decouples producers from consumers: brok
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Message queues

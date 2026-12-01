@@ -4,7 +4,7 @@ description: "Reading on-chain flows as evidence: data sources and label quality
 license: MIT
 metadata:
   domain: crypto-trading
-status: seedling
+  status: seedling
 ---
 
 # On-chain flow analysis

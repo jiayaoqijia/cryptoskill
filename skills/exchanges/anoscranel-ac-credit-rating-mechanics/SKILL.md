@@ -4,7 +4,7 @@ description: "Reading credit ratings as a mechanism rather than an opinion: what
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Credit rating mechanics

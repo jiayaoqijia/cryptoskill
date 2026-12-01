@@ -4,7 +4,7 @@ description: "Pooling study results statistically rather than narratively: choos
 license: MIT
 metadata:
   domain: research-operations
-status: seedling
+  status: seedling
 ---
 
 # Meta-analysis and synthesis

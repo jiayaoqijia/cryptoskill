@@ -4,7 +4,7 @@ description: "Storing and serving numeric measurements over time: the time serie
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Time-series storage

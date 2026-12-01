@@ -4,7 +4,7 @@ description: "The start-to-stop life of a long-running service: startup ordering
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Service lifecycle

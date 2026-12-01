@@ -4,7 +4,7 @@ description: "Running trustworthy online controlled experiments: the experiment 
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Online experiments

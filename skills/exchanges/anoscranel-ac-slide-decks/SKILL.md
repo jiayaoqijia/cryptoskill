@@ -4,7 +4,7 @@ description: "Slide-deck craft: make a deck shareable and readable. Eight leaves
 license: MIT
 metadata:
   domain: writing
-status: seedling
+  status: seedling
 ---
 
 # Slide Decks

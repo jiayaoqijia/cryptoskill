@@ -4,7 +4,7 @@ description: "Delivering events to endpoints you do not control: the delivery co
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Webhook and async delivery

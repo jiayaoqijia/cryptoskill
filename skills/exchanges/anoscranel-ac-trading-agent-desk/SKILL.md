@@ -4,7 +4,7 @@ description: "Governs the design, security, and operational boundaries of an AI 
 license: MIT
 metadata:
   domain: crypto-trading
-status: seedling
+  status: seedling
 ---
 
 # Trading Agent Desk

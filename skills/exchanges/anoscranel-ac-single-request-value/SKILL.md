@@ -4,7 +4,7 @@ description: "Maximum value from every request to a metered or rate-limited mode
 license: MIT
 metadata:
   domain: prompt-engineering
-status: seedling
+  status: seedling
 ---
 
 # Single-request value

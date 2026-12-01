@@ -4,7 +4,7 @@ description: "Building and evaluating factor exposures: what a factor is and how
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Factor investing

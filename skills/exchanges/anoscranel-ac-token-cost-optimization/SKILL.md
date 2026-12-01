@@ -4,7 +4,7 @@ description: 'Spending the fewest dollars per completed task on model APIs: the 
 license: MIT
 metadata:
   domain: prompt-engineering
-status: seedling
+  status: seedling
 ---
 
 # Token cost optimization

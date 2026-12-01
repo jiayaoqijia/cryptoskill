@@ -4,7 +4,7 @@ description: "Reading private-fund performance the way the numbers actually beha
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Fund reporting and metrics

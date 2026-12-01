@@ -4,7 +4,7 @@ description: "Running security as an ongoing operation rather than a build task:
 license: MIT
 metadata:
   domain: security-hardening
-status: seedling
+  status: seedling
 ---
 
 # Security operations

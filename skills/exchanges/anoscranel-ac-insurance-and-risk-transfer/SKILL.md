@@ -4,7 +4,7 @@ description: "Insurance as risk transfer for individuals and portfolios: identif
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Insurance and risk transfer

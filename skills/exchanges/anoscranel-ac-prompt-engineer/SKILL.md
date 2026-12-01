@@ -4,7 +4,7 @@ description: "Engineers prompts for LLMs and agents: instruction lines, structur
 license: MIT
 metadata:
   domain: prompt-engineering
-status: seedling
+  status: seedling
 ---
 
 # ac-prompt-engineer — the craft of prompting models and agents

@@ -4,7 +4,7 @@ description: "Operational procedures for a live trading book when the infrastruc
 license: MIT
 metadata:
   domain: crypto-trading
-status: seedling
+  status: seedling
 ---
 
 # Trading operations runbook

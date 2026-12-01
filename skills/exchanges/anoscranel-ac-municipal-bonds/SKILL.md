@@ -4,7 +4,7 @@ description: "Reading the municipal bond market on its own terms: general obliga
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Municipal bonds

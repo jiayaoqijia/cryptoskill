@@ -4,7 +4,7 @@ description: "The financing layer beneath physical commodity trade: letters of c
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Trade finance

@@ -4,7 +4,7 @@ description: "Designing GraphQL schemas and streaming interfaces that stay fast:
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # GraphQL and streaming APIs

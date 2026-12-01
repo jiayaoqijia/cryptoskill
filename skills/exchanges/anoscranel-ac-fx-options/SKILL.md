@@ -4,7 +4,7 @@ description: "Trading foreign exchange options by their own conventions: premium
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # FX options

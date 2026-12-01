@@ -4,7 +4,7 @@ description: "Making software correct in more than one language and locale: exte
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Internationalisation and localisation

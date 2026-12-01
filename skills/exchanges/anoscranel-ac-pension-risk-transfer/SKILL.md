@@ -4,7 +4,7 @@ description: "The endgame of a defined-benefit pension: buy-ins and buy-outs, in
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Pension risk transfer

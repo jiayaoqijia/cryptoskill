@@ -4,7 +4,7 @@ description: "Reading equity compensation from the investor's side: option and r
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Share-based compensation

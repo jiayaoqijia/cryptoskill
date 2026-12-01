@@ -4,7 +4,7 @@ description: "Trading corporate events as their own category: merger arbitrage s
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Special situations

@@ -4,7 +4,7 @@ description: 'Building the pipeline that turns user uploads into web-usable medi
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Media pipelines

@@ -4,7 +4,7 @@ description: "Reading structured notes and packaged retail products: payoff arch
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Structured products

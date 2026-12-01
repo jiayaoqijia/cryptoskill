@@ -4,7 +4,7 @@ description: "Analysing infrastructure and project finance on the cash flow rath
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Infrastructure and project finance

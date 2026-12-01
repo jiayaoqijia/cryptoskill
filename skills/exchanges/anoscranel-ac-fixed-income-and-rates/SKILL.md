@@ -4,7 +4,7 @@ description: "Fixed-income and interest-rate craft for investors: bond price and
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Fixed income and rates

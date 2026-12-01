@@ -4,7 +4,7 @@ description: "Reading what institutions must disclose about their positions and 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Institutional positioning

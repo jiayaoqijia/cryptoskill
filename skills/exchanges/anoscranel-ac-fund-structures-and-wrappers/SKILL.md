@@ -4,7 +4,7 @@ description: "The legal wrapper around a portfolio and what it decides: open-end
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Fund structures and wrappers

@@ -4,7 +4,7 @@ description: "Evaluating catastrophe bonds and insurance-linked securities as a 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Insurance-linked securities

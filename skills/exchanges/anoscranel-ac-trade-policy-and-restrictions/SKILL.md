@@ -4,7 +4,7 @@ description: "Reading how trade policy changes the cash flows and access behind 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Trade policy and restrictions

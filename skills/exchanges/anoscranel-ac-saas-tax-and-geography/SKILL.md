@@ -5,7 +5,7 @@ description: 'Charging the right tax to the right customer in the right jurisdic
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # SaaS tax and geography

@@ -4,7 +4,7 @@ description: 'Testing an assembled agent — loop, tools, guardrails, the whole 
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Agent eval harness

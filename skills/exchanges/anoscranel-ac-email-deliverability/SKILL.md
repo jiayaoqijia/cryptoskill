@@ -4,7 +4,7 @@ description: "Sending email that arrives: SPF and DKIM as the alignment pair, DM
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Email deliverability

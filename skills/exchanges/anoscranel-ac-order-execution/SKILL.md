@@ -4,7 +4,7 @@ description: "Use when asking how to execute orders, manage slippage, select ord
 license: MIT
 metadata:
   domain: crypto-trading
-status: seedling
+  status: seedling
 ---
 
 Primary sources for the claims here: <https://bybit-exchange.github.io/docs/derivatives/v5/order/create-order> and <https://binance-docs.github.io/apidocs/futures/en/#trade-s-endpoints>.

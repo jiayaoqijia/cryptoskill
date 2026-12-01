@@ -4,7 +4,7 @@ description: "Designing and reading binary data formats: endianness and byte ord
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Binary formats

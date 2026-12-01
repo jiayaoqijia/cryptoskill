@@ -4,7 +4,7 @@ description: "Diagnosing the failure class where a resource runs out: file descr
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Resource exhaustion diagnosis

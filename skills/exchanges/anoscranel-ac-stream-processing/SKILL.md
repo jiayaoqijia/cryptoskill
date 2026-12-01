@@ -4,7 +4,7 @@ description: "Computing over unbounded data as it arrives: event time versus pro
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Stream processing

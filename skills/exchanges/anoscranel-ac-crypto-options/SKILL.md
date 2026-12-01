@@ -4,7 +4,7 @@ description: "Trading crypto options by their own conventions: inverse coin-marg
 license: MIT
 metadata:
   domain: crypto-trading
-status: seedling
+  status: seedling
 ---
 
 # Crypto options

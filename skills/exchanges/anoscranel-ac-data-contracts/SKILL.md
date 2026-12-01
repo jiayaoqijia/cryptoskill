@@ -4,7 +4,7 @@ description: "Treating a data feed as an interface with obligations: schema and 
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Data contracts

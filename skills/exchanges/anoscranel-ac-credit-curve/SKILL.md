@@ -4,7 +4,7 @@ description: "Reading and trading the credit curve: the term structure of spread
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Credit curve

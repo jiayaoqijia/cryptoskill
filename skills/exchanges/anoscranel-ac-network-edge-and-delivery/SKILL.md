@@ -4,7 +4,7 @@ description: "How traffic reaches an origin from the outside: DNS resolution and
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Network edge and delivery

@@ -4,7 +4,7 @@ description: "Trading credit as a venue: single-name credit default swaps and th
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Credit derivatives

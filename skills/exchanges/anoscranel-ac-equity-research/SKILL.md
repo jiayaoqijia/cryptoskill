@@ -4,7 +4,7 @@ description: "Fundamental research on a listed company before capital is committ
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Equity research

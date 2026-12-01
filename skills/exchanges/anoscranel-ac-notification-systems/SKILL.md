@@ -4,7 +4,7 @@ description: "Sending notifications to your users' own channels: the notificatio
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Notification systems

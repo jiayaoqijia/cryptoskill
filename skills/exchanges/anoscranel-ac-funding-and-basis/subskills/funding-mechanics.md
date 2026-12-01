@@ -25,7 +25,7 @@ Primary sources for the claims in this step: <https://www.binance.com/en/support
 1. Extract the current mark price of the perpetual contract and the corresponding spot index price from the exchange public API or terminal.
 2. Retrieve the current premium index and the interest rate component to compute the uncapped funding rate for the upcoming interval.
 3. Apply the venue-specific clamp limits to determine the final funding rate.
-4. Multiply the position size (in base or quote currency depending on contract type) by the mark price and the final funding rate to find the cash exchange amount.
+4. Compute position value by contract type, then multiply by the funding rate: linear (USDT/USDC-margined) position value = contract quantity × mark price; inverse (coin-margined) position value = contract quantity ÷ mark price. The fee is settled in the margin currency.
 5. Record the cash debit or credit against the account margin balance at the exact settlement timestamp.
 
 ## Anti-patterns

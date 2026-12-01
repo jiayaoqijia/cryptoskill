@@ -4,7 +4,7 @@ description: "Trading government bond futures as a venue: contract specification
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Rates trading

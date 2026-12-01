@@ -4,7 +4,7 @@ description: "Reading macroeconomic releases and central-bank communication as a
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Macro and policy reading

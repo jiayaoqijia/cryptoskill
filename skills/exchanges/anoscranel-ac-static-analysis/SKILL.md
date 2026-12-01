@@ -4,7 +4,7 @@ description: "Getting value from tools that read code without running it: what l
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Static analysis

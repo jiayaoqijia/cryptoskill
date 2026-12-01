@@ -4,7 +4,7 @@ description: "Environments where tests run beyond the developer's machine: local
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Test environments

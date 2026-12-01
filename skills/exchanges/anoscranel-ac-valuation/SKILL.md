@@ -4,7 +4,7 @@ description: "Estimating what a business is worth and stating the assumptions th
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Valuation

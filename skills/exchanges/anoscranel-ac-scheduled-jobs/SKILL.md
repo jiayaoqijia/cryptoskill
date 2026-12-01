@@ -4,7 +4,7 @@ description: "Designing and diagnosing work that runs on a schedule rather than 
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Scheduled jobs

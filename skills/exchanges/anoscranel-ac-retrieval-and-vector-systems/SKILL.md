@@ -4,7 +4,7 @@ description: "Building the retrieval layer behind search and grounded answers: c
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Retrieval and vector systems

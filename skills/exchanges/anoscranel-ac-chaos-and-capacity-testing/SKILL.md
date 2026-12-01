@@ -4,7 +4,7 @@ description: "Breaking a system deliberately to find where it fails: failure inj
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Chaos and capacity testing

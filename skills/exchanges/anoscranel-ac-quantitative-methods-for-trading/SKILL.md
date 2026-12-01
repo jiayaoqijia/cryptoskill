@@ -4,7 +4,7 @@ description: "The statistical toolkit behind systematic trading: mean reversion 
 license: MIT
 metadata:
   domain: crypto-trading
-status: seedling
+  status: seedling
 ---
 
 # Quantitative methods for trading

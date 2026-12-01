@@ -4,7 +4,7 @@ description: "Measuring what trading actually costs across a book rather than on
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Transaction cost analysis

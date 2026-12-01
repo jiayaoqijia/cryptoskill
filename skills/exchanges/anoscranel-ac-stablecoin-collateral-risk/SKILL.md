@@ -4,7 +4,7 @@ description: "Use when asking about stablecoin risk, collateral haircuts, depeg 
 license: MIT
 metadata:
   domain: crypto-trading
-status: seedling
+  status: seedling
 ---
 
 # Stablecoin Collateral Risk

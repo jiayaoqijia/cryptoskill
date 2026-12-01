@@ -4,7 +4,7 @@ description: "Reading financial statements for what the structure conceals: rela
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Forensic accounting

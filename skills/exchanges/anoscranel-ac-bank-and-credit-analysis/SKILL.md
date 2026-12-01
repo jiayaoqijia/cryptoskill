@@ -4,7 +4,7 @@ description: "Analysing banks and credit: a bank's balance sheet and why it diff
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Bank and credit analysis

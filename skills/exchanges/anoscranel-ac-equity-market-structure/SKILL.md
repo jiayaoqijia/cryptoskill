@@ -4,7 +4,7 @@ description: "How equity markets actually execute: opening and closing auctions,
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Equity market structure

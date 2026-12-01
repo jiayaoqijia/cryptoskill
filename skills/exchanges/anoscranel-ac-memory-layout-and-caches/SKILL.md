@@ -4,7 +4,7 @@ description: "How a program's memory behaves on real hardware: cache lines and w
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Memory layout and caches

@@ -4,7 +4,7 @@ description: "Reading primary equity issuance from the issuer's and the investor
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Equity capital markets

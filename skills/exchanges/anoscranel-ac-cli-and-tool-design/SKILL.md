@@ -4,7 +4,7 @@ description: "Designing command-line tools that compose: exit codes and their me
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # CLI and tool design

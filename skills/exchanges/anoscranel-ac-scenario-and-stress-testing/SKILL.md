@@ -4,7 +4,7 @@ description: "Designing scenarios that test a portfolio rather than flatter it: 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Scenario and stress testing

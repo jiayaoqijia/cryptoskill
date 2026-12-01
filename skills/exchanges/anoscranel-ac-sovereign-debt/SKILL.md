@@ -4,7 +4,7 @@ description: "Sovereign debt and its restructuring mechanics: the difference bet
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Sovereign debt

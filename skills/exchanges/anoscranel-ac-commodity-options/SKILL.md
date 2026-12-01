@@ -4,7 +4,7 @@ description: "Trading commodity options by their own mechanics: options on futur
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Commodity options

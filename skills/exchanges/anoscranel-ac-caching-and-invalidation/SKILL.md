@@ -4,7 +4,7 @@ description: "Putting a cache in front of something and keeping it correct: what
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Caching and invalidation

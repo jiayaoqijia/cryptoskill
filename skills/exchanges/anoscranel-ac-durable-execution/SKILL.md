@@ -4,7 +4,7 @@ description: "Running long-lived work that must survive restarts: workflow state
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Durable execution

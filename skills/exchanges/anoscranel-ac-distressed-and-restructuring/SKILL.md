@@ -4,7 +4,7 @@ description: "Working a distressed capital structure from claim to recovery: the
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Distressed and restructuring

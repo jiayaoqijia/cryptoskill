@@ -4,7 +4,7 @@ description: "Managing the investor as well as the portfolio: the bias inventory
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Behavioural investing

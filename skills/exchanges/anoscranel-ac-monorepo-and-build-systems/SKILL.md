@@ -4,7 +4,7 @@ description: "Making a large repository build correctly and quickly: the depende
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Monorepo and build systems

@@ -4,7 +4,7 @@ description: "Analysing private credit as an asset class rather than a borrower:
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Private credit

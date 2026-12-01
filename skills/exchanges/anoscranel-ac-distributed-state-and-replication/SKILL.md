@@ -4,7 +4,7 @@ description: "Keeping copies of data consistent when there is more than one copy
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Distributed state and replication

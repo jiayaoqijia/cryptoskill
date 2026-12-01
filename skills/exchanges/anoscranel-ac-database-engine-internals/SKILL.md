@@ -4,7 +4,7 @@ description: "The storage engine under the query interface: how a B-tree pages a
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Database engine internals

@@ -4,7 +4,7 @@ description: "Handling text as bytes without corrupting it: what UTF-8 actually 
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Text encoding

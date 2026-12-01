@@ -4,7 +4,7 @@ description: Select derivative and spot instruments by payoff structure, funding
 license: MIT
 metadata:
   domain: crypto-trading
-status: seedling
+  status: seedling
 ---
 
 # Derivatives Instrument Selection

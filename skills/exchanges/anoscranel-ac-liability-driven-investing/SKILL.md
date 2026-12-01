@@ -4,7 +4,7 @@ description: "Managing assets against defined liabilities rather than against a 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Liability-driven investing

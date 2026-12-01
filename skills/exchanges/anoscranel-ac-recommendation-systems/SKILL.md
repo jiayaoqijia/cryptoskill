@@ -4,7 +4,7 @@ description: "Building systems that rank items for users: implicit versus explic
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Recommendation systems

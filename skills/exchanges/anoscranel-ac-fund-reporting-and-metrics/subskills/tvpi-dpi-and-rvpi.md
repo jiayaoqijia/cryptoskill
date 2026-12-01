@@ -11,7 +11,7 @@ status: seedling
 
 ## Standard
 
-Total value to paid-in capital divides a fund's net asset value plus cumulative distributions by the capital called. It is the headline multiple and it mixes realised cash with an estimate of unrealised value. DPI divides only distributions by paid-in capital, so it measures cash actually returned. RVPI divides only residual value by paid-in, so it measures what remains and is therefore entirely dependent on the valuation.
+Total value to paid-in capital divides a fund's residual net asset value plus cumulative distributions by paid-in capital, the same denominator as DPI and RVPI, so on a like-for-like basis TVPI = DPI + RVPI. It is the headline multiple and it mixes realised cash with an estimate of unrealised value. DPI divides only distributions by paid-in capital, so it measures cash actually returned. RVPI divides only residual value by paid-in, so it measures what remains and is therefore entirely dependent on the valuation.
 
 The three answer different questions and disagree over a fund's life. A young fund shows a high TVPI and a near-zero DPI, which says nothing about outcomes; a mature fund with a high TVPI and a low DPI is telling you the value is still a mark. Reading them as a triple rather than a single number is the discipline, and pairing them with the fund's age is what makes the triple interpretable.
 

@@ -4,7 +4,7 @@ description: "Building and shipping mobile clients under constraints the web doe
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Mobile client engineering

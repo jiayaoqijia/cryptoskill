@@ -4,7 +4,7 @@ description: "Running batch data pipelines as a platform rather than as scripts:
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Data pipeline orchestration

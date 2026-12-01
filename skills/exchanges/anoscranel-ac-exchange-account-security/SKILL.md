@@ -4,7 +4,7 @@ description: "Securing a trading account at an exchange or broker: API key scope
 license: MIT
 metadata:
   domain: crypto-trading
-status: seedling
+  status: seedling
 ---
 
 # Exchange account security

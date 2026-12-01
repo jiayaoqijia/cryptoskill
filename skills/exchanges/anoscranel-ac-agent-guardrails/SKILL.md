@@ -4,7 +4,7 @@ description: 'The runtime layer that watches a live agent and can interrupt it: 
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Agent guardrails

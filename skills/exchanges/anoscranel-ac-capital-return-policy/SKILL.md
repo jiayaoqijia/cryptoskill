@@ -4,7 +4,7 @@ description: "How a company returns cash and whether it does so well: buyback pr
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Capital return policy

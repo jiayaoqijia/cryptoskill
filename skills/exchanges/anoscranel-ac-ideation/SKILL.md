@@ -4,7 +4,7 @@ description: "Generate and converge on options for a decision: frame before gene
 license: MIT
 metadata:
   domain: critical-thinking
-status: seedling
+  status: seedling
 ---
 
 # Ideation

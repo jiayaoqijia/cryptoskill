@@ -4,7 +4,7 @@ description: "Getting exposure to an emerging market through the route that actu
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Emerging market access

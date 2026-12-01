@@ -4,7 +4,7 @@ description: "Keeping trading and investing records in a form that survives tax 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Trading records and tax

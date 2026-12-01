@@ -4,7 +4,7 @@ description: "The boundary between a program and the kernel: syscall cost and ba
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Low-level I/O and syscalls

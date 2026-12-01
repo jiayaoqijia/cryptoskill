@@ -4,7 +4,7 @@ description: "Preparing an investment portfolio for transfer: beneficiary design
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Estate and succession

@@ -4,7 +4,7 @@ description: "How an index is built and what that construction decides: eligibil
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Index methodology design

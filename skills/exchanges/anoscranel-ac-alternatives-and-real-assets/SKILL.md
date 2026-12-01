@@ -4,7 +4,7 @@ description: "Evaluating alternative and real-asset exposures: real-estate vehic
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Alternatives and real assets

@@ -4,7 +4,7 @@ description: "The issuer's side of capital management: liquidity policy and the 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Corporate treasury

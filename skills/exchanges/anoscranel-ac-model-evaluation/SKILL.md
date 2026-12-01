@@ -4,7 +4,7 @@ description: "Building evaluation suites that decide between models for a task: 
 license: MIT
 metadata:
   domain: prompt-engineering
-status: seedling
+  status: seedling
 ---
 
 # Model evaluation

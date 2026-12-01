@@ -4,7 +4,7 @@ description: "Representing and computing money without losing cents: integer min
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Money arithmetic

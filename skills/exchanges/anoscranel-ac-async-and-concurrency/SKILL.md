@@ -4,7 +4,7 @@ description: "Designing code that does more than one thing at a time without rac
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Async and concurrency

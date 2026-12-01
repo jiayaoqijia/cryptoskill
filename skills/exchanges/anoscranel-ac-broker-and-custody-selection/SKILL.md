@@ -4,7 +4,7 @@ description: "Choosing where to hold investment assets: custody structure and be
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Broker and custody selection

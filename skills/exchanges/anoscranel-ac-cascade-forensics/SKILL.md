@@ -4,7 +4,7 @@ description: "Reconstructs after the fact what happened in a leveraged crypto li
 license: MIT
 metadata:
   domain: crypto-trading
-status: seedling
+  status: seedling
 ---
 
 # Cascade Forensics

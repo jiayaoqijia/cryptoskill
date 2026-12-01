@@ -4,7 +4,7 @@ description: "Measuring investment results honestly: time-weighted versus money-
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Performance measurement

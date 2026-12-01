@@ -4,7 +4,7 @@ description: "Managing currency exposure in an investment portfolio: FX spot and
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Currency and FX risk

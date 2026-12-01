@@ -43,11 +43,11 @@ For each layout wrapper (`<View>`, `<Box>`, or design-system layout components �
 These wrappers can be eliminated or flattened to reduce native view depth:
 
 ### Pattern A — Passthrough style wrapper
-A wrapper whose only purpose is to apply `style`, `twClassName`, or `className` to a single child, when that child already accepts those props.
+A wrapper whose only purpose is to apply `style` or `className` (the deprecated `twClassName` counts too) to a single child, when that child already accepts those props.
 
 ```tsx
 // BAD — Box only adds flex-row, Pressable accepts style prop directly
-<Box twClassName="flex-row items-center gap-1">
+<Box className="flex-row items-center gap-1">
   <Pressable onPress={...}>...</Pressable>
 </Box>
 
@@ -71,7 +71,7 @@ A wrapper with no props (or only `key`) that wraps a single child. It adds a nat
 ```
 
 ### Pattern C — Layout-only wrapper around a single child that accepts layout props
-A wrapper that only sets `flexDirection`, `alignItems`, `justifyContent`, `gap`, `flex`, `padding`, `margin` — and the single child is a design-system component that accepts `style` or `twClassName`.
+A wrapper that only sets `flexDirection`, `alignItems`, `justifyContent`, `gap`, `flex`, `padding`, `margin` — and the single child is a design-system component that accepts `style` or `className`.
 
 ### Pattern D — Redundant double wrapper
 Two consecutive wrappers of the same type where the outer one contributes nothing the inner doesn't already handle (e.g. two nested `<Box>` where the outer has no unique props).
@@ -117,7 +117,7 @@ Do NOT flag a wrapper as **removable** if any of the following are true:
 - It has `testID`, `accessible`, `accessibilityLabel`, `accessibilityRole`, `accessibilityHint`, or any `accessibility*` prop — these are intentional for testing/a11y.
 - It renders **more than one direct child** — removing it would change layout.
 - Its style includes properties the child cannot accept (e.g. `borderRadius` on a `Text`, `overflow: hidden` on a `FlatList`).
-- The child is a third-party component that does not accept `style` or `twClassName`.
+- The child is a third-party component that does not accept `style` or `className`.
 - It is needed for event handling (`onLayout`, `onPress`, `pointerEvents`) that cannot be moved to the child.
 - Removing it would change touch target area, z-index, or shadow behavior.
 - It applies `marginHorizontal`/`padding` to multiple sibling children (i.e. it is a shared layout container for a subtree with multiple children).

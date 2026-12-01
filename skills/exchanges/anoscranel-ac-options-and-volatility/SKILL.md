@@ -4,7 +4,7 @@ description: "Options and volatility craft for traders and investors: the greeks
 license: MIT
 metadata:
   domain: crypto-trading
-status: seedling
+  status: seedling
 ---
 
 # Options and volatility

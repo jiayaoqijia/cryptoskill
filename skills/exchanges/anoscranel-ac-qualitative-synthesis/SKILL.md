@@ -4,7 +4,7 @@ description: "Bringing qualitative studies together without destroying what make
 license: MIT
 metadata:
   domain: research-operations
-status: seedling
+  status: seedling
 ---
 
 # Qualitative synthesis

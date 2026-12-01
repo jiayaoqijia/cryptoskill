@@ -4,7 +4,7 @@ description: 'Executing a merger or acquisition from term sheet to closing: stru
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # M&A transaction execution

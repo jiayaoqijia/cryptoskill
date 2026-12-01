@@ -4,7 +4,7 @@ description: "The decumulation side of investing: withdrawal arithmetic and port
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Retirement and drawdown

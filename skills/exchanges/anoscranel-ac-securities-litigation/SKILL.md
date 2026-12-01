@@ -4,7 +4,7 @@ description: "Handling securities litigation as a holder and as an analyst: clas
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Securities litigation

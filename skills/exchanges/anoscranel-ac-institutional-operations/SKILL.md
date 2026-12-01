@@ -4,7 +4,7 @@ description: "The operations plumbing behind institutional trading: order lifecy
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Institutional operations

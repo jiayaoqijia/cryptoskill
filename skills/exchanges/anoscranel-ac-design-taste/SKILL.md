@@ -4,7 +4,7 @@ description: "Judging and critiquing UI and visual-design quality: the judgment 
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Design Taste

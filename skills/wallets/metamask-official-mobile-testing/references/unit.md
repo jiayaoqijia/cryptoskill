@@ -21,13 +21,14 @@ Follow installed `knowledge/testing-layers.md` before choosing unit vs component
 - **Default for screen/view behavior:** `*.view.test.tsx` via [`component-view.md`](component-view.md) — not a broad RTL unit test that mocks hooks/selectors.
 - **This skill applies when:** pure helpers, local utilities, narrow component contracts, or the CV framework cannot cover the case yet (smallest focused unit test + note why).
 - **Do not** add new full-page `*.test.tsx` files that render a screen and mock Redux/hooks to force UI state; convert or write CV instead.
-- **Do not** add a unit test for static styling (component-library defaults, or `twClassName` / `style` / color-prop overrides that depend on no logic). The layer policy marks it GAP / ACCEPT — see [Do Not Test Static Presentation](#do-not-test-static-presentation).
+- **Do not** add a unit test for static styling (component-library defaults, or `className` / `style` / color-prop overrides that depend on no logic). The layer policy marks it GAP / ACCEPT — see [Do Not Test Static Presentation](#do-not-test-static-presentation).
 
 ## Do Not Test Static Presentation
 
 Do not unit test static styling: component-library defaults, or overrides
-passed through props (`twClassName`, `style`, color props) that don't depend on
-any logic. The design system already tests that its props apply, and visual
+passed through props (`className`, `style`, color props) that don't depend on
+any logic — the deprecated `twClassName` counts the same. The design system
+already tests that its props apply, and visual
 changes are verified with screenshots (`mobile-visual-testing`) and the PR's
 before/after evidence. A diff that only changes static styling needs no new
 test, even inside an existing `*.test.tsx`; such assertions don't guard
@@ -63,8 +64,8 @@ expect(StyleSheet.flatten(divider.props.style)).toEqual(
   expect.objectContaining({ marginBottom: 0, marginTop: 20 }),
 );
 
-// ❌ WRONG - asserts a static twClassName override that no logic chooses
-expect(screen.getByTestId('token-list-item').props.twClassName).toBe(
+// ❌ WRONG - asserts a static className override that no logic chooses
+expect(screen.getByTestId('token-list-item').props.className).toBe(
   'bg-background-default',
 );
 
@@ -72,7 +73,7 @@ expect(screen.getByTestId('token-list-item').props.twClassName).toBe(
 it('marks the amount input invalid when the amount exceeds the balance', () => {
   render(<SendForm amount="1000" />);
 
-  expect(screen.getByTestId('send-amount-input').props.twClassName).toContain(
+  expect(screen.getByTestId('send-amount-input').props.className).toContain(
     'bg-error',
   );
 });

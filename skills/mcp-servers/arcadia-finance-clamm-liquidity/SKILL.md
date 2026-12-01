@@ -129,13 +129,13 @@ Asset-manager addresses are resolved by the backend, not by this server, and are
 
 The addresses below are for reference and orientation only. The one you may actually need is the gas relayer, for paying for extra rebalances with AAA.
 
-Standalone AMs (not tied to a DEX protocol, same address on all supported chains). The CoW Swapper is used on Base only:
+Standalone AMs (not tied to a DEX protocol, same address on all supported chains). The CoW Swapper is used on Base and Robinhood:
 
 | Type           | Address                                      | Chains                   |
 | -------------- | -------------------------------------------- | ------------------------ |
 | Merkl Operator | `0x969F0251360b9Cf11c68f6Ce9587924c1B8b42C6` | Base, Optimism, Unichain |
 | Gas Relayer    | `0xD938C8d04cF91094fecAF0A2018EAac483a40137` | Base, Optimism, Unichain |
-| CoW Swapper    | `0x3BfDff5365F325032aaDB685a580e06D61e68a42` | Base only                |
+| CoW Swapper    | `0x3BfDff5365F325032aaDB685a580e06D61e68a42` | Base, Robinhood          |
 
 Protocol-specific AMs (rebalancer, compounder, yield claimer). Slipstream V2 is Base-only. All other addresses apply to every chain where the protocol exists:
 

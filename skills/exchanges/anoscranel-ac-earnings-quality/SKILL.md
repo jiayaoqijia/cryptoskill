@@ -4,7 +4,7 @@ description: "Reading reported earnings for what they conceal: accruals versus c
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Earnings quality

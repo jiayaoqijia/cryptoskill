@@ -4,7 +4,7 @@ description: 'Adapting a pretrained model to your task by changing its weights: 
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Model fine-tuning

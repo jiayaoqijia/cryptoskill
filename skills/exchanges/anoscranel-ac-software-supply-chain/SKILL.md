@@ -4,7 +4,7 @@ description: "Trusting the code you did not write: lockfiles and the integrity t
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Software supply chain

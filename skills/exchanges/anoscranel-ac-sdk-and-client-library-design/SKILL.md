@@ -4,7 +4,7 @@ description: "Designing a client library other people will depend on: surface ar
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # SDK and client library design

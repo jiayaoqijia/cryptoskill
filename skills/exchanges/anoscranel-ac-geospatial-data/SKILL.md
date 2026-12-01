@@ -4,7 +4,7 @@ description: "Storing and querying data that lives on a map: coordinate referenc
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Geospatial data

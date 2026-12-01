@@ -4,7 +4,7 @@ description: "Programming parallel hardware productively: warps executing in loc
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # GPU and parallel compute

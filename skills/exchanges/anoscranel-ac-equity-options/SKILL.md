@@ -4,7 +4,7 @@ description: "Trading listed equity options by their own mechanics: single-name 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Equity options

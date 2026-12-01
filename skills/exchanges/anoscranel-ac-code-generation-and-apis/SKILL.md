@@ -4,7 +4,7 @@ description: "Generating code as a managed part of the system: codegen as a buil
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Code generation and APIs

@@ -4,7 +4,7 @@ description: "Agreement when some participants may be malicious or arbitrarily b
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Byzantine consensus

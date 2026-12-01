@@ -4,7 +4,7 @@ description: 'Building the whole retrieval-augmented answering loop as one syste
 license: MIT
 metadata:
   domain: prompt-engineering
-status: seedling
+  status: seedling
 ---
 
 # RAG systems

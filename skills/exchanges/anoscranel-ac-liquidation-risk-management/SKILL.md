@@ -4,7 +4,7 @@ description: "Professional liquidation risk management for perpetual futures tra
 license: MIT
 metadata:
   domain: crypto-trading
-status: seedling
+  status: seedling
 ---
 
 # ac-liquidation-risk-management

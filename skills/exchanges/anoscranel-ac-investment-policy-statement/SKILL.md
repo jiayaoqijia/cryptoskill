@@ -4,7 +4,7 @@ description: "Writing and maintaining the investment policy statement that gover
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Investment policy statement

@@ -4,7 +4,7 @@ description: "Trading commodity futures as a venue: contract specifications and 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Commodities trading

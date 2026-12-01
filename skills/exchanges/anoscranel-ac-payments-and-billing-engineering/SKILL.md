@@ -4,7 +4,7 @@ description: "Moving money: the payment intent as the durable state machine, ide
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Payments and billing engineering

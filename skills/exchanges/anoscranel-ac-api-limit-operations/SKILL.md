@@ -4,7 +4,7 @@ description: "Operating an application on metered or rate-limited third-party AI
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # API limit operations

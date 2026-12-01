@@ -4,7 +4,7 @@ description: "Reading climate risk as an investment input rather than a declarat
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Climate and transition risk

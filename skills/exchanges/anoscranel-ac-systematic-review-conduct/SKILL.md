@@ -4,7 +4,7 @@ description: "Running a systematic review as a protocol before it is a document:
 license: MIT
 metadata:
   domain: research-operations
-status: seedling
+  status: seedling
 ---
 
 # Systematic review conduct

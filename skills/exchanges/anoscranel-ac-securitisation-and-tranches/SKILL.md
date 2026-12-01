@@ -4,7 +4,7 @@ description: "Reading a securitisation as structure rather than as a bond: speci
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Securitisation and tranches

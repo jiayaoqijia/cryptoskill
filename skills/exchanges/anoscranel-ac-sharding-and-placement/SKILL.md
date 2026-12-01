@@ -4,7 +4,7 @@ description: "Deciding where data lives when one machine cannot hold it: the sha
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Sharding and placement

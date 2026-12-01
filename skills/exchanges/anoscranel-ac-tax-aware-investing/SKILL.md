@@ -4,7 +4,7 @@ description: "Making investment decisions with tax as a design constraint: asset
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Tax-aware investing

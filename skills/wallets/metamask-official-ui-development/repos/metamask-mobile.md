@@ -38,26 +38,28 @@ Mobile.
 - Use `const tw = useTailwind();`. Never `import tw from 'twrnc'`.
 - `Box` is the default for layout. Using it makes code easier to move between
   Mobile and Extension. Use the MMDS `Text` component for text.
-- Either `Box` utility props or `twClassName` is fine. The utility props exist
+- Either `Box` utility props or `className` is fine. The utility props exist
   only on `Box`, they only apply Tailwind class names, and they are easier to
   share across platforms. Read which props exist from `Box`'s installed types.
   When a style has no utility prop (radius, for example), use a class such as
-  `twClassName="rounded-xl"`.
+  `className="rounded-xl"`. `twClassName` is deprecated and will be removed in
+  `@metamask/design-system-react-native` 1.0.0; every MMDS component accepts
+  `className`, so do not use `twClassName` in new code.
 - Outside Tailwind, read a semantic token in JS from the installed `@metamask/design-tokens` package, through the app theme. How Mobile reads one is in the README at `https://github.com/MetaMask/metamask-design-system/blob/@metamask/design-tokens@<installed version>/packages/design-tokens/README.md` (version from `node_modules/@metamask/design-tokens/package.json`).
 - No `StyleSheet.create()` and no new `.styles.ts` files. Inline style objects
   only for truly dynamic values.
 - When you change a component that uses `useStyles` with a `*.styles.ts`
-  file, move its styles to `Box` utility props or `twClassName`, then delete
+  file, move its styles to `Box` utility props or `className`, then delete
   the styles file and the `useStyles` call.
 - Pressed state: the design-system base button takes a function in
-  `twClassName` that receives the pressed flag. Its `style` prop is a plain
+  `className` that receives the pressed flag. Its `style` prop is a plain
   style, so a `style={({ pressed }) => ...}` function does not type-check.
   Look the base button up in the installed exports. For a custom `Pressable`,
   use `tw.style()` in its style function.
 
 ```tsx
 // On the design-system base button:
-twClassName={(pressed) => `w-full ${pressed ? 'bg-pressed' : 'bg-default'}`}
+className={(pressed) => `w-full ${pressed ? 'bg-pressed' : 'bg-default'}`}
 
 // On a custom Pressable:
 <Pressable
@@ -134,7 +136,7 @@ Prop mapping from legacy to MMDS components is in `MIGRATION.md` at the installe
 - [ ] `useTailwind()`; no `twrnc` import, `StyleSheet.create()`, or new
       `.styles.ts`.
 - [ ] `Box` for layout and the MMDS `Text` component for text.
-- [ ] Pressed styles via the base button's `twClassName={(pressed) => ...}` or
+- [ ] Pressed styles via the base button's `className={(pressed) => ...}` or
       `Pressable` + `tw.style()`.
 - [ ] `ScrollView` inside a design-system bottom sheet comes from
       `react-native-gesture-handler`.

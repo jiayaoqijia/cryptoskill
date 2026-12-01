@@ -4,7 +4,7 @@ description: "Running untrusted or portable code inside a boundary: WebAssembly'
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # WASM and sandboxes

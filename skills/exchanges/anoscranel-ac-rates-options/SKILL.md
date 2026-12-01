@@ -4,7 +4,7 @@ description: "Trading interest-rate options by their own conventions: payer and 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Rates options

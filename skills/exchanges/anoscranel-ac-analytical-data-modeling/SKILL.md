@@ -4,7 +4,7 @@ description: "Designing data for questions rather than for transactions: fact an
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Analytical data modeling

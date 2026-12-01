@@ -4,7 +4,7 @@ description: "Borrowing against a securities portfolio: margin mechanics and mai
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Portfolio leverage

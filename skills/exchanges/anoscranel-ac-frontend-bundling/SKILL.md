@@ -4,7 +4,7 @@ description: "How front-end code becomes something a browser can load: module re
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Front-end bundling

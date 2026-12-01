@@ -4,7 +4,7 @@ description: "Detecting institutional execution from the tape itself: block prin
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Institutional order flow

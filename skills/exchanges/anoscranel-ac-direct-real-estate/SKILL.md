@@ -4,7 +4,7 @@ description: "Analysing direct property as an asset rather than through a fund: 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Direct real estate

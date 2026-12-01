@@ -4,7 +4,7 @@ description: "Structured pre-exposure diligence on a crypto token or protocol: s
 license: MIT
 metadata:
   domain: crypto-trading
-status: seedling
+  status: seedling
 ---
 
 # Token diligence

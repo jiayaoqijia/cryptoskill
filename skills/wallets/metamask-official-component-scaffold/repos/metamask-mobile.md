@@ -77,23 +77,23 @@ Build from MMDS primitives when no primitive covers the use case.
 ### Defaults
 - `Box` is the default for layout. Using it makes code easier to move between Mobile and Extension.
 - Use the MMDS `Text` component for text, with a variant from its installed types.
-- Do not add `StyleSheet.create()`. Use `twClassName` or `Box` utility props.
+- Do not add `StyleSheet.create()`. Use `className` or `Box` utility props.
 
 ---
 
 ## 4. Styling patterns
 
-### `twClassName` string prop — for utility classes
+### `className` string prop — for utility classes
 
 ```tsx
-<Box twClassName="px-4 pb-6 w-full rounded-xl bg-muted" />
+<Box className="px-4 pb-6 w-full rounded-xl bg-muted" />
 ```
 
-Use for: width/height, borders, rounded corners, shadows, opacity, overflow, z-index, absolute positioning, background colours via semantic tokens (`bg-default`, `bg-muted`, `bg-pressed`).
+Use for: width/height, borders, rounded corners, shadows, opacity, overflow, z-index, absolute positioning, background colours via semantic tokens (`bg-default`, `bg-muted`, `bg-pressed`). `twClassName` is deprecated and will be removed in `@metamask/design-system-react-native` 1.0.0; every MMDS component accepts `className`, so do not use `twClassName` in new code.
 
 ### `Box` utility props
 
-Either `Box` utility props or `twClassName` is fine. The utility props exist only on `Box`, they only apply Tailwind class names, and they are easier to share between Mobile and Extension. Read the prop names from `Box`'s installed types. Numeric spacing props use the 4px scale (`4` = 16px).
+Either `Box` utility props or `className` is fine. The utility props exist only on `Box`, they only apply Tailwind class names, and they are easier to share between Mobile and Extension. Read the prop names from `Box`'s installed types. Numeric spacing props use the 4px scale (`4` = 16px).
 
 ### Enum constants for props
 
@@ -103,10 +103,10 @@ Import enums from `@metamask/design-system-react-native` — never pass raw stri
 
 Use the design-system Button for actions. Confirm its export name and props in the installed package. Use the design-system base button, or a `Pressable`, only when Button cannot express the design.
 
-When you do use the base button, it takes pressed styling through a `twClassName` function that receives the pressed flag. Its `style` prop is a plain style, so a `style={({ pressed }) => ...}` function does not type-check:
+When you do use the base button, it takes pressed styling through a `className` function that receives the pressed flag. Its `style` prop is a plain style, so a `style={({ pressed }) => ...}` function does not type-check:
 
 ```tsx
-twClassName={(pressed) => `w-full ${pressed ? 'bg-pressed' : 'bg-default'}`}
+className={(pressed) => `w-full ${pressed ? 'bg-pressed' : 'bg-default'}`}
 ```
 
 For a `Pressable`, use `tw.style()`:
@@ -127,7 +127,7 @@ const tw = useTailwind();
 
 ## 5. Bottom sheet specifics
 
-1. Use the design-system bottom sheet with its header and footer parts. Look them up in the installed exports or the manifest, and read their props from the installed types. The sheet already sets its surface token, so do not add a surface class unless the design puts the sheet on a different surface (then pass a semantic token class through `twClassName`).
+1. Use the design-system bottom sheet with its header and footer parts. Look them up in the installed exports or the manifest, and read their props from the installed types. The sheet already sets its surface token, so do not add a surface class unless the design puts the sheet on a different surface (then pass a semantic token class through `className`).
 
 2. `ScrollView` inside a design-system bottom sheet must come from `react-native-gesture-handler` — the standard React Native `ScrollView` will not scroll on Android inside a gesture-managed bottom sheet:
 
@@ -197,7 +197,7 @@ export interface FooProps {
   /**
    * Additional Tailwind classes applied to the component.
    */
-  twClassName?: string;
+  className?: string;
   /**
    * Optional test ID for the root element.
    */
@@ -229,7 +229,7 @@ testID={`${FooSelectorsIDs.ITEM}-${item.id}`}
 
 ### `Foo.tsx`
 
-A minimal container, in the shape of the [MMDS create-component template](https://github.com/MetaMask/metamask-design-system/blob/main/packages/design-system-react-native/scripts/create-component/ComponentName/ComponentName.tsx): it renders `children` and passes `twClassName` and `testID` through `Box`.
+A minimal container, in the shape of the [MMDS create-component template](https://github.com/MetaMask/metamask-design-system/blob/main/packages/design-system-react-native/scripts/create-component/ComponentName/ComponentName.tsx): it renders `children` and passes `className` and `testID` through `Box`.
 
 ```tsx
 import React from 'react';
@@ -239,10 +239,10 @@ import { FooSelectorsIDs } from './Foo.testIds';
 
 const Foo: React.FC<FooProps> = ({
   children,
-  twClassName,
+  className,
   testID = FooSelectorsIDs.CONTAINER,
 }) => (
-  <Box twClassName={twClassName} testID={testID}>
+  <Box className={className} testID={testID}>
     {children}
   </Box>
 );
@@ -283,12 +283,12 @@ describe('Foo', () => {
     expect(getByText('Hello, World!')).toBeOnTheScreen();
   });
 
-  it('applies twClassName', () => {
+  it('applies className', () => {
     const { result } = renderHook(() => useTailwind());
     const tw = result.current;
 
     const { getByTestId } = render(
-      <Foo twClassName="bg-default" testID={FooSelectorsIDs.CONTAINER}>
+      <Foo className="bg-default" testID={FooSelectorsIDs.CONTAINER}>
         <Text>Styled Content</Text>
       </Foo>,
     );
@@ -338,7 +338,7 @@ Re-exports point at the component's own `index.ts` (`./Foo`), not directly at th
 ## 11. Scaffold checklist
 
 - [ ] Directory with `PascalCase` name in the correct location (Section 1)
-- [ ] `Foo.types.ts` — recommended; `FooProps` interface with JSDoc per prop (`children?`, `twClassName?`, `testID?`); inline interface acceptable only for trivial components with 1–2 props
+- [ ] `Foo.types.ts` — recommended; `FooProps` interface with JSDoc per prop (`children?`, `className?`, `testID?`); inline interface acceptable only for trivial components with 1–2 props
 - [ ] `Foo.testIds.ts` — recommended; `FooSelectorsIDs as const`, `SCREAMING_SNAKE` keys, `dash-case` values prefixed with kebab component name; skip only when the component has no testable elements
 - [ ] `Foo.tsx` — primitives from `@metamask/design-system-react-native`, or an existing app-level component when MMDS has no equivalent; `Box` for layout and the MMDS `Text` component for text; no `StyleSheet`; `strings()` for all user-visible copy; every asserted element has `testID` wired from the testIds constant
 - [ ] `index.ts` — exports `default`, `type FooProps`, and `FooSelectorsIDs`
@@ -346,6 +346,6 @@ Re-exports point at the component's own `index.ts` (`./Foo`), not directly at th
 - [ ] ESLint and TypeScript pass: no `any`, no import fence violations, and no `eslint-disable` except the `jest.mock` one in Section 8
 - [ ] If consumed outside the folder: parent feature `index.ts` updated (Section 10)
 - [ ] If bottom sheet: the design-system bottom sheet parts, no extra surface class unless the design needs one; `ScrollView` from `react-native-gesture-handler`
-- [ ] The `ui-development` Deprecated APIs rule holds. Actions use the design-system Button; use the base button or `Pressable` only when Button cannot express the design, with pressed styles via `twClassName={(pressed) => ...}` or `Pressable` + `tw.style()`
+- [ ] The `ui-development` Deprecated APIs rule holds. Actions use the design-system Button; use the base button or `Pressable` only when Button cannot express the design, with pressed styles via `className={(pressed) => ...}` or `Pressable` + `tw.style()`
 - [ ] All user-visible strings use `strings()` — no hardcoded copy
 

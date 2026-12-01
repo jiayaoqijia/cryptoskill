@@ -4,7 +4,7 @@ description: "Trading spot foreign exchange as a venue: quoting conventions and 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Forex trading

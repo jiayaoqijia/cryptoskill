@@ -1,0 +1,13 @@
+# Normalise line endings for a cross-platform Python project
+* text=auto eol=lf
+
+*.py   text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.sh   text eol=lf
+*.txt  text eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary

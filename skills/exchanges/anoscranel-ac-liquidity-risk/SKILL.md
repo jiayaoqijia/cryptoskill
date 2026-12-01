@@ -4,7 +4,7 @@ description: "Managing liquidity as its own budget rather than a property of ass
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Liquidity risk

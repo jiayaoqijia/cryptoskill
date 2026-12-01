@@ -4,7 +4,7 @@ description: "Handling corporate actions correctly in a portfolio and in data: s
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Corporate actions

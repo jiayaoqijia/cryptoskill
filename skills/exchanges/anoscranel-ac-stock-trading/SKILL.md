@@ -4,7 +4,7 @@ description: "Trading individual equities as a venue: session structure and the 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Stock trading

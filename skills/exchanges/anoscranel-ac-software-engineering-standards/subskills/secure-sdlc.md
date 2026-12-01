@@ -31,13 +31,16 @@ Primary sources: <https://csrc.nist.gov/pubs/sp/800/218/final> and <https://www.
 ## Procedure
 
 1. Write the phases this project has: specify, design, implement, verify, release, respond.
-2. Fill the table with the activities that already exist, cheapest first: ```markdown
- | Phase | Activity | Gate | Evidence |
- |---|---|---|---|
- | implement | dependency scan | blocking | CI scan report |
- | design | threat model for new boundary | blocking | review record |
- | release | artifact signing | blocking | attestation log |
- ```
+2. Fill the table with the activities that already exist, cheapest first:
+
+   ```markdown
+   | Phase | Activity | Gate | Evidence |
+   |---|---|---|---|
+   | implement | dependency scan | blocking | CI scan report |
+   | design | threat model for new boundary | blocking | review record |
+   | release | artifact signing | blocking | attestation log |
+   ```
+
 3. Mark each row blocking or advisory. A gate that never blocks is a dashboard.
 4. Add the missing rows: dependency scanning, secret scanning, threat modelling. Give each row an owner and a cadence.
 5. Route the responder path: who triages an advisory, on what clock, with what rule.

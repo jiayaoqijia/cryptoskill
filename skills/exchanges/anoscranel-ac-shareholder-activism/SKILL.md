@@ -4,7 +4,7 @@ description: "Reading and evaluating shareholder activism as a mechanics problem
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Shareholder activism

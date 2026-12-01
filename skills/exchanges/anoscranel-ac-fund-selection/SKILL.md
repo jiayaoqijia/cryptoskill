@@ -4,7 +4,7 @@ description: "Evaluating funds and ETFs as vehicles: expense ratios and the tota
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Fund selection

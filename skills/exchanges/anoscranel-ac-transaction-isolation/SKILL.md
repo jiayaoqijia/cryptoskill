@@ -4,7 +4,7 @@ description: "Understanding what a database transaction actually guarantees: the
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Transaction isolation

@@ -4,7 +4,7 @@ description: 'Instrumenting product analytics so the data can answer questions l
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Product analytics instrumentation

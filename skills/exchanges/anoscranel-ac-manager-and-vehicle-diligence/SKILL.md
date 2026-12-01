@@ -4,7 +4,7 @@ description: "Evaluating an investment manager and the vehicle that carries the 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Manager and vehicle diligence

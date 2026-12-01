@@ -4,7 +4,7 @@ description: 'Deciding what tools an agent gets and shaping each one so the mode
 license: MIT
 metadata:
   domain: prompt-engineering
-status: seedling
+  status: seedling
 ---
 
 # Agent tool design

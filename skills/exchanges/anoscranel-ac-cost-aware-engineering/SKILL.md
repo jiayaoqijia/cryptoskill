@@ -4,7 +4,7 @@ description: "Treating running cost as a design constraint rather than an aftert
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Cost-aware engineering

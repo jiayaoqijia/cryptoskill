@@ -4,7 +4,7 @@ description: "Client-side state as its own engineering problem: server cache ver
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Client state and interaction

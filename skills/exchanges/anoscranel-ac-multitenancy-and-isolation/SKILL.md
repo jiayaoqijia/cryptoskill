@@ -4,7 +4,7 @@ description: "Building systems that serve many customers from one deployment wit
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Multitenancy and isolation

@@ -4,7 +4,7 @@ description: "Seeing what an agent did while it ran: the run record as a first-c
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Agent run observability

@@ -4,7 +4,7 @@ description: "Governing an outsourced investment programme: the oversight functi
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Investment oversight and OCIO

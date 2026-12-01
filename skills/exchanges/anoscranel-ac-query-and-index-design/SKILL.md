@@ -4,7 +4,7 @@ description: "Designing indexes and the queries that use them: what an index cos
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Query and index design

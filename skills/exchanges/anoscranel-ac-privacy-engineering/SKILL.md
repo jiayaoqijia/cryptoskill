@@ -4,7 +4,7 @@ description: "Building systems that hold personal data to a standard you can evi
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Privacy engineering

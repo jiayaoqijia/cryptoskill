@@ -4,7 +4,7 @@ description: "Memory that outlives the session: what an agent writes down at the
 license: MIT
 metadata:
   domain: prompt-engineering
-status: seedling
+  status: seedling
 ---
 
 # Agent memory and recall

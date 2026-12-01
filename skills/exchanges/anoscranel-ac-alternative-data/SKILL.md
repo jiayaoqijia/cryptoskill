@@ -4,7 +4,7 @@ description: "Evaluating non-traditional datasets before they are used in a deci
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Alternative data

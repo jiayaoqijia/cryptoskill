@@ -4,7 +4,7 @@ description: "Building token-based search: the analysis chain that turns text in
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Lexical search engineering

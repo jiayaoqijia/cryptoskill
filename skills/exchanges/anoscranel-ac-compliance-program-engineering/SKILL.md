@@ -4,7 +4,7 @@ description: "Running a compliance program as engineering work rather than a doc
 license: MIT
 metadata:
   domain: security-hardening
-status: seedling
+  status: seedling
 ---
 
 # Compliance program engineering

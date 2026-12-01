@@ -4,7 +4,7 @@ description: "Diagnosing failures in systems you cannot attach a debugger to: re
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Production debugging

@@ -32,7 +32,8 @@ accessibility rules.
   rule to it. Prefer MMDS first.
 - Search the repo for existing MMDS usage before building custom UI.
 
-Do not apply React Native guidance or APIs (`twClassName`, twrnc,
+Do not apply React Native guidance or APIs (`className` on React Native
+components, twrnc,
 `accessibilityRole`, or React Native-only components) to Extension.
 
 ## Styling surface

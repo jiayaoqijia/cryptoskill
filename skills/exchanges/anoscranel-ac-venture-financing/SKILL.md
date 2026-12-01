@@ -4,7 +4,7 @@ description: 'The financial mechanics of venture-backed private companies: the c
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Venture financing

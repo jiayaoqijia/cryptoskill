@@ -4,7 +4,7 @@ description: "Analysing convertible bonds and hybrid capital as one instrument c
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Convertible and hybrid capital

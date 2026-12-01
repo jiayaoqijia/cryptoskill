@@ -4,7 +4,7 @@ description: "Story craft in true writing and for the ear: narrative nonfiction 
 license: MIT
 metadata:
   domain: writing
-status: seedling
+  status: seedling
 ---
 
 # Narrative Writing

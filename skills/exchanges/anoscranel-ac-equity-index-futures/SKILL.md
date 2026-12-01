@@ -4,7 +4,7 @@ description: "Trading equity index futures as a venue: contract multipliers and 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Equity index futures

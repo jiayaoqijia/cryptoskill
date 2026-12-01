@@ -4,7 +4,7 @@ description: "Trading credit options by their own mechanics: payer and receiver 
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Credit options

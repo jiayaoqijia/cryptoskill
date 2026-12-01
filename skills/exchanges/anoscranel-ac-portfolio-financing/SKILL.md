@@ -4,7 +4,7 @@ description: "How private fund positions are financed and how LPs get liquidity:
 license: MIT
 metadata:
   domain: investing
-status: seedling
+  status: seedling
 ---
 
 # Portfolio financing

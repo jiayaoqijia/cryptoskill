@@ -4,7 +4,7 @@ description: "Authors new self-contained Agent Skills that contain subskills, an
 license: MIT
 metadata:
   domain: skill-authoring
-status: seedling
+  status: seedling
 ---
 
 # Skill Author — authoring skills that contain subskills

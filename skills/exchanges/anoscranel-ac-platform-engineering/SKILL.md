@@ -4,7 +4,7 @@ description: "Running an internal platform as a product: the golden path and wha
 license: MIT
 metadata:
   domain: software-engineering
-status: seedling
+  status: seedling
 ---
 
 # Platform engineering
