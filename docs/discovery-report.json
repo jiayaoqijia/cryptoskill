@@ -1,6 +1,20 @@
 {
   "candidates": [
     {
+      "org": "capticker",
+      "repo": "capticker-sdk",
+      "category": "mcp-servers",
+      "prefix": "capticker-",
+      "official": false
+    },
+    {
+      "org": "Logitale",
+      "repo": "toreador-mcp-server",
+      "category": "mcp-servers",
+      "prefix": "logitale-",
+      "official": false
+    },
+    {
       "org": "leancoderkavy",
       "repo": "tradewink-mcp",
       "category": "mcp-servers",
@@ -19,13 +33,6 @@
       "repo": "edgedata-apis-mcp",
       "category": "mcp-servers",
       "prefix": "tntindie-",
-      "official": false
-    },
-    {
-      "org": "eidostein",
-      "repo": "segnals-mcp",
-      "category": "mcp-servers",
-      "prefix": "eidostein-",
       "official": false
     },
     {
@@ -64,31 +71,31 @@
       "official": false
     },
     {
-      "org": "ChainK9",
-      "repo": "chaink9-mcp",
-      "category": "mcp-servers",
-      "prefix": "chaink9-",
-      "official": false
-    },
-    {
-      "org": "coinpaprika",
-      "repo": "dexpaprika-mcp",
-      "category": "mcp-servers",
-      "prefix": "coinpaprika-",
-      "official": false
-    },
-    {
-      "org": "truenorth-lj",
-      "repo": "sofinance-public",
-      "category": "mcp-servers",
-      "prefix": "truenorth-lj-",
-      "official": false
-    },
-    {
       "org": "araxis33",
       "repo": "aero-vote-radar",
       "category": "mcp-servers",
       "prefix": "araxis33-",
+      "official": false
+    },
+    {
+      "org": "blazephoenixxyz-crypto",
+      "repo": "blazephoenix-mcp",
+      "category": "mcp-servers",
+      "prefix": "blazephoenixxyz-crypto-",
+      "official": false
+    },
+    {
+      "org": "tordagaz-ops",
+      "repo": "fundingscope-mcp",
+      "category": "mcp-servers",
+      "prefix": "tordagaz-ops-",
+      "official": false
+    },
+    {
+      "org": "mirkoleesch-ai",
+      "repo": "baseguard402-mcp",
+      "category": "mcp-servers",
+      "prefix": "mirkoleesch-ai-",
       "official": false
     },
     {
@@ -199,19 +206,19 @@
   ],
   "queries": [
     {
-      "query": "crypto MCP server official language:TypeScript pushed:>2026-11-23",
+      "query": "crypto MCP server official language:TypeScript pushed:>2026-11-24",
       "status": "checked"
     },
     {
-      "query": "blockchain skills agent official language:TypeScript pushed:>2026-11-23",
+      "query": "blockchain skills agent official language:TypeScript pushed:>2026-11-24",
       "status": "checked"
     },
     {
-      "query": "crypto agent skills language:Python pushed:>2026-11-23",
+      "query": "crypto agent skills language:Python pushed:>2026-11-24",
       "status": "checked"
     },
     {
-      "query": "DeFi MCP server pushed:>2026-11-23",
+      "query": "DeFi MCP server pushed:>2026-11-24",
       "status": "checked"
     },
     {
