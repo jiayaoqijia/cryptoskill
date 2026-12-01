@@ -885,7 +885,7 @@
     "chains/bnb-official-mcp": {
       "repo": "bnb-chain/bnbchain-skills",
       "path": "skills/bnbchain-mcp-skill/SKILL.md",
-      "revision": "63b62af2b9f81de6afb1158de0eacc95e2e4a551",
+      "revision": "588177ca70ab7970a7e2711ac516f897fd381ca8",
       "files": {
         "SKILL.md": "4d609d55c1a1a02ebee2d2ec3718a10566078d81261dbf0e5e08f5c3896101fe",
         "references/erc8004-tools-reference.md": "a2a967eb1cd7c33291f39ddceebf47955a2a1f5e921fd6e7d3a79c7b1cc506c0",
@@ -24670,21 +24670,22 @@
     "chains/bnb-official-bnbagent-studio": {
       "repo": "bnb-chain/bnbchain-skills",
       "path": "plugins/bnbagent-studio/skills/bnbagent-studio/SKILL.md",
-      "revision": "63b62af2b9f81de6afb1158de0eacc95e2e4a551",
+      "revision": "588177ca70ab7970a7e2711ac516f897fd381ca8",
       "files": {
-        "SKILL.md": "be008794704c1cdd2b35a2280580ad17f2e68297d26b0625e56493e521cfc63d",
+        "SKILL.md": "c5c93643c0226eba20097690abb0145d91f0f8684da4673b1173f7fb460418d5",
         "references/bnbagent-studio-adding-to-project.md": "fb42f9cc2ba2b608e976d6fbaa2873e08d94c63df30af063789c5c157649c43f",
         "references/bnbagent-studio-buying-from-bazaar.md": "ee2de9993bcbd54489d93b8588a0c677fac3c86e675267ed20606b49201c31aa",
-        "references/bnbagent-studio-buying-via-8183.md": "7d2d482fa37e36672002aa40e66c317703920f0488240f4e404a2b7266f7d49e",
+        "references/bnbagent-studio-buying-via-8183.md": "6194c37b7f15bfb9e971212c03ba92f31add7384691d51ec1cb5ebdba3d9d6f5",
         "references/bnbagent-studio-buying-via-mpp.md": "e85c7575da3b2e860c287402df0874877b6a5eb474458c128289e52893a5945a",
         "references/bnbagent-studio-extending-signing.md": "f8572f0c45d1e4441aa9bc0f0f88a3da54930868b51287c117658485f64850f0",
-        "references/bnbagent-studio-operating.md": "1157cdccc9cb10cd8fd512aa1395e683e8566e4ee1b8243c6555d99303259a66",
+        "references/bnbagent-studio-integrations.md": "5ee124668d7822bbed73ea2b0d5997429a265d14e955ba3078484efa6aa668ad",
+        "references/bnbagent-studio-operating.md": "77620c6ca4c065a472d524337078ded48110e324f75aad11546dc99d42bc39f4",
         "references/bnbagent-studio-scaffolding-agent.md": "6ff51c35a9b26578a7fbb90626421ee4e8f19e8b684e43513e6008675ff923a3",
         "references/bnbagent-studio-selling-via-8183.md": "3e8d7210d3648c807eb7334e6d32e16346b95ce513029ba09bd4bb6fff57d4b4",
-        "references/bnbagent-studio-selling-via-b402.md": "73f9954d61f13e1f446a72441ae08ce6d434f649b6974a8d3c9758376f4886f1",
+        "references/bnbagent-studio-selling-via-b402.md": "d23d8f4de47a653e730640af69287ddb8275b7ab255e2793e8962b3c1df1c475",
         "references/bnbagent-studio-use-aws-agentcore.md": "c1681819f7aefefd7aaa7315896e8b40e04f886b63e9b9d9693b924e2df65793",
-        "references/bnbagent-studio-use-azure-foundry.md": "a49f20d171fbfab4824d11caf26b36dc1c6f1f669a9e5df8fbc41bb559f2ddcc",
-        "references/bnbagent-studio-use-bnb-trial.md": "ffaf27cee308617f33e6e076bcafa7ed9e643162719a35d8344038b2b624d81d",
+        "references/bnbagent-studio-use-azure-foundry.md": "e74f09562e263867a43006d92308eed1e9a5fb04d1193e42e96f7ad75b48c9e9",
+        "references/bnbagent-studio-use-bnb-trial.md": "92de0ddb03f0e8c7d49b4bdfe5f1d96b15cbff922db26f36742e953456d6fea9",
         "references/bnbagent-studio-use-createos.md": "c1201149081b9c2446fe17100b53f4fdd6a20573d7be47661675f6fe695e468a",
         "references/bnbagent-studio-using-altana-wallet.md": "0a3ae12801a0875b4661ca82e922f5191fcaffebfda5a13beb7402411454baab",
         "references/bnbagent-studio-using-twak-wallet.md": "cd7fdc7873bf2b4a2e3431e2375556792d994c5ceef42a610483453990af4d75",
@@ -24698,6 +24699,7 @@
         "references/bnbagent-studio-buying-via-8183.md": 420,
         "references/bnbagent-studio-buying-via-mpp.md": 420,
         "references/bnbagent-studio-extending-signing.md": 420,
+        "references/bnbagent-studio-integrations.md": 420,
         "references/bnbagent-studio-operating.md": 420,
         "references/bnbagent-studio-scaffolding-agent.md": 420,
         "references/bnbagent-studio-selling-via-8183.md": 420,
@@ -30091,7 +30093,7 @@
     "mcp-servers/blazephoenixxyz-crypto-blazephoenix-defi": {
       "repo": "blazephoenixxyz-crypto/blazephoenix-mcp",
       "path": "plugins/blazephoenix/skills/blazephoenix-defi/SKILL.md",
-      "revision": "48e5e5c7e5852bb813d8cb1cf3819f5d6ec10aa0",
+      "revision": "186d584876b5ac0b16b6afae35ca838a647a7066",
       "files": {
         "SKILL.md": "e62ed8a9ba90ce6414d3826f8cc707991c00712f5a9e714e17439742af2224d0",
         "LICENSE": "b5bab758e3ed4b3cf300c2d4f627da8e7502d07bf668e21281e0f9e5a0c87bdc"
@@ -45770,7 +45772,7 @@
     "mcp-servers/nirium-protocol-nirium-agentic-payments": {
       "repo": "nirium-protocol/nirium",
       "path": "skills/nirium-agentic-payments/SKILL.md",
-      "revision": "17705095f82a0cdd9f6618cba3783e45556099e7",
+      "revision": "dfcc055667fc17f57e3cac41bd63ef49eadb9ad1",
       "files": {
         "SKILL.md": "494562f5a54b16e4e432c844ce6d448a72eaf794731a8b950226902e67e0cc39",
         "LICENSE": "eefa4093982bd17f64b7f288ec8d2eb5616aa36e948524bb9d3aa409963a7fc9"
@@ -54019,7 +54021,7 @@
     "mcp-servers/jerryliu369-alpha-zoo": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/alpha-factors/alpha-zoo/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "2baf801bf73eb04c62f051befa8cd8ac0d0af996c601993264eb0d8a89face13",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54032,7 +54034,7 @@
     "mcp-servers/jerryliu369-breadth-chart-analyst": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/alpha-factors/breadth-chart-analyst/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "9c705a03fc63d34f1dbdcb8e34fa1ccf52cd0fa1b01e30a17421c3fa33b71bc5",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54045,7 +54047,7 @@
     "mcp-servers/jerryliu369-canslim-screener": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/alpha-factors/canslim-screener/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "9393e8878798a8d25faebcca3790f1b4e326bfafe5505f8090445a4f78507da1",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54058,7 +54060,7 @@
     "mcp-servers/jerryliu369-factor-mining-pandaai": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/alpha-factors/factor-mining-pandaai/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "34d83fe64e7cdd6f6946622e7c375e0fe06126952ccc8f54eefe35ed1218a4fb",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54071,7 +54073,7 @@
     "mcp-servers/jerryliu369-backtest-review": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/backtest-review/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "19ad476e18fee8a198a0bda3dd99caccdd3c74f1e44d877f098dbacbebb53b7d",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54084,7 +54086,7 @@
     "mcp-servers/jerryliu369-backtesting-bias-avoidance": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/backtesting-bias-avoidance/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "c468397130c7bc3b774b00ecfd7715c8f47ecc3b39a1c522526f5af24c2f52db",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54097,7 +54099,7 @@
     "mcp-servers/jerryliu369-data-quality-audit": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/data-quality-audit/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "99616eedf15de90657925653f1a76c9a98756e0026e8e9ddd9f33146a8ef51d6",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54110,7 +54112,7 @@
     "mcp-servers/jerryliu369-paper-repro": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/paper-repro/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "6004c66b6204c614d9f538b83c56d45d1865bc50d3dabc7e2f36a38a51d0b3c7",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54123,7 +54125,7 @@
     "mcp-servers/jerryliu369-pine-backtester": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/pine-backtester/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "97af63eb5c06fa1653ea88ed887ceb3bcff2ede3515373ce2a6a72efc27611f2",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54136,7 +54138,7 @@
     "mcp-servers/jerryliu369-stats-test-picker": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/stats-test-picker/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "94557838c82d6ce147b666ad44f0625c7baf685fa9a9065b04e01c2e9f6ca6bc",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54149,7 +54151,7 @@
     "mcp-servers/jerryliu369-vectorbt-backtest": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/vectorbt-backtest/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "4a026c0f9ba3bd69be2283774d3bd45750277de0d171132c4a10a73f9b4c12f6",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54162,7 +54164,7 @@
     "mcp-servers/jerryliu369-vectorbt-optimize": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/vectorbt-optimize/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "b14fb27eb12cf843a40b8535e88b37eb4d35791f395f4f2c1a6e997b733b6b25",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54175,7 +54177,7 @@
     "mcp-servers/jerryliu369-a-stock-data": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/a-stock-data/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "5b3370454cf266a79598e472d148efca8207769c8912acaba52462b10ceaf3d5",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54188,7 +54190,7 @@
     "mcp-servers/jerryliu369-akquant": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/akquant/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "1502f2ff168cc8bf5b5ec22d41e5c8b5cdd0c234a4249d6f7dadf23885c22350",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54201,7 +54203,7 @@
     "mcp-servers/jerryliu369-ashare-pre-st-filter": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/ashare-pre-st-filter/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "81aabf5e9fae054b437d07155278aa4124db1e52f0c97263f926785c9d46663f",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54214,7 +54216,7 @@
     "mcp-servers/jerryliu369-cninfo-disclosure": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/cninfo-disclosure/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "7ac84d4b97c498bb602d5a9b873e5f3fbf0edbfb86fcd076cc01b35a42fe96c8",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54227,7 +54229,7 @@
     "mcp-servers/jerryliu369-ctp-api": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/ctp-api/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "7f5ab645579eb6653e52fc071ae59d29c8ff15aeb54dc7a9323aa4bf6d32a615",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54240,7 +54242,7 @@
     "mcp-servers/jerryliu369-hithink-finance-financials": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/hithink-finance-financials/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "fbb3b1177d1a6537db17f3264b0430e3c8857547cf9946e34d67b0e44959b6eb",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54253,7 +54255,7 @@
     "mcp-servers/jerryliu369-hithink-finance-market": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/hithink-finance-market/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "ee21b0badf5f04286e106ebb1aa80b3c773c96c1d5c019893fd21bddf4d1a3c2",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54266,7 +54268,7 @@
     "mcp-servers/jerryliu369-longbridge-derivatives": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/longbridge-derivatives/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "d620f654050d71676a9fc26ca08e8d32a7404c2673c88036a68f74bde5477179",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54279,7 +54281,7 @@
     "mcp-servers/jerryliu369-longbridge-market-data": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/longbridge-market-data/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "21ecfa5866d4bf3eefd68fb57735ac7c1c8b3f010f84cc3e30edc2d863dfbbe3",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54292,7 +54294,7 @@
     "mcp-servers/jerryliu369-ptrade-strategy-writing": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/ptrade-strategy-writing/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "2bc530ab771c0a9c81c9de124459a0426428a92042b03d45548f8a8e7d61d589",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54305,7 +54307,7 @@
     "mcp-servers/jerryliu369-quant-buddy": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/quant-buddy/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "6e220dd6b29ff9095a5953f9ac7cf397dc6450371953d78c0946f18f506e4795",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54318,7 +54320,7 @@
     "mcp-servers/jerryliu369-ssquant-futures": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/ssquant-futures/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "44c64d0ddc2673e9fcc8ceaa71ba8d993c4c195f099765922dc1a7c28da1feb3",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54331,7 +54333,7 @@
     "mcp-servers/jerryliu369-tdxquant": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/tdxquant/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "35a32d9c9a2cc225f7fa169212661c9efc334570745b28492082e1a2bf51a940",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54344,7 +54346,7 @@
     "mcp-servers/jerryliu369-tqsdk-trading": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/tqsdk-trading/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "a35985e4ee4b9ffbe5b6f389d4137f443fd7d761a39196b182bad07f5df92501",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54357,7 +54359,7 @@
     "mcp-servers/jerryliu369-uzi-deep-analysis": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/uzi-deep-analysis/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "e57340f76454feca94863b7542bbfe965997d5cc68de78bf9f6222bc571cbbbb",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54370,7 +54372,7 @@
     "mcp-servers/jerryliu369-wencai-screener": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/wencai-screener/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "f09207f7b64eb188f5cd67f200263993e55d402da7dc9c3be1c6ca5ae3df71b8",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54383,7 +54385,7 @@
     "mcp-servers/jerryliu369-ccxt-python": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/ccxt-python/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "35b84af014cb0bf9d6cd25e9f85aa5a0ec58d65a0e60306d2711ea667e78654f",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54396,7 +54398,7 @@
     "mcp-servers/jerryliu369-defillama-data": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/defillama-data/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "789c4fcb3126ccf860f99d26203c77b5e22684e7a65f6cdcd60e36d85251cee1",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54409,7 +54411,7 @@
     "mcp-servers/jerryliu369-defillama-flows": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/defillama-flows/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "ea32bf305d4323855f57d12500021c7377c08d9f151496a7144d1675a213f9fd",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54422,7 +54424,7 @@
     "mcp-servers/jerryliu369-defillama-yields": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/defillama-yields/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "ed9687954b295db09f89fa1cc4f7d28d0cd79d09ed15d8f481d1eac70014bef3",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54435,7 +54437,7 @@
     "mcp-servers/jerryliu369-okx-dex-market": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/okx-dex-market/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "b52c7aeffb38a58156b362e2659bead11de399e08bb5ade908e1be1237914ed6",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54448,7 +54450,7 @@
     "mcp-servers/jerryliu369-perp-funding-basis": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/perp-funding-basis/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "23cb802e585b8a2367490fb582f9843eb3981ed65636adce92cf4f1e6f80ea9c",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54461,7 +54463,7 @@
     "mcp-servers/jerryliu369-pine-debugger": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/pine-debugger/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "9d1151336dd16e5a4b64dc146da26b715f4c60f66fa4040cd14d5a65a66c4d61",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54474,7 +54476,7 @@
     "mcp-servers/jerryliu369-pine-developer": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/pine-developer/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "c00c1d671825fc26d9d2aa84f8bba86b58c618805c866a24805c1efe229f00f3",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54487,7 +54489,7 @@
     "mcp-servers/jerryliu369-alphagbm-greeks": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/global-equities/alphagbm-greeks/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "a3bf16c89ff7bf692d8b258dee4ca963d227564b4d895e5614da6525ca33b55e",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54500,7 +54502,7 @@
     "mcp-servers/jerryliu369-alphagbm-vol-surface": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/global-equities/alphagbm-vol-surface/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "c10e9d407583d74696e075d8bdfe432ce984efa8de3db08726f72509bed5d57e",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54513,7 +54515,7 @@
     "mcp-servers/jerryliu369-comps-analysis": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/global-equities/comps-analysis/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "d7bdcc3c4c706b43d0e3bf78c59f04577f4cf3a3cddeb06a72dc6498ae40fcb6",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54526,7 +54528,7 @@
     "mcp-servers/jerryliu369-dcf-model": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/global-equities/dcf-model/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "d0a57f1aef74547d2a9969a9ab99053b028ae146874de24411e2041144e7b3e8",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54539,7 +54541,7 @@
     "mcp-servers/jerryliu369-edgar-financials": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/global-equities/edgar-financials/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "19aec2776c6d795a158ddce851687fc7ce3b69c9139e3076da99d0e6e813ced2",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54552,7 +54554,7 @@
     "mcp-servers/jerryliu369-llmquant-equities": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/global-equities/llmquant-equities/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "5936b504c5b13362ff75ff5d25f2cdeeddeee43d06b53b2492cbea6fa70a7dc5",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54565,7 +54567,7 @@
     "mcp-servers/jerryliu369-llmquant-macro": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/global-equities/llmquant-macro/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "8edd3875e1e51a97b9baf5e951b559cd2ef9072af47b1e39a5c557cf45edf8b4",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54578,7 +54580,7 @@
     "mcp-servers/jerryliu369-llmquant-risk": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/portfolio-risk/llmquant-risk/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "02be2c38fcc8e9f517f5f204c01c23aaa374a8f20325cf579ed5ef84ec13a3b3",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54591,7 +54593,7 @@
     "mcp-servers/jerryliu369-openquant-trading": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/portfolio-risk/openquant-trading/SKILL.md",
-      "revision": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+      "revision": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
       "files": {
         "SKILL.md": "b8d760abd7985d21c9f35282106d03d0708739bba50980ca168783a204516f19",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -62739,6 +62741,447 @@
         "SKILL.md": 420,
         "LICENSE": 420
       }
+    },
+    "mcp-servers/bnmbnmai-modern-web-guidance": {
+      "repo": "bnmbnmai/mcp-proxy",
+      "path": ".agents/skills/modern-web-guidance/SKILL.md",
+      "revision": "7cd1eb4bbaacdcbd28926d3d11950568d85597a7",
+      "files": {
+        "SKILL.md": "5c22f24b1d786f49f335606f7fcaa8dbb1fad73b15cc8f919e050601709ad1f9",
+        "guides/accessibility/accessibility.md": "752d3998044bbcdd2736262906ba0951fd6e334efeb52ebf1f8f54cbb6e21217",
+        "guides/accessibility/accessible-error-announcement.md": "82b0bc7b4a67cc1aa7d9ddfbbc5c1289560e851bad7597f3fff6db5964ace3c7",
+        "guides/accessibility/accessible-generated-content.md": "41f549013461d609d9077250527515422c72acfc8a8743b45442797426baad4b",
+        "guides/accessibility/respect-os-text-scale.md": "c6bc60d7b68cb2723dee1ac1cc6b5801bf2fec1b1957c7751a36e05030e38904",
+        "guides/built-in-ai/language-detection.md": "cb640acbfe85242476541dcccdfc2069c2a35ed617310ab82ad830f348251280",
+        "guides/built-in-ai/language-model.md": "f2a1449e3daa63c062718cfe3abaaac67ce53032a9c145bba3179f66e568da13",
+        "guides/built-in-ai/prompt-api.md": "f2a1449e3daa63c062718cfe3abaaac67ce53032a9c145bba3179f66e568da13",
+        "guides/built-in-ai/summarizer.md": "bc3b3dd41fd6d90851dff0f84e971b6f83c696d51a66a2ccd65eee5d28cb6159",
+        "guides/built-in-ai/translator.md": "0cb919b9e0a636091926a904484fbd279a777685d4c8149e66f853cfdbcb0dd0",
+        "guides/css/animate-to-intrinsic-sizes.md": "aec9a5b2ef6dbd742d94f0d39c173c9586d25c87410d54d97217acfd218886c7",
+        "guides/css/atrule-support-conditionals.md": "ec27ce4152550f5bdecf49ec759ce761f6398f705ef40d179114d1007c189627",
+        "guides/css/calculate-with-intrinsic-sizes.md": "f5f951be8a6a3199048e67bb8ace9abaebaf8d82287b0eee2a4e20d162bf8d23",
+        "guides/css/child-state-based-styling.md": "003e92ac56029dbf40925e5dc01a6b0362ebaaebae6996755d2c35a6b5dafd3e",
+        "guides/css/content-based-styling.md": "e2f89c713bf0959898ff9d3d83f606a69b248abf572da25f47ba68db02aac3e1",
+        "guides/css/css-layout.md": "1a1ad52e86158182ddb5f79bf46f64bd419ea15a18627cda3df159d25146d5f5",
+        "guides/css/css.md": "1a32fb79887417cb93874ff03d02f2e00deff1e88a531c140bb2c61186aaae79",
+        "guides/css/design-token-reactivity.md": "b01a7c7f3acbe3dac8ecb0e5f46301cc4ca13a6e5cb25d93ca96a59a798fa906",
+        "guides/css/dynamic-sibling-styling.md": "2aeec9f0bc264365b952180594780a3e9e5d8263232791e8220f0d7f7876d712",
+        "guides/css/fluid-scaling.md": "8b86dfa13f3b8971ed345b758d488c2130b4ff0a6d05f8b71a9308610f962509",
+        "guides/css/individual-transform-properties.md": "5dea4d563fe07b39b820feda8683fa25bfa7948a1c6d1ce9de417fb050e2d374",
+        "guides/css/overflow-clipping-control.md": "db3cb3c57960e7ce4c170b5719ea877c8fc41c07fe79a730ff7838e18da1ce2e",
+        "guides/css/reduce-style-repetition.md": "08250d9f19b128548e317ea95e63f8ed967916e2ffac99edcb161e3002660814",
+        "guides/css/responsive-design.md": "4bd7f40d677cbaeaebddac90aa2b23a81701ef6c2215b689148906f8d4d2da8f",
+        "guides/css/selector-atrule-combinations.md": "e26e044839fdf4c62b430438378e27bbac9e91c4527fcb6a4b3d5fa505c11a14",
+        "guides/css/size-aware-styling.md": "18605ef97e5cd22604ce07be958176ad700c17ac7387790ddeff78ddbce1b7b1",
+        "guides/css/style-parent-with-has.md": "ae79167408e3b708c7c75b67922329e6ffbb7913b8b34185535c585946d27275",
+        "guides/css/usage-aware-component-variations.md": "515b34e7a6f9174fb4a6bbcc6a9af39d1e78d10adecdceb22f56b6b9bc1516d6",
+        "guides/forms/animated-select-picker.md": "ece2590624c8e3e4ef8e3142adfa0e49df7e4face93a299066971f2d473dd2e4",
+        "guides/forms/autofill-address-form.md": "e815c4090a0492773536581db3f4592beba42c8a902596df24d0327cf50e6759",
+        "guides/forms/autofill-highlight-inputs.md": "2bb8fe8ea0028bcc5fe38b0932c57415d294f94036b8d769d1afe9344be29c55",
+        "guides/forms/autofill-payment-form.md": "67a7bb1c11b4d92384d8ab3fb65386bb02507682243ad5d8e16761314222789f",
+        "guides/forms/autofill-sign-in-form.md": "c5a0dffe9ea99f3aa4798e40f2bc5df6d6b89b149ebe39f9900bf285f2b1000b",
+        "guides/forms/autofill-sign-up-form.md": "ffeec44068317c566fc97966b744849af174a21fc90ae4ee53ced268afacf55a",
+        "guides/forms/brand-consistent-forms.md": "865f0f3e50b19c03f284fe9876a02051c223e6eb2c0b4c2197994bb0b30bfd48",
+        "guides/forms/branded-select-styling.md": "668c499fd8ff48c6b758e1995caf21468a8b832d71e41055dd0922db7787dcd5",
+        "guides/forms/custom-select-picker-layouts.md": "698a394e930ff5402e303849f110f3b827a7712ed766521f96850e87f92c8837",
+        "guides/forms/form-fields-automatically-fit-contents.md": "34f5d124e79b3c438a3ae8541e9974186c628f03ece91a588d19506d1865b502",
+        "guides/forms/forms.md": "520189142652662313fd4107ee20232cddc89f33a9e99dedb8d789275367f9c3",
+        "guides/forms/ime-safe-enter-submit.md": "aa23bca5b8217e00fe1033741d473e1548e140ba4863a5ae7ac7f2c02132430c",
+        "guides/forms/required-field-feedback.md": "ca405c5cd6f67740d92701780c3967c4d27b7bba41f2ff5a6361350feaefecab",
+        "guides/forms/rich-media-picker.md": "a1bc156f539a4537a2c1c9a185d65c7eb9bae55f0a1fe670e0f68aa779ad36ae",
+        "guides/forms/select-menu-interaction.md": "9a1ee8b7111daaf6dc17bec3c6e7c27397d3616e9c5309d64dcefd11c876e83a",
+        "guides/forms/slider.md": "1ee48919f3566a852bbf2b2e737444ee8d124d89e2fd3451e303c99cd40851a7",
+        "guides/forms/sms-otp-form.md": "fb464bcddd10e89b3fead8fa54cadc911f3f64dc6bc2d4491756f11d301767c9",
+        "guides/forms/switch.md": "5672a65984dec3f24fa4eb32c3eed494c2c4d38dc06c4fa71366065f89a638fd",
+        "guides/forms/validate-input-after-interaction.md": "82a6c3f553225e8d4122ef7d2dba83f0254224943420722ec38032c13b19d6d7",
+        "guides/html/accessible-web-components.md": "352e79a510212b4c1db3b15f1c0c0622d3b9ccd046b5344661e0a4ff49970b10",
+        "guides/html/custom-elements.md": "4466622b5123418a5260bf8898c91b502fe2b8f4b1417ffb8ce2db9c7d2d9ae3",
+        "guides/html/form-associated-custom-elements.md": "fcd42a21af01cbbe9fcd39130715c13f2bde96267b2face085cfa23259771748",
+        "guides/html/html.md": "dc036032af7cb0d3e9869722fa143708539b90893ff83efdbaff43541be652b4",
+        "guides/html/prerendering-custom-elements.md": "f2ca79f7f06265f8ac0cbdcb63301dc6b844c113a45e2f3f26c0411bcc49c06b",
+        "guides/html/shadow-dom.md": "d1fc2affdc23b2747735b0a0c5d4cdc0539d35e9ae25b8aa35deb9bb457746f6",
+        "guides/html/styling-web-components.md": "4f7091c06baafc5121bcc384e129a7dad9ba705f58c87ae2903dd769d555d8a7",
+        "guides/html/web-components.md": "461bda02f56ff44a855180aca8780869b82c3eb9d47cab3efd86a1c3bdfe015e",
+        "guides/js/calculate-event-differentials.md": "866733a5e75eb70bfbf57b3529c22f0b27c63bdd6f9a6f3a2b8714d139b61ec7",
+        "guides/js/capture-location-agnostic-data.md": "3a1039daa207f3192a530e609a08a5aa575528178160f75c7dc20de9e906db53",
+        "guides/js/coordinate-global-events.md": "9cd071b748235939c90490752555df5a8c14ac9a3f9f9820b7f15ab060e1ce9a",
+        "guides/js/js.md": "54dffd0bd882f296f7a4b6f5cb0c6045e09ec011987e32f2c93dc61ab269c961",
+        "guides/js/sort-high-precision-timestamps.md": "d3ce6cd029606786c215fb19c4971858a03c2c57fa269fcea5598c6cbaa66f2d",
+        "guides/js/support-global-calendar-systems.md": "5bb6d639330117efe1b9b6b8ced7d93c1a1443cfe86e013ac764465016244aae",
+        "guides/performance/batch-analytics-events.md": "4233400a2e90fdb93ecc5de90a947b561fac0cf16eb1284007ed7c2e23117c72",
+        "guides/performance/break-up-long-tasks.md": "f59316388b8bf1e1a5ac2e655ad3231195de98c71caa5e0da3702ed88f1c0d35",
+        "guides/performance/calculate-total-foreground-time.md": "867b01937c2c2734a5165174e712e2d6fcf8f40895e0b8ba752aea4c53654e4d",
+        "guides/performance/conditional-async-dependencies.md": "dbbae1b3a60a26c9ad041e87fe7ebdd19ea2faaebb885a6f996a5c77175e362d",
+        "guides/performance/custom-ml-model-inference.md": "25ae6590c2b0bec128e66bdc412eef4346cb4a2d5511f6b413977e73975e1d36",
+        "guides/performance/data-parallel-computation.md": "8a0cc07996e7d27895e29e3368bc58c893772940c1f5f2a83d2fa5b707135249",
+        "guides/performance/defer-rendering-heavy-content.md": "99f4e9b7b376b7be9c9acd22c04ec66d8bb8b50677a31d212c394d84f74adae9",
+        "guides/performance/defer-work-until-scroll-ends.md": "f7e93312844a9da5f81d2092072f326a5b6041606f9945992781b01ee83e38ac",
+        "guides/performance/deliver-optimized-decorative-images.md": "5537b241966ff8a8e9ce99232ed715d887aad8db72965ca77965a328ebc41ab1",
+        "guides/performance/deprioritize-background-fetches.md": "14836fc6fc94567c2451ef427c11c381a71b1d348ae57f23b4082eceb9773b12",
+        "guides/performance/detect-initial-visibility-state.md": "0b25ee2c2c22ea9de9122ec7dada3374573bc0f91c002ef74129e44eedb2aa8c",
+        "guides/performance/efficient-background-processing.md": "81b62df212b562faa35210d8e05a64265ae0a58ac10f16d52dc854408de0cb42",
+        "guides/performance/faster-spa-view-transitions.md": "c8a397c7fb5c41a09e3d52ad8af1988b7c89ee45795a6f45df00efe3ade91a85",
+        "guides/performance/flicker-free-client-side-ab-testing.md": "6b12c61733a35960a52c3a16e35d634f991e5ec1e9117f1d41bff8c2caf173db",
+        "guides/performance/full-session-analytics.md": "d0867403f262e8eabd35452a49321b451ea84e6200d236be5cc957168021d172",
+        "guides/performance/identify-heavy-scripts.md": "7b70e9b8e3bcd1cbf142b9242388888888fc922eee9bcad85a01d1a035d70620",
+        "guides/performance/identify-inp-causes.md": "2a2a4c8ce12872a62de18690022b00655cc89ca201dd8d2058b65d81b95fa138",
+        "guides/performance/improve-next-page-load-performance.md": "6ac433a19590213b9186497acf1790742b0373486a4e65b4aa2d6ac081371f72",
+        "guides/performance/interaction-paint-timing.md": "65c00b9da9b93482a2bb7f09c165693e655493e846b2fb3de0c806b3773b203f",
+        "guides/performance/interactions-in-complex-layouts.md": "32519cb50656ec3188565cf934826f483c1f1ef3075547dc04414f1908deafc3",
+        "guides/performance/large-scene-rendering.md": "3c31ef92d8fe0d92aa801e878660089b0f8d28c849eefd69574cbf1a38826b7b",
+        "guides/performance/lazy-load-video-and-audio.md": "c0e4753df3153663faa3ecad330dec3cd8d4d18ddf9cff1edb71b4ca13c9e9f1",
+        "guides/performance/optimize-image-priority.md": "4f1345b87b2e96b3e97185082cd1f38b8fc06f5a2e98f5c66062aa88ed00bc46",
+        "guides/performance/optimize-preload-priority.md": "5239d1bb2718a2698a5288b069018af1cf40385c2a2d997e7ab9d7b49c892bf1",
+        "guides/performance/optimize-script-priority.md": "a3b6af33195d56febe9ca9490af06e420b0d3c62f37d9cf3594f89233d5ab41a",
+        "guides/performance/out-of-order-html-streaming.md": "63d94e3c8a026b0eb1795598e86eb483d7d1580826575311b16ca69e4a57fe4c",
+        "guides/performance/performance.md": "0dde03667a73cb67e56994b7737d33af90ffabb57b594d35a99da2fba2cca273",
+        "guides/performance/resolution-optimized-pseudo-elements.md": "05375d370b54f814e07ce0232f0909ee2a937e03d1a53f7004620dc9e9916fb8",
+        "guides/performance/schedule-tasks-by-priority.md": "89729b3d10964d3fd25e632a41af23ccd477119c32cc2a727a7051cedc8c0895",
+        "guides/privacy/privacy.md": "0abfb8bbaa1766cd9a986cdf925b05dda21fd7b0d5cf46d52335572cc481e28d",
+        "guides/pwa/install-web-app.md": "b9045822a9ba5b62f56035f3a5978b4f3fd8b296d88b3630607c1a71652b86db",
+        "guides/pwa/migrate-web-app-origin.md": "39419f5c9d856f61bd7690b523233107fb4d6c56288b334e15f2ac64b54c54e9",
+        "guides/security/client-side-encryption.md": "1a086e41d3ebde97688db8ccd1184ca93b7b2d22140fdeb7fd199b7edc357c4a",
+        "guides/security/digital-signatures.md": "70a97e0adc0c6b6edd3633538b31d145b2107eeb263900de4f91c83e272bdca0",
+        "guides/security/local-network-access.md": "be2f670b85f5ff246671f7b22f1afe9b18c8f0cfb01af0c407e86a1b12687db8",
+        "guides/security/passkey-authentication.md": "96a0ec4e8242ba1b71544d393dc4c03022c6159b476561cd6206b67dead8d63c",
+        "guides/security/passkey-conditional-create.md": "9f2b1008c469129de63899ef33ce1864d220fdf25e2e6688883a1474f457cc2b",
+        "guides/security/passkey-management.md": "f2e48785a414f495ae1227a3772783e36f86529d03c828ca0fedd6fd3c7cd5e1",
+        "guides/security/passkey-reauthentication.md": "8f3216220c08732f0b3eeb607d9b3e185c7b07500f3ea7ab272fae4d2be8e7db",
+        "guides/security/passkey-registration.md": "d1036912a432a7678c3887eab871eda4406a564c501490de9e115809945e07ca",
+        "guides/security/passkeys.md": "a6535a72edf617fac23d2bbee66a28ccbd130a1d35fa90bfc6686de1e31843fb",
+        "guides/security/quick-sign-ins.md": "c701ca886234ec43f91a24fbee450a9a3f5dae2b9581f89e48246f4baa82f909",
+        "guides/security/restrict-outbound-connections.md": "9d857d904cf35040ebaa369c5eb98bf1726a88bea4e319d2562415ddabd17165",
+        "guides/security/sanitize-untrusted-html.md": "e5fe91dd410e4df88c7fb229b132e33407ef412ed26a05894b51cfcd8a4ae5ef",
+        "guides/security/secure-external-subresources.md": "fb62fe3352ee0bb72d73bb8c0e47f251d6d2e676ce359fa56a90212cedb99f71",
+        "guides/security/security.md": "7bed60cf0b80753fa7bce93a6b6a0df703da0662eeb16fe7cd1dbb86cc96d050",
+        "guides/security/trusted-types.md": "3b3268a10597554e3f4235cd49bc850d07b8a8e7c19fbfffb290736e512b8af5",
+        "guides/security/validate-origins.md": "26fdd6e817eb891f60750400c574c34a946ba8330c4e2a83820d0f9ee32111f7",
+        "guides/security/verify-email-ownership.md": "215ea066291eddc6c0fcd3846c08596ea85df6761000dac46e0c1a52048fb058",
+        "guides/ui-atoms/carousel-slide-effects.md": "40d50d25208732d99ed46ebd632a058544b01504131a64716a0f9ff9a7a1621a",
+        "guides/ui-atoms/component-specific-light-dark-theme.md": "ef4217e0d0bba4fa5c986543d8c8b4fe5c8997f15ec24373ca1157b2a70b2d3f",
+        "guides/ui-atoms/icons.md": "2a2af02010b388de90e707b5ecf8f70fa78b5ea67e2c9c063183222515de0eee",
+        "guides/ui-atoms/position-aware-tooltips.md": "a381cfebf675c0baf37b7aaa17e88a627425f469a6dff35687d12917665edfd7",
+        "guides/ui-atoms/pull-to-reveal.md": "5d32443019753701784cb76e3b673174071b6495e7353e5b818503ac2c94d0b5",
+        "guides/ui-atoms/responsive-table.md": "b1b1c84034398b83cda29a04fbd152c94aced38b11151791b3eb1c9d05af7666",
+        "guides/ui-atoms/scroll-position-aware-elements.md": "1c3361ee7a9dce6f11e7cbe22725013a1237ef015969f1faca1f2268aa869128",
+        "guides/ui-atoms/scroll-progress-indicator.md": "9dd9ed62c88f99c930671dd5ec1a8aaf42ab509adc21d9d57bf16cf7dacd0faa",
+        "guides/ui-atoms/scrollability-affordance-hints.md": "bb1c84eeeed46024bfff8bdaae60797e283f565c2f38970cfaaca727e4b20357",
+        "guides/ui-atoms/shrinking-header-on-scroll.md": "e5e78dae57b0ff09ced03fa348b2f79dd026dd6dec41915c501446afd0820031",
+        "guides/ui-atoms/single-line-overflow.md": "498cb6dd8f5d5a2dfaf2e0b5076cf314834228d6ef98d04e86ed3c229f8f796c",
+        "guides/ui-atoms/state-aware-sticky-headers.md": "712fc6c6902c89161518eda7fbf2846ccc2826f133fcfb4d32312547a188d4b3",
+        "guides/ui-atoms/viewport-aware-dropdowns.md": "bfa31e090e9a43ae106714e9721b5dad226fbc625136df68f0984655a8647292",
+        "guides/ui-behaviors/2d-panning.md": "c1bf693ba5eb1ac7a912be1d46f921d5ba38ea9b79011121661a12cd6841f9d5",
+        "guides/ui-behaviors/anchor-positioning-tab-underline.md": "998330309644fe042dbe33d12d3ad5719ebe2ea8b13b5c1be31fa5a82f1ff854",
+        "guides/ui-behaviors/animate-element-entry-exit.md": "2bf30ba88fa7d1fbdc3f7c2e3898bb0d37ea0a938912b8e34ed04de5ac485948",
+        "guides/ui-behaviors/animate-to-from-top-layer.md": "540f7d64336979251c0d2884d04e620c388eea6dadadaea5bfed39417a1045a3",
+        "guides/ui-behaviors/carousel-snap-highlights.md": "b5fb101bb1ccb6aad294014e4aaa074f3bcdf9131ce22a1f7b83a3a2184896f7",
+        "guides/ui-behaviors/consistent-cross-document-transitions.md": "44d41ffd57747c9195eff4bdead8284cde55fe606a49d4a29268dd7fce8d9f4d",
+        "guides/ui-behaviors/cross-document-transitions.md": "139ebe0cdf97343631b5cc1ab5f4b29a22c65f94f2d6f794e4646dddef1f077b",
+        "guides/ui-behaviors/custom-button-actions.md": "a878d578d492203d13436a8c82a8b52ec727b109d6edb8dd9d2a58017f7c7265",
+        "guides/ui-behaviors/declarative-dialog-popover-control.md": "512dd25e209e2bf542d4720dcbde60d68138ec742b200a2dfacc877e70756f80",
+        "guides/ui-behaviors/directional-navigation-transitions.md": "0a584ec619b1688a7245b688c54f682c8acc93009a9376dc9281636c8f381e8f",
+        "guides/ui-behaviors/drag-and-drop.md": "622f59e07e15344f44401cb16e1f77ac3cfc7608513880c406754a3f6db29fd1",
+        "guides/ui-behaviors/drag.md": "6cc18565c696f15e1ee613e8cc5c04a22be00954f3a0cc1c0f561c9f6ae2030d",
+        "guides/ui-behaviors/dynamic-sibling-animations.md": "2c4c49375ff98a206e3849a753ca53562c56efbc7a550d9e5f2b01e1cfbb08b6",
+        "guides/ui-behaviors/dynamic-sort.md": "60eb7cf5f0095565b216f71dd9218c16e0960134a7e2ad63d1316e896bc44f2e",
+        "guides/ui-behaviors/group-element-transitions.md": "a559459cf88a35382775f2c80f61701687639fb531ad4ac02ba6b51d46b451df",
+        "guides/ui-behaviors/highlight-text-ranges.md": "5d769ceba3ede009799820c5a2fed9656ca06c6ed7038ef85afbf40fcb3d402d",
+        "guides/ui-behaviors/interactive-content-reveal.md": "370ce4169b73a5bc745786dbb2455456c86d43421464a6f7e29cc9135cc730d0",
+        "guides/ui-behaviors/interest-triggered-action-previews.md": "ab16aa5f77cdd9f3f777509025b743ec5cab9b0500b3fb11f385946f34890a5b",
+        "guides/ui-behaviors/interest-triggered-tooltips.md": "066a7aa22d7530a032b0efd950ff55f0091a3c416179dc875adb20c4a7f8d45e",
+        "guides/ui-behaviors/light-dismiss-a-dialog.md": "7e0a059f72fd761aa2173f13cda52e3e3a6d624e586ebf27b9b0cf5be4ac2e44",
+        "guides/ui-behaviors/motion.md": "332a13a46a95bcea8f20385f95c19c0eda49aeeb613c29acdde4f11a9ce76824",
+        "guides/ui-behaviors/move-dom-element-without-losing-state.md": "98442d73f34e865e9b4faaf86fc3fe8468e4452851641815e761c97ac4bae130",
+        "guides/ui-behaviors/parallax-scroll-effects.md": "2f464df489cf7289c980c3ade5ff620afb5afecf546e0d8be093ff791067b9a1",
+        "guides/ui-behaviors/persistent-top-layer-ui.md": "bb1610227b1098fc30a4ee28adfc1e943a6f2ade9b97ff991aed2ffcef3a27e6",
+        "guides/ui-behaviors/physics-based-easing.md": "b1bbe494a75fdf31e36af25d7f37b7af01250394e2b317c3f0f8b517ef51f040",
+        "guides/ui-behaviors/platform-controls-dismiss-dialog.md": "7562a746db5c6c7c4f5e93a5711015b997ae4015455245e43f008caed61e6e0c",
+        "guides/ui-behaviors/prevent-page-scroll-under-modal-dialog.md": "33ef136d35c34a4fc1b6ab3e1f64dd523910cb734e3cd0e4790d135b106c5d2c",
+        "guides/ui-behaviors/same-document-transitions.md": "2bc5e0af24ad534d4b3ae336aa2afd229da1eb3951101c19ad6c08ac09a974b5",
+        "guides/ui-behaviors/scoped-component-transitions.md": "44352258d7b5e0852f78367045d771d270e733246a7732bb7aa56a29d8924744",
+        "guides/ui-behaviors/scroll-completion-effects.md": "82dbce83a4618efd43bc1be822cc1350fac6f7805b5c9a5bab5995e350fb8d12",
+        "guides/ui-behaviors/scroll-entry-exit-effects.md": "b33f4197dd98525635e6ecb652a405415658db361001aa421743cea311a0cdb4",
+        "guides/ui-behaviors/scroll-snap-realtime-feedback.md": "8f73828d38765ca3ec8949e5f154c009173341e52edf7f2f5976c938fd6309d6",
+        "guides/ui-behaviors/scroll-snap-state-sync.md": "f24bedcaab8ea76dcc5b074cee58683d404287fd8fbaf2014914f18f878f0288",
+        "guides/ui-behaviors/scroll-target-on-load.md": "70d70f3d474189208de76f5fc76c84e19626ba3cab29fe3af4f7ecd8285baf69",
+        "guides/ui-behaviors/scrollytelling.md": "7f3a25a84f74a1e31f5a3d9fc1fb93d4b80a24b4e822b59614ed9433f114032d",
+        "guides/ui-behaviors/search-hidden-content.md": "d0f1c0d1e354a485c076d210f3164c97d7e4db9dc4e1bbd8ce9ca45d667a8734",
+        "guides/ui-behaviors/sortable-table.md": "f37da303bd8a6146b927c3d17d2e87b962f3412e75a3f380c59a5048c940bd24",
+        "guides/ui-behaviors/spatial-navigation.md": "edbc7cc716299a9acc810ebfc3fa9607e82aa9ca0d2b832c87890173a612fc67",
+        "guides/ui-behaviors/swipe-to-remove.md": "9b258a1f9f1233fc88266b512d7bae7048ccc6eff94422762878b49a166511ad",
+        "guides/ui-behaviors/swipe-to-reveal.md": "65d3df7c32c33c3891aaef887b4f72e5eb2cdb19c7ecb47dad17549ac559055e",
+        "guides/ui-components/accordion.md": "3c0bcd860dd992e7ce41877572d061e3b40d846fa2c98b07fecb2624916cde98",
+        "guides/ui-components/app-menus.md": "53a46b011975b28e829fdef9c8e0cf24f9221f5069f7c9053aabbf50c6adf595",
+        "guides/ui-components/breadcrumbs.md": "13fda9a780e85f3bfc3e5922f5f6ec4938eaa16bbdda4b8b0c45a6f0ad2347f7",
+        "guides/ui-components/card.md": "18099aaca072463e69ad356a1bc4840002d566d4c13e3fa615e0bb899924d3e5",
+        "guides/ui-components/carousel.md": "284773a2f0447de1f59424fc6220d7bf12f1025193fe7b305779fe89af184b42",
+        "guides/ui-components/checkbox.md": "fd04484f6aef1fd550488d6d6bc9473f09bfc29aa30a37ff10a809b4950c5a76",
+        "guides/ui-components/context-menu.md": "75365cc0de9e8b974bd056a24751a15157262178c40ff2736a2b7f6e1d117882",
+        "guides/ui-components/copy-button.md": "b55ac2c3376a63a3f9fa39dff3c25413f68dbaa68e85fcce12494f99bd1000c7",
+        "guides/ui-components/dark-mode-toggle.md": "2a99ef825c4a67a75c2b48f8c1e364bdcc59e5ab2ef0345688a8515b44856211",
+        "guides/ui-components/dialog.md": "6b6557396adca4793763452e43828975896956d7a47a1cb5b92dba2e27782a88",
+        "guides/ui-components/hovercard.md": "4a868270c1eb443e5e98ee7d47caf5b30ead19c0d340d8b637dc222506a5f5e1",
+        "guides/ui-components/menu.md": "edae31c6f44fe94a2cfc48ed423493fdc943d53fb05bf49062edcfd37167d821",
+        "guides/ui-components/navbar.md": "50ac5bad9fc12384c595055e953563de9d048be5d726f7aebd067931083829aa",
+        "guides/ui-components/navigation-drawer.md": "94597ab44b89e25feb43be3696bca5e420334c25bc236b3f2eed7f39d614dc56",
+        "guides/ui-components/persistent-app-tours.md": "05ea0a4572830fea2867259abdf455e60737fb5c54aefdda01a1a5a7e7942928",
+        "guides/ui-components/persistent-toast-notifications.md": "1baf86c6e3cb3e1be754c25792ca50102e83cdcf4f56023c6b9ecfa654a9fea8",
+        "guides/ui-components/progress-ring.md": "74024b26be275efdbdbe3650f0d04b398bba039e058ff6db5237fc6eea488c3e",
+        "guides/ui-components/progress.md": "50e3067565662bd56f75b36704982c0c122d5759b00878e502334935a995fc54",
+        "guides/ui-components/scrollspy.md": "a83db4a958107003caf33d95ffb041e5003855560e7339215526f3120c7f2b19",
+        "guides/ui-components/spinner.md": "f138ff2df179d3f6e89b48cb75a4724ce853ecd2b874101190f635b64d24c0a8",
+        "guides/ui-components/stack-drill-down.md": "7f85fed871903386daca946372d60f34e413a13a4e1f1bd6c8b3a2337dda26fc",
+        "guides/ui-components/tabs.md": "9621168dd25f18a89e2018d18de4af5ef7658f8074d0b3247415bc28b4470ae8",
+        "guides/ui-components/toolbar.md": "289ad7191f9aaace94e60ac105ad2bfd4461019fd5124b77479b54408983f045",
+        "guides/user-experience/content-first-noise-reduction.md": "79955db12fc6b6511e6befc15b30191bc9f55de790471581802be0a320e125e5",
+        "guides/user-experience/form-factor-adaptation.md": "1c9272bca00eb838397061ff4cdfa6fa3833aead68415cb03340d594e8d6ce23",
+        "guides/user-experience/natural-interactions.md": "bf82e9c5d522b6669cddf16884724e214adae6af790872e75954aff528801673",
+        "guides/visual-design/adapt-scrollbar-to-contrast-preferences.md": "77ad439049922b3721cee88302395654536c8918f8db5086c211739e4db58446",
+        "guides/visual-design/apply-webgl-shaders.md": "46c13d09d47b7e17e8c3f3c8d45e92152fc2f7465cf92b628403368821a163d7",
+        "guides/visual-design/browser-ui-theming.md": "1276ba601bb6c69f2197bb0d50e645017f6cd5825ac63bd579a528944eebd845",
+        "guides/visual-design/color.md": "4a6051491fddc3c9b7c2f88affb3a9b15ac4ff815bf8b271aa1b6f4757965b67",
+        "guides/visual-design/complex-shapes.md": "dad784ec45a78656fe6eb3f4be32132f50d6517dd25b087ece2b7b9dcaa6de36",
+        "guides/visual-design/contrast-color.md": "85a8d26a47550aa89cd62809dd3e1a84d360adc69fe246d81a10a86f86499927",
+        "guides/visual-design/custom-text-decorations.md": "8cbd1811e61cba144b013c7dc6197d2c518378996aab4595904ae7837c47e82c",
+        "guides/visual-design/customize-scrollbar-color-and-thickness.md": "0da9848aeb53787a1ad062298df38e93ab7d6b1783cf6d5db8a841dfb37a30ab",
+        "guides/visual-design/dark-mode.md": "888869fa83f3966365090c1c152febac416a9ca53f3132e05f18206676e97ccd",
+        "guides/visual-design/equal-width-text-lines.md": "fa9f42daf7fb423d51c8e957c41aab2f05805d219788788e313a24601a197539",
+        "guides/visual-design/export-html-media-from-canvas.md": "99d619561dd93d230b1466abb5f5978dea8b0b31404e2812347b9f4098a484f5",
+        "guides/visual-design/expose-canvas-content-to-browser-features.md": "3cd9d993befe6a612165d6d1c32211a779f705cbd3190358fa12ce6303d71312",
+        "guides/visual-design/improve-text-layout-and-legibility.md": "dbcab13d1498b7790694953939db201468034ce67bcb9826f9c9b6536d74a9ae",
+        "guides/visual-design/interactive-content-in-3d-scenes.md": "c0bb3ee4c5d443647c6efdb5f68c6e760a791374e983feacabc53494aa5f9bd3",
+        "guides/visual-design/precise-text-alignment.md": "c7061a6c41065d52c26b9ad29d1ec4a48edde43e70af2f97a24252840efa56b4",
+        "guides/visual-design/shaped-cutouts.md": "6de1c4d19bb48b2eb9b14c7708cdf69ab51e33203b41fef7bae90c1b0ee7a569",
+        "guides/visual-design/teaser.md": "8c6b8dd82906109522e63d493e21e9a89ecd84fb615060506fda3188492989a7",
+        "guides/visual-design/typography.md": "f72047c1af0828ba0def676c58900bdc8ba3f9f3205507852172af00eadfc828",
+        "guides/visual-design/visual-effects.md": "35a88c1127379a32d1f9e106d2fb6fd22f0fb462ebf7f8b8c6e4237203283a54",
+        "guides/visual-design/visually-stable-font-fallbacks.md": "5abff774ec3f29204e47fa64c29923a7ecaf33968ed8df4d644ccccf85f0369e",
+        "guides/visual-design/visually-stable-mixed-fonts.md": "be0e8769f8da79e5ba7758354fbd5ddbda4996fe9240bb25808fbfab1bb36f1e",
+        "guides/visual-design/visually-texture-content.md": "a7607a7d1144fd2883898219e96a13e6276305fecac26a66df9e9f7eb134a39b",
+        "guides/wasm/cpp-on-the-web.md": "9ba5e21faea9a9eb80b7620ea2779ed3ff313976bd0ad31659506b6989f5c97a",
+        "guides/webmcp/agentic-forms.md": "85e2320343299cd20ed511be1b9dc9fa4d44b9fcf822e3351f2ef24f62d49b05",
+        "guides/webmcp/agentic-javascript-tools.md": "e3076f9c93423c077fbc41c38a0e193d351b8d93c0c7c4bb3281501979fbc92e",
+        "guides/webmcp/webmcp.md": "ed20a7cb5bb400b186e234ec0f4ffa0d923ded078447777ff42499cce902afa9",
+        "LICENSE": "3df5c95b9eee506fbfae74d504484ba3a5ce961302ad1b9e433a0f846af8ccc6"
+      },
+      "modes": {
+        "SKILL.md": 420,
+        "guides/accessibility/accessibility.md": 420,
+        "guides/accessibility/accessible-error-announcement.md": 420,
+        "guides/accessibility/accessible-generated-content.md": 420,
+        "guides/accessibility/respect-os-text-scale.md": 420,
+        "guides/built-in-ai/language-detection.md": 420,
+        "guides/built-in-ai/language-model.md": 420,
+        "guides/built-in-ai/prompt-api.md": 420,
+        "guides/built-in-ai/summarizer.md": 420,
+        "guides/built-in-ai/translator.md": 420,
+        "guides/css/animate-to-intrinsic-sizes.md": 420,
+        "guides/css/atrule-support-conditionals.md": 420,
+        "guides/css/calculate-with-intrinsic-sizes.md": 420,
+        "guides/css/child-state-based-styling.md": 420,
+        "guides/css/content-based-styling.md": 420,
+        "guides/css/css-layout.md": 420,
+        "guides/css/css.md": 420,
+        "guides/css/design-token-reactivity.md": 420,
+        "guides/css/dynamic-sibling-styling.md": 420,
+        "guides/css/fluid-scaling.md": 420,
+        "guides/css/individual-transform-properties.md": 420,
+        "guides/css/overflow-clipping-control.md": 420,
+        "guides/css/reduce-style-repetition.md": 420,
+        "guides/css/responsive-design.md": 420,
+        "guides/css/selector-atrule-combinations.md": 420,
+        "guides/css/size-aware-styling.md": 420,
+        "guides/css/style-parent-with-has.md": 420,
+        "guides/css/usage-aware-component-variations.md": 420,
+        "guides/forms/animated-select-picker.md": 420,
+        "guides/forms/autofill-address-form.md": 420,
+        "guides/forms/autofill-highlight-inputs.md": 420,
+        "guides/forms/autofill-payment-form.md": 420,
+        "guides/forms/autofill-sign-in-form.md": 420,
+        "guides/forms/autofill-sign-up-form.md": 420,
+        "guides/forms/brand-consistent-forms.md": 420,
+        "guides/forms/branded-select-styling.md": 420,
+        "guides/forms/custom-select-picker-layouts.md": 420,
+        "guides/forms/form-fields-automatically-fit-contents.md": 420,
+        "guides/forms/forms.md": 420,
+        "guides/forms/ime-safe-enter-submit.md": 420,
+        "guides/forms/required-field-feedback.md": 420,
+        "guides/forms/rich-media-picker.md": 420,
+        "guides/forms/select-menu-interaction.md": 420,
+        "guides/forms/slider.md": 420,
+        "guides/forms/sms-otp-form.md": 420,
+        "guides/forms/switch.md": 420,
+        "guides/forms/validate-input-after-interaction.md": 420,
+        "guides/html/accessible-web-components.md": 420,
+        "guides/html/custom-elements.md": 420,
+        "guides/html/form-associated-custom-elements.md": 420,
+        "guides/html/html.md": 420,
+        "guides/html/prerendering-custom-elements.md": 420,
+        "guides/html/shadow-dom.md": 420,
+        "guides/html/styling-web-components.md": 420,
+        "guides/html/web-components.md": 420,
+        "guides/js/calculate-event-differentials.md": 420,
+        "guides/js/capture-location-agnostic-data.md": 420,
+        "guides/js/coordinate-global-events.md": 420,
+        "guides/js/js.md": 420,
+        "guides/js/sort-high-precision-timestamps.md": 420,
+        "guides/js/support-global-calendar-systems.md": 420,
+        "guides/performance/batch-analytics-events.md": 420,
+        "guides/performance/break-up-long-tasks.md": 420,
+        "guides/performance/calculate-total-foreground-time.md": 420,
+        "guides/performance/conditional-async-dependencies.md": 420,
+        "guides/performance/custom-ml-model-inference.md": 420,
+        "guides/performance/data-parallel-computation.md": 420,
+        "guides/performance/defer-rendering-heavy-content.md": 420,
+        "guides/performance/defer-work-until-scroll-ends.md": 420,
+        "guides/performance/deliver-optimized-decorative-images.md": 420,
+        "guides/performance/deprioritize-background-fetches.md": 420,
+        "guides/performance/detect-initial-visibility-state.md": 420,
+        "guides/performance/efficient-background-processing.md": 420,
+        "guides/performance/faster-spa-view-transitions.md": 420,
+        "guides/performance/flicker-free-client-side-ab-testing.md": 420,
+        "guides/performance/full-session-analytics.md": 420,
+        "guides/performance/identify-heavy-scripts.md": 420,
+        "guides/performance/identify-inp-causes.md": 420,
+        "guides/performance/improve-next-page-load-performance.md": 420,
+        "guides/performance/interaction-paint-timing.md": 420,
+        "guides/performance/interactions-in-complex-layouts.md": 420,
+        "guides/performance/large-scene-rendering.md": 420,
+        "guides/performance/lazy-load-video-and-audio.md": 420,
+        "guides/performance/optimize-image-priority.md": 420,
+        "guides/performance/optimize-preload-priority.md": 420,
+        "guides/performance/optimize-script-priority.md": 420,
+        "guides/performance/out-of-order-html-streaming.md": 420,
+        "guides/performance/performance.md": 420,
+        "guides/performance/resolution-optimized-pseudo-elements.md": 420,
+        "guides/performance/schedule-tasks-by-priority.md": 420,
+        "guides/privacy/privacy.md": 420,
+        "guides/pwa/install-web-app.md": 420,
+        "guides/pwa/migrate-web-app-origin.md": 420,
+        "guides/security/client-side-encryption.md": 420,
+        "guides/security/digital-signatures.md": 420,
+        "guides/security/local-network-access.md": 420,
+        "guides/security/passkey-authentication.md": 420,
+        "guides/security/passkey-conditional-create.md": 420,
+        "guides/security/passkey-management.md": 420,
+        "guides/security/passkey-reauthentication.md": 420,
+        "guides/security/passkey-registration.md": 420,
+        "guides/security/passkeys.md": 420,
+        "guides/security/quick-sign-ins.md": 420,
+        "guides/security/restrict-outbound-connections.md": 420,
+        "guides/security/sanitize-untrusted-html.md": 420,
+        "guides/security/secure-external-subresources.md": 420,
+        "guides/security/security.md": 420,
+        "guides/security/trusted-types.md": 420,
+        "guides/security/validate-origins.md": 420,
+        "guides/security/verify-email-ownership.md": 420,
+        "guides/ui-atoms/carousel-slide-effects.md": 420,
+        "guides/ui-atoms/component-specific-light-dark-theme.md": 420,
+        "guides/ui-atoms/icons.md": 420,
+        "guides/ui-atoms/position-aware-tooltips.md": 420,
+        "guides/ui-atoms/pull-to-reveal.md": 420,
+        "guides/ui-atoms/responsive-table.md": 420,
+        "guides/ui-atoms/scroll-position-aware-elements.md": 420,
+        "guides/ui-atoms/scroll-progress-indicator.md": 420,
+        "guides/ui-atoms/scrollability-affordance-hints.md": 420,
+        "guides/ui-atoms/shrinking-header-on-scroll.md": 420,
+        "guides/ui-atoms/single-line-overflow.md": 420,
+        "guides/ui-atoms/state-aware-sticky-headers.md": 420,
+        "guides/ui-atoms/viewport-aware-dropdowns.md": 420,
+        "guides/ui-behaviors/2d-panning.md": 420,
+        "guides/ui-behaviors/anchor-positioning-tab-underline.md": 420,
+        "guides/ui-behaviors/animate-element-entry-exit.md": 420,
+        "guides/ui-behaviors/animate-to-from-top-layer.md": 420,
+        "guides/ui-behaviors/carousel-snap-highlights.md": 420,
+        "guides/ui-behaviors/consistent-cross-document-transitions.md": 420,
+        "guides/ui-behaviors/cross-document-transitions.md": 420,
+        "guides/ui-behaviors/custom-button-actions.md": 420,
+        "guides/ui-behaviors/declarative-dialog-popover-control.md": 420,
+        "guides/ui-behaviors/directional-navigation-transitions.md": 420,
+        "guides/ui-behaviors/drag-and-drop.md": 420,
+        "guides/ui-behaviors/drag.md": 420,
+        "guides/ui-behaviors/dynamic-sibling-animations.md": 420,
+        "guides/ui-behaviors/dynamic-sort.md": 420,
+        "guides/ui-behaviors/group-element-transitions.md": 420,
+        "guides/ui-behaviors/highlight-text-ranges.md": 420,
+        "guides/ui-behaviors/interactive-content-reveal.md": 420,
+        "guides/ui-behaviors/interest-triggered-action-previews.md": 420,
+        "guides/ui-behaviors/interest-triggered-tooltips.md": 420,
+        "guides/ui-behaviors/light-dismiss-a-dialog.md": 420,
+        "guides/ui-behaviors/motion.md": 420,
+        "guides/ui-behaviors/move-dom-element-without-losing-state.md": 420,
+        "guides/ui-behaviors/parallax-scroll-effects.md": 420,
+        "guides/ui-behaviors/persistent-top-layer-ui.md": 420,
+        "guides/ui-behaviors/physics-based-easing.md": 420,
+        "guides/ui-behaviors/platform-controls-dismiss-dialog.md": 420,
+        "guides/ui-behaviors/prevent-page-scroll-under-modal-dialog.md": 420,
+        "guides/ui-behaviors/same-document-transitions.md": 420,
+        "guides/ui-behaviors/scoped-component-transitions.md": 420,
+        "guides/ui-behaviors/scroll-completion-effects.md": 420,
+        "guides/ui-behaviors/scroll-entry-exit-effects.md": 420,
+        "guides/ui-behaviors/scroll-snap-realtime-feedback.md": 420,
+        "guides/ui-behaviors/scroll-snap-state-sync.md": 420,
+        "guides/ui-behaviors/scroll-target-on-load.md": 420,
+        "guides/ui-behaviors/scrollytelling.md": 420,
+        "guides/ui-behaviors/search-hidden-content.md": 420,
+        "guides/ui-behaviors/sortable-table.md": 420,
+        "guides/ui-behaviors/spatial-navigation.md": 420,
+        "guides/ui-behaviors/swipe-to-remove.md": 420,
+        "guides/ui-behaviors/swipe-to-reveal.md": 420,
+        "guides/ui-components/accordion.md": 420,
+        "guides/ui-components/app-menus.md": 420,
+        "guides/ui-components/breadcrumbs.md": 420,
+        "guides/ui-components/card.md": 420,
+        "guides/ui-components/carousel.md": 420,
+        "guides/ui-components/checkbox.md": 420,
+        "guides/ui-components/context-menu.md": 420,
+        "guides/ui-components/copy-button.md": 420,
+        "guides/ui-components/dark-mode-toggle.md": 420,
+        "guides/ui-components/dialog.md": 420,
+        "guides/ui-components/hovercard.md": 420,
+        "guides/ui-components/menu.md": 420,
+        "guides/ui-components/navbar.md": 420,
+        "guides/ui-components/navigation-drawer.md": 420,
+        "guides/ui-components/persistent-app-tours.md": 420,
+        "guides/ui-components/persistent-toast-notifications.md": 420,
+        "guides/ui-components/progress-ring.md": 420,
+        "guides/ui-components/progress.md": 420,
+        "guides/ui-components/scrollspy.md": 420,
+        "guides/ui-components/spinner.md": 420,
+        "guides/ui-components/stack-drill-down.md": 420,
+        "guides/ui-components/tabs.md": 420,
+        "guides/ui-components/toolbar.md": 420,
+        "guides/user-experience/content-first-noise-reduction.md": 420,
+        "guides/user-experience/form-factor-adaptation.md": 420,
+        "guides/user-experience/natural-interactions.md": 420,
+        "guides/visual-design/adapt-scrollbar-to-contrast-preferences.md": 420,
+        "guides/visual-design/apply-webgl-shaders.md": 420,
+        "guides/visual-design/browser-ui-theming.md": 420,
+        "guides/visual-design/color.md": 420,
+        "guides/visual-design/complex-shapes.md": 420,
+        "guides/visual-design/contrast-color.md": 420,
+        "guides/visual-design/custom-text-decorations.md": 420,
+        "guides/visual-design/customize-scrollbar-color-and-thickness.md": 420,
+        "guides/visual-design/dark-mode.md": 420,
+        "guides/visual-design/equal-width-text-lines.md": 420,
+        "guides/visual-design/export-html-media-from-canvas.md": 420,
+        "guides/visual-design/expose-canvas-content-to-browser-features.md": 420,
+        "guides/visual-design/improve-text-layout-and-legibility.md": 420,
+        "guides/visual-design/interactive-content-in-3d-scenes.md": 420,
+        "guides/visual-design/precise-text-alignment.md": 420,
+        "guides/visual-design/shaped-cutouts.md": 420,
+        "guides/visual-design/teaser.md": 420,
+        "guides/visual-design/typography.md": 420,
+        "guides/visual-design/visual-effects.md": 420,
+        "guides/visual-design/visually-stable-font-fallbacks.md": 420,
+        "guides/visual-design/visually-stable-mixed-fonts.md": 420,
+        "guides/visual-design/visually-texture-content.md": 420,
+        "guides/wasm/cpp-on-the-web.md": 420,
+        "guides/webmcp/agentic-forms.md": 420,
+        "guides/webmcp/agentic-javascript-tools.md": 420,
+        "guides/webmcp/webmcp.md": 420,
+        "LICENSE": 420
+      }
     }
   },
   "repositories": {
@@ -62760,7 +63203,7 @@
     "octav-labs/octav-api-skill": "0c1a8632543a31dc36f82df1d93f6b2bba640d21",
     "asksurf-ai/surf-skills": "c462ab7ad913bc54f0c6252841fe31709c8dc591",
     "aelfproject/aelf-skills": "ba15f2fb6ffeeabf5b3568df616659528bf6463c",
-    "bnb-chain/bnbchain-skills": "63b62af2b9f81de6afb1158de0eacc95e2e4a551",
+    "bnb-chain/bnbchain-skills": "588177ca70ab7970a7e2711ac516f897fd381ca8",
     "hashgraph/hedera-agent-kit-js": "81bd43a8e10e9b2f27e16141a8508adcb1f5e250",
     "awaken-finance/awaken-agent-skills": "bd71d2e92c43e9f8138ddd99bbc998618ccd3fed",
     "openocean-finance/openocean-skills": "98b78a4b3c211be196b0e1239d5a67f95eabd18b",
@@ -62806,7 +63249,7 @@
     "privy-io/privy-agentic-wallets-skill": "7f104aa118a891aca85cfebbd68bf9f4a2cd85e7",
     "portkey-wallet/ca-agent-skills": "c0c982a5b5eff5ecfb8ca616fe2db85272519a74",
     "bitget-ai/agent-mcp": "486a7c5b2769e452bc7d3b39337cb6d3f9b1a0d3",
-    "bnmbnmai/mcp-proxy": "0a6b33472293fe1e2771faf375f0215d045dbc6e",
+    "bnmbnmai/mcp-proxy": "7cd1eb4bbaacdcbd28926d3d11950568d85597a7",
     "scutuatua-crypto/whaletrucker-ecosystem": "0e98fdffca2b9357a89aeff6293bccd76bd47007",
     "eschatological-cpi959/finance-mcp": "c0f17fc3a76367ffbee3a1b037d58bdbf396adf1",
     "fibrous-finance/fibx": "7a56f5fe91a750f03309ba79210e67774b117989",
@@ -62885,7 +63328,7 @@
     "rivaldotimoty/trading-agents-lite": "b3ce8b5910ac326ecc9d53c8668fbf1e3abe0c67",
     "cryptolir/agentglob-trader": "25c310337b155c418f7638a96eb8a6dc7abd02dc",
     "true402/mcp-server": "3b0656f73819b70a932af46f43b09095915918fc",
-    "blazephoenixxyz-crypto/blazephoenix-mcp": "48e5e5c7e5852bb813d8cb1cf3819f5d6ec10aa0",
+    "blazephoenixxyz-crypto/blazephoenix-mcp": "186d584876b5ac0b16b6afae35ca838a647a7066",
     "fernsugi/x402-api-server": "e57f46120c469316f0e70c99d8fbf72922ce735f",
     "philidor-labs/philidor-mcp": "f28c590fdc8048f5808869cc7faacb42aa38c432",
     "ghostswap1/ghostswap-agents": "262f4b8690396387c50d4c1d58e3919cf654c172",
@@ -62953,7 +63396,7 @@
     "lendwise-fi/lendwise-mcp": "56d9020e95ce24f800c909e8b38911340a1bdf32",
     "warden-protocol/warden-mcp": "0bef3a17482780aab8b0f6ca2a70283642d55747",
     "dalee66/crypto-chart-agent": "9bf7c901a2d5ac629abedaba6e2f19b7aa824d2c",
-    "nirium-protocol/nirium": "17705095f82a0cdd9f6618cba3783e45556099e7",
+    "nirium-protocol/nirium": "dfcc055667fc17f57e3cac41bd63ef49eadb9ad1",
     "rezearcher/greyridge-x402-tools": "d74de41667c0149cfeeb2b3d1ab8167f6b53b4bd",
     "cp0x-org/cp0x-mcp": "635ca8cef8441fc54e4ab6d1fc6b91bba2e3a54e",
     "wickedapi/wicked-mcp": "aac669767d3bcd041646afad71d37cdf542bb0cc",
@@ -63004,11 +63447,11 @@
     "abhay2008/ctf-skills-share": "86f8c9a57daf42f7d7393d370fc0144d88d914e2",
     "tradelord223/solguard-mcp": "5a7876960a4ccf547597b44ecfae65034682d1a2",
     "koinju/agent-skill": "6f612e76790c1ee4f7cd922a92fc6400eeb4bc90",
-    "apexliqradar/apexliqradar-mcp": "ccc9d99f18ad034c598fab6d563d524639d016b1",
+    "apexliqradar/apexliqradar-mcp": "6a82bffecdba3b4119494449a73021d754498273",
     "ericchengech/xynaptic-catalog": "90a2e93b08d7323d6bc93442b52f54988a5a2763",
     "anoscranel/agent-skills-subskills": "0cb40de2131214099e017061651d252daafd3a8d",
     "tljooo1130-lab/crypto-deleverage-watch": "061570630718d88e0391cb6b06fe84998eae5304",
-    "jerryliu369/awesome-quant-skills": "7e770753a7d421145bcae86b16ef78f61a8dc6b0",
+    "jerryliu369/awesome-quant-skills": "520ee42098a3d85c206df8e7ce711c00aaf70dde",
     "ahmetenesdur/starkfi": "3d952c7fbcaa9adb3936e4df08e802d8caa206d3",
     "reddygopalkrishna/trading-skills": "df92aab5437202810a8fc1a7b666d35c539e0b63",
     "kerne-protocol/honesty-index-mcp": "5f239db6e7297ecf2ed1c59ce4861b3234c4c1a8",
@@ -63068,6 +63511,6 @@
     "viprasol-tech/onchain-forensics": "1825274d0eadb6b450cf602d015792929a22bcd1",
     "steyble/steyble-mcp": "5a4df812b0d9d427f0e193df4d977545afd696eb",
     "capticker/capticker-sdk": "9496467f14814ca5b1a09bf62c45f16e2aeacdf6",
-    "tordagaz-ops/fundingscope-mcp": "522da5b7b7c4a6774b7a522790c793e593f9d269"
+    "tordagaz-ops/fundingscope-mcp": "187548c9fc16a2ba839dad81d02678d267856e98"
   }
 }

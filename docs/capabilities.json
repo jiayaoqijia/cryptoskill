@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T01:02:38.083934+00:00",
+  "generated_at": "2026-12-01T06:46:36.964306+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -125107,6 +125107,68 @@
         },
         "mutable_remote_runtime": {
           "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
+    "mcp-servers/bnmbnmai-modern-web-guidance": {
+      "name": "modern-web-guidance",
+      "execution_model": "router_orchestrator",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         }
@@ -262915,12 +262977,12 @@
     }
   },
   "summary": {
-    "discovered": 4226,
-    "processed": 4226,
+    "discovered": 4227,
+    "processed": 4227,
     "skipped_no_skill_md": 0,
     "execution_models": {
       "read_only": 2972,
-      "router_orchestrator": 194,
+      "router_orchestrator": 195,
       "unknown": 498,
       "analysis_only": 257,
       "unsigned_tx_builder": 123,
@@ -262930,16 +262992,16 @@
     },
     "capability_counts": {
       "auto_invocable": 3,
-      "can_execute_shell": 1502,
-      "can_install_code": 742,
-      "can_write_files": 294,
-      "can_browse_web": 343,
-      "can_spawn_subagents": 347,
+      "can_execute_shell": 1503,
+      "can_install_code": 743,
+      "can_write_files": 295,
+      "can_browse_web": 344,
+      "can_spawn_subagents": 348,
       "can_move_funds": 323,
-      "requires_private_key": 565,
+      "requires_private_key": 566,
       "requires_hosted_operator": 392,
       "uses_remote_install_script": 55,
-      "mutable_remote_runtime": 742
+      "mutable_remote_runtime": 743
     }
   }
 }

@@ -64,7 +64,7 @@ The current B402 request-signing contract explicitly requires a 1024-bit RSA key
 
 B402 allowlists the merchant's **outbound** (egress) IPs, the addresses the agent's facilitator calls come FROM. Submit every part that applies to your deployment target:
 
-1. **Platform Relay egress IPs (managed-platform deploys)**: the addresses that the platform B402 Relay uses to reach the facilitator. The managed deployment worker points the runtime copy of `B402_BASE_URL` at this Relay on both managed backends (AgentCore and Azure Foundry). Refresh and read the interactive session without printing its bearer:
+1. **Platform Relay egress IPs (managed-platform deploys)**: the addresses that the platform B402 Relay uses to reach the facilitator. The managed deployment worker points the runtime copy of `B402_BASE_URL` at this Relay on managed AgentCore. Refresh and read the interactive session without printing its bearer:
 
    ```bash
    bag platform whoami >/dev/null
@@ -103,7 +103,7 @@ Apply through the [B402 developer account application](https://developers.binanc
 | Email | Primary contact email address |
 | Wallet address | The agent wallet for that environment |
 | Public key | The contents of `.studio/b402/<environment>/public.der.b64` |
-| IP allowlist | For managed deploys (both backends), every platform Relay IP from `/v1/b402/whitelist-ips`; for self-hosted AgentCore, the user's Relay or VPC NAT Elastic IP; for self-hosted Azure Foundry, the ACA NAT Gateway static IP; add the local public IP when `bag dev` must reach B402 directly |
+| IP allowlist | For managed AgentCore deploys, every platform Relay IP from `/v1/b402/whitelist-ips`; for self-hosted AgentCore, the user's Relay or VPC NAT Elastic IP; for self-hosted Azure Foundry, the ACA NAT Gateway static IP; add the local public IP when `bag dev` must reach B402 directly |
 | Webhook callback URL | Supply only when the integration uses callbacks |
 
 Keep the two environments isolated:
@@ -153,7 +153,6 @@ Run the deployment gate, then redeploy to activate the selected mode:
 ```bash
 bag deploy prepare
 bag deploy --provider bnb                   # managed platform, recipe backend
-bag deploy --provider bnb --backend azure   # managed Azure, explicit non-TTY confirmation
 bag deploy --provider aws                   # self-hosted AgentCore
 bag deploy --provider azure                 # self-hosted Azure Foundry
 ```
@@ -215,7 +214,7 @@ The receipt is the base64-encoded x402 settlement response (`success`, `transact
 - Never replay a paid HTTP request whose outcome is unknown. Follow `docs/guides/x402-selling.md` and reconcile `(nonce, network, payer)` first.
 - Binance `/settle` is asynchronous. A parseable `success: false` response with a transaction is pending and requires an idempotent poll with the same settlement payload. Studio with `@bnb-chain/b402@0.2.1` does not yet perform that poll; it classifies pending as unknown. Version 0.2.1 separately guards credential replays through an atomic store. Do not claim current mainnet readiness until polling is implemented.
 - Settlement happens before work. A later work failure retains the payment and does not trigger an automatic refund.
-- AgentCore and Azure Foundry targets are supported in managed-platform and self-hosted modes when their capability/readiness checks pass. Self-hosted targets have no anonymous URL and need an operator-run envelope-v1 front. This support statement does not claim that a particular live deployment or payment succeeded.
+- BNB Platform supports AgentCore. User-owned deployments support AgentCore and Azure Foundry when their readiness checks pass. Self-hosted targets have no anonymous URL and need an operator-run envelope-v1 front. This support statement does not claim that a particular live deployment or payment succeeded.
 - Every supported `wallet.kind` can be the PAID B402 payout wallet: `evm-local`, `twak`, `turnkey`, and `altana`. The payout lands at the configured `pay_to` or, by default, `[wallet].address`; for altana that address is the admin EOA (EIP-7702 — the smart account address equals the admin address), so the locally-held admin keystore can always move the revenue. Register the B402 merchant credentials for that exact address. FREE x402 bypasses B402 and has no payout.
 - Buyer compatibility is per network/asset/method: Mainnet USD1 is `0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d`, 18 decimals, EIP-3009-only with domain `World Liberty Financial USD / 1`; it has no Permit2 route and its Commerce/facilitator live verification remains a release gate. Mainnet U may use EIP-3009 and Permit2 Exact; Testnet `TEST_U` uses `0x330949Aed7d00FCe0558C64ED6FeC9792616cC39`, 6 decimals, and EIP-3009 only; USDC/USDT use Permit2 Exact. Testnet does not support USD1. `permit2-upto` is never active. Altana Permit2 payment requires the atomic `requestExact` boundary and bounded canonical-Permit2 allowance; local/Turnkey Permit2 and TWAK paid x402 remain deferred. Status reports snapshot facts only and does not prove a live chain payment.
 - Never describe FREE as a zero-value B402 settlement. It bypasses B402.

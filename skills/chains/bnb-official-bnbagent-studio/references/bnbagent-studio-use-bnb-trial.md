@@ -9,7 +9,7 @@ description: Use when deploying or operating a bnbagent-studio seller on the BNB
 
 Treat this provider as a temporary testnet sandbox. Require a throwaway wallet, keep `bsc-testnet`, and explain that the runtime signing material is transmitted to the operator's managed secret store for the trial. Never use a mainnet key. Exception: `wallet.kind='altana'` ships only the bounded, budget-limited, revocable session - the throwaway-wallet advice does not apply; tighten the session instead (`bag wallet session grant --force --budget-u <small> --expiry-days <short>`) and never run `bag wallet new` on an altana project (it breaks the session's `[wallet].address` anchor).
 
-All auth and cloud lifecycle work must cross the pinned `@bnbagent/deploy-cli@0.6.6` boundary. Do not call a cloud CLI or platform REST routes directly. The managed backend is recipe-derived: `agentcore` uses AWS; `azure-foundry` uses Azure. For headless managed Azure, confirm with `bag deploy --provider bnb --backend azure --yes`; never treat `--backend` as a cross-cloud recipe converter.
+All auth and cloud lifecycle work must cross the pinned `@bnbagent/deploy-cli@0.6.6` boundary. Do not call a cloud CLI or platform REST routes directly. BNB Platform uses **AWS AgentCore only**. Select it with `bag deploy --provider bnb`; there is no backend selection. ZIP remains the default for evm-local/Altana, with container packaging for TWAK or an explicit container choice. Azure Foundry projects use `--provider azure` in a user-owned account and cannot be converted by a deploy flag. The hidden `--backend aws` option is accepted only for old scripts; `--backend azure` is rejected.
 
 ## Select and authenticate
 
@@ -18,15 +18,11 @@ Run:
 ```bash
 bag platform login
 bag platform credit
-bag deploy prepare --provider bnb --backend aws
+bag deploy prepare --provider bnb
 bag deploy --provider bnb
 ```
 
-For an `azure-foundry` recipe, use
-`bag deploy prepare --provider bnb --backend azure` followed by
-`bag deploy --provider bnb --backend azure --yes`. The explicit Platform
-prepare target must accept `[storage].kind='local'`: the API supplies managed
-S3/Blob storage and Studio must not require or forward BYOS credentials.
+The managed target accepts `[storage].kind="local"`: the API supplies S3 storage and Studio must not require or forward BYOS credentials.
 
 `bag platform login` must print the GitHub verification URL and device code. It must not open a browser. Give both values to the user and wait for them to complete verification.
 

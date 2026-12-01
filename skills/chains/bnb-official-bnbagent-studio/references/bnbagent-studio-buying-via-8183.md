@@ -123,7 +123,9 @@ Statuses:
 - `OPEN` → not yet funded (shouldn't see this after Step 3)
 - `FUNDED` → waiting for seller to pick up + submit
 - `SUBMITTED` → ready to fetch + settle
-- `EXPIRED` → seller missed the deadline; use `bag erc8183 settle --action ...` or the SDK's `mark_expired` / `claim_refund`
+- `EXPIRED` → terminal Commerce state; use `status` and the refund transaction history for reconciliation
+
+For a job still holding escrow at its on-chain `expired_at` deadline, use `bag erc8183 refund <job_id>` on the job's original network. It calls the SDK's `claimRefund` for the original client. The seller submission cutoff can be earlier than this deadline. Router counter reconciliation via SDK `markExpired` is separate.
 
 Delivery is no longer instant: because the seller works in the background, the wait is however long its work takes (seconds to minutes). Poll until `SUBMITTED`, then read `deliverable_url` (Stage 5). If it stays `FUNDED`, either no one sent `notify_funded` (and the sweep hasn't run - the seller may be scaled to zero), or the seller's background work failed or hasn't finished yet - re-send `notify_funded` to nudge it while the runtime is warm. (Also possible: a config mismatch, most often `expired_at` too soon - but the workflow auto-fixes this now.)
 
