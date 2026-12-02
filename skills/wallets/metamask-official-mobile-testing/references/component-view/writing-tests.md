@@ -15,7 +15,7 @@ Before writing any test, read:
 - Any existing `*.view.test.tsx` for the same component
 - The relevant preset(s) in `tests/component-view/presets/`
 - The relevant renderer(s) in `tests/component-view/renderers/`
-- If the view calls an external HTTP API: mock every request in `tests/component-view/api-mocking/` (see navigation-mocking.md, External Service / API Mocking). An unmocked request leaves loaders and skeletons up; check that first when the screen never becomes ready. With `disableNetConnect`, nock blocks an unmocked HTTP request with `NetConnectNotAllowedError: Nock: Disallowed net connect for "<host><path>"`. Check the test output for that error: the app may catch it, so the test can still pass or only time out. Add the missing mock before the PR. Reviewers should ask for this.
+- If the view calls an external HTTP API: mock every request in `tests/component-view/api-mocking/` (see navigation-mocking.md, External Service / API Mocking). An unmocked request leaves loaders and skeletons up; check that first when the screen never becomes ready. Net connect is blocked for every component-view test, and the guard installed from `app/util/test/testSetupView.js` **fails the test** on any unmocked HTTP or WebSocket request ([metamask-mobile#40153](https://github.com/MetaMask/metamask-mobile/pull/40153)): nock reports the request at the emitter layer, so app code swallowing the rejection no longer lets the test pass or only time out. Secondary requests the test does not assert on are answered by the shared neutral mocks in `api-mocking/defaults.ts`, installed automatically by the setup. Add the missing mock before the PR. Reviewers should ask for this.
 
 ---
 
@@ -52,11 +52,13 @@ These patterns prevent false-green CV and weak unit→CV migrations:
 it('shows the loading skeleton until the market request resolves', async () => {
   getMarketSpy.mockImplementation(() => new Promise(() => undefined));
 
-  const { findByTestId, queryByTestId } = renderMyDetailView({
+  const { getByTestId, queryByTestId } = renderMyDetailView({
     initialParams: { marketId: 'm1' },
   });
 
-  expect(await findByTestId(MyDetailSelectorsIDs.SKELETON)).toBeOnTheScreen();
+  await waitFor(() =>
+    expect(getByTestId(MyDetailSelectorsIDs.SKELETON)).toBeOnTheScreen(),
+  );
   expect(queryByTestId(MyDetailSelectorsIDs.TITLE)).not.toBeOnTheScreen();
 });
 ```
@@ -74,32 +76,35 @@ expect(within(positionsTab).getByText('$50 on Yes to win $50')).toBeOnTheScreen(
 expect(within(positionsTab).getByText('$60')).toBeOnTheScreen();
 ```
 
-**Independent loading phases** — header, list, and action rows often have separate loading flags. Wait for the settled screen, not the first render: the rows or value are visible and the skeleton or loader is gone. Waiting for a details-content skeleton to leave does not mean the share control or buy buttons are mounted. Await the assertion subject (or the skeleton that owns that subject). The first list row mounting is not proof that every row has hydrated.
+**Independent loading phases** — header, list, and action rows often have separate loading flags. Wait for the settled screen, not the first render: the rows or value are visible and the skeleton or loader is gone. Waiting for a details-content skeleton to leave does not mean the share control or buy buttons are mounted. Await the assertion subject (or the skeleton that owns that subject). The first list row mounting is not proof that every row has hydrated. The reverse holds too: a sibling control appearing does not prove copy elsewhere in the view has loaded — wait on the content itself before asserting the siblings (*No synchronous content read after awaiting a sibling*).
 
 **Empty-state filters** — wait for the list loading indicator to clear, then assert description/CTA copy for the selected filter. A shared empty-state `testID` can unmount across filter re-renders.
 
 **`clearAllMocks` vs `mockClear` vs `mockReset`** — `clearAllMocks()` drops call history and keeps implementations. Shared Engine and `controllerMessenger.call` mocks leak between tests in two ways. A call-count assertion counts calls from earlier tests unless that mock gets `mockClear()` in `beforeEach` (*Clear call history before asserting call counts*). A `mockResolvedValue` / `mockImplementation` set by one test stays for the next unless `mockReset()` runs in `beforeEach` (*Reset mock implementations between tests*). Both pass alone and fail after another test (`Expected number of calls: N, Received: M`); run the file with `--randomize` to surface them.
 
-**Remounts invalidate held nodes** — a `findBy*` result is valid only until the next state change. When a query resolving swaps the loading branch for the loaded one, the node you awaited detaches (`Unable to find node on an unmounted component`). Await a marker only the loaded tree renders, then re-query with `getBy*` (*A `findBy*` result is valid only until the next state change*).
+**Remounts invalidate held nodes** — a `findBy*` result is valid only until the next state change. When a query resolving swaps the loading branch for the loaded one, the node you awaited detaches (`Unable to find node on an unmounted component`). This also applies to a node passed straight into an assertion: an `await findBy*(...)` handed directly to `expect` resolves the node before the matcher runs — prefer `await waitFor(() => expect(getBy*(...)).toBeOnTheScreen())` (*A `findBy*` result is valid only until the next state change*, *No `await findBy*` inside `expect`*). Await a marker only the loaded tree renders, then re-query with `getBy*`.
 
 **Time-dependent UI** — fake timers are banned in view tests (*No fake timers*). Do not use a fixed `setTimeout` sleep or `Date.now()` to move the clock (*No fixed sleeps*). Cover countdowns, debounces, and expiry in a unit test, where fake timers are allowed, or serve fixtures already in the target state (an already-expired quote). Never widen a `waitFor` budget to cover a timer (*Keep time-dependent behaviour out of view tests*).
 
 **Do not nest `find*` inside `waitFor`** — `findBy*` already polls (`waitFor` + `getBy`). An outer `waitFor` shares that budget, so under CI load the outer timeout fires first with a useless `Timed out in waitFor.` Do not add a per-test `{ timeout }` (*No bare timeout bumps*). Pick one waiter:
 
 ```typescript
-// ✅ findBy* already waits
-expect(await findByText('Token A')).toBeOnTheScreen();
+// ✅ one waiter — waitFor + a synchronous getBy*
+await waitFor(() => {
+  expect(getByText('Token A')).toBeOnTheScreen();
+});
 
-// ✅ waitFor + synchronous getBy* for a count. Add { timeout } only with a
+// ✅ same shape for a count. Add { timeout } only with a
 // comment naming the async boundary that needs it ("Do not nest find* inside waitFor").
 await waitFor(() => {
   const rows = getAllByTestId(MyViewSelectorsIDs.ROW);
   expect(rows).toHaveLength(3);
 });
 
-// ❌ double polling — both share the default timeout; the outer one wins in CI
+// ❌ double polling — the outer waitFor and the inner findBy* share the default
+// timeout; the outer one wins in CI with a bare `Timed out in waitFor.`
 await waitFor(async () => {
-  expect(await findByText('Token A')).toBeOnTheScreen();
+  await findByText('Token A');
 });
 ```
 
@@ -146,7 +151,7 @@ Antipattern examples are in [`reference.md — What NOT to Do`](reference.md#wha
 ```typescript
 // ✅ User types on keypad → fiat value reacts in real time
 it('types 9.5 with keypad and displays $19,000.00 fiat value', async () => {
-  const { getByTestId, getByText, findByText, findByDisplayValue } =
+  const { getByTestId, getByText, getByDisplayValue } =
     defaultBridgeWithTokens({
       bridge: {
         sourceAmount: '0',
@@ -165,8 +170,8 @@ it('types 9.5 with keypad and displays $19,000.00 fiat value', async () => {
   fireEvent.press(getByText('.'));
   fireEvent.press(getByText('5'));
 
-  expect(await findByDisplayValue('9.5')).toBeOnTheScreen();
-  expect(await findByText('$19,000.00')).toBeOnTheScreen();
+  await waitFor(() => expect(getByDisplayValue('9.5')).toBeOnTheScreen());
+  await waitFor(() => expect(getByText('$19,000.00')).toBeOnTheScreen());
 });
 
 // ✅ Redux dispatch → Engine called with correct params (proves the wiring, not just the UI)
@@ -184,15 +189,12 @@ it('calls quote API with custom slippage when user has set 5% and quote is reque
     store.dispatch(setSlippage('5'));
   });
 
-  await waitFor(
-    () => {
-      expect(updateQuoteSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ slippage: 5 }),
-        expect.anything(),
-      );
-    },
-    { timeout: 1000 },
-  );
+  await waitFor(() => {
+    expect(updateQuoteSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ slippage: 5 }),
+      expect.anything(),
+    );
+  });
 
   updateQuoteSpy.mockRestore();
 });
@@ -201,10 +203,10 @@ it('calls quote API with custom slippage when user has set 5% and quote is reque
 // field of every item. Valid because data arrival is async (findBy / waitFor).
 // One of these per view — proves the full data pipeline end-to-end.
 it('user sees all items with complete data after async load', async () => {
-  const { findByText, findByTestId } = renderMyFeatureWithRoutes();
+  const { getByText, findByTestId } = renderMyFeatureWithRoutes();
 
-  // Wait for the first item to confirm data has loaded (findBy* already polls)
-  expect(await findByText('Token A')).toBeOnTheScreen();
+  // Wait for the first item to confirm data has loaded
+  await waitFor(() => expect(getByText('Token A')).toBeOnTheScreen());
 
   // Validate all fields of each item in the base mock dataset
   const tokenARow = await findByTestId('token-row-item-eip155:1/erc20:0xAAA');
@@ -292,11 +294,11 @@ const cases = [
   { name: 'renders empty', amount: '0' },
   { name: 'displays fiat', amount: '1' },
 ];
-itEach(cases)('$name', ({ amount }) => {
-  const { findByDisplayValue } = renderDefault({
+itEach(cases)('$name', async ({ amount }) => {
+  const { getByDisplayValue } = renderDefault({
     bridge: { sourceAmount: amount },
   });
-  expect(findByDisplayValue(amount)).toBeOnTheScreen();
+  await waitFor(() => expect(getByDisplayValue(amount)).toBeOnTheScreen());
 });
 ```
 
@@ -341,7 +343,7 @@ const renderDefault = (overrides?: Record<string, unknown>) => {
 describeForPlatforms('MyView', () => {
   // ✅ User interaction → UI reacts
   it('types an amount with the keypad and updates the fiat display', async () => {
-    const { getByTestId, getByText, findByDisplayValue, findByText } =
+    const { getByTestId, getByText, getByDisplayValue } =
       renderDefault({
         bridge: {
           sourceAmount: '0',
@@ -359,8 +361,8 @@ describeForPlatforms('MyView', () => {
     fireEvent.press(getByText('1'));
     fireEvent.press(getByText('0'));
 
-    expect(await findByDisplayValue('10')).toBeOnTheScreen();
-    expect(await findByText('$20,000.00')).toBeOnTheScreen();
+    await waitFor(() => expect(getByDisplayValue('10')).toBeOnTheScreen());
+    await waitFor(() => expect(getByText('$20,000.00')).toBeOnTheScreen());
   });
 
   // ✅ Redux dispatch → Engine method called with correct params

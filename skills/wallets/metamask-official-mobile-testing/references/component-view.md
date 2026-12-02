@@ -49,7 +49,7 @@ Do not read the full reference files until the decision tree or workflow sends y
 
 Component view tests are **integration-level** tests that test views through real Redux state — no mocked hooks or selectors. They live alongside the component as `ComponentName.view.test.tsx` and use a dedicated framework in `tests/component-view/`.
 
-Key constraint: **only Engine and allowed native modules may be mocked** (enforced at runtime by `app/util/test/testSetupView.js` and by ESLint override in `.eslintrc.js` for `**/*.view.test.*`). The full lint list is *Rules (enforced by lint)*.
+Key constraint: **only Engine and allowed native modules may be mocked** (enforced at runtime by `app/util/test/testSetupView.js` and by the `**/*.view.test.*` `no-restricted-syntax` override kept from `.eslintrc.js` and re-applied in `eslint.config.mjs`). The full lint list is *Rules (enforced by lint)*.
 
 
 ## The Framework at a Glance
@@ -84,7 +84,7 @@ All run commands — single file, run-by-name, watch mode, coverage, lint, and t
 
 ## Rules (enforced by lint)
 
-ESLint on `*.view.test.tsx` in metamask-mobile rejects this list (`no-restricted-syntax` in `.eslintrc.js`, override `**/*.view.test.*`). Arbitrary `jest.mock` and the fake-timer API are already errors ([metamask-mobile#38995](https://github.com/MetaMask/metamask-mobile/pull/38995)). The rest of this list is enforced by [metamask-mobile#39373](https://github.com/MetaMask/metamask-mobile/pull/39373). [skills#217](https://github.com/MetaMask/skills/pull/217) is merged: the Golden Rules below and [`component-view/reference.md`](component-view/reference.md) keep the diagnosis and the failure signatures. Write the good form here, and cite those rules by name.
+ESLint on `*.view.test.tsx` in metamask-mobile rejects this list. The rules live in the `component-view` plugin (`scripts/eslint/component-view-plugin.js`), wired up in `eslint.config.mjs` for `**/*.view.test.{js,ts,tsx,jsx}` and `tests/component-view/**` — the nested `find*` and fixed-sleep selectors run there as `component-view/no-restricted-syntax`, next to `no-bare-query-timeout` and `no-clear-all-mocks-without-reset`. Arbitrary `jest.mock` and the fake-timer API are already errors ([metamask-mobile#38995](https://github.com/MetaMask/metamask-mobile/pull/38995)). The rest of this list is enforced by [metamask-mobile#39373](https://github.com/MetaMask/metamask-mobile/pull/39373). Rules 9 and 10 are added by [metamask-mobile#41004](https://github.com/MetaMask/metamask-mobile/pull/41004) as **warnings** on `*.view.test.*` until the existing violation counts burn down, then they flip to errors. [skills#217](https://github.com/MetaMask/skills/pull/217) is merged: the Golden Rules below and [`component-view/reference.md`](component-view/reference.md) keep the diagnosis and the failure signatures. Write the good form here, and cite those rules by name.
 
 Run lint on every new or edited CV test before finishing. A green Jest run does not cover these.
 
@@ -110,21 +110,26 @@ jest.useFakeTimers();
 jest.advanceTimersByTime(1000);
 
 // ✅ no timer API — fixture already ended, or cover the countdown in a unit test
-expect(await findByTestId(MyViewSelectorsIDs.ENDED_BADGE)).toBeOnTheScreen();
+await waitFor(() =>
+  expect(getByTestId(MyViewSelectorsIDs.ENDED_BADGE)).toBeOnTheScreen(),
+);
 ```
 
 **3. No `find*` inside `waitFor`** — `findBy*` already polls (`waitFor` + `getBy`, default 1000 ms). Nesting shares that budget, so CI fails with a bare `Timed out in waitFor.` (*Do not nest `find*` inside `waitFor`*).
 
 ```typescript
-// ❌
+// ❌ double polling — the outer waitFor and the inner findBy* share the default
+// timeout; the outer one wins in CI with a bare `Timed out in waitFor.`
 await waitFor(async () => {
-  expect(await findByText('Token A')).toBeOnTheScreen();
+  await findByText('Token A');
 });
 
-// ✅ findBy* already waits
-expect(await findByText('Token A')).toBeOnTheScreen();
+// ✅ one waiter — waitFor + a synchronous getBy*
+await waitFor(() => {
+  expect(getByText('Token A')).toBeOnTheScreen();
+});
 
-// ✅ or waitFor + a synchronous getBy* when the assert is a count
+// ✅ same shape for a count
 await waitFor(() => {
   expect(getAllByTestId(MyViewSelectorsIDs.ROW)).toHaveLength(3);
 });
@@ -139,8 +144,10 @@ await waitFor(() => {
 });
 fireEvent.press(getByTestId(MyViewSelectorsIDs.SHARE_BUTTON));
 
-// ✅ await the subject, then re-query to press
-expect(await findByTestId(MyViewSelectorsIDs.SHARE_BUTTON)).toBeOnTheScreen();
+// ✅ await the subject itself, then press a fresh query
+await waitFor(() =>
+  expect(getByTestId(MyViewSelectorsIDs.SHARE_BUTTON)).toBeOnTheScreen(),
+);
 fireEvent.press(getByTestId(MyViewSelectorsIDs.SHARE_BUTTON));
 ```
 
@@ -196,6 +203,31 @@ await waitFor(() => expect(getByText('Preview')).toBeOnTheScreen(), {
 });
 ```
 
+**9. No `await findBy*` inside `expect`** — the awaited node resolves before the next render commits and can detach or go stale before the matcher runs, the same way a node held across a remount does (*A `findBy*` result is valid only until the next state change*). This broke TokenDetailsV1 in CI ([metamask-mobile#40942](https://github.com/MetaMask/metamask-mobile/pull/40942)). Await a marker that only the loaded tree renders and re-query with `getBy*`, or use `await waitFor(() => expect(getBy*(...)).<matcher>())` for the assertion. Lint rule `component-view/no-expect-await-find` ([metamask-mobile#41004](https://github.com/MetaMask/metamask-mobile/pull/41004)). This rule is intentionally stricter than React Native Testing Library's upstream guidance, which recommends `findBy*` over `waitFor` + `getBy*`: a `findBy*` node can go stale after a remount (a loading branch swapping for the loaded one, a skeleton sharing the loaded view's testID, a `key` change), so the matcher may run on a detached node, while `waitFor(() => expect(getBy*(...)))` re-queries on each retry ([upstream guidance](https://oss.callstack.com/react-native-testing-library/docs/guides/common-mistakes)).
+
+```typescript
+// ❌ an `await findBy*(...)` handed straight to expect — the shape
+// component-view/no-expect-await-find flags; the node can detach before the
+// matcher runs
+
+// ✅
+await waitFor(() => expect(getByText('Token A')).toBeOnTheScreen());
+```
+
+**10. No synchronous content read after awaiting a sibling** — a sibling control appearing does not prove another element's content has loaded: the copy can have its own async source (a child query, a debounce, a skeleton swap) and settle after the read. This broke PredictPortfolioScreen in CI ([metamask-mobile#40970](https://github.com/MetaMask/metamask-mobile/pull/40970)). Wait on the content itself before the sibling assertions; `within()`-scoped reads and existence assertions stay allowed. Lint rule `component-view/no-sync-read-after-await` ([metamask-mobile#41004](https://github.com/MetaMask/metamask-mobile/pull/41004)).
+
+```typescript
+// ❌ Continue is mounted, but the availability copy has its own async source
+await findByTestId(MyViewSelectorsIDs.CONTINUE);
+expect(getByTestId(MyViewSelectorsIDs.COPY)).toHaveTextContent('unavailable');
+
+// ✅ wait on the content itself, then assert the siblings
+await waitFor(() =>
+  expect(getByTestId(MyViewSelectorsIDs.COPY)).toHaveTextContent('unavailable'),
+);
+expect(getByTestId(MyViewSelectorsIDs.CONTINUE)).toBeDisabled();
+```
+
 
 ## Golden Rules (Enforced)
 
@@ -244,6 +276,8 @@ Diagnosis for *Rules (enforced by lint)*. Cite these by name, not by number.
 19. **Clear call history before asserting call counts** — `toHaveBeenCalledTimes` on a shared Engine or `controllerMessenger.call` mock also counts calls made by earlier tests. Call `mockClear()` on that mock in `beforeEach` (`mockReset()` when a test changes implementations, see *Reset mock implementations between tests*). Signature: `Expected number of calls: N, Received: M`; passes alone, fails after another test. When background work (prefetches, cache refreshes) calls the same mock during the test, also `mockClear()` immediately before the action and assert the exact call with `toHaveBeenCalledWith(...)`.
 
 20. **A `findBy*` result is valid only until the next state change** — if the component can remount between the `await` and the assertion (a query resolving, a loading branch swapping for the loaded one), the held node detaches. Await a marker that only the loaded tree renders, then re-query with `getBy*`. Signatures: `Unable to find node on an unmounted component` or `element could not be found in the element tree` right after an `await`.
+    - This also applies to a node passed straight into an assertion: an `await findBy*(...)` handed directly to `expect` resolves the node before the next render commits, so the matcher can run on a detached node. Prefer `await waitFor(() => expect(getBy*(...)).toBeOnTheScreen())` (*No `await findBy*` inside `expect`*).
+    - The same holds for a synchronous `getBy*` content read made right after awaiting a sibling element: the sibling appearing does not prove that this content's own read settled. Wait on the content itself before the sibling assertions (*No synchronous content read after awaiting a sibling*).
 
 21. **Keep time-dependent behaviour out of view tests** — *No fake timers* applies here. Test countdowns, debounces, and expiry in a unit test, where fake timers are allowed, or serve fixtures already in the target state (an expired quote, an ended game). Never widen a budget to cover a timer.
 

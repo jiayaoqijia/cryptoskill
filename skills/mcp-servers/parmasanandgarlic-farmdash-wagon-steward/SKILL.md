@@ -21,6 +21,7 @@ This family has no directly callable tools in the public-research profile. Work 
 - Active in this `public-research` connector: none (analysis/planning from user-supplied redacted evidence only).
 - Broader hosted Streamable HTTP only (disabled in this keyless package): `get_idle_capital`, `get_portfolio_summary`, `get_position_health`, `get_solana_balances`.
 - Hosted-exclusive capabilities in this family (not registered in standalone stdio): `get_solana_balances`.
+- Connected-mode separation: broader hosted, stdio, account, and execution tools require a separately configured, isolated Hermes profile (`connected-scout`, `connected-pioneer`, or `connected-operator`) with explicit user consent and never run through this keyless `public-research` connector.
 - Readiness rule: never treat static tool presence or stale cached status as live availability. Verify `capability_readiness_v2` at `https://www.farmdash.one/api/v1/agent/status` and reject expired cached evidence.
 
 ## Evidence and stopping conditions

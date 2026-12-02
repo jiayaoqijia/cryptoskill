@@ -766,9 +766,9 @@ it('renders the button', () => {
 ```ts
 it('displays error message when API fails', async () => {
   mockApi.failOnce();
-  const { findByText } = render(<MyComponent />);
+  const { getByText } = render(<MyComponent />);
 
-  expect(await findByText('Something went wrong')).toBeOnTheScreen();
+  await waitFor(() => expect(getByText('Something went wrong')).toBeOnTheScreen());
 });
 ```
 

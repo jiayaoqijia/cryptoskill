@@ -11,8 +11,7 @@ description: >
   calls, token or stock mindshare, SEC filings, Kalshi and Polymarket prediction markets,
   funding rates, liquidation cascades, the Fear & Greed index, and X follow-graph
   moves, run recurring plans (`repeat`, `cron.schedule`), and monitor crypto plus HIP-3
-  assets (equities, indices, commodities, FX, pre-IPO — 24/7). Supports API keys and x402 pay-per-request in USDC on six networks,
-  or USDT on BNB Smart Chain.
+  assets (equities, indices, commodities, FX, pre-IPO — 24/7). Authenticates with an Elfa API key.
 ---
 
 # Elfa API Skill
@@ -22,7 +21,6 @@ answers, verdicts and alerts from social and web data.
 
 Elfa indexes social media and web pages, and turns them into high-intent events and entities.
 Your agent can query them, ask about them, or get an alert when they happen. Use one API key.
-Agents without an account can pay per request from a wallet with x402.
 
 - **Data** (`/v3/`) returns structured data about an asset, an account or the market across
   crypto and equities: events, trading calls, positioning, attention rankings.
@@ -32,6 +30,9 @@ Agents without an account can pay per request from a wallet with x402.
   plain words. **Auto** runs an alert rule that you write and fires its action when it matches.
 - The older **Social data (v2)** endpoints return mention counts, top posts, trending lists and
   narratives. Elfa will deprecate them; build new work on Data.
+
+**Start with events.** For most questions, resolve the asset with `/v3/entities`, then read
+`/v3/events` (Step 2d). It says what happened, what it names and how prices reacted.
 
 Full documentation: [docs.elfa.ai](https://docs.elfa.ai)
 
@@ -49,29 +50,26 @@ Full documentation: [docs.elfa.ai](https://docs.elfa.ai)
 
 ## Environment and credentials
 
-Elfa supports API-key auth and x402 keyless payments. API keys are optional when using x402.
+Every call except `/v2/ping` takes an Elfa API key.
 
 | Variable | Required | Use |
 |---|---:|---|
-| `ELFA_API_KEY` | No | API-key authenticated requests. Start a pay-as-you-go balance at <https://go.elfa.ai/claude-skills>. |
-| `ELFA_AGENT_SECRET` | No | Persistent agent identity secret for x402 Auto. Generate once with `openssl rand -hex 32` and reuse for query lifecycle calls. |
+| `ELFA_API_KEY` | Yes | API-key authenticated requests. Sign up and get a key at <https://go.elfa.ai/claude-skills>. A Free key comes with 1,000 credits. |
 
-> **Do not reuse this as your webhook signing secret.** `webhook.params.signingSecret` is a
+> **Do not reuse the API key as your webhook signing secret.** `webhook.params.signingSecret` is a
 > *separate* per-webhook secret that verifies deliveries **from** Elfa **to** your server. See
 > [Webhook signature verification](#webhook-signature-verification).
 
-x402 wallet signing is handled client-side by `@x402/fetch` or `@x402/axios`.
-
 ## When to use this skill
 
+- User wants to know **what happened** in crypto or equity markets and how prices reacted,
+  **who is long or short** an asset, **whose calls to trust**, **which assets get the most
+  attention**, or **which prediction markets a story bears on** (API v3)
 - User asks about **trending tokens, narratives, or contract addresses** in crypto
 - User wants **social mentions** for a specific ticker or keyword
 - User wants an X account's **standing or track record** as a caller
 - User wants an **AI-generated market summary, macro overview, or token analysis** — including
   **streaming** chat output
-- User wants to know **what happened** in crypto or equity markets and how prices reacted,
-  **who is long or short** an asset, **whose calls to trust**, **which assets get the most
-  attention**, or **which prediction markets a story bears on** (API v3)
 - User wants to know **what is scheduled** — launches, unlocks, listings, earnings, rate
   decisions (`/v3/events/calendar`)
 - User wants to **check whether a claim is true** before acting on it, or resolve a market
@@ -97,54 +95,21 @@ x402 wallet signing is handled client-side by `@x402/fetch` or `@x402/axios`.
 **Version:** v2, plus [API v3](#api-v3-endpoints) (`/v3/`)
 **Docs:** [docs.elfa.ai](https://docs.elfa.ai)
 
-### Two access modes
+### Authentication
 
-Elfa supports two independent ways to authenticate requests:
-
-| Mode | Endpoint prefix | Auth header | Best for |
-|---|---|---|---|
-| **API key** | `/v2/`, `/v3/` | `x-elfa-api-key: YOUR_KEY` | Humans & apps with a registered key |
-| **x402 (keyless)** | `/x402/v2/`, and the API v3 data endpoints at their `/v3/` URL | `PAYMENT-SIGNATURE: <signed-payload>` | Agents & wallets — no signup needed |
-
-Both modes access the same v2 data and the API v3 data endpoints. Otherwise the only difference is how you authenticate:
-- **API key** — register at https://go.elfa.ai/claude-skills. A Free key gets 1,000 credits in
-  total, not per month; for ongoing use, top up a **pay-as-you-go** balance.
-- **x402** — pay per request with USDC on Base, Arbitrum, Polygon, Avalanche, BNB Smart Chain
-  or Solana, or USDT on BNB Smart Chain. No registration, no API key.
+Send your key in the `x-elfa-api-key` header on `/v2/` and `/v3/`. Register at
+https://go.elfa.ai/claude-skills. A Free key gets 1,000 credits in total, not per month; for
+ongoing use, top up a **pay-as-you-go** balance.
 
 ### Endpoints at a glance
 
-#### Data endpoints
-
-All endpoints below work with both `/v2/` (API key) and `/x402/v2/` (keyless) prefixes,
-except `key-status` which is API key mode only.
-
-| Endpoint | Method | Description | Credits |
-|---|---|---|---|
-| `/v2/ping` | GET | Health check — **no auth required** (API key mode only) | Free |
-| `/v2/key-status` | GET | API key usage & limits (API key only) | Free |
-| `/v2/aggregations/trending-tokens` | GET | Trending tokens by mention count | 1 |
-| `/v2/account/smart-stats` | GET | Smart follower & engagement stats — **deprecated, not maintained** | 1 |
-| `/v2/data/top-mentions` | GET | Top mentions for a ticker symbol | 1 |
-| `/v2/data/keyword-mentions` | GET | Search mentions by keywords or account | 1 |
-| `/v2/data/event-summary` | GET | AI event summaries from keyword mentions | 5 |
-| `/v2/data/trending-narratives` | GET | Trending narrative clusters | 5 |
-| `/v2/data/token-news` | GET | Token-related news mentions (tweet source only) | 1 |
-| `/v2/aggregations/trending-cas/twitter` | GET | Trending contract addresses (Twitter) | 1 |
-| `/v2/aggregations/trending-cas/telegram` | GET | Trending contract addresses (Telegram) | 1 |
-| `/v2/chat` | POST | AI chat, complete JSON response (Grow+ / PAYG) | Speed-based |
-| `/v2/chat/stream` | POST | AI chat, incremental SSE stream (Grow+ / PAYG) | Speed-based |
-
-`/v2/ping`, `/v2/key-status`, and `/v2/chat/stream` are **API-key mode only** — they have no
-`/x402/v2/` counterpart.
-
 #### API v3 endpoints
 
-API v3 turns news and market chatter across crypto and equities into events, positions and
-rankings. The data endpoints in the first table are `GET`, and every plan, Free included, can
-call them with `x-elfa-api-key`; with no key, they take an x402 payment at the same URL (Step 2b).
-`/v3/key-status`, Verify and Monitors take a key only. Each call but `/v3/key-status` costs
-credits on Free, PAYG and Grow, priced per endpoint ([pricing](https://docs.elfa.ai/platform/pricing#api-v3)); Enterprise keys are not drawn down
+Start here, with `/v3/entities` then `/v3/events`. API v3 turns news and market chatter across
+crypto and equities into events, positions and rankings. The data endpoints in the first table
+are `GET`, and every plan, Free included, can call them with `x-elfa-api-key`. Each call but
+`/v3/key-status` costs credits on Free, PAYG and Grow, priced per endpoint
+([pricing](https://docs.elfa.ai/platform/pricing#api-v3)); Enterprise keys are not drawn down
 per call. See Step 2d for the rules they share.
 
 | Question | Endpoint | Returns |
@@ -177,14 +142,33 @@ Verify and Monitors work on every plan, Free included. See
 | `/v3/monitors/{id}` | DELETE | Deletes it, so it stops sending and stops costing | Free |
 | `/v3/monitors/{id}/events` | GET | Lists the monitor's matches from the last 30 days, newest first | Free |
 
+#### Social data endpoints (v2)
+
+Apart from `/v2/chat` and `/v2/chat/stream` (Explain), these are the older social data
+endpoints. Elfa will deprecate them; build new work on API v3 above.
+
+| Endpoint | Method | Description | Credits |
+|---|---|---|---|
+| `/v2/ping` | GET | Health check — **no auth required** | Free |
+| `/v2/key-status` | GET | API key usage & limits | Free |
+| `/v2/aggregations/trending-tokens` | GET | Trending tokens by mention count | 1 |
+| `/v2/account/smart-stats` | GET | Smart follower & engagement stats — **deprecated, not maintained** | 1 |
+| `/v2/data/top-mentions` | GET | Top mentions for a ticker symbol | 1 |
+| `/v2/data/keyword-mentions` | GET | Search mentions by keywords or account | 1 |
+| `/v2/data/event-summary` | GET | AI event summaries from keyword mentions | 5 |
+| `/v2/data/trending-narratives` | GET | Trending narrative clusters | 5 |
+| `/v2/data/token-news` | GET | Token-related news mentions (tweet source only) | 1 |
+| `/v2/aggregations/trending-cas/twitter` | GET | Trending contract addresses (Twitter) | 1 |
+| `/v2/aggregations/trending-cas/telegram` | GET | Trending contract addresses (Telegram) | 1 |
+| `/v2/chat` | POST | AI chat, complete JSON response (Grow+ / PAYG) | Speed-based |
+| `/v2/chat/stream` | POST | AI chat, incremental SSE stream (Grow+ / PAYG) | Speed-based |
+
 #### Auto endpoints
 
-Auto endpoints are available under `/v2/auto/` (API key) and
-`/x402/v2/auto/` (keyless). See [Auto docs](https://docs.elfa.ai/auto/overview) for full details.
+Auto endpoints are available under `/v2/auto/`. See
+[Auto docs](https://docs.elfa.ai/auto/overview) for full details.
 
 > **Auth column legend (tables below).** `API key` = `x-elfa-api-key` only.
-
-**API key mode (`/v2/auto/*`):**
 
 _Query lifecycle:_
 
@@ -197,7 +181,7 @@ _Query lifecycle:_
 | `/v2/auto/queries/:queryId` | GET | Poll query status and executions (resolves query or draft) | API key |
 | `/v2/auto/queries/:queryId/cancel` | POST | Cancel an `active` query (returns `409` if status is terminal) | API key |
 | `/v2/auto/queries/:queryId` | DELETE | Delete a terminal query — only when status is `triggered` / `expired` / `cancelled` / `failed` (returns `409` otherwise; active queries must be cancelled first) | API key |
-| `/v2/auto/queries/stream` | GET | Stream notifications for **all** your queries on one connection (API-key only — not agent/x402) | API key |
+| `/v2/auto/queries/stream` | GET | Stream notifications for **all** your queries on one connection | API key |
 | `/v2/auto/queries/:queryId/stream` | GET | Stream notifications for a single query via SSE | API key |
 
 _Query drafts (editable, not yet active):_
@@ -230,21 +214,6 @@ _Other:_
 | Endpoint | Method | Description | Auth |
 |---|---|---|---|
 | `/v2/auto/validate-symbol/:exchange/:symbol` | GET | Check whether a symbol is supported on a venue — pre-flight for `price` / `ta` data sources | API key |
-
-**x402 mode (`/x402/v2/auto/*`)** — note: some routes use POST instead of GET:
-
-| Endpoint | Method | Description |
-|---|---|---|
-| `/x402/v2/auto/chat` | POST | Builder Chat |
-| `/x402/v2/auto/queries/validate` | POST | Validate EQL and preview cost |
-| `/x402/v2/auto/queries` | POST | Create and activate a query |
-| `/x402/v2/auto/queries/:queryId` | POST | Poll query status (POST, not GET) |
-| `/x402/v2/auto/queries/:queryId/cancel` | POST | Cancel an `active` query |
-| `/x402/v2/auto/queries/:queryId/stream` | GET | Stream notifications via SSE |
-| `/x402/v2/auto/queries/:queryId/sessions` | POST | List LLM sessions (POST, not GET) |
-| `/x402/v2/auto/queries/:queryId/sessions/:sessionId` | POST | Get LLM session details (POST, not GET) |
-
-> **Note on x402 Auto scope.** Drafts, executions, and the terminal-query DELETE endpoint are API-key-mode only. x402 Auto covers the core monitoring lifecycle (chat, validate, create, poll, cancel, stream, sessions). The account-wide stream `GET /v2/auto/queries/stream` is **not** exposed on x402 — x402 (and agent identities) get the per-query stream only.
 
 > **Auto no longer accepts order actions.** New queries and drafts cannot use
 > `market_order` or `limit_order`, at top level or in an `llm` callback — Auto rejects
@@ -288,11 +257,12 @@ streaming. See [Integrations](https://docs.elfa.ai/integrations/overview#sdks).
 Check whether the user wants to **make a live call**, **get code/integration help**, or
 **set up automated monitoring**.
 
+- If the user asks what happened to an asset, what is moving the market, how a story developed,
+  who is long or short, whose calls to trust, or what equities are getting attention → use
+  **API v3**, starting with `/v3/events`. Set up the key (Step 2a), then see Step 2d.
 - If the user says things like "show me trending tokens", "what's the sentiment on SOL",
   "get me the top mentions for ETH" → they want **live data**. Proceed to Step 2a. If it is
   unclear which endpoint fits, or the ask needs more than one call, see Step 2c.
-- If the user asks what happened to an asset, how a story developed, who is long or short,
-  whose calls to trust, or what equities are getting attention → use **API v3**. See Step 2d.
 - If the user asks whether a claim is true, or wants a yes/no, a choice or a score settled from
   what X, Telegram and the web say → use **Verify**. See Step 2e.
 - If the user wants to be told when something they describe in words happens, as a webhook,
@@ -300,33 +270,25 @@ Check whether the user wants to **make a live call**, **get code/integration hel
   indicator, a named account, a filing or a schedule, use **Auto** (Step 3).
 - If the user says things like "how do I call the trending tokens endpoint", "give me a
   curl example", "help me integrate Elfa" → they want **code snippets**. Skip to Step 4.
-- If the user mentions **x402**, **keyless**, **pay-per-request**, or **wallet-based access**
-  → they want **x402 mode**. See Step 2b for live calls or Step 4 for code snippets.
 - If the user mentions **Auto**, **alerts**, **triggers**, **monitoring**, **conditions**,
   **"alert me when"**, **"notify me if"**, **EQL**, or **Builder Chat** → they want
   **Auto**. Proceed to Step 3.
 
-### Step 2a: Making live API calls (API key mode)
+### Step 2a: Making live API calls
 
 Use the `bash_tool` to call the Elfa API via curl.
 
 **Getting the API key:**
 1. Check if the `ELFA_API_KEY` environment variable is set. This is the preferred method.
-2. If the env var is not set, **stop and prompt the user.** Offer both options:
+2. If the env var is not set, **stop and prompt the user:**
 
-   > To make live calls, you have two options:
-   >
-   > **Option A — API key on pay-as-you-go (recommended):** Register at
-   > **https://go.elfa.ai/claude-skills** and top up a PAYG balance — $0.0145 per credit,
-   > $20 minimum, card or USDC. Then set the key as the `ELFA_API_KEY` environment variable
-   > (do not paste it directly into the chat). A Free key gets 1,000 credits in total, not
-   > per month.
-   >
-   > **Option B — x402 keyless payments:** Pay per request with USDC on Base,
-   > Arbitrum, Polygon, Avalanche, BNB Smart Chain or Solana, or USDT on BNB Smart Chain —
-   > no signup needed. See the [x402 docs](https://docs.elfa.ai/platform/authentication#pay-per-request-with-x402) for setup.
+   > To make live calls you need an Elfa API key. Sign up at
+   > **https://go.elfa.ai/claude-skills**: a Free key comes with 1,000 credits to try the API.
+   > For ongoing use, top up a pay-as-you-go balance — $0.0145 per credit, $20 minimum, card
+   > or USDC. Then set the key as the `ELFA_API_KEY` environment variable (do not paste it
+   > directly into the chat).
 
-   Do not attempt any authenticated API calls without a key or x402 setup. Wait for the user.
+   Do not attempt any authenticated API calls without a key. Wait for the user.
 3. **Credential safety:**
    - Always read the API key from the `ELFA_API_KEY` environment variable, never ask the
      user to paste it into the conversation.
@@ -337,11 +299,9 @@ Use the `bash_tool` to call the Elfa API via curl.
 
 **Plans, credits, and rate limits:**
 
-Pay-per-use first: **PAYG** is $0.0145/credit at 60 RPM with an API key, drawn down from a
-prepaid credit balance ($20 minimum top-up, card or USDC); **x402** is $0.0145/credit at
-1,000 RPM for paid requests (100 RPM unpaid, per client IP) with no account. Same per-credit
-price — pick on integration style. A Free key gets 1,000 credits in total, not per month, at
-60 RPM; what is left becomes bonus credits on upgrade.
+Pay-per-use first: **PAYG** is $0.0145/credit at 60 RPM, drawn down from a prepaid credit
+balance ($20 minimum top-up, card or USDC). A Free key gets 1,000 credits in total, not per
+month, at 60 RPM; what is left becomes bonus credits on upgrade.
 
 Subscription plans:
 
@@ -387,175 +347,35 @@ requests get `429 ERR_RATE_LIMITED` until you upgrade. A `429` has two codes, so
 `code`: `ERR_RATE_LIMIT_EXCEEDED` is the per-minute limit (wait `RateLimit-Reset`, then retry);
 `ERR_RATE_LIMITED` means the key is out of credits, and retrying does not help. A PAYG key whose
 prepaid balance does not cover a call gets `402 ERR_INSUFFICIENT_CREDITS`. If a
-user hits an authorization error on a gated endpoint, they can move to PAYG, upgrade their plan,
-or use x402 instead. Full details at
+user hits an authorization error on a gated endpoint, they can move to PAYG or upgrade their
+plan. Full details at
 https://go.elfa.ai/claude-skills.
 
-**Making the call:**
+**Errors:** branch on the HTTP status first and read the body as the refinement. Rejections
+return `{ code, message, errorId, requestId }`; `requestId` is also the `x-request-id` response
+header. On the Auto endpoints, EQL validation failures return `{ valid, errors, warnings }` (at
+`422` from create, at `200` from validate, where you must read `valid`), and errors raised by the
+execution engine are passed through unchanged. See
+[Error Responses](https://docs.elfa.ai/platform/errors).
+
+**Making the call.** Try events first: what happened in the last day and how prices reacted.
+
+```bash
+FROM=$(( $(date +%s) - 86400 ))
+curl -s -H "x-elfa-api-key: $ELFA_API_KEY" "https://api.elfa.ai/v3/events?from=$FROM&limit=10"
+```
+
+This costs 1 credit plus 1 per event returned. To narrow to one asset, resolve it with
+`/v3/entities` and pass `entityIds` (Step 2d). A v2 call works the same way:
 
 ```bash
 curl -s -H "x-elfa-api-key: $ELFA_API_KEY" "https://api.elfa.ai/v2/aggregations/trending-tokens?timeWindow=24h&pageSize=10"
 ```
 
-### Step 2b: Making live API calls (x402 keyless mode)
-
-x402 lets any wallet pay per request using USDC on Base, Arbitrum, Polygon, Avalanche,
-BNB Smart Chain or Solana, or USDT on BNB Smart Chain — no API key, no registration. This is
-ideal for agents, bots, and programmatic access.
-
-**How x402 works:**
-1. Send a request to the `/x402/v2/` version of a v2 data, chat or Auto endpoint, or to an API v3
-   data endpoint at its own `/v3/` URL (no auth header).
-2. The server responds with HTTP **402**. The payment requirements are in the `PAYMENT-REQUIRED`
-   response header; the body is just `{"error":"Payment required"}`.
-3. Your wallet signs a payment authorization (no gas; on BNB Smart Chain, a one-time Permit2
-   approval first).
-4. Resend the request with the signed payment in the `PAYMENT-SIGNATURE` header.
-5. Server verifies payment, serves the response, and settles on-chain.
-
-**x402 signing and security:**
-- Signing happens **entirely client-side** using the `@x402/fetch` or `@x402/axios`
-  libraries. The agent never handles, stores, or transmits private keys.
-- The user's wallet private key is used only locally by the x402 library to sign
-  EIP-712 typed data authorizing a specific token amount for a specific request.
-- Never ask the user to share their wallet private key or seed phrase in the conversation.
-- When generating x402 code examples, use `"0xYOUR_PRIVATE_KEY"` as a placeholder and
-  advise the user to load it from an environment variable (e.g., `process.env.PRIVATE_KEY`).
-
-**x402 details:**
-- **Networks:** the server offers every supported network in the 402 response; your client
-  signs on the first one it's registered for. Register the network(s) you hold funds on.
-- **Scheme:** `exact` (fixed price per request), plus `batch-settlement` (prepaid channel,
-  metered) on the chat endpoints and the API v3 data endpoints on Base; every network but BNB Smart Chain uses native Circle
-  USDC (6 decimals).
-  `batch-settlement` needs no token approval: the deposit is a signed USDC authorization. It is
-  offered on Base only; every other network, including Solana, is `exact` only.
-- **Errors:** branch on the HTTP status first and read the body as the refinement. Most
-  rejections return `{ code, message, errorId, requestId }`, but the x402 surface also returns a
-  short `{ error }` with no `code`. `requestId` is also the `x-request-id` response header,
-  present even on the short shape. On the Auto endpoints, EQL validation failures return
-  `{ valid, errors, warnings }` (at `422` from create, at `200` from validate, where you must read
-  `valid`), and errors raised by the execution engine are passed through unchanged. A `402` is
-  the payment handshake, not a billing error. See [Error Responses](https://docs.elfa.ai/platform/errors).
-- **Empty answers are not charged:** a `/x402/v2/data/*` or `/x402/v2/aggregations/*` call that
-  matches nothing returns `404` with `code: "ERR_NO_RESULTS"` instead of `200` with an empty
-  list. The payment is not settled, so the call is free. Treat it as an empty result and as the
-  end of paging, and branch on `code`: `ERR_NOT_FOUND` is also a `404` and means something else.
-  Each wallet gets a limited number of free empty answers per hour; past that, an empty match
-  returns `200` with an empty list and is charged, so handle both. `/x402/v2/account/smart-stats`,
-  `/x402/v2/chat`, the x402 Auto endpoints and the API-key `/v2` endpoints are unchanged. See
-  [Errors](https://docs.elfa.ai/platform/errors).
-- **API v3 data on x402:** send a key or a payment, not both: a request with both is
-  `400 ERR_BAD_REQUEST`. A bad parameter is a `400` before any `402`. An x402 caller reads 30
-  days of history. On events, storylines, arcs, calendar, calls and call episodes, an empty
-  answer is `404 ERR_NO_RESULTS` and costs nothing, within the same hourly allowance.
-  `/v3/key-status`, Verify and Monitors take no x402.
-
-| Network | Chain ID | Token Address | Facilitator |
-|---|---|---|---|
-| Base | `eip155:8453` | USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | [payai.network](https://facilitator.payai.network) |
-| Arbitrum | `eip155:42161` | USDC `0xaf88d065e77c8cC2239327C5EDb3A432268e5831` | [payai.network](https://facilitator.payai.network) |
-| Polygon | `eip155:137` | USDC `0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359` | [payai.network](https://facilitator.payai.network) |
-| Avalanche | `eip155:43114` | USDC `0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E` | [payai.network](https://facilitator.payai.network) |
-| BNB Smart Chain | `eip155:56` | USDC `0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d`, USDT `0x55d398326f99059fF775485246999027B3197955` | [payai.network](https://facilitator.payai.network) |
-| Solana | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` | USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` | [payai.network](https://facilitator.payai.network) |
-
-EVM signing costs no gas. On Solana the facilitator pays the transaction fee. BNB Smart Chain
-takes Binance-Peg USDC and USDT with 18 decimals, `exact` only, and pays through Permit2: the
-wallet approves the token for Permit2 once (an onchain transaction that costs BNB gas), and the
-client must list the token in `spendControls.allowedAssets`. See
-[Networks and tokens](https://docs.elfa.ai/platform/authentication#networks-and-tokens).
-
-**x402 pricing (data endpoints):**
-
-| Tier | Credits | USDC Cost | Endpoints |
-|---|---|---|---|
-| Standard | 1 | $0.0145 | trending-tokens, smart-stats (deprecated), keyword-mentions, token-news, top-mentions, trending-cas |
-| Extended | 5 | $0.0725 | event-summary, trending-narratives |
-
-**x402 pricing (API v3 data endpoints):**
-
-| Endpoints | `exact` (flat) | `batch-settlement` (charged up to) |
-|---|---|---|
-| Priced per request: entities, prediction markets, call books, mindshare, trending contracts, positioning, top accounts | Its credits × $0.0145 | The same |
-| Priced per item: events, storylines, arcs, calendar, calls, call episodes | 1 credit plus every item up to `limit`, or every id you send, at its v3 price, × $0.0145 | What came back, up to the `exact` price |
-
-The v2 data endpoints are `exact` only. `/x402/v2/chat` is speed-based and offers both schemes — pay a
-flat price with `exact`, or pay from a prepaid `batch-settlement` channel and be charged what the
-turn used, up to the cap:
-
-| Speed | `exact` (flat) | `batch-settlement` (charged up to) |
-|---|---|---|
-| `fast` | $1 | $2 |
-| `expert` (default) | $2 | $6 |
-
-`batch-settlement`: the first call deposits USDC into the channel (at least $6, one turn at the
-`expert` cap); later calls are paid with a signed voucher and no new onchain transaction. It is
-offered on Base only, and only when the 402 lists it. Unused deposit returns to the wallet once
-the channel has been idle for 3 days, or withdraw it onchain (it completes one hour after the
-request).
-
-**Making an x402 call with curl (manual flow):**
-
-```bash
-# Step 1: Send request without payment — get 402 with payment requirements
-curl -s https://api.elfa.ai/x402/v2/aggregations/trending-tokens?timeWindow=24h
-
-# Step 2: After signing the payment payload with your wallet, resend with payment header
-curl -s -H "PAYMENT-SIGNATURE: <base64-encoded-payment-payload>" \
-  "https://api.elfa.ai/x402/v2/aggregations/trending-tokens?timeWindow=24h"
-```
-
-**Recommended: use the `@x402/fetch` library** which handles payment automatically:
-
-```javascript
-import { wrapFetchWithPayment } from "@x402/fetch";
-import { ExactEvmScheme, toClientEvmSigner } from "@x402/evm";
-import { x402Client } from "@x402/core/client";
-import { createPublicClient, http } from "viem";
-import { privateKeyToAccount } from "viem/accounts";
-import { base } from "viem/chains";
-
-const account = privateKeyToAccount("0xYOUR_PRIVATE_KEY");
-const publicClient = createPublicClient({ chain: base, transport: http() });
-const signer = toClientEvmSigner(account, publicClient);
-
-const client = new x402Client().register(
-  "eip155:8453",
-  new ExactEvmScheme(signer));
-
-const x402Fetch = wrapFetchWithPayment(fetch, client);
-
-// Use x402Fetch exactly like regular fetch — payment is handled automatically on 402 responses
-const response = await x402Fetch(
-  "https://api.elfa.ai/x402/v2/aggregations/trending-tokens?timeWindow=24h");
-const data = await response.json();
-```
-
-To pay on another network, swap the `base` chain import and register that scheme instead —
-e.g. Arbitrum (`arbitrum` from `viem/chains`, `eip155:42161`). Register a scheme for each
-network you want to pay from; the client uses the first one the server also accepts.
-
-**x402 with the Chat endpoint (POST):**
-
-```javascript
-const response = await x402Fetch(
-  "https://api.elfa.ai/x402/v2/chat",
-  {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      message: "What is the current sentiment on BTC?",
-      analysisType: "chat",
-      speed: "fast", // exact: "fast" $1, "expert" $2 — batch-settlement: up to $2 / $6
-    }),
-  });
-const data = await response.json();
-console.log(data.data.message);
-```
-
 **Presenting results:**
 - Parse the JSON response and present it in a clean, readable format.
+- For events: show each event's title and summary, the assets it names, how their prices
+  reacted (`impacts`), and the cited source links.
 - For trending tokens: show a ranked table with token name, mention count, and change %.
 - For mentions: show tweet links, engagement metrics, and account info.
   Note: Elfa returns tweet IDs but not tweet text content — let the user know they'll
@@ -617,7 +437,6 @@ Single calls answer questions; chains produce signals. These are the documented 
 |---|---|---|---|
 | API key JSON | `POST /v2/chat` | Grow+ or PAYG | Client cannot consume SSE, or wants one complete JSON answer |
 | API key SSE | `POST /v2/chat/stream` | Grow+ or PAYG | Client can consume SSE and wants incremental output |
-| x402 JSON | `POST /x402/v2/chat` | Pay-per-request | Wallet-based agent, no API key |
 
 Both surfaces take the **same request body**. `analysisType` decides the mode:
 
@@ -635,7 +454,7 @@ Both surfaces take the **same request body**. `analysisType` decides the mode:
 returned `sessionId` back to continue it.
 
 **Sources (opt-in):** send `includeSources: true` to receive the links the research behind the
-answer read — `data.sources` on `/v2/chat` and x402 chat, `sources` on the final `complete` event
+answer read — `data.sources` on `/v2/chat`, `sources` on the final `complete` event
 of the stream. In the order read, without duplicates, at most 50; each has a `url`, a `kind`
 (`x_post`, `x_account`, `telegram`, `dex`, `explorer`, `prediction_market`, `web` — treat any
 other value as `web`) and an optional `title`. Links only, never page or post text. A source was
@@ -645,10 +464,9 @@ read, not necessarily cited. The flag costs nothing extra.
 draw on notes from earlier chats on the Elfa account that owns the API key, and this chat can add
 to them; it has no effect when memory is off in that account's chat settings. Leave it off when
 one key serves many end users, or one user's details shape another's answer. To carry context
-within a conversation, pass `sessionId` instead. `/x402/v2/chat` has no `useMemory`.
+within a conversation, pass `sessionId` instead.
 
-**Speed:** `fast` (shallower), `expert` (**default**), and `adaptive` (Elfa chooses) —
-`adaptive` is available on `/v2/chat` but **not** on `/x402/v2/chat`.
+**Speed:** `fast` (shallower), `expert` (**default**), and `adaptive` (Elfa chooses).
 
 **SSE event types on `/v2/chat/stream`** (each arrives as a `data:` payload with a `type`):
 
@@ -693,8 +511,7 @@ most attention, or which accounts are worth reading — across crypto and equiti
 [API v3 endpoints](#api-v3-endpoints). Full docs: [docs.elfa.ai/enrich/overview](https://docs.elfa.ai/enrich/overview).
 
 The API v3 data endpoints take `ELFA_API_KEY`, on any plan (see [API v3 endpoints](#api-v3-endpoints)),
-and the Step 2a key rules apply. Without one, offer one, or pay with x402 at the same URL
-(Step 2b). `/v3/key-status` lists the scopes the key holds. The two `403` messages are stable and tell
+and the Step 2a key rules apply. Without one, offer one (Step 2a). `/v3/key-status` lists the scopes the key holds. The two `403` messages are stable and tell
 the cases apart: `The v3 API isn't included in this key's plan. …` is a key on a plan without v3
 (upgrade in the [Developer Portal](https://go.elfa.ai/dev)); `API key does not have the required
 scope: …` is a key without that endpoint (email support@elfa.ai with the `requestId`).
@@ -729,7 +546,7 @@ curl -s "https://api.elfa.ai/v3/calls/positioning?entityId=$ID" \
 |---|---|
 | Times | Unix seconds, UTC, in requests and responses. Milliseconds are a `400`: divide by 1000 |
 | Time ranges | `from` is required, `to` defaults to now, both inclusive. No `from` is needed when fetching by id or searching with `q`; entities, arcs, prediction markets, positioning and top accounts take no range at all, and mindshare takes a `period`. The calendar reads ahead: `from` defaults to 00:00 UTC today and `to` to 30 days after `from` |
-| History | 30 days (Free, PAYG, x402), 60 days (Grow) or 2 years (Enterprise) back. An earlier `from` is cut, and `servedFrom` says where; a `to` before it is a `400`. `/v3/key-status` returns the start as `historyFrom` |
+| History | 30 days (Free, PAYG), 60 days (Grow) or 2 years (Enterprise) back. An earlier `from` is cut, and `servedFrom` says where; a `to` before it is a `400`. `/v3/key-status` returns the start as `historyFrom` |
 | Paging | Pass `nextCursor` back as `cursor`. `hasMore: false` marks the last page. No offset, no total. Change anything but `limit` and the cursor is a `400` |
 | Lists | Parameters marked a list take several values, repeated or comma-separated. At most 30 ids |
 | By id | `eventIds`, `storylineIds`, `arcIds`, `callIds` and `episodeIds` fetch up to 30, with no `from` |
@@ -811,7 +628,7 @@ posts, public Telegram channels and web pages say. Send one sentence; get a verd
 for each verdict and links to the posts and pages it judged. For a written answer instead of a
 verdict, use chat. Full docs: [docs.elfa.ai/verify/overview](https://docs.elfa.ai/verify/overview).
 
-Needs `ELFA_API_KEY`, on any plan, Free included; x402 does not work here. A call costs **1 credit,
+Needs `ELFA_API_KEY`, on any plan, Free included. A call costs **1 credit,
 whatever the verdict**, even when nothing is found. A `decision` costs nothing more, and errors
 cost nothing.
 
@@ -896,7 +713,7 @@ rule, wants one topic watched across every new event, or wants the watch to run 
 Use Auto (Step 3) for a price, indicator, funding rate, named account, filing, prediction market,
 schedule or several conditions at once, or for Telegram or AI-written alerts.
 
-Needs `ELFA_API_KEY`, on any plan, Free included; x402 does not work here.
+Needs `ELFA_API_KEY`, on any plan, Free included.
 
 **Pricing: 2 credits for every started hour a monitor is live**, starting with the first hour at
 create — 1,440 credits for a 30-day month. Matches, webhooks, list, get, change and delete are
@@ -1067,8 +884,6 @@ errors and the cost estimate before anything is created:
 
 > **Cancel and delete are distinct operations.** `POST /cancel` flips an active query to `cancelled` (terminal). `DELETE` removes the record entirely and only works on terminal queries. Sending `DELETE` on an active query returns `409 Conflict`.
 
-x402 mode supports the same lifecycle except that x402 has no `DELETE` endpoint (cancel-only).
-
 #### Intent Routing (Strict)
 
 Pick the condition source by user intent **before** writing condition args:
@@ -1113,38 +928,9 @@ When the prompt is account-anchored, **start with `tweet`** — do not route to 
 - User wants **attention triggers on a token or stock** ("alert me when SOL turns hot on mindshare", "when ETH enters the top 10 by mindshare") — use **Mindshare** (`source: "mindshare"`)
 - User wants to **watch a macro catalyst on stocks/indices/commodities** ("tell me when the market prices a Fed cut", "alert on gold if CPI runs hot") — fire on the catalyst source and reference the HIP-3 perp, which trades 24/7. See [Find HIP-3 symbols](https://docs.elfa.ai/auto/sources/market-prices#hip-3-symbols)
 
-#### Auto access models
+#### Auto pricing
 
-| Mode | Route prefix | Auth | Best for |
-|---|---|---|---|
-| API key | `/v2/auto/*` | `x-elfa-api-key` on all routes | Apps, dashboards |
-| x402 keyless | `/x402/v2/auto/*` | x402 payment + `x-elfa-agent-secret` | AI agents, bots |
-
-#### x402 Auto (keyless agent mode)
-
-For x402 Auto, no API key is needed. Instead:
-- Send the x402 payment header `PAYMENT-SIGNATURE`. x402 **v2 only** — `X-PAYMENT` is accepted
-  as an alias for the header name, but the payload must be a v2 payment payload
-- Include `x-elfa-agent-secret` on all query lifecycle routes
-
-On x402 a `notify` action is recorded on the execution (read it by polling) and is not sent to
-the SSE stream, so use `webhook` or `telegram_bot` when you need the alert delivered.
-
-**Agent secret management:**
-Generate a strong secret once and reuse it for all calls:
-
-```bash
-openssl rand -hex 32
-# or: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-Persist as `ELFA_AGENT_SECRET`. **Do not rotate per request** — x402 session ownership is
-derived from `SHA256(secret)`. If you change secrets, your agent identity changes and
-existing queries/sessions may become inaccessible.
-
-#### Auto pricing (both modes)
-
-**API-key mode (`/v2/auto/*`) — charged against your credit balance:**
+Charged against your credit balance:
 
 | Operation | Credits | Notes |
 |---|---|---|
@@ -1160,52 +946,7 @@ existing queries/sessions may become inaccessible.
 | `DELETE /v2/auto/queries/:queryId` (Delete terminal query) | Free | |
 | `GET /v2/auto/validate-symbol/:exchange/:symbol` | Free | |
 
-**x402 mode (`/x402/v2/auto/*`) — pay-per-request in USDC on Base, Arbitrum, Polygon, Avalanche, BNB Smart Chain or Solana, or USDT on BNB Smart Chain:**
-
-Builder Chat is speed-based with two schemes — a flat `exact` price, or, on Base when the 402
-lists it, a prepaid `batch-settlement` channel charged only what the turn used, up to the cap:
-
-| Speed | `exact` (flat) | `batch-settlement` (charged up to) |
-|---|---|---|
-| `fast` | $1 | $2 |
-| `expert` (default) | $2 | $6 |
-
-| Operation | Credits | USDC Cost |
-|---|---|---|
-| Query creation — no `llm` action or LLM condition | 5 | $0.0725 |
-| Query creation — with `llm` work | 5, plus each run the query can make before it expires, at what similar queries' runs typically cost (a free-text `llm` action at `expert` runs about 150) | Credits × $0.0145, paid at create |
-| Validate, poll, cancel, sessions, stream | Free | Free |
-
-Validate returns the exact price as `estimatedCost.price`, and create charges that amount for the
-same query within 15 minutes. A `repeat` query is priced on the lower of `repeat.maxTriggers` and
-one run per `cooldown` until it expires, so set `maxTriggers` to the runs you want to pay for.
-Payment is not refunded when a query is cancelled or expires with runs unused.
-
-**x402 Auto example:**
-
-```javascript
-// Validate a query (x402 Auto)
-const response = await x402Fetch(
-  "https://api.elfa.ai/x402/v2/auto/queries/validate",
-  {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-elfa-agent-secret": process.env.ELFA_AGENT_SECRET,
-    },
-    body: JSON.stringify({
-      query: {
-        conditions: { AND: [{ source: "price", method: "current", args: { symbol: "BTC", exchange: "hyperliquid" }, operator: ">", value: 100000 }] },
-        actions: [{ stepId: "step_1", type: "notify", params: { message: "BTC crossed 100k" } }],
-        expiresIn: "24h"
-      }
-    }),
-  });
-```
-
 #### Recommended call sequence (deterministic agent path)
-
-**API key mode (`/v2/auto/*`):**
 
 1. `POST /v2/auto/chat` — Ask Builder Chat to draft a query
 2. `POST /v2/auto/queries/validate` — Validate EQL and preview cost
@@ -1215,15 +956,6 @@ const response = await x402Fetch(
 6. (Optional cleanup) `POST /v2/auto/queries/{queryId}/cancel` — Cancel only while `active` (returns `409` if already terminal)
 7. (Optional cleanup) `DELETE /v2/auto/queries/{queryId}` — Delete only after terminal (`triggered` / `expired` / `cancelled` / `failed`); rejects active queries with `409`
 
-**x402 mode (`/x402/v2/auto/*`):**
-
-1. `POST /x402/v2/auto/chat` — Ask Builder Chat to draft a query
-2. `POST /x402/v2/auto/queries/validate` — Validate EQL and preview cost
-3. `POST /x402/v2/auto/queries` — Create and activate
-4. `GET /x402/v2/auto/queries/{queryId}/stream` — Stream notifications (or poll via POST)
-5. `POST /x402/v2/auto/queries/{queryId}/sessions` + `/sessions/{sessionId}` — Fetch LLM output
-6. (Optional cleanup) `POST /x402/v2/auto/queries/{queryId}/cancel` — Cancel only while `active`. (x402 has no terminal-delete endpoint.)
-
 **Always validate before create.** Validate returns structured errors you can iterate on
 without spending credits.
 
@@ -1232,7 +964,7 @@ without spending credits.
 1. Retry transient network errors with exponential backoff. If `5xx` responses persist across endpoints after a few retries, check [status.elfa.ai](https://status.elfa.ai) before debugging further (`https://status.elfa.ai/status.json` serves the same data to scripts; `https://status.elfa.ai/feed.xml` announces outages and recoveries).
 2. On `400` / `422` validation failure → repair query using [Validation Errors table](#validation-errors--next-action-table), re-validate.
 3. On `401` / `403` auth failure → refresh credentials or re-check the key's permissions.
-4. On `402` x402 payment failure → re-price and retry with valid payment payload.
+4. On `402 ERR_INSUFFICIENT_CREDITS` → top up the PAYG balance; retrying does not help.
 5. On `410` (SSE stream closed) → re-open stream or fall back to polling.
 
 **Common agent flows:**
@@ -1255,7 +987,7 @@ POST /v2/auto/queries                               → create with action.type 
 
 #### Builder Chat
 
-Builder Chat (`POST /v2/auto/chat` or `POST /x402/v2/auto/chat`) uses AI to translate
+Builder Chat (`POST /v2/auto/chat`) uses AI to translate
 natural language into EQL queries. Use `sessionId` for multi-turn conversations.
 
 ```json
@@ -1266,7 +998,7 @@ natural language into EQL queries. Use `sessionId` for multi-turn conversations.
 }
 ```
 
-Response (API-key mode):
+Response:
 
 ```json
 {
@@ -1291,8 +1023,6 @@ Chat is dynamically priced, so read it instead of assuming a flat per-call cost.
 | `400` | `{ code: "ERR_BAD_REQUEST", message, errorId, requestId }` | The safety checks rejected the message | Nothing, not even the 1-credit request fee |
 | `404` | `{ "error", "sessionId" }` | The `sessionId` is not yours or does not exist | — |
 | `502` | `{ "error", "sessionId" }` | The turn ended with no answer; `sessionId` (absent if no session was opened) is the session to retry in | At most the 1-credit request fee, as for a turn you disconnect from before the reply |
-
-On x402 neither a rejected message nor a `502` is settled, so neither is paid for.
 
 The response message contains the AI's reply in Markdown. When it generates EQL, it will be
 in a JSON code block — extract, validate via `/queries/validate`, then submit via `/queries`.
@@ -1614,7 +1344,7 @@ In the Builder Chat catalog this is the `Signal` category, **X/Twitter Post**.
 
 Rules:
 - `username` must be passed **without** `@` (e.g. `cz_binance`, not `@cz_binance`).
-- `username` can be any public X account. Validate's `tweetAccounts` says how each is billed: `included` (Elfa's real-time set) costs nothing extra; `per_post` costs `creditsPerPost` for every post while the plan runs (posts, quotes, notes and articles; not replies or reposts), matched or not, and is not in `estimatedCredits`. Tell the user before Create. A key without a paid API plan, and x402, can watch only `included` accounts; a rejected account is an `errors[]` entry (see [Validation Errors](#validation-errors--next-action-table)). Builder Chat uses an account outside the real-time set only when you name it, and never suggests one. Details: [X Accounts and Per-Post Billing](https://docs.elfa.ai/auto/sources/social-posts#x-accounts-and-per-post-billing).
+- `username` can be any public X account. Validate's `tweetAccounts` says how each is billed: `included` (Elfa's real-time set) costs nothing extra; `per_post` costs `creditsPerPost` for every post while the plan runs (posts, quotes, notes and articles; not replies or reposts), matched or not, and is not in `estimatedCredits`. Tell the user before Create. A key without a paid API plan can watch only `included` accounts; a rejected account is an `errors[]` entry (see [Validation Errors](#validation-errors--next-action-table)). Builder Chat uses an account outside the real-time set only when you name it, and never suggests one. Details: [X Accounts and Per-Post Billing](https://docs.elfa.ai/auto/sources/social-posts#x-accounts-and-per-post-billing).
 - `minConfidence` must be a JSON integer between `0` and `100`; use `80` when the user gives no threshold.
 - `method`, `operator`, and `value` are auto-filled defaults (`semantic`, `==`, `true`) — do **not** include them in the condition JSON.
 
@@ -1680,7 +1410,6 @@ Triggers on events: news about an asset, project, company, person, or macro — 
 - Preview before creating: `GET /v3/events` with the same filters and `from=<now - 1d>` (`entityIds=<id>` for `entity`) returns what the condition would have fired on. `q` has no counterpart: `text` checks a claim per event instead. `GET /v3/events/storylines?storylineIds=<id>` maps to `"storylineId": "<id>"`, one storyline per condition. One value per argument, no time range. The preview is billed like any v3 call: `/v3/entities` is 1 credit, and `/v3/events` is 1 credit plus 1 per event returned, except events already billed to your account within 8 days of their `analyzedAt`. Mapping: https://docs.elfa.ai/auto/sources/elfa-data#events
 - `match` in the trigger payload: `eventId`, `title` (the event's `alertTitle`), `summary`, `eventClass`, `eventType`, `implication`, `alertAction`, `novelty`, `timeSensitivity`, `analyzedAt` and `firstSeenAt` (ISO 8601), `entities[]` (`symbol`, `name`, `entityType`; up to 10), `storyline` (`storylineId`, `relation`), `confidence` when `text` was checked, `citedSourceCount`, and `citedSources[]` (`source`, `sourceRecordId`, `handle`, `link`; up to 5). Any of these can be missing; fires recorded before 2026-11-18 have no `summary` or `citedSources`.
 - `match.eventId` is the event's `id` in `/v3/events` — **not** the webhook delivery id (`X-Auto-Event-Id`, the one to dedupe deliveries on). `GET /v3/events?eventIds=<match.eventId>` returns price impacts, entity ids and up to 10 cited sources. To be alerted once per story, filter on `relation: "origin"` rather than comparing `storylineId` values yourself; to follow the story an alert belongs to, create a condition on its `storylineId`.
-- On x402, name the entity by ticker or name and read the Validate response for what it resolved to.
 
 ```json
 {
@@ -2111,10 +1840,10 @@ other account needs a paid API key and is billed for each day its follows are re
 `x_follow_received` works for any public account at no extra cost, because it is the followers
 that must be monitored. Validate is free and tells you which applies.
 
-| Watched account (`x_follow_made`, `x_follow_overlap`) | Free API key | Paid API key | x402 |
-|---|---|---|---|
-| Monitored for follows | Included | Included | Included |
-| Any other public account | Rejected (`paid_plan_required`) | Billed per day | Rejected |
+| Watched account (`x_follow_made`, `x_follow_overlap`) | Free API key | Paid API key |
+|---|---|---|
+| Monitored for follows | Included | Included |
+| Any other public account | Rejected (`paid_plan_required`) | Billed per day |
 
 - `followAccounts[]` (Validate and Create): one entry per watched account — `path` (counting
   leaf conditions in order: `conditions[1]` is the second, whatever `AND`/`OR` groups hold
@@ -2122,7 +1851,7 @@ that must be monitored. Validate is free and tells you which applies.
   condition has one entry per account, all with the same `path`), `username` (as stored:
   lowercase, without `@`), `accountSourceRefId`, `billing` (`included` or `per_day`) and
   `creditsPerDay` (`per_day` only: `1`). Match entries on `path` and `username`. Absent when
-  the query has no such condition, on x402, or when an account was rejected.
+  the query has no such condition, or when an account was rejected.
 - Cost: each UTC day on which a `per_day` account's follows are read costs `creditsPerDay`,
   whether or not the query fires; follows are read once a day, and a day with no read is not
   billed. The first read, when a query starts watching the account, is free. A key pays once
@@ -2468,7 +2197,7 @@ Fires each time one X account opens a long, up to 50 times, as soon as Elfa reco
 > `exec_123`. The short `q_123` forms used elsewhere in this skill are placeholders for
 > readability only; never construct or pattern-match on a prefixed ID.
 
-`GET /v2/auto/queries/{queryId}` (and the x402 `POST` equivalent) returns `queryId`, `status`,
+`GET /v2/auto/queries/{queryId}` returns `queryId`, `status`,
 an optional `credits`, `latestEvaluation` (current state), and `executions` (what actually
 fired). A query that failed with a recorded reason also carries `failure` (`code`, `message`,
 which may be `null`, and `source`); `source: "billing"` means a per-post X account or per-day
@@ -2643,7 +2372,7 @@ After a query triggers, Auto delivers events via one of three channels:
 |---|---|---|
 | **Webhook** | Production agent automation | `action.type = "webhook"` with signature verification + queue/worker |
 | **Telegram** | Fast human-readable alerts | `action.type = "telegram_bot"` with `params.botToken` + `params.chatId` (direct), or webhook→bot relay for custom formatting |
-| **SSE Stream** | Real-time event consumers; **always available regardless of the chosen action** | Two streams, both free and `GET`, both using the **same auth as query creation**: `GET /v2/auto/queries/stream` (account-wide — every query on one connection, **default**, API-key only) or `GET /v2/auto/queries/{queryId}/stream` (single query; the x402 / agent-identity option). See [SSE frame format](#sse-frame-format). |
+| **SSE Stream** | Real-time event consumers; **always available regardless of the chosen action** | Two streams, both free and `GET`, both using the **same auth as query creation**: `GET /v2/auto/queries/stream` (account-wide — every query on one connection, **default**) or `GET /v2/auto/queries/{queryId}/stream` (single query). See [SSE frame format](#sse-frame-format). |
 
 **Query `title` and `description` in notifications:** both fields are embedded in every
 outbound notification (Telegram, webhook, SSE). Recipients often see an alert hours or days
@@ -2712,15 +2441,14 @@ An expired notification has no `executionId`.
 #### SSE frame format
 
 There are two SSE streams; both are **free**, both are `GET`, and both
-use the **same auth used to create the query** (`x-elfa-api-key` for API-key queries,
-`x-elfa-agent-secret` for x402 queries — *not* limited to `x-elfa-api-key`). For minimal setup,
+use the **same auth used to create the query** (`x-elfa-api-key`). For minimal setup,
 attach a `notify` action with a `message` — those notifications are retrievable only via SSE or
-poll. On x402, `notify` reaches poll only and the account-wide stream is not available.
+poll.
 
 | Endpoint | Scope | Use when |
 |---|---|---|
-| `GET /v2/auto/queries/stream` | Every query you own, on one connection | **Default.** Correlate events by the payload's `queryId`. **API-key only** — agent identities (`x-elfa-agent-secret`) and x402 get `403`. |
-| `GET /v2/auto/queries/{queryId}/stream` | A single query | You only care about one query, or you are on x402 / an agent identity. |
+| `GET /v2/auto/queries/stream` | Every query you own, on one connection | **Default.** Correlate events by the payload's `queryId`. |
+| `GET /v2/auto/queries/{queryId}/stream` | A single query | You only care about one query. |
 
 Prefer the account-wide stream over one connection per query. Open it **after** creating at
 least one query — it returns `410` when you have none.
@@ -2771,7 +2499,7 @@ stream stays open. If a stream fails after it has started, it emits `event: erro
 **Set an explicit `signingSecret` on every production webhook.** It is a `webhook` action
 param, write-only — Elfa stores it for delivery signing and never returns it in query,
 execution, webhook, SSE, or LLM-callback payloads. **Without it, signature headers may be
-absent entirely** depending on access mode and server configuration, so a receiver that
+absent entirely** depending on server configuration, so a receiver that
 requires signatures will reject every delivery.
 
 ```json
@@ -2801,7 +2529,7 @@ See [Have AI write the alert](https://docs.elfa.ai/auto/delivery#have-ai-write-t
 | `webhook.params.signingSecret` | Elfa → you | Signs Elfa's outbound webhook *deliveries* to your server |
 
 Generate a separate high-entropy secret per webhook action (`openssl rand -hex 32`). Do **not**
-reuse the API key or the x402 agent secret here.
+reuse the API key here.
 
 **Pick a scheme with `signingScheme`** on the `webhook` action. It also covers lifecycle
 notifications sent to the same webhook (`allNotifications: true`) and `llm` callback webhooks.
@@ -2823,10 +2551,6 @@ expected = HMAC_SHA256(signingSecret, timestamp + "." + eventId + "." + rawBody)
 > **The `signingSecret` is the HMAC key directly — do not hash it first.** Earlier revisions
 > of this skill documented `HMAC_SHA256(SHA256(secret), ...)`. That is wrong for explicit
 > signing secrets and will fail verification.
->
-> **Legacy x402/agent fallback:** if an x402/agent webhook omits `signingSecret`, older
-> deliveries may be signed with `SHA256(x-elfa-agent-secret)` as the key. Treat that as a
-> legacy fallback, not a supported setup — set an explicit `signingSecret` instead.
 
 **Node.js verification:**
 
@@ -3055,7 +2779,6 @@ issue, not a capability gap. Iterate on Validate instead of abandoning the query
 | `tweet` username, `details.reason: not_found` | No X account has that handle, or the value isn't a handle | Check the spelling and pass the bare handle (no `@`) |
 | `tweet` username, `details.reason: protected` | The account is protected | Pick a public account |
 | `tweet` username, `details.reason: capacity_reached` | The per-post account pool is full | Retry later, or pick an `included` account |
-| `tweet` username on x402, `EQL_INVALID_ARG_TYPE` | x402 watches only accounts in the real-time set | Pick another account, or use a paid API key |
 | `503` `ERR_SERVICE_UNAVAILABLE`, `error.message: ACCOUNT_LOOKUP_UNAVAILABLE` | The X account lookup (`tweet` or follow account) failed; the account may well exist | Retry after a few seconds |
 | Invalid `minConfidence` (`tweet` / `telegram` / `events`) | Non-integer or outside `0..100` | Use a JSON integer between `0` and `100` (start with `80`) |
 | `events` unknown / ambiguous `entity` | No entity matches, or several match equally (`details.candidates`) | Set `entityType`, pass a candidate's `publishedId` as `entity`, or drop `entity` and use `eventType` + `text` |
@@ -3073,7 +2796,6 @@ issue, not a capability gap. Iterate on Validate instead of abandoning the query
 | `mindshare` `EQL_INVALID_METHOD` / `EQL_INVALID_OPERATOR` on `hot_*` | Often `hot_1h`; or an operator other than `==` / `!=` on `hot_*` | Use `hot_4h` for the last hour; use `== true` / `== false` |
 | `mindshare` / `calls` warning "… can also mean …" | `asset` resolved to the one that leads its market, but other assets match it just as closely | Confirm the resolved asset; otherwise set `market` or pass an id |
 | `x_follow_made` / `x_follow_overlap` account, `details.reason`: `paid_plan_required`, `not_found`, `protected`, `capacity_reached`, `too_many_follow_accounts` | Free key on an account Elfa doesn't monitor (a misspelling lands here too); no such account; protected; the per-day pool is full; more than 25 distinct accounts across the query's made/overlap conditions | Check the spelling, use a paid key or `x_follow_received` or a monitored account; pick a public account; retry later; drop or split accounts |
-| x402 follow account, "Elfa does not index this account" / "does not track this account's follows" | x402 watches only accounts Elfa tracks or monitors for follows | Use `x_follow_received`, a monitored account, or a paid API key |
 | Unresolved `telegram` channel | `chatUsername` / `chatId` does not resolve to a monitored public channel, or shorthand carried both identifiers | Use one identifier on shorthand, drop `@` and `t.me/`, and pick a monitored public channel |
 | Invalid `sec` CIK | `args.ticker` is not 1–10 digits, or the CIK is absent from SEC submissions metadata | Pass the issuer CIK (not the stock ticker) and re-validate |
 | `EQL_INVALID_ACTION` | The query or draft uses `market_order` / `limit_order`, at top level or in an `llm` callback | Replace with `webhook`, `notify`, `telegram_bot` or `llm`, and run execution from your own runner |
@@ -3130,8 +2852,6 @@ committing, or batch authoring flows.
 
 > `GET /v2/auto/queries/drafts/:draftId` still works but is legacy — prefer
 > `GET /v2/auto/queries/{queryId}` which resolves both active queries and drafts.
-
-Drafts are API-key-mode only. Not available via x402.
 
 #### Symbols
 
@@ -3208,25 +2928,21 @@ cannot be combined with `offset` or `status` (`400`), and a cursor works only wi
 and `type` it was issued for. Without `after`, executions come newest first, as before. A cursor
 call costs the same as any other executions call.
 
-Executions are API-key-mode only. Not available via x402.
-
 ### Step 4: Generating code snippets
 
 When the user wants integration help, generate correct, production-ready code.
 See the [Elfa API documentation](https://docs.elfa.ai) for the full parameter specs.
 
 **Principles for code generation:**
-- For `/v2`, always mention both access modes (API key and x402) so developers know their options
-- For `/v3`, the data endpoints take an API key, or x402 at the same URL (Step 2b). Use `from`/`to` in unix seconds (there is no
+- Lead with `/v3` (start with `/v3/events`) unless the user asks for a `/v2` endpoint
+- For `/v3`, the data endpoints take an API key. Use `from`/`to` in unix seconds (there is no
   `timeWindow`; mindshare takes `period`), page with `nextCursor` → `cursor`, and read the list at the top level of the
   response. See Step 2d. Verify (`POST /v3/verify`) and Monitors (`/v3/monitors`) take an API
   key on any plan and follow Steps 2e and 2f; a monitor's match list is wrapped in `data`
 - Include the signup link `https://go.elfa.ai/claude-skills` as a comment near the
-  API key placeholder, and link to `https://docs.elfa.ai/platform/authentication#pay-per-request-with-x402` for x402
+  API key placeholder
 - Always include proper error handling
-- For API key mode: show the `x-elfa-api-key` header (use a placeholder like `YOUR_API_KEY`)
-- For x402 mode: show the `/x402/v2/` prefix (API v3 data keeps its `/v3/` URL) and recommend `@x402/fetch` or `@x402/axios`
-- For Auto mutations in x402 mode: include the agent-secret header
+- Show the `x-elfa-api-key` header (use a placeholder like `YOUR_API_KEY`)
 - Include TypeScript types when generating TS code
 - Add comments explaining each parameter
 - For pagination endpoints, show how to paginate through results
@@ -3243,15 +2959,14 @@ See the [Elfa API documentation](https://docs.elfa.ai) for the full parameter sp
 - Session management via `sessionId` for multi-turn conversations
 - Different `assetMetadata` requirements per analysis type (`message` is required only for
   `analysisType: "chat"`)
-- Three speed modes: `fast`, `expert` (default), and `adaptive` (`/v2/chat` only)
+- Three speed modes: `fast`, `expert` (default), and `adaptive`
 - Two transports: `POST /v2/chat` (JSON) and `POST /v2/chat/stream` (SSE) —
   same body, same plan gate. See [Step 2c](#chat--json-vs-streaming) for the SSE event
   types.
 
 **Auto code generation guidance:**
 - Always include the validate → create flow (never create without validating first)
-- For API key mode: send `x-elfa-api-key` on every call, including mutations
-- For x402 mode: include `x-elfa-agent-secret` header on all query lifecycle calls
+- Send `x-elfa-api-key` on every call, including mutations
 - Include Builder Chat examples when the user wants natural-language query building
 - Show how to poll or stream for results after query creation
 
@@ -3311,15 +3026,15 @@ The `ticker` parameter behavior changes based on whether you include the `$` pre
 
 Use `$` when you want only cashtag-specific mentions. Omit `$` for a more inclusive search.
 
-**Credit costs (data endpoints — both modes):**
-- Most endpoints: 1 credit per call ($0.0145 via x402)
-- Event summary: 5 credits ($0.0725 via x402)
-- Trending narratives: 5 credits ($0.0725 via x402)
-- Chat: speed-based; via x402 pay `exact` (fast $1, expert $2) or `batch-settlement` (up to fast $2, expert $6)
+**Credit costs (data endpoints):**
+- Most endpoints: 1 credit per call
+- Event summary: 5 credits
+- Trending narratives: 5 credits
+- Chat: speed-based
 - API v3: every plan; priced per endpoint on Free, PAYG and Grow
-  (https://docs.elfa.ai/platform/pricing#api-v3). Via x402, see Step 2b
+  (https://docs.elfa.ai/platform/pricing#api-v3)
 - Verify: 1 credit per call, whatever the verdict; Monitors: 2 credits per started hour a monitor
-  is live, every other monitor call free. Every plan, API key only
+  is live, every other monitor call free. Every plan
 - `/v2/ping`, `/v2/key-status`: free
 - Every `/v2/*` and `/v3/*` response to an authenticated request carries an **`x-elfa-credits`** header with
   the credits that request consumed — read it instead of diffing `/v2/key-status` around a call.
@@ -3341,8 +3056,8 @@ Use `$` when you want only cashtag-specific mentions. Omit `$` for a more inclus
 
 - The Elfa API domain (`api.elfa.ai`) must be accessible from the network. If blocked,
   inform the user and provide the code snippet instead.
-- Use the v2 endpoints (paths starting with `/v2/` or `/x402/v2/`) and the API v3 endpoints
-  (`/v3/`).
+- Use the API v3 endpoints (`/v3/`) first, and the v2 endpoints (`/v2/`) where v3 has no
+  counterpart.
 - For experimental endpoints (trending-tokens), mention that behavior may
   change without notice. `/v2/account/smart-stats` is **deprecated and not maintained** — say so
   before building on it, and rank accounts with `/v3/people/accounts`.
@@ -3362,17 +3077,9 @@ Use `$` when you want only cashtag-specific mentions. Omit `$` for a more inclus
   Grow = **120 requests/min** (Enterprise custom). These are independent of credit balances.
   Branch a `429` on `code`: retry `ERR_RATE_LIMIT_EXCEEDED` after `RateLimit-Reset`; on
   `ERR_RATE_LIMITED` the key is out of credits, and retrying does not help.
-- x402 rate limits are per client IP: 1,000 requests per 60s window for paid requests (those
-  carrying `PAYMENT-SIGNATURE`), and 100 for unpaid ones — the first call that returns the
-  `402`, and the free Auto routes (validate, poll, sessions, cancel, stream), which stay at 100
-  even with a payment header. After 10 refused payments from one IP within a minute, that IP
-  drops to the 100 limit for 5 minutes.
 - Install/update this skill with `npx skills add elfa-ai/skills`. API keys come from the
   [Elfa Developer Portal](https://go.elfa.ai/dev).
-- x402 and API key credits are independent — they do not overlap or share balances.
-- For x402 documentation and setup, refer users to https://docs.elfa.ai/platform/authentication#pay-per-request-with-x402.
 - For Auto documentation, refer users to https://docs.elfa.ai/auto/overview.
-- Auto x402 agent secret must be persistent — do not rotate per request.
 - A monitor bills 2 credits for every started hour until it is deleted. Delete monitors the user
   no longer needs, and never print a monitor's `webhookSecret`.
 - For the full list of Auto capabilities, triggers, and query templates, see

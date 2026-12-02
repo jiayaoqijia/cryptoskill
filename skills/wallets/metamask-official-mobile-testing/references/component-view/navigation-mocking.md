@@ -67,9 +67,9 @@ The most valuable navigation tests follow a **complete user journey across multi
 // expect(trackFilterSpy).toHaveBeenCalled(); // still missing both-sides UI
 //
 // ✅ Seed distinct before/after datasets, then assert membership:
-// expect(await findByText('Games market')).toBeOnTheScreen();
+// await waitFor(() => expect(getByText('Games market')).toBeOnTheScreen());
 // fireEvent.press(getByText('Props'));
-// expect(await findByText('Props market')).toBeOnTheScreen();
+// await waitFor(() => expect(getByText('Props market')).toBeOnTheScreen());
 // expect(queryByText('Games market')).not.toBeOnTheScreen();
 it('displays only BNB tokens when BNB Chain network filter is selected', async () => {
   // Dynamic mock: returns different data based on the chainIds param
@@ -97,9 +97,9 @@ it('displays only BNB tokens when BNB Chain network filter is selected', async (
   );
 
   // Confirm a non-BNB token is visible before filtering
-  expect(
-    await findByTestId('token-row-eip155:1/erc20:0xAAA...'),
-  ).toBeOnTheScreen();
+  await waitFor(() =>
+    expect(getByTestId('token-row-eip155:1/erc20:0xAAA...')).toBeOnTheScreen(),
+  );
 
   // Open network filter modal and select BNB Chain
   await userEvent.press(getByTestId('all-networks-button'));
@@ -160,6 +160,8 @@ All HTTP API mocks for component view tests live under `tests/component-view/api
 
 Shared nock lifecycle helpers (`clearAllNockMocks`, `disableNetConnect`, `teardownNock`) are in `api-mocking/nockHelpers.ts`. To **add a new API mock** for another view, add a file `api-mocking/<feature>.ts` following the pattern in `api-mocking/trending.ts` (mock data, `setupXxxApiMock`, `clearXxxApiMocks` using `nockHelpers`), and call setup/clear in the view test’s `beforeEach`/`afterEach`.
 
+Net connect is blocked for every component-view test, and the guard installed from `app/util/test/testSetupView.js` fails the test on any unmocked HTTP or WebSocket request — even when app code swallows the rejection, because nock reports the request at the emitter layer ([metamask-mobile#40153](https://github.com/MetaMask/metamask-mobile/pull/40153)). Secondary requests the test does not assert on (token metadata, spot prices, charts, favicon `HEAD` checks, account transactions) are answered by the shared neutral mocks in `api-mocking/defaults.ts`, installed automatically by the setup.
+
 **Example (trending):**
 
 ```typescript
@@ -178,8 +180,8 @@ afterEach(() => {
 });
 
 it('user sees trending tokens section with mocked data', async () => {
-  const { findByText, queryByTestId } = renderTrendingViewWithRoutes();
-  expect(await findByText('Ethereum')).toBeOnTheScreen();
+  const { getByText, queryByTestId } = renderTrendingViewWithRoutes();
+  await waitFor(() => expect(getByText('Ethereum')).toBeOnTheScreen());
   // assert rows with assertTrendingTokenRowsVisibility(...)
 });
 

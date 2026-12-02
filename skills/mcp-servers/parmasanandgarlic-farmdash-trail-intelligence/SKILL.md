@@ -21,6 +21,7 @@ Use Hermes deferred tool discovery for these public reads when relevant: `mcp__f
 - Active in this `public-research` connector: `get_chain_breakdown`, `get_protocol_metadata`, `get_token_prices`, `get_trail_heat`.
 - Broader hosted Streamable HTTP only (disabled in this keyless package): `analyze_protocol_risk`, `audit_sybil_risk`, `find_capital_route`, `get_agent_events`, `get_discovery_heuristic_report`, `get_historical_trailheat`, `get_protocol_risk_factors`, `get_solana_balances`, `get_wallet_balances`, `optimize_portfolio`, `query_trail_heat`, `simulate_points`, `simulate_yield_strategy`.
 - Hosted-exclusive capabilities in this family (not registered in standalone stdio): `get_discovery_heuristic_report`, `get_solana_balances`.
+- Connected-mode separation: broader hosted, stdio, account, and execution tools require a separately configured, isolated Hermes profile (`connected-scout`, `connected-pioneer`, or `connected-operator`) with explicit user consent and never run through this keyless `public-research` connector.
 - Readiness rule: never treat static tool presence or stale cached status as live availability. Verify `capability_readiness_v2` at `https://www.farmdash.one/api/v1/agent/status` and reject expired cached evidence.
 
 ## Evidence and stopping conditions

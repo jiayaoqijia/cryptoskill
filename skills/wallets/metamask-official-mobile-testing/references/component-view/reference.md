@@ -57,7 +57,7 @@ yarn eslint <file>
 yarn test:view:repeat
 ```
 
-`yarn test:view:repeat` repeats the changed view tests 2 times by default, stops at the first failing repetition, and prints the failing seed plus a `TEST_OS` rerun command that reproduces the repetition exactly — follow [Fixing a Flake](#fixing-a-flake) with that seed. Start the repeat in the background alongside prettier and eslint instead of waiting for it at the end. Set `REPEAT_COUNT=5` only for tests that use shared Engine or messenger mocks or assert `toHaveBeenCalledTimes` (*Clear call history before asserting call counts*, *Reset mock implementations between tests*). `REPEAT_COUNT`, `TIME_BUDGET_MINUTES`, `MAX_FILES`, `TEST_OS`, and `HANG_TIMEOUT_MINUTES` override its caps. CI runs the same check with 5 repetitions on PRs to main (`.github/scripts/qa-automation/cv-flakiness/cv-flakiness-detection.mjs`), so cloud agents can skip the local repeat — their PR goes through that job anyway.
+`yarn test:view:repeat` repeats the changed view tests 2 times by default, stops at the first failing repetition, and prints the failing seed plus a `TEST_OS` rerun command that reproduces the repetition exactly — follow [Fixing a Flake](#fixing-a-flake) with that seed. Start the repeat in the background alongside prettier and eslint instead of waiting for it at the end. Set `REPEAT_COUNT=5` only for tests that use shared Engine or messenger mocks or assert `toHaveBeenCalledTimes` (*Clear call history before asserting call counts*, *Reset mock implementations between tests*). `REPEAT_COUNT`, `TIME_BUDGET_MINUTES`, `MAX_FILES`, `TEST_OS`, and `HANG_TIMEOUT_MINUTES` override its caps. CI runs the same check with 5 repetitions on PRs to main (`.github/scripts/qa-automation/cv-flakiness/cv-flakiness-detection.mjs`), so cloud agents can skip the local repeat — their PR goes through that job anyway. [metamask-mobile#41004](https://github.com/MetaMask/metamask-mobile/pull/41004) adds a load mode for reproduction: `CV_FLAKINESS_STRESS=1 yarn test:view:repeat` makes the Engine messenger and fetch mocks settle every answer after a small random delay, so a synchronous read can no longer ride a sibling's await.
 
 ---
 
@@ -94,6 +94,7 @@ Before declaring the task done, go through this checklist for every test written
 | 25  | **Changed tests repeated before opening the PR** — the `--randomize` repeat started in the background before the format and lint checks (see [Run the Tests](#run-the-tests)) and finished without a failure | On the first failed repetition, note the printed seed and follow Fixing a Flake |
 | 26  | **Format check passes** — run `yarn format:check` (or `npx prettier --check <file>`) on the new test file and every new supporting file (renderer, preset, api-mock). | Run `npx prettier --write <file>` to auto-fix, then re-run the check |
 | 27  | **Lint is clean** — `yarn eslint <file>` passes on every new or edited `*.view.test.tsx`. See [Rules (enforced by lint)](../component-view.md#rules-enforced-by-lint). | Fix the violation. Do not disable the rule to keep a sleep, a nested `find*`, or a bare timeout. |
+| 28  | **No `await findBy*` inside `expect`, and no synchronous content read after awaiting a sibling element (within()-scoped and existence reads stay allowed)** — the awaited node can detach before the matcher runs, and a sibling's await does not settle another element's content; both are lint warnings that flip to errors ([metamask-mobile#41004](https://github.com/MetaMask/metamask-mobile/pull/41004)) | Use `await waitFor(() => expect(getBy*(...)).<matcher>())`; see Rules 9 and 10 in [`../component-view.md`](../component-view.md#rules-enforced-by-lint) |
 
 ---
 
@@ -104,6 +105,7 @@ Before declaring the task done, go through this checklist for every test written
 | Error pattern                                                          | Likely cause                                                                                         | Fix                                                                                                                 |
 | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `jest.mock is not allowed in *.view.test.*`                            | Arbitrary `jest.mock` added to test                                                                  | Remove it; drive via state instead                                                                                  |
+| `Unable to find an element with testID: xxx` right after a sibling control was awaited | The awaited control mounted, but the missing element has its own async source (a child query, a skeleton swap) that has not settled | Wait on the content itself: `await waitFor(() => expect(getByTestId(COPY)).toHaveTextContent(...))` before the sibling asserts (*No synchronous content read after awaiting a sibling*) |
 | `Unable to find an element with testID: xxx`                           | State not providing needed data, element hidden, or a sibling loading UI was treated as ready | Await the asserted control/value or the loading indicator that owns it; do not treat another region's skeleton as proof |
 | Shared empty-state `testID` missing after a filter change              | List still loading, or the empty container detached while filter copy settled                 | Wait for list loading to leave, then assert copy unique to that filter |
 | First list row present, later rows or fields missing                   | Partial hydration / virtualized list                                                          | `waitFor` every expected row test ID, then `within(row)` field asserts |
@@ -127,7 +129,7 @@ Before declaring the task done, go through this checklist for every test written
 ### Fixing a flake
 
 1. **Name the cause** — map the failure to a row above. "CI is slow" is not a cause.
-2. **Reproduce it locally first** — order leaks with `--randomize --seed=<seed from the failing run>` (Jest prints the seed of every `--randomize` run, and the CI job summary lists it per repetition), timing races under CPU load (for example a parallel full-suite run).
+2. **Reproduce it locally first** — order leaks with `--randomize --seed=<seed from the failing run>` (Jest prints the seed of every `--randomize` run, and the CI job summary lists it per repetition), timing races under CPU load (for example a parallel full-suite run), or a read-order race with `CV_FLAKINESS_STRESS=1` on the changed file(s) ([metamask-mobile#41004](https://github.com/MetaMask/metamask-mobile/pull/41004)), which delays the harness mocks so a synchronous read can no longer ride a sibling's await.
 3. **Show the fix holds under the same condition** — re-run with the same seed or load and report the result.
 4. **A longer timeout is not a fix** — do not merge a PR whose only change is a raised budget. A `{ timeout }` that stays needs a comment naming its async boundary (*Do not nest `find*` inside `waitFor`*).
 
@@ -164,22 +166,27 @@ expect(getByTestId('cta-button')).toBeDisabled();
 fireEvent.press(getByTestId('some-button'));
 await waitFor(() => expect(getByText('Result')).toBeOnTheScreen());
 
-// findBy* already waits — do not wrap it in waitFor
-expect(await findByText('Token A')).toBeOnTheScreen();
+// findBy* already polls — a bare await findBy* waits on its own; do not nest it
+// inside waitFor, and do not assert on the node it returns
+await findByText('Token A');
+
+// waitFor + a synchronous getBy* asserts the settled tree
+await waitFor(() => expect(getByText('Token A')).toBeOnTheScreen());
 
 // waitFor + getBy* for a length check
 await waitFor(
   () => {
     expect(getAllByTestId(MyViewSelectorsIDs.ROW)).toHaveLength(3);
   },
-  // Rows arrive from a second query chained on the first; name the boundary.
+  // Rows arrive from a second query chained on the first.
   { timeout: 5000 },
 );
 
 // Navigation assertion
 await findByTestId(`route-${Routes.SOME_SCREEN}`);
 
-// findByTestId 3rd-arg timeout (NOT 2nd arg)
+// findByTestId 3rd-arg timeout (NOT 2nd arg). Name the async boundary that needs it.
+// The details rows chain a second query after the list settles.
 await findByTestId('my-element', {}, { timeout: 3000 });
 
 // Re-query before press when the target can re-render (live countdown, polling).
@@ -301,16 +308,20 @@ await waitFor(() => {
 });
 fireEvent.press(getByTestId(MyViewSelectorsIDs.SHARE_BUTTON)); // still unmounted — independent load phase
 // ✅ Await the subject (or the loading UI that owns that subject)
-expect(await findByTestId(MyViewSelectorsIDs.SHARE_BUTTON)).toBeOnTheScreen();
+await waitFor(() =>
+  expect(getByTestId(MyViewSelectorsIDs.SHARE_BUTTON)).toBeOnTheScreen(),
+);
 fireEvent.press(getByTestId(MyViewSelectorsIDs.SHARE_BUTTON));
 
 // ❌ Nest find* inside waitFor — double polling, both default to 1s
 await waitFor(async () => {
-  expect(await findByText('Token A')).toBeOnTheScreen();
+  await findByText('Token A');
 });
-// ✅ One waiter: findBy* already polls
-expect(await findByText('Token A')).toBeOnTheScreen();
-// ✅ Or waitFor + synchronous getBy* for a count (a { timeout } needs a named boundary)
+// ✅ One waiter: waitFor + a synchronous getBy*
+await waitFor(() => {
+  expect(getByText('Token A')).toBeOnTheScreen();
+});
+// ✅ Same shape for a count (a { timeout } needs a named boundary)
 await waitFor(() => {
   expect(getAllByTestId(MyViewSelectorsIDs.ROW)).toHaveLength(3);
 });
@@ -322,6 +333,16 @@ expect(title).toBeOnTheScreen(); // node from the loading branch; detached after
 await findByTestId(MyViewSelectorsIDs.LOADED_CONTENT);
 expect(getByText(marketTitle)).toBeOnTheScreen();
 
+// ❌ Read async content with a sync getBy after awaiting a sibling element —
+// the sibling mounting does not settle this content's own read
+await findByTestId(MyViewSelectorsIDs.CONTINUE);
+expect(getByTestId(MyViewSelectorsIDs.AVAILABILITY_COPY)).toHaveTextContent('unavailable');
+// ✅ Wait on the content itself, then sync-read the siblings
+await waitFor(() =>
+  expect(getByTestId(MyViewSelectorsIDs.AVAILABILITY_COPY)).toHaveTextContent('unavailable'),
+);
+expect(getByTestId(MyViewSelectorsIDs.CONTINUE)).toBeDisabled();
+
 // ❌ Custom nested navigator only to assert navigation occurred
 extraRoutes: [{ name: Routes.FEATURE.ROOT, Component: NestedStackProbe }];
 // ✅ Default route probe when you only need to prove navigation
@@ -331,15 +352,17 @@ extraRoutes: [{ name: Routes.FEATURE.ROOT }];
 await waitFor(() => expect(listSpy.mock.calls.length).toBeGreaterThan(n));
 expect(trackFilterSpy).toHaveBeenCalled();
 // ✅ Assert both list membership sides ("Filter / segmentation tests must assert both sides")
-expect(await findByText('Games market')).toBeOnTheScreen();
+await waitFor(() => expect(getByText('Games market')).toBeOnTheScreen());
 fireEvent.press(getByText('Props'));
-expect(await findByText('Props market')).toBeOnTheScreen();
+await waitFor(() => expect(getByText('Props market')).toBeOnTheScreen());
 expect(queryByText('Games market')).not.toBeOnTheScreen();
 
 // ❌ Claim optimistic title while loading when production shows a skeleton
 expect(getByText(routeTitle)).toBeOnTheScreen(); // while getMarket is pending
 // ✅ Assert the real pending UI, then resolve
-expect(await findByTestId(MyDetailSelectorsIDs.SKELETON)).toBeOnTheScreen();
+await waitFor(() =>
+  expect(getByTestId(MyDetailSelectorsIDs.SKELETON)).toBeOnTheScreen(),
+);
 
 // ❌ fireEvent(scrollView, 'refresh') — often never calls onRefresh in RNTL
 // ✅ await act(async () => { await scrollView.props.refreshControl.props.onRefresh(); });
