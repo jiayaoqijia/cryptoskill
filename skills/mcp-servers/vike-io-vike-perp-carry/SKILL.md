@@ -69,7 +69,7 @@ Each row in `futures` describes one contract:
 - `apr` = basis x 365 / days_to_expiry, the yield of buying the underlying and selling the future to expiry, before fees. It is `null` under 2 days;
 - `vol_24h_usd` and `oi_usd`.
 
-Covers binance (USDT-M), bybit, okx, deribit, gate and kraken; not Binance COIN-M. Unlike a funding carry, this yield is locked in at entry if held to expiry. A short horizon still inflates the APR, so quote `basis` next to it.
+Covers binance (USDT-M and COIN-M), bybit, okx, deribit, gate and kraken. Unlike a funding carry, this yield is locked in at entry if held to expiry. A short horizon still inflates the APR, so quote `basis` next to it.
 
 How to read it:
 

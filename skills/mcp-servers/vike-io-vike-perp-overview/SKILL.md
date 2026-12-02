@@ -22,16 +22,16 @@ vike-data md long-short ETH --exchange okx --hours 24 --json
 
 Pass the base asset (`BTC`, not `BTCUSDT`); `--exchange` is lower case. A series is the last print per `--interval` bucket (`1h` default, `4h`, `1d`; 4h and 1d start at 00:00 UTC) over `--hours` before now OR `--start`/`--end` (ISO-8601 or unix seconds; both is a 400). History from 2026-04-10; at most 10,000 buckets a venue (a longer window is a 400, never cut short). The answer carries the window's `start` and `end`.
 
-- **`oi_usd` is USD notional** (open contracts x mark price when polled): not a contract count, so venues add up, and it moves with price even when no position opens or closes. Venues: aster, binance, bitget, bybit, hyperliquid, kucoin, okx. A venue silent for over an hour is under `stale_venues` and NOT in `venues`: never add it into a total.
-- **`long_share` / `short_share` are fractions of 1**; `long_short_ratio` = long / short, above 1 = long-heavy. **Each venue counts something different, named in the row's `basis`**: binance top traders by positions; okx and gate top traders by accounts; bybit all accounts. Never average across venues; compare a venue with its own history.
-- About 40 major symbols per venue: any other symbol returns empty lists and a `note`, never zeros.
+- **`oi_usd` is USD notional** (open contracts x mark price when polled): not a contract count, so venues add up, and it moves with price even when no position opens or closes. Venues: aster, binance, bitget, bybit, deribit, hyperliquid, kraken, kucoin, okx (9). A venue silent for over an hour is under `stale_venues` and NOT in `venues`: never add it into a total.
+- **`long_share` / `short_share` are fractions of 1**; `long_short_ratio` = long / short, above 1 = long-heavy. **Each venue counts something different, named in the row's `basis`**: binance top traders by positions; okx and gate top traders by accounts; bybit and bitget all accounts. Never average across venues; compare a venue with its own history.
+- Long/short covers every perp whose open interest is collected on the venue (stock perps included); bitget publishes it for about 20 symbols only. Until December 2026 only about 40 major symbols were covered, so the others' history starts then. A symbol no venue covers returns empty lists and a `note`, never zeros.
 - Whether a symbol is crowded: `vike-perp-crowding`.
 
 ## Price spreads
 
 ```bash
 vike-data perp spreads --json                 # up to 10 symbols with a cross-venue price gap >= 0.5%
-vike-data perp spreads --symbol BTC --json    # the same list, filtered to one symbol
+vike-data perp spreads --symbol BTC --json    # BTC's cheapest and dearest venue now, whatever the gap
 vike-data md spreads --json                   # the same answer from the REST API /v1/marketdata
 vike-data md spreads-history BTC --a binance --b okx --interval 4h --json   # one pair's gap over time, in bps
 ```
@@ -43,8 +43,8 @@ vike-data md spreads-history BTC --a binance --b okx --interval 4h --json   # on
 
 Rows: `symbol`, `buy_exchange`, `buy_price`, `sell_exchange`, `sell_price`, `spread_pct`, and for `buy_` and `sell_` the venue's `market_status` (`delisting`, `reduce_only`, or `null`) and `delist_ts`. Pre-ranked: cite the rows directly, except a row with a delisting or reduce-only leg: its gap is often the delisting itself, not a trade. The `md spreads` table prints such a venue as `binance (delisting 2026-12-08)`.
 
-- **"Spread" is perp vs perp across venues, not spot vs perp.** `buy_exchange` is the cheapest venue and `sell_exchange` the dearest for that symbol.
-- **`--symbol` only filters the global top 10.** An empty answer means the symbol is not among today's widest gaps, not that its venues agree. Don't answer "where's X cheapest" from an empty result; say the tool only lists the 10 widest gaps.
+- **"Spread" is the cheapest venue to buy, a perp or spot, against the dearest perp to sell.** `buy_exchange` is the cheapest venue and `sell_exchange` the dearest for that symbol.
+- **`--symbol X` returns X's one row whatever the gap**, however small: it answers "where's X cheapest". It is empty only when fewer than two perps quote X in the last 5 minutes.
 - Outliers (> 400 bps off the cross-venue median) are filtered upstream — typically unit-mismatch listings like `1000SHIB` vs `SHIB`, or stale prices.
 - It reads the latest ticker snapshots: a row is a current snapshot, not a forecast.
 

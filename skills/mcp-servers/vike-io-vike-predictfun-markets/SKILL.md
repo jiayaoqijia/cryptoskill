@@ -14,7 +14,7 @@ vike-data predictfun markets [--status open|closed|resolved] [--query TEXT] \
   [--sort volume_24h|newest] [--limit N] [--cursor C] [--json]         # limit default 20, max 100; 1 credit
 ```
 
-`--query` is a case-insensitive substring of the market's title or question. `vike-data search` does not cover Predict.fun: find a market here.
+`--query` is a case-insensitive substring of the market's title or question. `vike-data search <words>` also finds Predict.fun markets (its `predictfun` section: open markets whose title or question holds every word, busiest first, each with `market_id`; closed ones only when nothing else matched) and a pasted address that traded there.
 
 ## Examples
 

@@ -23,6 +23,7 @@ Streams: `book_events` (full L2: snapshots, `price_change` deltas, trades, tick-
 ## Pick the right file
 
 - `--asset` with `--tenor` for one series (as before), `--category` alone for a category's markets outside the series, or none of them for the whole-day file. In `datasets`, `--category crypto` lists the crypto file and every crypto series; `--asset`/`--tenor` list series only. Without any filter `datasets` mixes the layouts: filter on `layout`, or the same market appears in more than one file.
+- **Up/down slugs changed on 2026-11-18** for the hourly and daily series: before, `bitcoin-up-or-down-november-17-2026-5pm-et` and `bitcoin-up-or-down-on-november-18-2026`; since, `btc-updown-1h-<start>` and `btc-updown-1d-<start>` (`<start>` = the window start in epoch seconds), like the 5m, 15m and 4h series. A `settlements --slug-prefix` over that date needs both spellings.
 - **Check `bytes` first.** Measured 2026-10-19: one day of `trades` about 12 MB; a BTC 5m family `trades` day 3-5 MB; one day of `book_events` **8.5 GB (532 million rows)**. Tell the user before any `book_events` download, and prefer the family or category file for one asset or one kind of market (sports, elections, ...).
 - A few hours or one token: use the API, not a bulk file: `vike-data polymarket tape --token-id <id> --from-ms ... --to-ms ... --event-type trade` (at most 24 h a call, no wallets), `vike-data polymarket market-trades <condition_id>` (with wallets) or `vike-data candles polymarket <token_id>`.
 

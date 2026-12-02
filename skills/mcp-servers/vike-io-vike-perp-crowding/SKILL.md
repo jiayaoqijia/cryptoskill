@@ -32,7 +32,7 @@ Raw `funding_rate` is per interval and `interval_h` differs (Hyperliquid 1h, mos
 
 ## Lens 3: who leans
 
-`long_share` / `short_share` are fractions of 1; `long_short_ratio` = long / short, above 1 long-heavy. **Each venue counts something different** and the row says so in `basis`: binance = top traders by positions, okx and gate = top traders by accounts, bybit = all accounts. Never average across venues; compare each venue with its own 7-day range. About 40 major symbols per venue; other symbols return empty lists and a `note`, not zeros. Hyperliquid cohorts (`bias` -1..+1 of notional, sum rungs by notional) are wallets, not accounts counted by a venue.
+`long_share` / `short_share` are fractions of 1; `long_short_ratio` = long / short, above 1 long-heavy. **Each venue counts something different** and the row says so in `basis`: binance = top traders by positions, okx and gate = top traders by accounts, bybit and bitget = all accounts. Never average across venues; compare each venue with its own 7-day range. Every perp whose open interest is collected on the venue (bitget about 20 symbols; before December 2026 only about 40 major symbols, so other symbols' history starts then); a symbol no venue covers returns empty lists and a `note`, not zeros. Hyperliquid cohorts (`bias` -1..+1 of notional, sum rungs by notional) are wallets, not accounts counted by a venue.
 
 ## Verdict
 
