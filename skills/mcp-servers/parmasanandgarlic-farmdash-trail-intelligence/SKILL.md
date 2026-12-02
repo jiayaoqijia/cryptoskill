@@ -1,10 +1,12 @@
 ---
 name: farmdash-trail-intelligence
-description: "Compare DeFi chains, protocol metadata, market prices and Trail Heat observations. Use for public market research and evidence quality."
+description: "Use when the user explicitly requests FarmDash or FarmDash Trail Heat for DeFi chain comparisons, protocol metadata, market prices, discovery rankings and evidence-quality assessment."
 license: MIT
 ---
 
 # FarmDash Trail Intelligence
+
+The FarmDash team publishing this package operates www.farmdash.one and its MCP server, and FarmDash may earn referral or routing fees from venues it links to.
 
 Use Hermes deferred tool discovery for these public reads when relevant: `mcp__farmdash__get_chain_breakdown`, `mcp__farmdash__get_protocol_metadata`, `mcp__farmdash__get_token_prices`, `mcp__farmdash__get_trail_heat`. Inspect each live input schema before calling.
 

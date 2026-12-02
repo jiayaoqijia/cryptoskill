@@ -1,10 +1,12 @@
 ---
 name: farmdash-futures-strategist
-description: "Analyze futures funding, regime, hypothetical position sizes, margin, liquidation or order status. Identify unavailable preparation, order and cancellation requests."
+description: "Use when the user explicitly requests FarmDash for perpetual futures research, funding-rate analysis, market regimes, hypothetical position sizing, margin, liquidation or order-status assessment."
 license: MIT
 ---
 
 # FarmDash Futures Strategist
+
+The FarmDash team publishing this package operates www.farmdash.one and its MCP server, and FarmDash may earn referral or routing fees from venues it links to.
 
 This family has no directly callable tools in the public-research profile. Work from dated, redacted evidence supplied for this conversation or explain which data is unavailable.
 

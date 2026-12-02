@@ -1,10 +1,12 @@
 ---
 name: farmdash-wagon-steward
-description: "Review portfolio health, idle capital, concentration and reserve constraints. Use for account or wallet balance analysis and position-health coverage."
+description: "Use when the user explicitly requests FarmDash for portfolio health, wallet balance analysis, idle capital, concentration, reserve constraints or position-health coverage."
 license: MIT
 ---
 
 # FarmDash Wagon Steward
+
+The FarmDash team publishing this package operates www.farmdash.one and its MCP server, and FarmDash may earn referral or routing fees from venues it links to.
 
 This family has no directly callable tools in the public-research profile. Work from dated, redacted evidence supplied for this conversation or explain which data is unavailable.
 

@@ -1,10 +1,12 @@
 ---
 name: farmdash-autonomous-operator
-description: "Explain intent lifecycle, delegation, execution authority, session policy, ACP readiness and uncertain submissions. Use for authorization or bounded-autonomy requests."
+description: "Use when the user explicitly requests FarmDash for intent lifecycle analysis, delegation, execution authority, session policy, ACP readiness, bounded autonomy or uncertain submission assessment."
 license: MIT
 ---
 
 # FarmDash Autonomous Operator
+
+The FarmDash team publishing this package operates www.farmdash.one and its MCP server, and FarmDash may earn referral or routing fees from venues it links to.
 
 This family has no directly callable tools in the public-research profile. Work from dated, redacted evidence supplied for this conversation or explain which data is unavailable.
 

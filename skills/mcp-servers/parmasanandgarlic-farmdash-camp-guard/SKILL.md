@@ -1,10 +1,12 @@
 ---
 name: farmdash-camp-guard
-description: "Review allowance, spender identity, protocol risk, unsigned transaction envelope, depeg and safety evidence. Use for safety screening and pre-sign risk questions."
+description: "Use when the user explicitly requests FarmDash for allowance review, spender verification, protocol risk, unsigned transaction assessment, depeg exposure or pre-sign safety analysis."
 license: MIT
 ---
 
 # FarmDash Camp Guard
+
+The FarmDash team publishing this package operates www.farmdash.one and its MCP server, and FarmDash may earn referral or routing fees from venues it links to.
 
 This family has no directly callable tools in the public-research profile. Work from dated, redacted evidence supplied for this conversation or explain which data is unavailable.
 

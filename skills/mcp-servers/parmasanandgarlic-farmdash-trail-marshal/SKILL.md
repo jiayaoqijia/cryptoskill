@@ -1,10 +1,12 @@
 ---
 name: farmdash-trail-marshal
-description: "Plan and monitor bounded multi-skill workflows, review dependencies or interpret a workflow state. Use for workflow status, scheduling and pause requests."
+description: "Use when the user explicitly requests FarmDash for multi-skill workflow planning, dependency analysis, workflow status, scheduling or pause-request assessment."
 license: MIT
 ---
 
 # FarmDash Trail Marshal
+
+The FarmDash team publishing this package operates www.farmdash.one and its MCP server, and FarmDash may earn referral or routing fees from venues it links to.
 
 This family has no directly callable tools in the public-research profile. Work from dated, redacted evidence supplied for this conversation or explain which data is unavailable.
 

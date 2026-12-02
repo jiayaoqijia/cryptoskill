@@ -1,10 +1,12 @@
 ---
 name: farmdash-signal-architect
-description: "Evaluate a user-directed spot swap, bridge route or specialist tender request. Compare indicative economics, identify exact preparation requirements and explain blocked actions."
+description: "Use when the user explicitly requests FarmDash for spot swap, bridge route, execution-preparation or specialist tender analysis, including indicative economics and unavailable execution requirements."
 license: MIT
 ---
 
 # FarmDash Signal Architect
+
+The FarmDash team publishing this package operates www.farmdash.one and its MCP server, and FarmDash may earn referral or routing fees from venues it links to.
 
 Use Hermes deferred tool discovery for these public reads when relevant: `mcp__farmdash__get_chain_breakdown`, `mcp__farmdash__get_trail_heat`. Inspect each live input schema before calling.
 

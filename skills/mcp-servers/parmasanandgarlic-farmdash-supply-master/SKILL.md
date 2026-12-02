@@ -1,10 +1,12 @@
 ---
 name: farmdash-supply-master
-description: "Compare pool yields, reward sustainability, deposit dilution and downside over a holding period. Use for APY comparisons and net yield after costs."
+description: "Use when the user explicitly requests FarmDash for DeFi pool yield comparisons, APR/APY analysis, net yield after costs, reward sustainability, deposit dilution and downside assessment."
 license: MIT
 ---
 
 # FarmDash Supply Master
+
+The FarmDash team publishing this package operates www.farmdash.one and its MCP server, and FarmDash may earn referral or routing fees from venues it links to.
 
 This family has no directly callable tools in the public-research profile. Work from dated, redacted evidence supplied for this conversation or explain which data is unavailable.
 

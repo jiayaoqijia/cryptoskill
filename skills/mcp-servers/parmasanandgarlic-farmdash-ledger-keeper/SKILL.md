@@ -1,10 +1,12 @@
 ---
 name: farmdash-ledger-keeper
-description: "Reconcile confirmed receipts, recorded costs, realized profit and loss, or tax export scope. Use for account-scoped ledger reviews and incomplete settlement evidence."
+description: "Use when the user explicitly requests FarmDash for receipt reconciliation, recorded costs, realized profit and loss, ledger analysis, tax export scope or incomplete settlement evidence."
 license: MIT
 ---
 
 # FarmDash Ledger Keeper
+
+The FarmDash team publishing this package operates www.farmdash.one and its MCP server, and FarmDash may earn referral or routing fees from venues it links to.
 
 This family has no directly callable tools in the public-research profile. Work from dated, redacted evidence supplied for this conversation or explain which data is unavailable.
 

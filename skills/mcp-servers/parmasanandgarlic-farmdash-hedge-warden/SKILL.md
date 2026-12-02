@@ -1,10 +1,12 @@
 ---
 name: farmdash-hedge-warden
-description: "Measure portfolio delta and size a hypothetical hedge. Use for spot beta, hedge ratios, existing short exposure, basis, residual delta and carry."
+description: "Use when the user explicitly requests FarmDash for portfolio delta analysis, hypothetical hedge sizing, hedge ratios, beta, existing short exposure, basis, residual delta and carry."
 license: MIT
 ---
 
 # FarmDash Hedge Warden
+
+The FarmDash team publishing this package operates www.farmdash.one and its MCP server, and FarmDash may earn referral or routing fees from venues it links to.
 
 This family has no directly callable tools in the public-research profile. Work from dated, redacted evidence supplied for this conversation or explain which data is unavailable.
 
