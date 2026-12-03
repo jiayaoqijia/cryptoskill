@@ -1,0 +1,1305 @@
+Dialectic Orbit
+Copyright (c) 2026 Dialectic Atelier AG
+
+Dialectic Orbit is licensed under the Business Source License 1.1; see LICENSE.
+"Business Source License" is a trademark of MariaDB Corporation Ab.
+
+This file lists the third-party components Dialectic Orbit is built from or
+ships with, and the licence each declares. It is a draft for Dialectic's
+review: section 7 lists what could not be established.
+
+
+1. Makina components (used with Makina's permission)
+====================================================
+
+Dialectic Orbit embeds the following code by Makina Labs. It is used, and
+redistributed as part of Dialectic Orbit, with the permission of Makina Labs.
+That permission covers Dialectic Orbit only; it gives no rights in Makina's
+code on its own, which stays under Makina's own terms.
+
+- makinax 0.1.0 and makinax-mcp 0.1.0
+  https://github.com/MakinaHQ/makinax-mcp (commit 25f5b1bf9b5eeba018f91fad4fd341e6a084f6ba)
+  Business Source License 1.1. Licensor: Makina Labs. Additional Use Grant:
+  none. Change Date: 2030-11-18. Change License: Apache License 2.0.
+- transpiler 0.2.1
+  https://github.com/MakinaHQ/transpiler (commit 77c13183bbf227231578816aa27db2662de707bc)
+  Business Source License 1.1. Licensor: Makina Labs. Change Date: 2030-09-01.
+  Change License: GNU General Public License v2.0 or later.
+- weiroll 0.1.0
+  https://github.com/MakinaHQ/weiroll-rs (commit 93ad6a8fa719c48bc391d6ddbeb3aa2879f87e30)
+  Business Source License 1.1. Licensor: Makina Labs. The repository has
+  no licence file at this commit; Makina Labs is adding it.
+- Integration templates under tests/fixtures/compose-integrations/,
+  tests/fixtures/generic-templates/ and tests/fixtures/integration-union/,
+  copied or derived from MakinaHQ/makina-integrations. No licence is stated
+  with them; they are used under the same permission.
+
+
+2. Rust crates
+==============
+
+Every package in Cargo.lock other than Dialectic Orbit itself and the Makina
+components above, with the licence expression its manifest declares. Where a
+crate offers a choice of licences, Dialectic Orbit uses it under a permissive
+option (MIT or Apache-2.0); in particular r-efi is used under MIT OR
+Apache-2.0, not LGPL, and self_cell under Apache-2.0, not GPL. The crates under
+the Mozilla Public License 2.0 (fastrlp, option-ext) are used unmodified; their
+source is available from https://crates.io under the listed version.
+
+addr2line 0.25.1: Apache-2.0 OR MIT
+adler2 2.0.1: 0BSD OR MIT OR Apache-2.0
+aead 0.5.2: MIT OR Apache-2.0
+aes 0.8.4: MIT OR Apache-2.0
+aes-gcm 0.10.3: Apache-2.0 OR MIT
+age 0.12.1: MIT OR Apache-2.0
+age-core 0.12.0: MIT OR Apache-2.0
+ahash 0.7.8: MIT OR Apache-2.0
+ahash 0.8.12: MIT OR Apache-2.0
+aho-corasick 1.1.4: Unlicense OR MIT
+allocator-api2 0.2.21: MIT OR Apache-2.0
+alloy 1.8.3: MIT OR Apache-2.0
+alloy-chains 0.2.34: MIT OR Apache-2.0
+alloy-consensus 1.8.3: MIT OR Apache-2.0
+alloy-consensus-any 1.8.3: MIT OR Apache-2.0
+alloy-contract 1.8.3: MIT OR Apache-2.0
+alloy-core 1.5.7: MIT OR Apache-2.0
+alloy-dyn-abi 1.5.7: MIT OR Apache-2.0
+alloy-eip2124 0.2.0: MIT OR Apache-2.0
+alloy-eip2930 0.2.3: MIT OR Apache-2.0
+alloy-eip7702 0.6.3: MIT OR Apache-2.0
+alloy-eip7928 0.3.5: MIT OR Apache-2.0
+alloy-eips 1.8.3: MIT OR Apache-2.0
+alloy-genesis 1.8.3: MIT OR Apache-2.0
+alloy-hardforks 0.2.13: MIT OR Apache-2.0
+alloy-json-abi 1.5.7: MIT OR Apache-2.0
+alloy-json-rpc 1.8.3: MIT OR Apache-2.0
+alloy-network 1.8.3: MIT OR Apache-2.0
+alloy-network-primitives 1.8.3: MIT OR Apache-2.0
+alloy-node-bindings 1.8.3: MIT OR Apache-2.0
+alloy-primitives 1.5.7: MIT OR Apache-2.0
+alloy-provider 1.8.3: MIT OR Apache-2.0
+alloy-pubsub 1.8.3: MIT OR Apache-2.0
+alloy-rlp 0.3.15: MIT OR Apache-2.0
+alloy-rlp-derive 0.3.15: MIT OR Apache-2.0
+alloy-rpc-client 1.8.3: MIT OR Apache-2.0
+alloy-rpc-types 1.8.3: MIT OR Apache-2.0
+alloy-rpc-types-anvil 1.8.3: MIT OR Apache-2.0
+alloy-rpc-types-any 1.8.3: MIT OR Apache-2.0
+alloy-rpc-types-debug 1.8.3: MIT OR Apache-2.0
+alloy-rpc-types-engine 1.8.3: MIT OR Apache-2.0
+alloy-rpc-types-eth 1.8.3: MIT OR Apache-2.0
+alloy-rpc-types-trace 1.8.3: MIT OR Apache-2.0
+alloy-rpc-types-txpool 1.8.3: MIT OR Apache-2.0
+alloy-serde 1.8.3: MIT OR Apache-2.0
+alloy-signer 1.8.3: MIT OR Apache-2.0
+alloy-signer-aws 1.8.3: MIT OR Apache-2.0
+alloy-signer-gcp 1.8.3: MIT OR Apache-2.0
+alloy-signer-ledger 1.8.3: MIT OR Apache-2.0
+alloy-signer-local 1.8.3: MIT OR Apache-2.0
+alloy-signer-turnkey 1.8.3: MIT OR Apache-2.0
+alloy-sol-macro 1.5.7: MIT OR Apache-2.0
+alloy-sol-macro-expander 1.5.7: MIT OR Apache-2.0
+alloy-sol-macro-input 1.5.7: MIT OR Apache-2.0
+alloy-sol-type-parser 1.5.7: MIT OR Apache-2.0
+alloy-sol-types 1.5.7: MIT OR Apache-2.0
+alloy-transport 1.8.3: MIT OR Apache-2.0
+alloy-transport-http 1.8.3: MIT OR Apache-2.0
+alloy-transport-ipc 1.8.3: MIT OR Apache-2.0
+alloy-transport-ws 1.8.3: MIT OR Apache-2.0
+alloy-trie 0.9.5: MIT OR Apache-2.0
+alloy-tx-macros 1.8.3: MIT OR Apache-2.0
+android_system_properties 0.1.5: MIT OR Apache-2.0
+anstream 1.0.0: MIT OR Apache-2.0
+anstyle 1.0.14: MIT OR Apache-2.0
+anstyle-parse 1.0.0: MIT OR Apache-2.0
+anstyle-query 1.1.5: MIT OR Apache-2.0
+anstyle-wincon 3.0.11: MIT OR Apache-2.0
+anyhow 1.0.103: MIT OR Apache-2.0
+arc-swap 1.9.1: MIT OR Apache-2.0
+ark-ff 0.3.0: MIT OR Apache-2.0
+ark-ff 0.4.2: MIT OR Apache-2.0
+ark-ff 0.5.0: MIT OR Apache-2.0
+ark-ff 0.6.0: MIT OR Apache-2.0
+ark-ff-asm 0.3.0: MIT OR Apache-2.0
+ark-ff-asm 0.4.2: MIT OR Apache-2.0
+ark-ff-asm 0.5.0: MIT OR Apache-2.0
+ark-ff-asm 0.6.0: MIT OR Apache-2.0
+ark-ff-macros 0.3.0: MIT OR Apache-2.0
+ark-ff-macros 0.4.2: MIT OR Apache-2.0
+ark-ff-macros 0.5.0: MIT OR Apache-2.0
+ark-ff-macros 0.6.0: MIT OR Apache-2.0
+ark-serialize 0.3.0: MIT OR Apache-2.0
+ark-serialize 0.4.2: MIT OR Apache-2.0
+ark-serialize 0.5.0: MIT OR Apache-2.0
+ark-serialize 0.6.0: MIT OR Apache-2.0
+ark-serialize-derive 0.6.0: MIT OR Apache-2.0
+ark-std 0.3.0: MIT OR Apache-2.0
+ark-std 0.4.0: MIT OR Apache-2.0
+ark-std 0.5.0: MIT OR Apache-2.0
+ark-std 0.6.0: MIT OR Apache-2.0
+arraydeque 0.5.1: MIT OR Apache-2.0
+arrayvec 0.7.6: MIT OR Apache-2.0
+async-compression 0.4.42: MIT OR Apache-2.0
+async-stream 0.3.6: MIT
+async-stream-impl 0.3.6: MIT
+async-trait 0.1.89: MIT OR Apache-2.0
+async_io_stream 0.3.3: Unlicense
+atomic-waker 1.1.2: Apache-2.0 OR MIT
+auto_impl 1.3.0: MIT OR Apache-2.0
+autocfg 1.5.0: Apache-2.0 OR MIT
+aws-config 1.8.14: Apache-2.0
+aws-credential-types 1.2.12: Apache-2.0
+aws-lc-rs 1.19.0: ISC AND (Apache-2.0 OR ISC)
+aws-lc-sys 0.47.0: ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)
+aws-runtime 1.7.0: Apache-2.0
+aws-sdk-kms 1.101.0: Apache-2.0
+aws-sdk-sts 1.98.0: Apache-2.0
+aws-sigv4 1.4.0: Apache-2.0
+aws-smithy-async 1.2.12: Apache-2.0
+aws-smithy-http 0.63.4: Apache-2.0
+aws-smithy-json 0.62.5: Apache-2.0
+aws-smithy-observability 0.2.5: Apache-2.0
+aws-smithy-query 0.60.15: Apache-2.0
+aws-smithy-runtime 1.10.1: Apache-2.0
+aws-smithy-runtime-api 1.11.4: Apache-2.0
+aws-smithy-types 1.4.7: Apache-2.0
+aws-smithy-xml 0.60.15: Apache-2.0
+aws-types 1.3.12: Apache-2.0
+axum 0.8.9: MIT
+axum-core 0.5.6: MIT
+backtrace 0.3.76: MIT OR Apache-2.0
+backtrace-ext 0.2.1: MIT OR Apache-2.0
+base16ct 0.2.0: Apache-2.0 OR MIT
+base64 0.22.1: MIT OR Apache-2.0
+base64-simd 0.8.0: MIT
+base64ct 1.8.3: Apache-2.0 OR MIT
+basic-toml 0.1.10: MIT OR Apache-2.0
+bech32 0.11.1: MIT
+beef 0.5.2: MIT OR Apache-2.0
+bimap 0.6.3: Apache-2.0 OR MIT
+bit-set 0.8.0: Apache-2.0 OR MIT
+bit-vec 0.8.0: Apache-2.0 OR MIT
+bitcoin-io 0.1.4: CC0-1.0
+bitcoin_hashes 0.14.1: CC0-1.0
+bitflags 1.3.2: MIT OR Apache-2.0
+bitflags 2.11.1: MIT OR Apache-2.0
+bitvec 1.0.1: MIT
+block-buffer 0.10.4: MIT OR Apache-2.0
+block-buffer 0.12.1: MIT OR Apache-2.0
+blst 0.3.16: Apache-2.0
+borsh 1.6.1: MIT OR Apache-2.0
+borsh-derive 1.6.1: Apache-2.0
+bstr 1.12.1: MIT OR Apache-2.0
+bumpalo 3.20.2: MIT OR Apache-2.0
+byte-slice-cast 1.2.3: MIT
+byteorder 1.5.0: Unlicense OR MIT
+bytes 1.11.1: MIT
+bytes-utils 0.1.4: Apache-2.0 OR MIT
+c-kzg 2.1.7: Apache-2.0
+cc 1.2.61: MIT OR Apache-2.0
+cfg-if 1.0.4: MIT OR Apache-2.0
+cfg_aliases 0.2.1: MIT
+chacha20 0.9.1: Apache-2.0 OR MIT
+chacha20poly1305 0.10.1: Apache-2.0 OR MIT
+chrono 0.4.44: MIT OR Apache-2.0
+cipher 0.4.4: MIT OR Apache-2.0
+clap 4.6.1: MIT OR Apache-2.0
+clap_builder 4.6.0: MIT OR Apache-2.0
+clap_derive 4.6.1: MIT OR Apache-2.0
+clap_lex 1.1.0: MIT OR Apache-2.0
+cmake 0.1.58: MIT OR Apache-2.0
+coins-ledger 0.13.0: MIT OR Apache-2.0
+color-eyre 0.6.5: MIT OR Apache-2.0
+color-spantrace 0.3.0: MIT OR Apache-2.0
+colorchoice 1.0.5: MIT OR Apache-2.0
+combine 4.6.7: MIT
+compression-codecs 0.4.38: MIT OR Apache-2.0
+compression-core 0.4.32: MIT OR Apache-2.0
+config 0.15.22: MIT OR Apache-2.0
+const-hex 1.19.0: MIT OR Apache-2.0
+const-oid 0.10.2: Apache-2.0 OR MIT
+const-oid 0.9.6: Apache-2.0 OR MIT
+const-random 0.1.18: MIT OR Apache-2.0
+const-random-macro 0.1.16: MIT OR Apache-2.0
+const_format 0.2.36: Zlib
+const_format_proc_macros 0.2.34: Zlib
+convert_case 0.10.0: MIT
+convert_case 0.6.0: MIT
+cookie-factory 0.3.3: MIT
+core-foundation 0.10.1: MIT OR Apache-2.0
+core-foundation 0.9.4: MIT OR Apache-2.0
+core-foundation-sys 0.8.7: MIT OR Apache-2.0
+countme 3.0.1: MIT OR Apache-2.0
+cpufeatures 0.2.17: MIT OR Apache-2.0
+cpufeatures 0.3.1: MIT OR Apache-2.0
+crc 3.4.0: MIT OR Apache-2.0
+crc-catalog 2.5.0: MIT OR Apache-2.0
+crc32fast 1.5.0: MIT OR Apache-2.0
+crossbeam-utils 0.8.21: MIT OR Apache-2.0
+crunchy 0.2.4: MIT
+crypto-bigint 0.5.5: Apache-2.0 OR MIT
+crypto-common 0.1.6: MIT OR Apache-2.0
+crypto-common 0.2.2: MIT OR Apache-2.0
+ctr 0.9.2: MIT OR Apache-2.0
+curve25519-dalek 4.1.3: BSD-3-Clause
+curve25519-dalek-derive 0.1.1: MIT OR Apache-2.0
+darling 0.23.0: MIT
+darling_core 0.23.0: MIT
+darling_macro 0.23.0: MIT
+dashmap 6.1.0: MIT
+data-encoding 2.11.0: MIT
+der 0.7.10: Apache-2.0 OR MIT
+deranged 0.5.8: MIT OR Apache-2.0
+derivative 2.2.0: MIT OR Apache-2.0
+derive_more 2.1.1: MIT
+derive_more-impl 2.1.1: MIT
+digest 0.10.7: MIT OR Apache-2.0
+digest 0.11.3: MIT OR Apache-2.0
+digest 0.9.0: MIT OR Apache-2.0
+dirs 5.0.1: MIT OR Apache-2.0
+dirs-sys 0.4.1: MIT OR Apache-2.0
+displaydoc 0.2.5: MIT OR Apache-2.0
+dlv-list 0.5.2: MIT OR Apache-2.0
+doctest-file 1.1.1: 0BSD
+dotenv 0.15.0: MIT
+dprint-core 0.67.4: MIT
+dprint-core-macros 0.1.0: MIT
+dprint-plugin-toml 0.7.0: MIT
+dunce 1.0.5: CC0-1.0 OR MIT-0 OR Apache-2.0
+dyn-clone 1.0.20: MIT OR Apache-2.0
+ecdsa 0.16.9: Apache-2.0 OR MIT
+educe 0.6.0: MIT
+either 1.15.0: MIT OR Apache-2.0
+elliptic-curve 0.13.8: Apache-2.0 OR MIT
+encoding_rs 0.8.35: (Apache-2.0 OR MIT) AND BSD-3-Clause
+enum-ordinalize 4.3.2: MIT
+enum-ordinalize-derive 4.3.2: MIT
+equivalent 1.0.2: Apache-2.0 OR MIT
+erased-serde 0.4.10: MIT OR Apache-2.0
+errno 0.3.14: MIT OR Apache-2.0
+eth-keystore 0.5.0: Apache-2.0
+eyre 0.6.12: MIT OR Apache-2.0
+fallible-iterator 0.3.0: MIT OR Apache-2.0
+fallible-streaming-iterator 0.1.9: MIT OR Apache-2.0
+fastrand 2.4.1: Apache-2.0 OR MIT
+fastrlp 0.3.1: MPL-2.0
+fastrlp 0.4.0: MPL-2.0
+ff 0.13.1: MIT OR Apache-2.0
+fiat-crypto 0.2.9: MIT OR Apache-2.0 OR BSD-1-Clause
+filetime 0.2.29: MIT OR Apache-2.0
+find-crate 0.6.3: Apache-2.0 OR MIT
+find-msvc-tools 0.1.9: MIT OR Apache-2.0
+fixed-hash 0.8.0: MIT OR Apache-2.0
+flate2 1.1.9: MIT OR Apache-2.0
+fluent 0.17.0: Apache-2.0 OR MIT
+fluent-bundle 0.16.0: Apache-2.0 OR MIT
+fluent-langneg 0.13.1: Apache-2.0 OR MIT
+fluent-syntax 0.12.0: Apache-2.0 OR MIT
+fnv 1.0.7: Apache-2.0 OR MIT
+foldhash 0.1.5: Zlib
+foldhash 0.2.0: Zlib
+foreign-types 0.3.2: MIT OR Apache-2.0
+foreign-types-shared 0.1.1: MIT OR Apache-2.0
+form_urlencoded 1.2.3: MIT OR Apache-2.0
+fs_extra 1.3.0: MIT
+funty 2.0.0: MIT
+futures 0.3.32: MIT OR Apache-2.0
+futures-channel 0.3.32: MIT OR Apache-2.0
+futures-core 0.3.32: MIT OR Apache-2.0
+futures-executor 0.3.32: MIT OR Apache-2.0
+futures-io 0.3.32: MIT OR Apache-2.0
+futures-macro 0.3.32: MIT OR Apache-2.0
+futures-sink 0.3.32: MIT OR Apache-2.0
+futures-task 0.3.32: MIT OR Apache-2.0
+futures-timer 3.0.3: MIT OR Apache-2.0
+futures-util 0.3.32: MIT OR Apache-2.0
+futures-utils-wasm 0.1.0: MIT OR Apache-2.0
+gcloud-sdk 0.29.0: MIT OR Apache-2.0
+generic-array 0.14.9: MIT
+getrandom 0.2.17: MIT OR Apache-2.0
+getrandom 0.3.4: MIT OR Apache-2.0
+getrandom 0.4.2: MIT OR Apache-2.0
+ghash 0.5.1: Apache-2.0 OR MIT
+gimli 0.32.3: MIT OR Apache-2.0
+glob 0.3.3: MIT OR Apache-2.0
+globset 0.4.18: Unlicense OR MIT
+governor 0.10.4: MIT
+group 0.13.0: MIT OR Apache-2.0
+h2 0.4.16: MIT
+hashbrown 0.12.3: MIT OR Apache-2.0
+hashbrown 0.14.5: MIT OR Apache-2.0
+hashbrown 0.15.5: MIT OR Apache-2.0
+hashbrown 0.16.1: MIT OR Apache-2.0
+hashbrown 0.17.0: MIT OR Apache-2.0
+hashlink 0.10.0: MIT OR Apache-2.0
+hashlink 0.9.1: MIT OR Apache-2.0
+heck 0.5.0: MIT OR Apache-2.0
+hermit-abi 0.5.2: MIT OR Apache-2.0
+hex 0.4.3: MIT OR Apache-2.0
+hex-conservative 0.2.2: CC0-1.0
+hidapi-rusb 1.3.3: MIT
+hkdf 0.12.4: MIT OR Apache-2.0
+hmac 0.12.1: MIT OR Apache-2.0
+hpke 0.12.0: MIT OR Apache-2.0
+http 0.2.12: MIT OR Apache-2.0
+http 1.4.0: MIT OR Apache-2.0
+http-body 0.4.6: MIT
+http-body 1.0.1: MIT
+http-body-util 0.1.3: MIT
+httparse 1.10.1: MIT OR Apache-2.0
+httpdate 1.0.3: MIT OR Apache-2.0
+hybrid-array 0.2.3: MIT OR Apache-2.0
+hybrid-array 0.4.15: MIT OR Apache-2.0
+hyper 1.9.0: MIT
+hyper-rustls 0.27.9: Apache-2.0 OR ISC OR MIT
+hyper-timeout 0.5.2: MIT OR Apache-2.0
+hyper-tls 0.6.0: MIT OR Apache-2.0
+hyper-util 0.1.20: MIT
+i18n-config 0.4.8: MIT
+i18n-embed 0.16.0: MIT
+i18n-embed-fl 0.10.1: MIT
+i18n-embed-impl 0.8.4: MIT
+iana-time-zone 0.1.65: MIT OR Apache-2.0
+iana-time-zone-haiku 0.1.2: MIT OR Apache-2.0
+icu_collections 2.2.0: Unicode-3.0
+icu_locale_core 2.2.0: Unicode-3.0
+icu_normalizer 2.2.0: Unicode-3.0
+icu_normalizer_data 2.2.0: Unicode-3.0
+icu_properties 2.2.0: Unicode-3.0
+icu_properties_data 2.2.0: Unicode-3.0
+icu_provider 2.2.0: Unicode-3.0
+id-arena 2.3.0: MIT OR Apache-2.0
+ident_case 1.0.1: MIT OR Apache-2.0
+idna 1.1.0: MIT OR Apache-2.0
+idna_adapter 1.2.2: Apache-2.0 OR MIT
+if-addrs 0.13.4: MIT OR BSD-3-Clause
+impl-codec 0.6.0: MIT OR Apache-2.0
+impl-trait-for-tuples 0.2.3: Apache-2.0 OR MIT
+indenter 0.3.4: MIT OR Apache-2.0
+indexmap 1.9.3: Apache-2.0 OR MIT
+indexmap 2.14.0: Apache-2.0 OR MIT
+inout 0.1.4: MIT OR Apache-2.0
+interprocess 2.4.2: 0BSD OR Apache-2.0
+intl-memoizer 0.5.3: Apache-2.0 OR MIT
+intl_pluralrules 7.0.2: Apache-2.0 OR MIT
+io-uring 0.7.12: MIT OR Apache-2.0
+io_tee 0.1.1: MIT OR Apache-2.0
+ipnet 2.12.0: MIT OR Apache-2.0
+is_ci 1.2.0: ISC
+is_terminal_polyfill 1.70.2: MIT OR Apache-2.0
+itertools 0.10.5: MIT OR Apache-2.0
+itertools 0.12.1: MIT OR Apache-2.0
+itertools 0.13.0: MIT OR Apache-2.0
+itertools 0.14.0: MIT OR Apache-2.0
+itoa 1.0.18: MIT OR Apache-2.0
+jni 0.22.4: MIT OR Apache-2.0
+jni-macros 0.22.4: MIT OR Apache-2.0
+jni-sys 0.4.1: MIT OR Apache-2.0
+jni-sys-macros 0.4.1: MIT OR Apache-2.0
+jobserver 0.1.34: MIT OR Apache-2.0
+js-sys 0.3.97: MIT OR Apache-2.0
+json5 0.4.1: ISC
+jsonwebtoken 10.3.0: MIT
+k256 0.13.4: Apache-2.0 OR MIT
+keccak 0.1.6: Apache-2.0 OR MIT
+keccak-asm 0.1.6: BSD-3-Clause
+kem 0.3.0-pre.0: Apache-2.0 OR MIT
+konst 0.2.20: Zlib
+konst_macro_rules 0.2.19: Zlib
+lazy_static 1.5.0: MIT OR Apache-2.0
+leb128fmt 0.1.0: MIT OR Apache-2.0
+libc 0.2.186: MIT OR Apache-2.0
+libm 0.2.16: MIT
+libredox 0.1.16: MIT
+libsqlite3-sys 0.28.0: MIT
+libusb1-sys 0.7.0: MIT
+linux-raw-sys 0.12.1: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+litemap 0.8.2: Unicode-3.0
+lock_api 0.4.14: MIT OR Apache-2.0
+log 0.4.29: MIT OR Apache-2.0
+logos 0.12.1: MIT OR Apache-2.0
+logos-derive 0.12.1: MIT OR Apache-2.0
+lru 0.16.4: MIT
+lru-slab 0.1.2: MIT OR Apache-2.0 OR Zlib
+macro-string 0.1.4: MIT OR Apache-2.0
+matchers 0.2.0: MIT
+matchit 0.8.4: MIT AND BSD-3-Clause
+memchr 2.8.0: Unlicense OR MIT
+memoffset 0.7.1: MIT
+memoffset 0.9.1: MIT
+miette 7.6.0: Apache-2.0
+miette-derive 7.6.0: Apache-2.0
+mime 0.3.17: MIT OR Apache-2.0
+mime_guess 2.0.5: MIT
+miniz_oxide 0.8.9: MIT OR Zlib OR Apache-2.0
+mio 1.2.0: MIT
+ml-kem 0.2.3: Apache-2.0 OR MIT
+native-tls 0.2.18: MIT OR Apache-2.0
+nix 0.26.4: MIT
+nom 8.0.0: MIT
+nonzero_ext 0.3.0: Apache-2.0
+nu-ansi-term 0.50.3: MIT
+num-bigint 0.4.6: MIT OR Apache-2.0
+num-conv 0.2.1: MIT OR Apache-2.0
+num-integer 0.1.46: MIT OR Apache-2.0
+num-traits 0.2.19: MIT OR Apache-2.0
+num_cpus 1.17.0: MIT OR Apache-2.0
+num_enum 0.7.6: BSD-3-Clause OR MIT OR Apache-2.0
+num_enum_derive 0.7.6: BSD-3-Clause OR MIT OR Apache-2.0
+nybbles 0.4.8: MIT OR Apache-2.0
+object 0.37.3: Apache-2.0 OR MIT
+once_cell 1.21.4: MIT OR Apache-2.0
+once_cell_polyfill 1.70.2: MIT OR Apache-2.0
+opaque-debug 0.3.1: MIT OR Apache-2.0
+openssl 0.10.80: Apache-2.0
+openssl-macros 0.1.1: MIT OR Apache-2.0
+openssl-probe 0.2.1: MIT OR Apache-2.0
+openssl-sys 0.9.118: MIT
+option-ext 0.2.0: MPL-2.0
+ordered-float 5.3.0: MIT
+ordered-multimap 0.7.3: MIT
+outref 0.5.2: MIT
+owo-colors 4.3.0: MIT
+p256 0.13.2: Apache-2.0 OR MIT
+parity-scale-codec 3.7.5: Apache-2.0
+parity-scale-codec-derive 3.7.5: Apache-2.0
+parking_lot 0.12.5: MIT OR Apache-2.0
+parking_lot_core 0.9.12: MIT OR Apache-2.0
+paste 1.0.15: MIT OR Apache-2.0
+pastey 0.2.2: MIT OR Apache-2.0
+pathdiff 0.2.3: MIT OR Apache-2.0
+pbkdf2 0.11.0: MIT OR Apache-2.0
+pbkdf2 0.12.2: MIT OR Apache-2.0
+pem 3.0.6: MIT
+pem-rfc7468 0.7.0: Apache-2.0 OR MIT
+percent-encoding 2.3.2: MIT OR Apache-2.0
+pest 2.8.6: MIT OR Apache-2.0
+pest_derive 2.8.6: MIT OR Apache-2.0
+pest_generator 2.8.6: MIT OR Apache-2.0
+pest_meta 2.8.6: MIT OR Apache-2.0
+pharos 0.5.3: Unlicense
+pin-project 1.1.12: Apache-2.0 OR MIT
+pin-project-internal 1.1.12: Apache-2.0 OR MIT
+pin-project-lite 0.2.17: Apache-2.0 OR MIT
+pin-utils 0.1.0: MIT OR Apache-2.0
+pkcs8 0.10.2: Apache-2.0 OR MIT
+pkg-config 0.3.33: MIT OR Apache-2.0
+poly1305 0.8.0: Apache-2.0 OR MIT
+polyval 0.6.2: Apache-2.0 OR MIT
+portable-atomic 1.13.1: Apache-2.0 OR MIT
+potential_utf 0.1.5: Unicode-3.0
+powerfmt 0.2.0: MIT OR Apache-2.0
+ppv-lite86 0.2.21: MIT OR Apache-2.0
+prettyplease 0.2.37: MIT OR Apache-2.0
+primeorder 0.13.6: Apache-2.0 OR MIT
+primitive-types 0.12.2: MIT OR Apache-2.0
+proc-macro-crate 3.5.0: MIT OR Apache-2.0
+proc-macro-error-attr2 2.0.0: MIT OR Apache-2.0
+proc-macro-error-attr3 3.1.1: MIT OR Apache-2.0
+proc-macro-error2 2.0.1: MIT OR Apache-2.0
+proc-macro-error3 3.1.1: MIT OR Apache-2.0
+proc-macro2 1.0.106: MIT OR Apache-2.0
+proptest 1.11.0: MIT OR Apache-2.0
+prost 0.12.6: Apache-2.0
+prost 0.14.3: Apache-2.0
+prost-derive 0.12.6: Apache-2.0
+prost-derive 0.14.3: Apache-2.0
+prost-types 0.12.6: Apache-2.0
+prost-types 0.14.3: Apache-2.0
+quanta 0.12.6: MIT
+quick-error 1.2.3: MIT OR Apache-2.0
+quinn 0.11.9: MIT OR Apache-2.0
+quinn-proto 0.11.14: MIT OR Apache-2.0
+quinn-udp 0.5.14: MIT OR Apache-2.0
+quote 1.0.45: MIT OR Apache-2.0
+r-efi 5.3.0: MIT OR Apache-2.0 OR LGPL-2.1-or-later
+r-efi 6.0.0: MIT OR Apache-2.0 OR LGPL-2.1-or-later
+radium 0.7.0: MIT
+rand 0.8.6: MIT OR Apache-2.0
+rand 0.9.4: MIT OR Apache-2.0
+rand_chacha 0.3.1: MIT OR Apache-2.0
+rand_chacha 0.9.0: MIT OR Apache-2.0
+rand_core 0.6.4: MIT OR Apache-2.0
+rand_core 0.9.5: MIT OR Apache-2.0
+rand_xorshift 0.4.0: MIT OR Apache-2.0
+rapidhash 4.4.1: MIT OR Apache-2.0
+raw-cpuid 11.6.0: MIT
+recvmsg 1.0.0: 0BSD
+redox_syscall 0.5.18: MIT
+redox_users 0.4.6: MIT
+ref-cast 1.0.25: MIT OR Apache-2.0
+ref-cast-impl 1.0.25: MIT OR Apache-2.0
+regex 1.12.3: MIT OR Apache-2.0
+regex-automata 0.4.14: MIT OR Apache-2.0
+regex-lite 0.1.9: MIT OR Apache-2.0
+regex-syntax 0.6.29: MIT OR Apache-2.0
+regex-syntax 0.8.10: MIT OR Apache-2.0
+reqwest 0.12.28: MIT OR Apache-2.0
+reqwest 0.13.3: MIT OR Apache-2.0
+rfc6979 0.4.0: Apache-2.0 OR MIT
+ring 0.17.14: Apache-2.0 AND ISC
+rlp 0.5.2: MIT OR Apache-2.0
+rmcp 1.6.0: Apache-2.0
+rmcp-macros 1.6.0: Apache-2.0
+ron 0.12.1: MIT OR Apache-2.0
+rowan 0.15.18: MIT OR Apache-2.0
+rpassword 7.5.4: Apache-2.0
+rtoolbox 0.0.5: Apache-2.0
+ruint 1.20.0: MIT
+ruint-macro 1.2.1: MIT
+rusb 0.9.4: MIT
+rusqlite 0.31.0: MIT
+rust-embed 8.12.0: MIT
+rust-embed-impl 8.12.0: MIT
+rust-embed-utils 8.12.0: MIT
+rust-ini 0.21.3: MIT
+rustc-demangle 0.1.27: MIT OR Apache-2.0
+rustc-hash 1.1.0: Apache-2.0 OR MIT
+rustc-hash 2.1.2: Apache-2.0 OR MIT
+rustc-hex 2.1.0: MIT OR Apache-2.0
+rustc_version 0.3.3: MIT OR Apache-2.0
+rustc_version 0.4.1: MIT OR Apache-2.0
+rustix 1.1.4: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+rustls 0.23.46: Apache-2.0 OR ISC OR MIT
+rustls-native-certs 0.8.3: Apache-2.0 OR ISC OR MIT
+rustls-pki-types 1.14.1: MIT OR Apache-2.0
+rustls-platform-verifier 0.7.0: MIT OR Apache-2.0
+rustls-platform-verifier-android 0.1.1: MIT OR Apache-2.0
+rustls-webpki 0.103.17: ISC
+rustversion 1.0.22: MIT OR Apache-2.0
+rusty-fork 0.3.1: MIT OR Apache-2.0
+ryu 1.0.23: Apache-2.0 OR BSL-1.0
+ryu-js 0.2.2: Apache-2.0 OR BSL-1.0
+salsa20 0.10.2: MIT OR Apache-2.0
+same-file 1.0.6: Unlicense OR MIT
+saphyr 0.0.4: MIT OR Apache-2.0
+saphyr-parser 0.0.4: MIT OR Apache-2.0
+schannel 0.1.29: MIT
+schemars 0.9.0: MIT
+schemars 1.2.1: MIT
+schemars_derive 1.2.1: MIT
+scopeguard 1.2.0: MIT OR Apache-2.0
+scrypt 0.10.0: MIT OR Apache-2.0
+scrypt 0.11.0: MIT OR Apache-2.0
+sec1 0.7.3: Apache-2.0 OR MIT
+secp256k1 0.30.0: CC0-1.0
+secp256k1-sys 0.10.1: CC0-1.0
+secrecy 0.10.3: Apache-2.0 OR MIT
+secret-vault-value 1.0.1: Apache-2.0
+security-framework 3.7.0: MIT OR Apache-2.0
+security-framework-sys 2.17.0: MIT OR Apache-2.0
+self_cell 1.3.0: Apache-2.0 OR GPL-2.0-only
+semver 0.11.0: MIT OR Apache-2.0
+semver 1.0.28: MIT OR Apache-2.0
+semver-parser 0.10.3: MIT OR Apache-2.0
+send_wrapper 0.6.0: MIT OR Apache-2.0
+serde 1.0.228: MIT OR Apache-2.0
+serde-untagged 0.1.9: MIT OR Apache-2.0
+serde_core 1.0.228: MIT OR Apache-2.0
+serde_derive 1.0.228: MIT OR Apache-2.0
+serde_derive_internals 0.29.1: MIT OR Apache-2.0
+serde_jcs 0.2.0: MIT OR Apache-2.0
+serde_json 1.0.149: MIT OR Apache-2.0
+serde_path_to_error 0.1.20: MIT OR Apache-2.0
+serde_repr 0.1.20: MIT OR Apache-2.0
+serde_spanned 0.6.9: MIT OR Apache-2.0
+serde_spanned 1.1.1: MIT OR Apache-2.0
+serde_urlencoded 0.7.1: MIT OR Apache-2.0
+serde_with 3.19.0: MIT OR Apache-2.0
+serde_with_macros 3.19.0: MIT OR Apache-2.0
+serdect 0.2.0: Apache-2.0 OR MIT
+sha1 0.10.6: MIT OR Apache-2.0
+sha2 0.10.9: MIT OR Apache-2.0
+sha2 0.11.0: MIT OR Apache-2.0
+sha3 0.10.9: MIT OR Apache-2.0
+sha3-asm 0.1.6: BSD-3-Clause
+sharded-slab 0.1.7: MIT
+shlex 1.3.0: MIT OR Apache-2.0
+signal-hook-registry 1.4.8: MIT OR Apache-2.0
+signature 2.2.0: Apache-2.0 OR MIT
+simd-adler32 0.3.9: MIT
+simd_cesu8 1.1.1: Apache-2.0 OR MIT
+simdutf8 0.1.5: MIT OR Apache-2.0
+simple_asn1 0.6.4: ISC
+slab 0.4.12: MIT
+slotmap 1.1.1: Zlib
+smallvec 1.15.1: MIT OR Apache-2.0
+socket2 0.6.3: MIT OR Apache-2.0
+spinning_top 0.3.0: MIT OR Apache-2.0
+spki 0.7.3: Apache-2.0 OR MIT
+stable_deref_trait 1.2.1: MIT OR Apache-2.0
+static_assertions 1.1.0: MIT OR Apache-2.0
+strsim 0.11.1: MIT
+strum 0.27.2: MIT
+strum_macros 0.27.2: MIT
+subtle 2.6.1: BSD-3-Clause
+supports-color 3.0.2: Apache-2.0
+supports-hyperlinks 3.2.0: Apache-2.0
+supports-unicode 3.0.0: Apache-2.0
+syn 1.0.109: MIT OR Apache-2.0
+syn 2.0.117: MIT OR Apache-2.0
+syn 3.0.5: MIT OR Apache-2.0
+syn-solidity 1.5.7: MIT OR Apache-2.0
+sync_wrapper 1.0.2: Apache-2.0
+synstructure 0.13.2: MIT
+system-configuration 0.7.0: MIT OR Apache-2.0
+system-configuration-sys 0.6.0: MIT OR Apache-2.0
+tap 1.0.1: MIT
+taplo 0.12.1: MIT
+tempfile 3.27.0: MIT OR Apache-2.0
+terminal_size 0.4.4: MIT OR Apache-2.0
+text-size 1.1.1: MIT OR Apache-2.0
+textwrap 0.16.2: MIT
+thiserror 1.0.69: MIT OR Apache-2.0
+thiserror 2.0.18: MIT OR Apache-2.0
+thiserror-impl 1.0.69: MIT OR Apache-2.0
+thiserror-impl 2.0.18: MIT OR Apache-2.0
+thread_local 1.1.9: MIT OR Apache-2.0
+threadpool 1.8.1: MIT OR Apache-2.0
+time 0.3.47: MIT OR Apache-2.0
+time-core 0.1.8: MIT OR Apache-2.0
+time-macros 0.2.27: MIT OR Apache-2.0
+tiny-keccak 2.0.2: CC0-1.0
+tinystr 0.8.3: Unicode-3.0
+tinyvec 1.11.0: Zlib OR Apache-2.0 OR MIT
+tinyvec_macros 0.1.1: MIT OR Apache-2.0 OR Zlib
+tokio 1.47.1: MIT
+tokio-macros 2.5.0: MIT
+tokio-native-tls 0.3.1: MIT
+tokio-rustls 0.26.4: MIT OR Apache-2.0
+tokio-stream 0.1.18: MIT
+tokio-tungstenite 0.28.0: MIT
+tokio-util 0.7.18: MIT
+toml 0.5.11: MIT OR Apache-2.0
+toml 0.8.23: MIT OR Apache-2.0
+toml 1.1.2+spec-1.1.0: MIT OR Apache-2.0
+toml_datetime 0.6.11: MIT OR Apache-2.0
+toml_datetime 1.1.1+spec-1.1.0: MIT OR Apache-2.0
+toml_edit 0.22.27: MIT OR Apache-2.0
+toml_edit 0.25.11+spec-1.1.0: MIT OR Apache-2.0
+toml_parser 1.1.2+spec-1.1.0: MIT OR Apache-2.0
+toml_write 0.1.2: MIT OR Apache-2.0
+tonic 0.14.5: MIT
+tonic-prost 0.14.5: MIT
+tower 0.5.3: MIT
+tower-http 0.6.9: MIT
+tower-layer 0.3.3: MIT
+tower-service 0.3.3: MIT
+tracing 0.1.44: MIT
+tracing-attributes 0.1.31: MIT
+tracing-core 0.1.36: MIT
+tracing-error 0.2.1: MIT
+tracing-log 0.2.0: MIT
+tracing-serde 0.2.0: MIT
+tracing-subscriber 0.3.23: MIT
+try-lock 0.2.5: MIT
+tungstenite 0.28.0: MIT OR Apache-2.0
+turnkey_api_key_stamper 0.6.2: Apache-2.0
+turnkey_client 0.6.2: Apache-2.0
+type-map 0.5.1: MIT OR Apache-2.0
+typeid 1.0.3: MIT OR Apache-2.0
+typenum 1.20.0: MIT OR Apache-2.0
+ucd-trie 0.1.7: MIT OR Apache-2.0
+uint 0.9.5: MIT OR Apache-2.0
+unarray 0.1.4: MIT OR Apache-2.0
+unic-langid 0.9.6: MIT OR Apache-2.0
+unic-langid-impl 0.9.6: MIT OR Apache-2.0
+unicase 2.9.0: MIT OR Apache-2.0
+unicode-ident 1.0.24: (MIT OR Apache-2.0) AND Unicode-3.0
+unicode-linebreak 0.1.5: Apache-2.0
+unicode-segmentation 1.13.2: MIT OR Apache-2.0
+unicode-width 0.1.14: MIT OR Apache-2.0
+unicode-width 0.2.2: MIT OR Apache-2.0
+unicode-xid 0.2.6: MIT OR Apache-2.0
+universal-hash 0.5.1: MIT OR Apache-2.0
+untrusted 0.9.0: ISC
+url 2.5.9: MIT OR Apache-2.0
+urlencoding 2.1.3: MIT
+utf-8 0.7.6: MIT OR Apache-2.0
+utf8_iter 1.0.4: Apache-2.0 OR MIT
+utf8parse 0.2.2: Apache-2.0 OR MIT
+uuid 0.8.2: Apache-2.0 OR MIT
+uuid 1.23.1: Apache-2.0 OR MIT
+valuable 0.1.1: MIT
+vcpkg 0.2.15: MIT OR Apache-2.0
+version_check 0.9.5: MIT OR Apache-2.0
+vsimd 0.8.0: MIT
+wait-timeout 0.2.1: MIT OR Apache-2.0
+walkdir 2.5.0: Unlicense OR MIT
+want 0.3.1: MIT
+wasi 0.11.1+wasi-snapshot-preview1: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+wasip2 1.0.3+wasi-0.2.9: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+wasip3 0.4.0+wasi-0.3.0-rc-2026-01-06: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+wasm-bindgen 0.2.120: MIT OR Apache-2.0
+wasm-bindgen-futures 0.4.70: MIT OR Apache-2.0
+wasm-bindgen-macro 0.2.120: MIT OR Apache-2.0
+wasm-bindgen-macro-support 0.2.120: MIT OR Apache-2.0
+wasm-bindgen-shared 0.2.120: MIT OR Apache-2.0
+wasm-encoder 0.244.0: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+wasm-metadata 0.244.0: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+wasm-streams 0.5.0: MIT OR Apache-2.0
+wasmparser 0.244.0: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+wasmtimer 0.4.3: MIT
+web-sys 0.3.97: MIT OR Apache-2.0
+web-time 1.1.0: MIT OR Apache-2.0
+webpki-root-certs 1.0.10: CDLA-Permissive-2.0
+webpki-roots 0.26.11: CDLA-Permissive-2.0
+webpki-roots 1.0.10: CDLA-Permissive-2.0
+widestring 1.2.1: MIT OR Apache-2.0
+winapi 0.3.9: MIT OR Apache-2.0
+winapi-i686-pc-windows-gnu 0.4.0: MIT OR Apache-2.0
+winapi-util 0.1.11: Unlicense OR MIT
+winapi-x86_64-pc-windows-gnu 0.4.0: MIT OR Apache-2.0
+windows-core 0.62.2: MIT OR Apache-2.0
+windows-implement 0.60.2: MIT OR Apache-2.0
+windows-interface 0.59.3: MIT OR Apache-2.0
+windows-link 0.2.1: MIT OR Apache-2.0
+windows-registry 0.6.1: MIT OR Apache-2.0
+windows-result 0.4.1: MIT OR Apache-2.0
+windows-strings 0.5.1: MIT OR Apache-2.0
+windows-sys 0.48.0: MIT OR Apache-2.0
+windows-sys 0.52.0: MIT OR Apache-2.0
+windows-sys 0.59.0: MIT OR Apache-2.0
+windows-sys 0.60.2: MIT OR Apache-2.0
+windows-sys 0.61.2: MIT OR Apache-2.0
+windows-targets 0.48.5: MIT OR Apache-2.0
+windows-targets 0.52.6: MIT OR Apache-2.0
+windows-targets 0.53.5: MIT OR Apache-2.0
+windows_aarch64_gnullvm 0.48.5: MIT OR Apache-2.0
+windows_aarch64_gnullvm 0.52.6: MIT OR Apache-2.0
+windows_aarch64_gnullvm 0.53.1: MIT OR Apache-2.0
+windows_aarch64_msvc 0.48.5: MIT OR Apache-2.0
+windows_aarch64_msvc 0.52.6: MIT OR Apache-2.0
+windows_aarch64_msvc 0.53.1: MIT OR Apache-2.0
+windows_i686_gnu 0.48.5: MIT OR Apache-2.0
+windows_i686_gnu 0.52.6: MIT OR Apache-2.0
+windows_i686_gnu 0.53.1: MIT OR Apache-2.0
+windows_i686_gnullvm 0.52.6: MIT OR Apache-2.0
+windows_i686_gnullvm 0.53.1: MIT OR Apache-2.0
+windows_i686_msvc 0.48.5: MIT OR Apache-2.0
+windows_i686_msvc 0.52.6: MIT OR Apache-2.0
+windows_i686_msvc 0.53.1: MIT OR Apache-2.0
+windows_x86_64_gnu 0.48.5: MIT OR Apache-2.0
+windows_x86_64_gnu 0.52.6: MIT OR Apache-2.0
+windows_x86_64_gnu 0.53.1: MIT OR Apache-2.0
+windows_x86_64_gnullvm 0.48.5: MIT OR Apache-2.0
+windows_x86_64_gnullvm 0.52.6: MIT OR Apache-2.0
+windows_x86_64_gnullvm 0.53.1: MIT OR Apache-2.0
+windows_x86_64_msvc 0.48.5: MIT OR Apache-2.0
+windows_x86_64_msvc 0.52.6: MIT OR Apache-2.0
+windows_x86_64_msvc 0.53.1: MIT OR Apache-2.0
+winnow 0.7.15: MIT
+winnow 1.0.2: MIT
+wit-bindgen 0.51.0: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+wit-bindgen 0.57.1: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+wit-bindgen-core 0.51.0: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+wit-bindgen-rust 0.51.0: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+wit-bindgen-rust-macro 0.51.0: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+wit-component 0.244.0: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+wit-parser 0.244.0: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+writeable 0.6.3: Unicode-3.0
+ws_stream_wasm 0.7.5: Unlicense
+wyz 0.5.1: MIT
+x25519-dalek 2.0.1: BSD-3-Clause
+xmlparser 0.13.6: MIT OR Apache-2.0
+yaml-rust2 0.10.4: MIT OR Apache-2.0
+yoke 0.8.2: Unicode-3.0
+yoke-derive 0.8.2: Unicode-3.0
+zerocopy 0.8.48: BSD-2-Clause OR Apache-2.0 OR MIT
+zerocopy-derive 0.8.48: BSD-2-Clause OR Apache-2.0 OR MIT
+zerofrom 0.1.7: Unicode-3.0
+zerofrom-derive 0.1.7: Unicode-3.0
+zeroize 1.8.2: Apache-2.0 OR MIT
+zeroize_derive 1.4.3: Apache-2.0 OR MIT
+zerotrie 0.2.4: Unicode-3.0
+zerovec 0.11.6: Unicode-3.0
+zerovec-derive 0.11.3: Unicode-3.0
+zmij 1.0.21: MIT
+
+
+3. Owner page (JavaScript packages)
+===================================
+
+The owner page (src/owner/web, built into src/owner/web/dist/index.html and
+embedded in the read-write binary) is built from the production dependency
+tree below, as pnpm reports it for src/owner/web/pnpm-lock.yaml. Not every
+package in the tree ends up in the built page.
+
+@adraffy/ens-normalize 1.11.1: MIT
+@babel/runtime 7.29.7: MIT
+@base-org/account 2.4.0: Apache-2.0
+@coinbase/cdp-sdk 1.53.0: MIT
+@coinbase/wallet-sdk 3.9.3: Apache-2.0
+@coinbase/wallet-sdk 4.3.6: Apache-2.0
+@ecies/ciphers 0.2.6: MIT
+@emotion/hash 0.9.2: MIT
+@ethereumjs/common 3.2.0: MIT
+@ethereumjs/rlp 4.0.1: MPL-2.0
+@ethereumjs/tx 4.2.0: MPL-2.0
+@ethereumjs/util 8.1.0: MPL-2.0
+@gemini-wallet/core 0.3.2: MIT
+@lit-labs/ssr-dom-shim 1.6.0: BSD-3-Clause
+@lit/reactive-element 2.1.2: BSD-3-Clause
+@metamask/eth-json-rpc-provider 1.0.1: NOT DECLARED (see section 7)
+@metamask/json-rpc-engine 7.3.3: ISC
+@metamask/json-rpc-engine 8.0.2: ISC
+@metamask/json-rpc-middleware-stream 7.0.2: ISC
+@metamask/object-multiplex 2.1.0: ISC
+@metamask/onboarding 1.0.1: MIT
+@metamask/providers 16.1.0: MIT
+@metamask/rpc-errors 6.4.0: MIT
+@metamask/rpc-errors 7.0.2: MIT
+@metamask/safe-event-emitter 2.0.0: ISC
+@metamask/safe-event-emitter 3.1.2: ISC
+@metamask/sdk 0.33.1: NOT DECLARED (see section 7)
+@metamask/sdk-analytics 0.0.5: MIT
+@metamask/sdk-communication-layer 0.33.1: NOT DECLARED (see section 7)
+@metamask/sdk-install-modal-web 0.32.1: NOT DECLARED (see section 7)
+@metamask/superstruct 3.4.1: MIT
+@metamask/utils 11.11.0: ISC
+@metamask/utils 5.0.2: ISC
+@metamask/utils 8.5.0: ISC
+@metamask/utils 9.3.0: ISC
+@noble/ciphers 1.2.1: MIT
+@noble/ciphers 1.3.0: MIT
+@noble/curves 1.4.2: MIT
+@noble/curves 1.8.0: MIT
+@noble/curves 1.8.1: MIT
+@noble/curves 1.9.1: MIT
+@noble/curves 1.9.7: MIT
+@noble/hashes 1.4.0: MIT
+@noble/hashes 1.7.0: MIT
+@noble/hashes 1.7.1: MIT
+@noble/hashes 1.8.0: MIT
+@paulmillr/qr 0.2.1: (MIT OR Apache-2.0)
+@rainbow-me/rainbowkit 2.2.10: MIT
+@reown/appkit 1.7.8: Apache-2.0
+@reown/appkit-common 1.7.8: Apache-2.0
+@reown/appkit-controllers 1.7.8: Apache-2.0
+@reown/appkit-pay 1.7.8: Apache-2.0
+@reown/appkit-polyfills 1.7.8: Apache-2.0
+@reown/appkit-scaffold-ui 1.7.8: Apache-2.0
+@reown/appkit-ui 1.7.8: Apache-2.0
+@reown/appkit-utils 1.7.8: Apache-2.0
+@reown/appkit-wallet 1.7.8: Apache-2.0
+@safe-global/safe-apps-provider 0.18.6: MIT
+@safe-global/safe-apps-sdk 9.1.0: MIT
+@safe-global/safe-gateway-typescript-sdk 3.23.1: MIT
+@scure/base 1.1.9: MIT
+@scure/base 1.2.6: MIT
+@scure/bip32 1.4.0: MIT
+@scure/bip32 1.6.2: MIT
+@scure/bip32 1.7.0: MIT
+@scure/bip39 1.3.0: MIT
+@scure/bip39 1.5.4: MIT
+@scure/bip39 1.6.0: MIT
+@socket.io/component-emitter 3.1.2: MIT
+@solana-program/system 0.10.0: Apache-2.0
+@solana-program/token 0.9.0: Apache-2.0
+@solana/accounts 5.5.1: MIT
+@solana/addresses 5.5.1: MIT
+@solana/assertions 5.5.1: MIT
+@solana/codecs 5.5.1: MIT
+@solana/codecs-core 5.5.1: MIT
+@solana/codecs-data-structures 5.5.1: MIT
+@solana/codecs-numbers 5.5.1: MIT
+@solana/codecs-strings 5.5.1: MIT
+@solana/errors 5.5.1: MIT
+@solana/fast-stable-stringify 5.5.1: MIT
+@solana/functional 5.5.1: MIT
+@solana/instruction-plans 5.5.1: MIT
+@solana/instructions 5.5.1: MIT
+@solana/keys 5.5.1: MIT
+@solana/kit 5.5.1: MIT
+@solana/nominal-types 5.5.1: MIT
+@solana/offchain-messages 5.5.1: MIT
+@solana/options 5.5.1: MIT
+@solana/plugin-core 5.5.1: MIT
+@solana/programs 5.5.1: MIT
+@solana/promises 5.5.1: MIT
+@solana/rpc 5.5.1: MIT
+@solana/rpc-api 5.5.1: MIT
+@solana/rpc-parsed-types 5.5.1: MIT
+@solana/rpc-spec 5.5.1: MIT
+@solana/rpc-spec-types 5.5.1: MIT
+@solana/rpc-subscriptions 5.5.1: MIT
+@solana/rpc-subscriptions-api 5.5.1: MIT
+@solana/rpc-subscriptions-channel-websocket 5.5.1: MIT
+@solana/rpc-subscriptions-spec 5.5.1: MIT
+@solana/rpc-transformers 5.5.1: MIT
+@solana/rpc-transport-http 5.5.1: MIT
+@solana/rpc-types 5.5.1: MIT
+@solana/signers 5.5.1: MIT
+@solana/subscribable 5.5.1: MIT
+@solana/sysvars 5.5.1: MIT
+@solana/transaction-confirmation 5.5.1: MIT
+@solana/transaction-messages 5.5.1: MIT
+@solana/transactions 5.5.1: MIT
+@tanstack/query-core 5.101.2: MIT
+@tanstack/react-query 5.101.2: MIT
+@types/debug 4.1.13: MIT
+@types/lodash 4.17.24: MIT
+@types/ms 2.1.0: MIT
+@types/prop-types 15.7.15: MIT
+@types/react 18.3.31: MIT
+@types/trusted-types 2.0.7: MIT
+@vanilla-extract/css 1.17.3: MIT
+@vanilla-extract/dynamic 2.1.4: MIT
+@vanilla-extract/private 1.0.9: MIT
+@vanilla-extract/sprinkles 1.6.4: MIT
+@wagmi/connectors 6.2.0: MIT
+@wagmi/core 2.22.1: MIT
+@walletconnect/core 2.21.0: Apache-2.0
+@walletconnect/core 2.21.1: Apache-2.0
+@walletconnect/environment 1.0.1: MIT
+@walletconnect/ethereum-provider 2.21.1: Apache-2.0
+@walletconnect/events 1.0.1: MIT
+@walletconnect/heartbeat 1.2.2: MIT
+@walletconnect/jsonrpc-http-connection 1.0.8: MIT
+@walletconnect/jsonrpc-provider 1.0.14: MIT
+@walletconnect/jsonrpc-types 1.0.4: MIT
+@walletconnect/jsonrpc-utils 1.0.8: MIT
+@walletconnect/jsonrpc-ws-connection 1.0.16: MIT
+@walletconnect/keyvaluestorage 1.1.1: MIT
+@walletconnect/logger 2.1.2: MIT
+@walletconnect/relay-api 1.0.11: MIT
+@walletconnect/relay-auth 1.1.0: MIT
+@walletconnect/safe-json 1.0.2: MIT
+@walletconnect/sign-client 2.21.0: Apache-2.0
+@walletconnect/sign-client 2.21.1: Apache-2.0
+@walletconnect/time 1.0.2: MIT
+@walletconnect/types 2.21.0: Apache-2.0
+@walletconnect/types 2.21.1: Apache-2.0
+@walletconnect/universal-provider 2.21.0: Apache-2.0
+@walletconnect/universal-provider 2.21.1: Apache-2.0
+@walletconnect/utils 2.21.0: Apache-2.0
+@walletconnect/utils 2.21.1: Apache-2.0
+@walletconnect/window-getters 1.0.1: MIT
+@walletconnect/window-metadata 1.0.1: MIT
+abitype 1.0.6: MIT
+abitype 1.0.8: MIT
+abitype 1.2.3: MIT
+abitype 1.3.0: MIT
+agent-base 6.0.2: MIT
+ansi-regex 5.0.1: MIT
+ansi-styles 4.3.0: MIT
+anymatch 3.1.3: ISC
+async-mutex 0.2.6: MIT
+asynckit 0.4.0: MIT
+atomic-sleep 1.0.0: MIT
+available-typed-arrays 1.0.7: MIT
+axios 1.21.1: MIT
+axios-retry 4.5.0: Apache-2.0
+base-x 5.0.1: MIT
+base64-js 1.5.1: MIT
+big.js 6.2.2: MIT
+bn.js 5.2.5: MIT
+bowser 2.14.1: MIT
+bs58 6.0.0: MIT
+buffer 6.0.3: MIT
+bufferutil 4.1.0: MIT
+call-bind 1.0.9: MIT
+call-bind-apply-helpers 1.0.2: MIT
+call-bound 1.0.4: MIT
+camelcase 5.3.1: MIT
+chalk 5.6.2: MIT
+charenc 0.0.2: BSD-3-Clause
+chokidar 5.0.0: MIT
+cliui 6.0.0: ISC
+clsx 1.2.1: MIT
+clsx 2.1.1: MIT
+color-convert 2.0.1: MIT
+color-name 1.1.4: MIT
+combined-stream 1.0.8: MIT
+commander 14.0.2: MIT
+cookie-es 1.2.3: MIT
+core-util-is 1.0.3: MIT
+crc-32 1.2.2: Apache-2.0
+cross-fetch 3.2.0: MIT
+cross-fetch 4.1.0: MIT
+crossws 0.3.5: MIT
+crypt 0.0.2: BSD-3-Clause
+css-what 6.2.2: BSD-2-Clause
+cssesc 3.0.0: MIT
+csstype 3.2.3: MIT
+cuer 0.0.3: MIT
+date-fns 2.30.0: MIT
+dayjs 1.11.13: MIT
+debug 4.3.4: MIT
+debug 4.4.3: MIT
+decamelize 1.2.0: MIT
+decode-uri-component 0.2.2: MIT
+dedent 1.7.2: MIT
+deep-object-diff 1.1.9: MIT
+deepmerge 4.3.1: MIT
+define-data-property 1.1.4: MIT
+defu 6.1.7: MIT
+delayed-stream 1.0.0: MIT
+derive-valtio 0.1.0: MIT
+destr 2.0.5: MIT
+detect-browser 5.3.0: MIT
+detect-node-es 1.1.0: MIT
+dijkstrajs 1.0.3: MIT
+dunder-proto 1.0.1: MIT
+duplexify 4.1.3: MIT
+eciesjs 0.4.18: MIT
+emoji-regex 8.0.0: MIT
+encode-utf8 1.0.3: MIT
+end-of-stream 1.4.5: MIT
+engine.io-client 6.6.6: MIT
+engine.io-parser 5.2.3: MIT
+es-define-property 1.0.1: MIT
+es-errors 1.3.0: MIT
+es-object-atoms 1.1.2: MIT
+es-set-tostringtag 2.1.0: MIT
+es-toolkit 1.33.0: MIT
+eth-block-tracker 7.1.0: MIT
+eth-json-rpc-filters 6.0.1: ISC
+eth-query 2.1.2: ISC
+eth-rpc-errors 4.0.3: MIT
+ethereum-cryptography 2.2.1: MIT
+eventemitter2 6.4.9: MIT
+eventemitter3 5.0.1: MIT
+eventemitter3 5.0.4: MIT
+events 3.3.0: MIT
+extension-port-stream 3.0.0: ISC
+fast-deep-equal 3.1.3: MIT
+fast-redact 3.5.0: MIT
+fast-safe-stringify 2.1.1: MIT
+filter-obj 1.1.0: MIT
+find-up 4.1.0: MIT
+follow-redirects 1.16.3: MIT
+for-each 0.3.5: MIT
+form-data 4.0.6: MIT
+function-bind 1.1.2: MIT
+generator-function 2.0.1: MIT
+get-caller-file 2.0.5: ISC
+get-intrinsic 1.3.0: MIT
+get-nonce 1.0.1: MIT
+get-proto 1.0.1: MIT
+gopd 1.2.0: MIT
+h3 1.15.11: MIT
+has-property-descriptors 1.0.2: MIT
+has-symbols 1.1.0: MIT
+has-tostringtag 1.0.2: MIT
+hasown 2.0.4: MIT
+hono 4.13.23: MIT
+https-proxy-agent 5.0.1: MIT
+idb-keyval 6.2.1: Apache-2.0
+idb-keyval 6.3.0: Apache-2.0
+ieee754 1.2.1: BSD-3-Clause
+inherits 2.0.4: ISC
+iron-webcrypto 1.2.1: MIT
+is-arguments 1.2.0: MIT
+is-buffer 1.1.6: MIT
+is-callable 1.2.7: MIT
+is-fullwidth-code-point 3.0.0: MIT
+is-generator-function 1.1.2: MIT
+is-regex 1.2.1: MIT
+is-retry-allowed 2.2.0: MIT
+is-stream 2.0.1: MIT
+is-typed-array 1.1.15: MIT
+isarray 1.0.0: MIT
+isarray 2.0.5: MIT
+isows 1.0.6: MIT
+isows 1.0.7: MIT
+jose 6.2.3: MIT
+js-tokens 4.0.0: MIT
+json-rpc-engine 6.1.0: ISC
+json-rpc-random-id 1.0.1: ISC
+keccak 3.0.4: MIT
+keyvaluestorage-interface 1.0.0: MIT
+lit 3.3.0: BSD-3-Clause
+lit-element 4.2.2: BSD-3-Clause
+lit-html 3.3.3: BSD-3-Clause
+locate-path 5.0.0: MIT
+lodash 4.18.1: MIT
+loose-envify 1.4.0: MIT
+lru-cache 10.4.3: ISC
+lru-cache 11.5.2: BlueOak-1.0.0
+math-intrinsics 1.1.0: MIT
+md5 2.3.0: BSD-3-Clause
+media-query-parser 2.0.2: MIT
+micro-ftch 0.3.1: MIT
+mime-db 1.52.0: MIT
+mime-types 2.1.35: MIT
+mipd 0.0.7: MIT
+modern-ahocorasick 1.1.0: MIT
+ms 2.1.2: MIT
+ms 2.1.3: MIT
+multiformats 9.9.0: (Apache-2.0 AND MIT)
+node-addon-api 2.0.2: MIT
+node-fetch 2.7.0: MIT
+node-fetch-native 1.6.7: MIT
+node-gyp-build 4.8.4: MIT
+node-mock-http 1.0.4: MIT
+normalize-path 3.0.0: MIT
+obj-multiplex 1.0.0: ISC
+ofetch 1.5.1: MIT
+on-exit-leak-free 0.2.0: MIT
+once 1.4.0: ISC
+openapi-fetch 0.13.8: MIT
+openapi-typescript-helpers 0.0.15: MIT
+ox 0.14.30: MIT
+ox 0.6.7: MIT
+ox 0.6.9: MIT
+ox 0.9.17: MIT
+p-limit 2.3.0: MIT
+p-locate 4.1.0: MIT
+p-try 2.2.0: MIT
+path-exists 4.0.0: MIT
+picocolors 1.1.1: ISC
+picomatch 2.3.2: MIT
+pify 3.0.0: MIT
+pify 5.0.0: MIT
+pino 7.11.0: MIT
+pino-abstract-transport 0.5.0: MIT
+pino-std-serializers 4.0.0: MIT
+pngjs 5.0.0: MIT
+pony-cause 2.1.11: 0BSD
+porto 0.2.35: MIT
+possible-typed-array-names 1.1.0: MIT
+preact 10.24.2: MIT
+preact 10.29.7: MIT
+process-nextick-args 2.0.1: MIT
+process-warning 1.0.0: MIT
+proxy-compare 2.6.0: MIT
+proxy-from-env 2.1.0: MIT
+pump 3.0.4: MIT
+qr 0.6.0: (MIT OR Apache-2.0)
+qrcode 1.5.3: MIT
+qrcode 1.5.4: MIT
+query-string 7.1.3: MIT
+quick-format-unescaped 4.0.4: MIT
+radix3 1.1.2: MIT
+react 18.3.1: MIT
+react-dom 18.3.1: MIT
+react-remove-scroll 2.6.2: MIT
+react-remove-scroll-bar 2.3.8: MIT
+react-style-singleton 2.2.3: MIT
+readable-stream 2.3.8: MIT
+readable-stream 3.6.2: MIT
+readdirp 5.0.0: MIT
+real-require 0.1.0: MIT
+require-directory 2.1.1: MIT
+require-main-filename 2.0.0: ISC
+safe-buffer 5.1.2: MIT
+safe-buffer 5.2.1: MIT
+safe-regex-test 1.1.0: MIT
+safe-stable-stringify 2.5.0: MIT
+scheduler 0.23.2: MIT
+semver 7.8.5: ISC
+set-blocking 2.0.0: ISC
+set-function-length 1.2.2: MIT
+sha.js 2.4.12: (MIT AND BSD-3-Clause)
+socket.io-client 4.8.3: MIT
+socket.io-parser 4.2.7: MIT
+sonic-boom 2.8.0: MIT
+split-on-first 1.1.0: MIT
+split2 4.2.0: ISC
+stream-shift 1.0.3: MIT
+strict-uri-encode 2.0.0: MIT
+string-width 4.2.3: MIT
+string_decoder 1.1.1: MIT
+string_decoder 1.3.0: MIT
+strip-ansi 6.0.1: MIT
+superstruct 1.0.4: MIT
+thread-stream 0.15.2: MIT
+to-buffer 1.2.2: MIT
+tr46 0.0.3: MIT
+tslib 1.14.1: 0BSD
+tslib 2.8.1: 0BSD
+typed-array-buffer 1.0.3: MIT
+typescript 5.9.3: Apache-2.0
+ua-parser-js 1.0.41: MIT
+ufo 1.6.4: MIT
+uint8arrays 3.1.0: MIT
+uncrypto 0.1.3: MIT
+undici-types 7.28.0: MIT
+unstorage 1.17.5: MIT
+use-callback-ref 1.3.3: MIT
+use-sidecar 1.1.3: MIT
+use-sync-external-store 1.2.0: MIT
+use-sync-external-store 1.4.0: MIT
+utf-8-validate 5.0.10: MIT
+util 0.12.5: MIT
+util-deprecate 1.0.2: MIT
+uuid 8.3.2: MIT
+uuid 9.0.1: MIT
+valtio 1.13.2: MIT
+viem 2.23.2: MIT
+viem 2.55.2: MIT
+wagmi 2.19.5: MIT
+webextension-polyfill 0.10.0: MPL-2.0
+webidl-conversions 3.0.1: BSD-2-Clause
+whatwg-url 5.0.0: MIT
+which-module 2.0.1: ISC
+which-typed-array 1.1.22: MIT
+wrap-ansi 6.2.0: MIT
+wrappy 1.0.2: ISC
+ws 7.5.12: MIT
+ws 8.21.0: MIT
+ws 8.21.1: MIT
+xmlhttprequest-ssl 2.1.2: MIT
+xtend 4.0.2: MIT
+y18n 4.0.3: ISC
+yargs 15.4.1: MIT
+yargs-parser 18.1.3: ISC
+zod 3.22.4: MIT
+zod 3.25.76: MIT
+zod 4.6.7: MIT
+zustand 5.0.0: MIT
+zustand 5.0.14: MIT
+zustand 5.0.3: MIT
+
+
+4. Bundled programs
+===================
+
+The read-write downloads carry these programs next to Orbit's own binaries.
+Their licence texts are in packaging/licenses/ and ship beside each program.
+
+- anvil (Foundry), https://github.com/foundry-rs/foundry: MIT OR Apache-2.0
+- base-anvil, https://github.com/base/base-anvil: MIT OR Apache-2.0
+
+
+5. Assets and test data
+=======================
+
+- src/owner/web/src/assets/chains/{arbitrum,base,ethereum,optimism}.svg:
+  from Rainbow, MIT; licence text beside them (LICENSE.txt).
+- src/owner/web/src/assets/chains/hyperevm.png: the Hyper Foundation's mark,
+  used to identify the network; see hyperevm-source.md beside it.
+- src/owner/web/src/assets/fonts/britti-sans-light.woff2 and
+  britti-sans-medium.woff2: Britti Sans Light and Medium 2.000, © 2022 Nois
+  Type Studio. A commercial typeface, licensed to Dialectic for use in
+  Dialectic Orbit, including in this repository and in the distributed
+  program. The BSL licence of this repository does not cover these files;
+  using them outside Dialectic Orbit needs a licence from Nois Type Studio.
+- src/owner/web/src/assets/fonts/dialectic.woff2: Dialectic's wordmark font.
+- tests/fixtures/safe_proxy_creation_code_1_4_1.hex and
+  tests/fixtures/planted-chain/base-safe-runtime-code.json: compiled bytecode
+  of the Safe smart account contracts (Safe Ecosystem Foundation,
+  LGPL-3.0), used as test data.
+- tests/fixtures/real/: recorded responses of public RPC endpoints and APIs.
+
+
+6. Trademarks
+=============
+
+Safe, Hyperliquid, Base, Arbitrum, Optimism, Ethereum, Circle, USDC and the
+other product and protocol names in this repository belong to their owners.
+They are used to identify those products; no endorsement is implied.
+
+
+7. Not established (open items for Dialectic)
+=============================================
+
+- @metamask/sdk 0.33.1, @metamask/sdk-communication-layer 0.33.1,
+  @metamask/sdk-install-modal-web 0.32.1 and @metamask/eth-json-rpc-provider
+  1.0.1 declare no licence field; the LICENSE file of @metamask/sdk is a
+  ConsenSys Software Inc. licence that restricts commercial use. They are in
+  the dependency tree (through @wagmi/connectors) but NOT in the built owner
+  page: a source-mapped build lists no module from any of them.
+- The full licence texts of the packages in sections 2 and 3 are not
+  reproduced here; a generated licence bundle is to be added.

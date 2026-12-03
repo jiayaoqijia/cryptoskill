@@ -152,7 +152,9 @@ def main(argv):
         if isinstance(t.get("screen"), dict):
             s = t["screen"]
             r["boardScreen"] = {"level": s.get("level"), "why": s.get("why"),
-                                "meaning": "hidden from Chord's boards as a likely scam" if s.get("level") == "scam" else "shown with a warning"}
+                                "meaning": {"scam": "hidden from Chord's boards as a likely scam",
+                                            "suspect": "hidden from Chord's rankings (wash trading or a launch sniped by a wallet fleet)"}
+                                .get(s.get("level"), "shown on the board with a warning")}
         if d:
             r["safety"] = safety(d)
             v = d.get("verdict")
