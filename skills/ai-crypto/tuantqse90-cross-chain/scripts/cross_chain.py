@@ -133,7 +133,14 @@ def bridge_token(cid, q, role, provider):
     d = c.ok(c.api("/v1/crosschain/currencies", {"chainId": cid, "q": q, "provider": provider}), "bridge tokens")
     rows = [r for r in (d.get("currencies") or []) if str(r.get("symbol") or "").lower() == q.lower()]
     verified = [r for r in rows if r.get("verified")]
-    return pick(cid, q, role, [tok(r, "bridge list") for r in (verified or rows)], chain_label(cid, provider), near=d.get("currencies"))
+    cands = [tok(r, "bridge list") for r in (verified or rows)]
+    if len(cands) > 1 and cid in c.CHAINS:
+        # Several bridge tokens share the symbol (USDT on BNB Chain: three): the one in Chord's curated list is the one people mean.
+        known = {str(t.get("address") or "").lower() for t in chord_list(cid)}
+        mine = [x for x in cands if str(x.get("address") or "").lower() in known]
+        if len(mine) == 1:
+            return mine[0]
+    return pick(cid, q, role, cands, chain_label(cid, provider), near=d.get("currencies"))
 
 
 def pick(cid, q, role, exact, chain_name, near=None):

@@ -111,7 +111,7 @@ def main(argv):
     sender = c.wallet(opt["from"]).lower()
     if not c.ADDR_RE.match(to_raw):
         c.die(f"recipient '{to_raw}' is not a 0x address. Ask the person to paste it again, in full.")
-    to = to_raw.lower()
+    to = c.checked_address(to_raw, "recipient").lower()
     if to == c.ZERO:
         c.die("refused: the recipient is the zero address. Anything sent there is lost for good.")
 

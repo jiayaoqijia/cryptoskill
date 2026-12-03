@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.bak
+# never commit a real environment file; the test fixtures are named env.fixture on purpose
+.env
+.env.*

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T06:48:42.824752+00:00",
+  "generated_at": "2026-12-03T12:42:22.254754+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -72069,6 +72069,68 @@
         },
         "mutable_remote_runtime": {
           "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
+    "dev-tools/hajekd-crypto": {
+      "name": "crypto",
+      "execution_model": "unknown",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         }
@@ -271534,13 +271596,13 @@
     }
   },
   "summary": {
-    "discovered": 4365,
-    "processed": 4365,
+    "discovered": 4366,
+    "processed": 4366,
     "skipped_no_skill_md": 0,
     "execution_models": {
       "read_only": 3091,
       "router_orchestrator": 198,
-      "unknown": 508,
+      "unknown": 509,
       "analysis_only": 258,
       "unsigned_tx_builder": 124,
       "local_executor": 113,
@@ -271549,16 +271611,16 @@
     },
     "capability_counts": {
       "auto_invocable": 3,
-      "can_execute_shell": 1630,
-      "can_install_code": 747,
+      "can_execute_shell": 1631,
+      "can_install_code": 748,
       "can_write_files": 307,
-      "can_browse_web": 390,
-      "can_spawn_subagents": 350,
+      "can_browse_web": 391,
+      "can_spawn_subagents": 351,
       "can_move_funds": 329,
-      "requires_private_key": 585,
+      "requires_private_key": 586,
       "requires_hosted_operator": 392,
       "uses_remote_install_script": 55,
-      "mutable_remote_runtime": 747
+      "mutable_remote_runtime": 748
     }
   }
 }

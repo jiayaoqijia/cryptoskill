@@ -1,0 +1,25 @@
+# Offline known-answer tests on Linux (GNU tools) and macOS (BSD tools).
+# The probe_tls replay needs OpenSSL >= 3.5: ubuntu-latest (26.04) ships it; the macOS job installs it.
+# On a runner with an older OpenSSL the replay is reported as SKIPPED, never as a pass.
+name: kat
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  kat:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Current OpenSSL (macOS)
+        if: runner.os == 'macOS'
+        run: brew install openssl@3 && "$(brew --prefix openssl@3)/bin/openssl" version
+      - name: Known-answer tests
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then export OPENSSL="$(brew --prefix openssl@3)/bin/openssl"; fi
+          bash kat/run_kat.sh

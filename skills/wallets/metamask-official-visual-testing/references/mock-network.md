@@ -19,7 +19,7 @@ Use `mm mock-network` to stub or record network requests during an active sessio
 - `mm cleanup` removes all rules; `mm mock-network clear` removes rules and request history without ending the session.
 - Unmatched requests on a mocked origin continue unchanged and are recorded as misses.
 - A rule only works if the Extension makes the request. Find the exact URL first with `mm network --url <text>`. In the e2e fixture Basic functionality is off, so many MetaMask API calls never happen; the service worker still calls `token.api.cx.metamask.io`, `geolocation.dev-api.cx.metamask.io`, and during a send `security-alerts.api.cx.metamask.io/validate/0x539`.
-- `mm mock-network requests` shows URLs as sent, API keys included (for example Infura project IDs). `mm network` redacts them. Redact keys before you paste `requests` output anywhere.
+- `mm mock-network requests` redacts URLs like `mm network`: credentials, key-like path segments (for example an Infura project ID) and sensitive query values are `[REDACTED]`. `--url` matches the redacted URL, so filter on a non-secret part (`esplora`, `validate`).
 
 ## Where rules apply
 

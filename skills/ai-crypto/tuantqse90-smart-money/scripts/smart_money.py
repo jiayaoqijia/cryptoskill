@@ -123,7 +123,8 @@ def main(argv):
         c.die(USAGE)
     cid = c.chain_id(pos[0], allow_solana=True)
     if cid != "solana" and cid not in EVM_BOARDS:
-        c.die(f"Chord has no smart money board for {c.chain_name(cid)} yet. Boards exist for monad, robinhood, arc and solana.")
+        hint = " For BNB Chain's most profitable wallets today, use the bsc-top-traders skill (and bsc-smart-buys for what they buy)." if cid == 56 else ""
+        c.die(f"Chord has no smart money board for {c.chain_name(cid)} yet. Boards exist for monad, robinhood, arc and solana.{hint}")
     try:
         limit = int(opt.get("limit", 10))
         k = int(opt.get("buys", 0))

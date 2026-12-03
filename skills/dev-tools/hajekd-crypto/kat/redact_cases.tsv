@@ -1,0 +1,20 @@
+# Direct test of scan_code.redact(): <secret that must vanish><TAB><line>. Fake values only.
+# Every shape a scanned line may carry, whether or not any category would print the line.
+Jp5sL0aG4hD7cV2nB8mZ	curl -H "Authorization: Bearer Jp5sL0aG4hD7cV2nB8mZ" https://api.vendor-a.test
+token-without-digits	curl -H "Authorization: Bearer token-without-digits" https://api.vendor-a.test
+dXNlcjpwYXNzd29yZA==	curl -H "Authorization: Basic dXNlcjpwYXNzd29yZA==" https://api.vendor-a.test
+Hk2jL5mN8bV1cX4z	curl -H "X-Api-Key: Hk2jL5mN8bV1cX4z" https://api.vendor-a.test
+Pw7rT2yU9iO4pA1s	curl -u admin:Pw7rT2yU9iO4pA1s https://api.vendor-a.test
+Pw7rT2yU9iO4pA1s	curl --user=admin:Pw7rT2yU9iO4pA1s https://api.vendor-a.test
+My5qL8wE2rT6yU0i	mysql -h db.vendor-a.test -u app -pMy5qL8wE2rT6yU0i appdb
+My5qL8wE2rT6yU0i	mysql --password=My5qL8wE2rT6yU0i appdb
+Os4dF7gH1jK3lZ9x	openssl enc -aes-256-cbc -k Os4dF7gH1jK3lZ9x -in a -out b
+Os4dF7gH1jK3lZ9x	openssl pkcs12 -export -passout pass:Os4dF7gH1jK3lZ9x -out a.p12
+MySecret123	REDIS_URL=redis://:MySecret123@cache.vendor-a.test:6379
+Hu4pV9sQ2wE7rT1y	DATABASE_URL=postgresql+asyncpg://admin:Hu4pV9sQ2wE7rT1y@db.vendor-a.test/app
+Bk7nM2vC5xZ8aS1dF4gH6jK9lQ3wE0rT	key = b"Bk7nM2vC5xZ8aS1dF4gH6jK9lQ3wE0rT"
+sh0rt1A	secret_key = "sh0rt1A"
+correct horse 7 battery staple	passphrase = "correct horse 7 battery staple"
+Kd3nF8vB1xQ6zM9wR2tY	export SECRET_KEY=Kd3nF8vB1xQ6zM9wR2tY
+Zr8kW2qN5tY7uJ3mX6pL	jwt_secret: Zr8kW2qN5tY7uJ3mX6pL # HMAC
+Q7mZ2pL9vR4sT8wK1nB6xY3c	API_KEY = "Q7mZ2pL9vR4sT8wK1nB6xY3c"

@@ -40,7 +40,7 @@ Success has no `ok` field, and `mm stop` prints plain text. For the exact JSON s
 | `MM_NO_ACTIVE_SESSION`       | No session — `mm launch` first                                                               |
 | `MM_LAUNCH_FAILED`           | Browser launch failed                                                                        |
 | `MM_INVALID_INPUT`           | Invalid parameters or flag; nothing ran                                                      |
-| `MM_TARGET_NOT_FOUND`        | Element not found; a click without `--timeout` fails after 2 s, a stale ref at once — `mm describe-screen` |
+| `MM_TARGET_NOT_FOUND`        | Element not found, or a selector or testId matches several elements (strict mode violation, at once); a click without `--timeout` and `screenshot --selector` fail after 2 s, a stale ref at once — `mm describe-screen` |
 | `MM_TAB_NOT_FOUND`           | Tab not found                                                                                |
 | `MM_CLICK_FAILED`            | Click failed (post-find)                                                                     |
 | `MM_CLICK_TIMEOUT`           | Click timed out; state unknown; the message ends with Playwright's last step — `mm describe-screen` before retrying |
@@ -55,7 +55,7 @@ Success has no `ok` field, and `mm stop` prints plain text. For the exact JSON s
 | `MM_WAIT_TIMEOUT`            | `wait-for`, `hover`, `inspect` or `scroll-to-element` timed out                              |
 | `MM_NOTIFICATION_TIMEOUT`    | `wait-for-notification` timed out                                                            |
 | `MM_PAGE_CLOSED`             | Page closed during interaction — normal after some confirmations; exits 3                    |
-| `MM_SCREENSHOT_FAILED`       | Screenshot capture failed, for example `--selector` matched nothing for 30 s; exits 1         |
+| `MM_SCREENSHOT_FAILED`       | Screenshot capture failed, for example the `--selector` element stayed hidden for `--timeout`; exits 1 |
 | `MM_BATCH_TIMEOUT`           | `batchTimeoutMs` deadline exceeded                                                           |
 | `MM_CONTEXT_SWITCH_BLOCKED`  | Cannot switch context during active session                                                  |
 | `MM_SET_CONTEXT_FAILED`      | Context switch failed                                                                        |
@@ -91,19 +91,20 @@ Success has no `ok` field, and `mm stop` prints plain text. For the exact JSON s
 | Stale a11yRefs after navigate or reload                 | Refs not refreshed                                                     | `mm describe-screen` for fresh refs                                |
 | A ref clicks the wrong element                          | After `--observe none`: a fallback `role=`/`text=` or icon-button ref  | `mm describe-screen`, or target by `--testid`                      |
 | Ref click fails at once with `MM_TARGET_NOT_FOUND`      | Removed, re-mounted or changed text after the snapshot                 | Expected; `mm describe-screen` and re-target                       |
-| `MM_CLICK_FAILED`: strict mode violation (exit 4)       | A fallback ref or an explicit selector/testId matches several elements | Target by `--testid`/`--selector`; scope it with `--within`        |
-| `MM_QUEUE_TIMEOUT`: `The daemon stopped the request after 30000ms` (exit 5) | A command with no action timeout ran past the queue limit, for example `run-steps` without `batchTimeoutMs` whose steps take longer, or `mm screenshot --selector` on a missing element | `mm describe-screen` before retry; add `batchTimeoutMs` or split the batch; check the selector exists |
-| `MM_TARGET_NOT_FOUND`: `Frame not found: … is not an iframe` (exit 4) | `--frame` points at a wrapper, not the `<iframe>` | Use the iframe's ref from `mm describe-screen`, or `selector:<wrapper> iframe` |
+| `MM_TARGET_NOT_FOUND`: strict mode violation (exit 4)   | A fallback ref or an explicit selector/testId matches several elements; nothing was done | Target by `--testid`/`--selector`; scope it with `--within`        |
+| `MM_TARGET_NOT_FOUND` after 2 s on `mm screenshot --selector` | No element matches the selector                              | Check `mm describe-screen`; if it appears later, `mm wait-for` it before the screenshot |
+| `MM_QUEUE_TIMEOUT`: `The daemon stopped the request after 30000ms` (exit 5) | A command with no action timeout ran past the queue limit, for example `run-steps` without `batchTimeoutMs` whose steps take longer | `mm describe-screen` before retry; add `batchTimeoutMs` or split the batch |
+| `MM_TARGET_NOT_FOUND`: `Frame not found: …` or `strict mode violation` on `--frame` (exit 4) | The `--frame` ref is not an iframe, or the testId/selector is not an iframe and holds zero or several iframes | Use the iframe's ref from `mm describe-screen`, or a selector that matches one iframe |
 | `MM_INVALID_INPUT`: `frame cannot be used with a ref` (exit 2) | `--frame` plus a ref target | Drop `--frame` (`f1e*` refs point into the iframe), or target by `--testid` / `--selector` |
 | `MM_REQUEST_TIMEOUT`: `request timed out after <n>ms; state unknown` (exit 5) | The daemon did not answer before the CLI's limit | `mm describe-screen` before retry; the action can have happened |
 
 ## Daemon Log
 
-`.mm-daemon.log` at the project root records every request with its outcome:
+`.mm-daemon.log` at the project root records every request with its outcome and what it acted on:
 
 ```text
-[2026-11-13T15:25:10.579Z] [INFO] POST /tool/click 200 ok=false code=MM_TARGET_NOT_FOUND 2050ms
-[2026-11-13T13:54:23.290Z] [INFO] POST /tool/scroll_to_element 200 ok=false code=MM_WAIT_TIMEOUT 2063ms
+[2026-11-13T15:25:10.579Z] [INFO] POST /tool/click 200 ok=false code=MM_TARGET_NOT_FOUND testid=does-not-exist 2050ms
+[2026-11-13T13:54:23.290Z] [INFO] POST /tool/scroll_to_element 200 ok=false code=MM_WAIT_TIMEOUT testid=row 2063ms
 ```
 
 A failed tool call still answers HTTP 200 and puts the failure in the body, so the status code is not the outcome (only a schema failure logs `400 ok=false code=VALIDATION_ERROR`). Run `grep ok=false .mm-daemon.log` to list the failed calls of a run. A `run_steps` line with failed steps adds `failed=<n>/<total>` and the first failed step's code: `POST /tool/run_steps 200 ok=true failed=1/3 code=MM_WAIT_TIMEOUT …`.

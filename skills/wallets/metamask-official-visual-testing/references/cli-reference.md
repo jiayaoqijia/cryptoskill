@@ -114,7 +114,7 @@ A failed command prints **one JSON line on stdout** and exits non-zero. When std
 | 6 | Platform, device, Metro or Hermes unavailable |
 | 7 | Daemon version mismatch (reserved) |
 
-With no daemon running, an unknown command or a bad flag returns exit 3 (`MM_DAEMON_NOT_RUNNING`), not 2.
+An unknown command, or a bad `launch` value such as `--state nope`, exits 2 with `MM_INVALID_INPUT` before any daemon starts. A numeric flag with a value that is not an integer also exits 2 (`--timeout expects an integer, got "abc"`), but only once a daemon runs; with no daemon, that command returns exit 3 (`MM_DAEMON_NOT_RUNNING`).
 
 `mm stop` is the exception: it prints plain text (`Daemon stopped (was PID … on port …).`) and exits 0. With no daemon it prints `No daemon is running.` on stderr and exits 0.
 
@@ -145,7 +145,7 @@ With no daemon running, an unknown command or a bad flag returns exit 3 (`MM_DAE
 | `mm set-viewport <w> <h>`    | Resize the active page's viewport                      |
 | `mm reset-viewport`          | Restore the size from before `set-viewport`            |
 | `mm describe-screen`         | Combined state + activeTab + testIds + a11y snapshot   |
-| `mm screenshot [--name <n>] [--selector <css>] [--frame <f>]` | Full page, one element, or an iframe |
+| `mm screenshot [--name <n>] [--selector <css>] [--timeout <ms>] [--frame <f>]` | Full page, one element, or an iframe |
 | `mm wait-for <ref>`          | Wait for element to be visible                         |
 | `mm scroll-to-element <ref>` | Scroll the element into view                           |
 | `mm wait-for-notification`   | Wait for the confirmation page, set it as active       |
@@ -153,7 +153,7 @@ With no daemon running, an unknown command or a bad flag returns exit 3 (`MM_DAE
 | `mm list-testids`            | List visible `data-testid` attributes                  |
 | `mm clipboard <action>`      | Read from or write to browser clipboard                |
 
-All interaction commands accept `--timeout <ms>` (default 15000). This is a **single deadline budget** covering visibility wait + action combined — not a per-phase timeout. The daemon queue and the CLI derive their own limits from it, so a long `--timeout` is not cut off by a 30 s request limit, and the command answers with the action's own error code (`MM_WAIT_TIMEOUT`, `MM_CLICK_TIMEOUT`, …). Commands without an action timeout (`navigate`, `describe-screen`, `screenshot`, `run-steps` without `batchTimeoutMs`, …) use the daemon queue limit, 30 s (`requestTimeoutMs` in `.mm-server`); past it they fail with `MM_QUEUE_TIMEOUT` (exit 5, state unknown).
+All interaction commands accept `--timeout <ms>` (default 15000). This is a **single deadline budget** covering visibility wait + action combined — not a per-phase timeout. The daemon queue and the CLI derive their own limits from it, so a long `--timeout` is not cut off by a 30 s request limit, and the command answers with the action's own error code (`MM_WAIT_TIMEOUT`, `MM_CLICK_TIMEOUT`, …). Commands without an action timeout (`navigate`, `describe-screen`, `screenshot` without `--selector` or `--frame`, `run-steps` without `batchTimeoutMs`, …) use the daemon queue limit, 30 s (`requestTimeoutMs` in `.mm-server`); past it they fail with `MM_QUEUE_TIMEOUT` (exit 5, state unknown).
 
 `mm inspect` is read-only and returns no observation. `mm hover`, `mm unhover`, `mm set-viewport`, `mm reset-viewport` and `mm scroll-to-element` are mutating and observe by default.
 
@@ -164,9 +164,9 @@ All interaction commands accept `--timeout <ms>` (default 15000). This is a **si
 | No `--timeout`, the target matches **0 elements** after 2 s | Fails at once: `MM_TARGET_NOT_FOUND`, exit 4, `Selector [data-testid="x"] (testId:x) matched 0 elements after 2000ms` (with `--within`, the message names the parent: `… inside testId:<parent> matched 0 elements …`) |
 | `--timeout <ms>` given | Waits that long for the target to appear, then `MM_CLICK_TIMEOUT`, exit 5. Pass one when the screen is still loading |
 | Target found but not clickable | `MM_CLICK_TIMEOUT`, exit 5, after the full timeout (15 s by default). The message ends with Playwright's last step |
-| Target matches several elements | `MM_CLICK_FAILED`, exit 4, at once: `strict mode violation … resolved to <n> elements`. Scope it with `--within` or use a ref |
+| Target matches several elements | `MM_TARGET_NOT_FOUND`, exit 4, at once: `strict mode violation … resolved to <n> elements`. Nothing is clicked. Scope it with `--within` or use a ref |
 
-Only `mm click` fails fast. `wait-for`, `type`, `hover`, `inspect` and `scroll-to-element` wait the full timeout. A missing `--within` parent also waits the full timeout.
+On a target that matches nothing, only `mm click` and `mm screenshot --selector` fail fast. `wait-for`, `type`, `hover`, `inspect` and `scroll-to-element` wait the full timeout. A missing `--within` parent also waits the full timeout. A target that matches several elements fails at once with `MM_TARGET_NOT_FOUND` in every command that takes a target.
 
 A `MM_CLICK_TIMEOUT` message ends with `(last Playwright step: …)`, which says why:
 
@@ -205,7 +205,7 @@ mm screenshot --name chart --frame e13                                          
 mm run-steps '{"steps":[{"tool":"screenshot","args":{"name":"viewport","fullPage":false}}],"observe":"none"}'
 ```
 
-The result has the file `path`, `width` and `height`. A selector that matches nothing waits 30 s, then fails with `MM_SCREENSHOT_FAILED` (exit 1, `locator.screenshot: Timeout 30000ms exceeded`) or `MM_QUEUE_TIMEOUT` (exit 5), whichever ends first. Check that the element exists first.
+The result has the file `path`, `width` and `height`. A selector that matches no element within 2 s fails with `MM_TARGET_NOT_FOUND` (exit 4), also with a longer `--timeout`; to capture an element that appears later, `mm wait-for` it first. An element that is in the page waits up to `--timeout` (default 15000) to become visible; if it stays hidden, the command fails with `MM_SCREENSHOT_FAILED` (exit 1).
 
 ### Iframes
 
@@ -214,11 +214,11 @@ The result has the file `path`, `width` and `height`. A selector that matches no
 ```bash
 mm describe-screen --frame e13                                  # only that iframe's nodes (refs f6e1, …)
 mm get-text --frame e13 --selector body
-mm wait-for --frame 'selector:[data-testid="advanced-chart-iframe"] iframe' --selector body
+mm wait-for --frame testid:advanced-chart-iframe --selector body  # the wrapper <div> resolves to its iframe
 ```
 
-- `--frame` must point at the `<iframe>` element. A testId on a wrapper fails at once: `MM_TARGET_NOT_FOUND`, `Frame not found: [data-testid="advanced-chart-iframe"] is not an iframe`. On the Extension asset page that testId is on a `<div>`; use the ref or `selector:[data-testid="advanced-chart-iframe"] iframe`.
-- A missing frame on `describe-screen --frame` fails after 5 s with `MM_TARGET_NOT_FOUND` (`Frame not found: no element matches …`); on `get-text` / `wait-for` it waits for the full `--timeout`.
+- A `testid:` or `selector:` frame that is not an iframe but holds exactly one iframe resolves to that iframe; the command waits for it like any target. On the Extension asset page the `advanced-chart-iframe` testId is on such a wrapper `<div>`. A wrapper with several iframes fails at once with `MM_TARGET_NOT_FOUND`; one with no iframe fails with it after the wait.
+- A missing frame on `describe-screen --frame` fails after 5 s with `MM_TARGET_NOT_FOUND` (`Frame not found: no iframe matches …`); on `get-text` / `wait-for` it waits for the full `--timeout`.
 - `--frame` with a ref target is `MM_INVALID_INPUT` (exit 2): `f1e*` refs already point into their iframe. `scroll-to-element` and `long-press` reject `--frame`.
 - A canvas-only iframe (the TradingView chart) has no accessibility nodes, so `describe-screen --frame` returns `nodes: []`. Use `mm screenshot --frame` and `get-text --frame … --selector body`.
 - `mm inspect --frame` on the chart iframe failed with `MM_INSPECT_FAILED` (`Playwright did not report the element it resolved`). Use `get-text` or a screenshot there.
@@ -226,7 +226,7 @@ mm wait-for --frame 'selector:[data-testid="advanced-chart-iframe"] iframe' --se
 
 ### Several matches
 
-When a selector or testId matches more than one element, the click fails with a strict mode violation. Scope it with `--within` (an a11yRef, `testid:<id>` or `selector:<css>`). For example, with a modal open over the page, `button[aria-label='Close']` can match two buttons:
+When a selector or testId matches more than one element, the command fails at once with `MM_TARGET_NOT_FOUND` and a strict mode violation. Scope it with `--within` (an a11yRef, `testid:<id>` or `selector:<css>`). For example, with a modal open over the page, `button[aria-label='Close']` can match two buttons:
 
 ```bash
 mm click --selector "button[aria-label='Close']" --within "selector:[role=dialog]"
@@ -378,15 +378,17 @@ The session records events with `Network` and `Runtime` enabled on every target,
 
 ### Daemon log
 
-`.mm-daemon.log` at the project root records every request with its outcome:
+`.mm-daemon.log` at the project root records every request with its outcome and what it acted on:
 
 ```text
-[2026-11-13T15:25:10.579Z] [INFO] POST /tool/click 200 ok=false code=MM_TARGET_NOT_FOUND 2050ms
-[2026-11-13T13:54:23.290Z] [INFO] POST /tool/scroll_to_element 200 ok=false code=MM_WAIT_TIMEOUT 2063ms
+[2026-11-13T15:25:10.579Z] [INFO] POST /tool/click 200 ok=false code=MM_TARGET_NOT_FOUND testid=does-not-exist 2050ms
+[2026-11-13T13:54:23.290Z] [INFO] POST /tool/scroll_to_element 200 ok=false code=MM_WAIT_TIMEOUT testid=row 2063ms
 [2026-11-25T12:29:49.478Z] [INFO] POST /tool/screenshot 200 ok=false code=MM_QUEUE_TIMEOUT 30000ms
 ```
 
 A failed tool call still answers HTTP 200 and puts the failure in the body, so the status code is not the outcome (only a schema failure logs `400 ok=false code=VALIDATION_ERROR`); `grep ok=false .mm-daemon.log` lists the failed calls of a run. A `run_steps` line with failed steps adds `failed=<n>/<total>` and the first failed step's code: `POST /tool/run_steps 200 ok=true failed=1/3 code=MM_WAIT_TIMEOUT …`.
+
+After the outcome, the line names what the call acted on: `ref=`, `testid=`, `selector=`, `screen=`, `role=`, `url=` (redacted like `mm network`), `method=` (the CDP method, not its params), `button=` or `direction=`, and `file=` with the name of a saved screenshot. A `run_steps` line lists the tool of each step (`steps=wait_for,get_text`), not the step targets. Typed text is never logged. A value is cut to 200 characters, and spaces and `%` in it are percent-encoded (`selector=text=Create%20a%20new%20wallet`).
 
 For mock network details, see [mock-network.md](mock-network.md).
 For console errors and the request log, see [logs-and-network.md](logs-and-network.md).

@@ -1,0 +1,73 @@
+depth=0 C=US, ST=California, L=San Francisco, O=BadSSL, CN=*.badssl.com
+verify error:num=18:self-signed certificate
+verify return:1
+depth=0 C=US, ST=California, L=San Francisco, O=BadSSL, CN=*.badssl.com
+verify return:1
+CONNECTED(00000005)
+---
+Certificate chain
+ 0 s:C=US, ST=California, L=San Francisco, O=BadSSL, CN=*.badssl.com
+   i:C=US, ST=California, L=San Francisco, O=BadSSL, CN=*.badssl.com
+   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption
+   v:NotBefore: Dec  1 21:01:42 2026 GMT; NotAfter: Nov 30 21:01:42 2028 GMT
+-----BEGIN CERTIFICATE-----
+MIIDeTCCAmGgAwIBAgIJAKVjbaNOAzSGMA0GCSqGSIb3DQEBCwUAMGIxCzAJBgNV
+BAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMRYwFAYDVQQHDA1TYW4gRnJhbmNp
+c2NvMQ8wDQYDVQQKDAZCYWRTU0wxFTATBgNVBAMMDCouYmFkc3NsLmNvbTAeFw0y
+NjEyMDEyMTAxNDJaFw0yODExMzAyMTAxNDJaMGIxCzAJBgNVBAYTAlVTMRMwEQYD
+VQQIDApDYWxpZm9ybmlhMRYwFAYDVQQHDA1TYW4gRnJhbmNpc2NvMQ8wDQYDVQQK
+DAZCYWRTU0wxFTATBgNVBAMMDCouYmFkc3NsLmNvbTCCASIwDQYJKoZIhvcNAQEB
+BQADggEPADCCAQoCggEBAMIE7PiM7gTCs9hQ1XBYzJMY61yoaEmwIrX5lZ6xKyx2
+PmzAS2BMTOqytMAPgLaw+XLJhgL5XEFdEyt/ccRLvOmULlA3pmccYYz2QULFRtMW
+hyefdOsKnRFSJiFzbIRMeVXk0WvoBj1IFVKtsyjbqv9u/2CVSndrOfEk0TG23U3A
+xPxTuW1CrbV8/q71FdIzSOciccfCFHpsKOo3St/qbLVytH5aohbcabFXRNsKEqve
+ww9HdFxBIuGa+RuT5q0iBikusbpJHAwnnqP7i/dAcgCskgjZjFeEU4EFy+b+a1SY
+QCeFxxC7c3DvaRhBB0VVfPlkPz0sw6l865MaTIbRyoUCAwEAAaMyMDAwCQYDVR0T
+BAIwADAjBgNVHREEHDAaggwqLmJhZHNzbC5jb22CCmJhZHNzbC5jb20wDQYJKoZI
+hvcNAQELBQADggEBAKro67ccspbyDtv9GuX4gSAlmSZLp9rGntaIniEZ6k2yr2Nl
+DusVXK6MolrSPiqHzZD4ZP6detMUQCiRHlgTMNE4emJzewt5tJDg+iA1qYPTrwQ9
+KfI14sDUhDhtv2Et5toy8VuQz9tZrmEdbTPUpMuq3tZYmgMiHz42ohjCt38zu8X/
+pPyTMpfFbNnwVnLBaNDTp2iTqJiKiS1FpHhPn2pB/Azn2FtTtYO+V7k3opzBsW5U
+RUd/3lGT1D5EjL/XH2HqN4L1HB8AYxEdfUMqdXNg/SkAogyiC1GFzu1IEETDTpKm
+5mQjzvrMAN3Q9O0N07kXGYYscEZAXsAyKx+As+0=
+-----END CERTIFICATE-----
+---
+Server certificate
+subject=C=US, ST=California, L=San Francisco, O=BadSSL, CN=*.badssl.com
+issuer=C=US, ST=California, L=San Francisco, O=BadSSL, CN=*.badssl.com
+---
+No client certificate CA names sent
+Peer signing digest: SHA512
+Peer signature type: rsa_pkcs1_sha512
+Peer Temp Key: ECDH, prime256v1, 256 bits
+---
+SSL handshake has read 1599 bytes and written 1711 bytes
+Verification error: self-signed certificate
+---
+New, TLSv1.2, Cipher is ECDHE-RSA-AES128-GCM-SHA256
+Protocol: TLSv1.2
+Server public key is 2048 bit
+Secure Renegotiation IS supported
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+SSL-Session:
+    Protocol  : TLSv1.2
+    Cipher    : ECDHE-RSA-AES128-GCM-SHA256
+    Session-ID: 6F4A5BD1127593907F687E377CBCC3C0F56A9D27813EED5CD6025D8BA5FF5B89
+    Session-ID-ctx: 
+    Master-Key: 61AFAEF5F1D74BF2A820DE5ED8C05D1C92E737960935FE09C029A22FD81620D097F4E87CC449A98B5E418D2FBDA2B1C0
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    TLS session ticket lifetime hint: 300 (seconds)
+    TLS session ticket:
+
+    Start Time: 1796300467
+    Timeout   : 7200 (sec)
+    Verify return code: 18 (self-signed certificate)
+    Extended master secret: no
+---
+ECH: NOT CONFIGURED: -103
+---
+DONE
