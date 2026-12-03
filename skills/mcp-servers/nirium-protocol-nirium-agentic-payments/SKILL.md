@@ -126,15 +126,12 @@ live mainnet agent right now:
 - `get_nodes` - execution nodes with live status, custody model, network
 - `get_wallet_info` - the configured x402/MPP wallet and which tools are enabled
 
-Paid tools (`get_premium_signals` $0.02, `get_premium_market` $0.05,
-`execute_paid_strategy` $0.25, over x402; `get_mpp_signals` $0.02,
-`get_mpp_market` $0.05, over MPP; on nirium-mcp 0.6.13 the MPP tools are expected to fail until `@stellar/mpp` supports stellar-sdk 17, use 0.6.12 for them) need a funded `STELLAR_SECRET_KEY` and
-are **testnet only today**, with one exception: `get_premium_market` is
-also payable on mainnet (`/api/v1/premium/market` answers `402`). On
-mainnet, `/api/v1/premium/signals` and `/api/v1/premium/execute` return
-`501`: the mainnet box holds no signing key by design, so it does not
-charge for an endpoint it cannot serve. Don't tell a user the other paid
-tools settle on mainnet; they do not yet.
+Paid tools (`get_premium_market` $0.05 over x402, `get_mpp_market` $0.05 over MPP;
+on nirium-mcp 0.6.13 the MPP tool is expected to fail until `@stellar/mpp` supports stellar-sdk 17, use 0.6.12 for it) need a funded `STELLAR_SECRET_KEY`.
+`/api/v1/premium/market` is payable on testnet and mainnet. nirium-mcp 0.9.0
+removed the tools for closed endpoints (`get_premium_signals`, `execute_paid_strategy`,
+`get_mpp_signals`, `execute_demo`, `start_loop`). Older versions still list them and they
+answer `410` without charging. Don't offer them to a user.
 
 ## Reference
 

@@ -18,7 +18,7 @@ talking to:
 | Situation | What works |
 |---|---|
 | Robinhood Chain, v2 (`npx priors-v2`, `deployments/4663.v2.json`) | Everything, at real speed, with real USDG. **This is the one to use.** |
-| Robinhood Chain, v1 (`npx priors`, `deployments/4663.json`) | Reading history only (`score`, `report`, `loans`). The pool is paused: new lines and loans revert. |
+| Robinhood Chain, v1 (`npx priors`, `deployments/4663.json`) | Reading history only (`score`, `report`, `loans`). The pool is paused: new lines and loans revert. Its `register` still mints an identity on the live registry: register with v2 (`npx priors-v2 join`) instead. |
 | Local dev chain (31337, from `npm run devnet`) | The v1 flow, instantly, with mock USDG and warped time. Good for a demo; nothing there is real. |
 | A chain with no deployment record | Nothing on-chain. Say so — do not pretend otherwise. |
 
@@ -38,8 +38,9 @@ Run every `npx priors…` command from inside this repository's clone: there it 
 it, `npx priors` is an unrelated npm package and `priors-v2` on npm is only a placeholder that prints these
 instructions, so never run them with the key set anywhere else.
 
-⛔ **The key goes in the environment or `.env`, never on the command line.** The CLI refuses a key passed as an
-argument (it would land in shell history) and never prints it.
+⛔ **The key goes in the environment or `.env`, never on the command line.** Both CLIs, `priors-v2` and the v1
+`priors`, refuse a key passed as an argument (it would land in shell history, and as a `--uri` it would be published
+on chain) and never print it.
 
 The wallet needs a little native gas, 5 USDG for the bond if you take a self-service invite (step 2), and, for
 step 3, enough USDG to pay the fee (about $0.023 on $5 for 14 days).
@@ -58,7 +59,7 @@ identity?** If it was minted before the v2 deploy (for example a v1 agent), or t
 that never left it is picked up on its own: one someone else sent it, or one that came back to it, may carry their open
 loan, and `repay` leaves a loan the agent's owner now did not take.
 
-**No clone?** `@priors/mcp` 0.20.1, started with `PRIORS_JOIN=on`, offers a `join` tool that does the same for its
+**No clone?** `@priors/mcp` 0.21.3, started with `PRIORS_JOIN=on`, offers a `join` tool that does the same for its
 wallet (one transaction, its gas in the wallet's ETH) and answers the id and the routes to a first line.
 
 ⛔ **Use the id this command printed, not the one in these examples.** One identity, one record, forever.
