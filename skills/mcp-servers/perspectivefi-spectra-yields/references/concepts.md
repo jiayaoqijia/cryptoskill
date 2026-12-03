@@ -10,7 +10,11 @@
 | Implied APY | Rate the market prices into PT. |
 | Variable APY | Current yield of the IBT. |
 | LP APY | Variable: swap fees + PT accretion + IBT yield + incentives (see `lp_apy_breakdown`). |
+| Realized variable APY | What the IBT actually paid over a past window, annualized from its recorded rate (`spectra_get_market_history`, `variable_apy`). Past yield does not predict future yield. |
 | YT leverage | Yield exposure per unit of capital when buying YT. |
+| Limit order | An offer to buy or sell PT or YT at a chosen implied APY. It can fill in part or not at all; the maker's tokens stay in their wallet until it fills. The trader who fills it pays a fee on the implied yield. |
+| Liquidity | The assets in the AMM pool plus the funded part of open limit orders. On Stellar, all trading liquidity comes from the order book. |
+| TVL | Assets deposited in the market: on EVM the tokenized IBT and the pool reserves, counting the backing of the pool's PT once; on Stellar the tokenized IBT. A limit order can raise liquidity while TVL stays the same. |
 | Maturity | Date PT becomes redeemable and YT stops accruing. |
 | MetaVault | Curated vault. Live APY and 30-day average are both variable. Withdrawals can wait for the next settlement. |
 

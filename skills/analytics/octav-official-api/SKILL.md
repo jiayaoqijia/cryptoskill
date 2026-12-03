@@ -32,9 +32,9 @@ Store API key in environment variable `OCTAV_API_KEY`. Never hardcode.
 
 ## Access methods
 
-**Default to the API-key REST API documented below.** It covers all 25 endpoints.
+**Default to the API-key REST API documented below.** It covers all 41 endpoints.
 
-Octav also exposes 5 endpoints over the [x402 payment protocol](https://docs.octav.fi/api/endpoints/agent-x402) at `/v1/agent/{portfolio,wallet,nav,status,chains}` — 0.025 USDC per call on Base, no API key. Use x402 **only** when:
+Octav also exposes 9 endpoints over the [x402 payment protocol](https://docs.octav.fi/api/endpoints/agent-x402) at `/v1/agent/{portfolio,wallet,nav,status,chains,chains/{chainKey}/protocols,portfolio/proxy/polymarket,airdrop,approvals/{chain}}` — 0.025 USDC per call on Base, no API key. Use x402 **only** when:
 
 - the user explicitly asked for x402 or pay-per-call access, or
 - the agent has its own funded wallet and no API key is available.
@@ -51,7 +51,7 @@ Otherwise use `/v1/*` with a Bearer token, and mention x402 exists if one of tho
 | `/v1/portfolio/at-block` | GET | Add-on + 1 credit | Portfolio valued at a historical block (Ethereum) |
 | `/v1/virtual-users` | GET | 1 credit | List virtual users (Pro) |
 | `/v1/virtual-users/portfolio` | GET | 1 credit/address | Virtual user holdings (Pro) |
-| `/v1/nav` | GET | 1 credit | Net Asset Value — `{nav, currency, conversionPrice}` |
+| `/v1/nav` | GET | 1 credit/address | Net Asset Value — `{nav, currency, conversionPrice}` |
 | `/v1/wallet` | GET | 1 credit | Wallet token balances, excludes DeFi positions |
 | `/v1/transactions` | GET | 1 credit | Transaction history with filtering |
 | `/v1/approvals/{chain}` | GET | 1 credit | ERC-20 token approval records |
@@ -77,6 +77,10 @@ Subscribe Snapshot (POST, 1200 credits) enables daily portfolio snapshots for an
 | `/v1/agent/nav` | GET | 0.025 USDC | Net Asset Value — `{nav, currency, conversionPrice}` |
 | `/v1/agent/status` | GET | 0.025 USDC | Sync status |
 | `/v1/agent/chains` | GET | 0.025 USDC | Supported chains |
+| `/v1/agent/chains/{chainKey}/protocols` | GET | 0.025 USDC | DeFi protocols on a chain, paginated |
+| `/v1/agent/portfolio/proxy/polymarket` | GET | 0.025 USDC | Polymarket positions of a Polymarket (proxy) wallet |
+| `/v1/agent/airdrop` | GET | 0.025 USDC | Airdrop eligibility (Solana only) |
+| `/v1/agent/approvals/{chain}` | GET | 0.025 USDC | ERC-20 token approvals of an EVM address, paginated |
 
 An unpaid request returns HTTP 402 with a base64 `payment-required` header containing the payment challenge (USDC on Base, `eip155:8453`). An x402-capable HTTP client settles it and retries automatically.
 
@@ -91,30 +95,32 @@ const response = await fetch(
   `https://api.octav.fi/v1/portfolio?addresses=${address}`,
   { headers: { 'Authorization': `Bearer ${apiKey}` } }
 );
-const portfolio = await response.json();
+const [portfolio] = await response.json(); // an array holding one portfolio
 // portfolio.networth, portfolio.assetByProtocols, portfolio.chains
 ```
 
 **Parameters:**
-- `addresses` (required): EVM or Solana address. Comma-separate multiple addresses in one request to save credits.
+- `addresses` (required): One EVM or Solana address. The endpoint takes one address per call; a comma-separated list returns `400 Multiple addresses not supported yet`.
 - `includeImages`: Include asset/protocol image URLs (default: false)
 - `includeExplorerUrls`: Include block explorer URLs (default: false)
 - `waitForSync`: Wait for fresh data if stale (default: false)
 
-**Response structure:**
+**Response structure (an array holding one portfolio):**
 ```json
-{
-  "address": "0x...",
-  "networth": "45231.89",
-  "assetByProtocols": {
-    "wallet": { "key": "wallet", "name": "Wallet", "value": "12453.20", "assets": [...] },
-    "aave_v3": { "key": "aave_v3", "name": "Aave V3", "value": "8934.12", "assets": [...] }
-  },
-  "chains": {
-    "ethereum": { "value": "25123.45", "protocols": [...] },
-    "arbitrum": { "value": "20108.44", "protocols": [...] }
+[
+  {
+    "address": "0x...",
+    "networth": "45231.89",
+    "assetByProtocols": {
+      "wallet": { "key": "wallet", "name": "Wallet", "value": "12453.20", "assets": [...] },
+      "aave_v3": { "key": "aave_v3", "name": "Aave V3", "value": "8934.12", "assets": [...] }
+    },
+    "chains": {
+      "ethereum": { "value": "25123.45", "protocols": [...] },
+      "arbitrum": { "value": "20108.44", "protocols": [...] }
+    }
   }
-}
+]
 ```
 
 ### Nav (Net Asset Value)
@@ -131,8 +137,8 @@ const { nav, currency, conversionPrice } = await response.json();
 ```
 
 **Parameters:**
-- `addresses` (required): EVM or Solana address
-- `currency`: Fiat `USD` (default), `EUR`, `CAD`, `AED`, `CHF`, `SGD`; crypto `ETH`, `SOL`, `cbBTC`, `EURC`, `BNB`
+- `addresses` (required): EVM or Solana address. Up to 50 comma-separated addresses (`?addresses=0x123,0x456`) return their combined NAV, 1 credit per address
+- `currency`: Fiat `USD` (default), `EUR`, `CAD`, `AED`, `CHF`, `SGD`; crypto `ETH`, `SOL`, `cbBTC`, `EURC`, `BNB`, `WHYPE`. Case-sensitive
 - `waitForSync`: Wait for fresh data if stale (default: false)
 
 `conversionPrice` is the rate used — for fiat, the exchange rate from USD; for crypto, the weighted average USD price across the queried wallets.
@@ -146,7 +152,7 @@ const params = new URLSearchParams({
   addresses: '0x...',
   limit: '50',
   offset: '0',
-  sort: 'DESC',
+  sort: 'NEWEST',
   hideSpam: 'true'
 });
 
@@ -157,12 +163,12 @@ const response = await fetch(
 ```
 
 **Required parameters:**
-- `addresses`: Wallet address(es)
+- `addresses`: One wallet address per call
 - `limit`: Results per page (1-250)
 - `offset`: Pagination offset
 
 **Optional filters:**
-- `sort`: `DESC` (newest) or `ASC` (oldest)
+- `sort`: `NEWEST` (default) or `OLDEST`. Other values such as `ASC`/`DESC` are ignored and return newest first
 - `networks`: Chain filter (e.g., `ethereum,arbitrum,base`)
 - `txTypes`: Transaction type filter (e.g., `SWAP,DEPOSIT`)
 - `protocols`: Protocol filter (e.g., `uniswap_v3,aave_v3`)
@@ -173,9 +179,9 @@ const response = await fetch(
 - `tokenId`: Filter by NFT token ID
 - `initialSearchText`: Full-text search in assets
 
-**Response (array of transactions):**
+**Response (object with a `transactions` array):**
 ```json
-[{
+{ "transactions": [{
   "hash": "0xa1b2c3...",
   "timestamp": "1699012800",
   "chain": { "key": "ethereum", "name": "Ethereum" },
@@ -185,7 +191,7 @@ const response = await fetch(
   "feesFiat": "7.12",
   "assetsIn": [{ "symbol": "WETH", "amount": "1.5", "value": "4800.00" }],
   "assetsOut": [{ "symbol": "USDC", "amount": "4795.23", "value": "4795.23" }]
-}]
+}] }
 ```
 
 ### Sync Transactions
@@ -204,7 +210,7 @@ const response = await fetch('https://api.octav.fi/v1/sync-transactions', {
 // Returns: "Address is syncing" or "Address already syncing"
 ```
 
-**Cost:** 1 credit + 1 credit per 250 transactions indexed (first-time only).
+**Cost:** 1 credit + 1 credit each time the address's indexed transaction count passes another multiple of 250.
 
 ### Status (Free)
 
@@ -276,9 +282,9 @@ Common types for filtering:
 
 ## Supported Chains
 
-**Full support (portfolio + transactions):** ethereum, arbitrum, base, polygon, optimism, avalanche, binance, solana, blast, linea, gnosis, sonic, starknet, fraxtal, unichain
+**Full support (portfolio + transactions):** ethereum, arbitrum, base, polygon, optimism, avalanche, binance, solana, linea, gnosis, sonic, hyperevm, unichain, plasmatestnet
 
-**Portfolio only:** scroll, zksync (era), mantle, manta, fantom, cronos, celo, and 40+ more
+**Portfolio only:** fraxtal, scroll, zksync (era), mantle, manta, fantom, cronos, celo, and 40+ more
 
 Use chain keys in `networks` filter: `?networks=ethereum,arbitrum,base`
 
@@ -315,7 +321,7 @@ async function fetchWithRetry(url, options, maxRetries = 3) {
 
 ## Cost Optimization
 
-1. **Batch addresses:** comma-separate them in one request — `?addresses=0x123,0x456,0x789` — to save credits versus one call each
+1. **One address per call:** wallet data endpoints cost 1 credit per address, batched or not. Only `/v1/nav` and `/v1/virtual-users/portfolio` accept a comma-separated list (up to 50); the other wallet endpoints take one address. `/v1/status` is free, and `/v1/sync-transactions` adds 1 credit per 250 transactions indexed
 2. **Use free endpoints:** `/v1/status`, `/v1/credits`, `/v1/chains`, and `/v1/chains/{chainKey}/protocols` cost nothing
 3. **Filter on server:** Use `networks`, `txTypes` params vs client filtering
 4. **Cache results:** Portfolio cached 1 minute, transactions 10 minutes
@@ -325,12 +331,30 @@ async function fetchWithRetry(url, options, maxRetries = 3) {
 
 ### Multi-wallet portfolio
 
+Portfolio takes one address per call, so fetch each wallet (1 credit each):
+
 ```javascript
 const addresses = ['0x123...', '0x456...', '0x789...'];
+const portfolios = await Promise.all(
+  addresses.map(async (address) => {
+    const response = await fetch(
+      `https://api.octav.fi/v1/portfolio?addresses=${address}`,
+      { headers: { 'Authorization': `Bearer ${apiKey}` } }
+    );
+    const [portfolio] = await response.json();
+    return portfolio;
+  })
+);
+```
+
+For the combined net worth alone, one `/v1/nav` call takes up to 50 addresses:
+
+```javascript
 const response = await fetch(
-  `https://api.octav.fi/v1/portfolio?addresses=${addresses.join(',')}`,
+  `https://api.octav.fi/v1/nav?addresses=${addresses.join(',')}`,
   { headers: { 'Authorization': `Bearer ${apiKey}` } }
 );
+const { nav } = await response.json();
 ```
 
 ### Paginated transaction fetch
@@ -343,10 +367,10 @@ async function getAllTransactions(address) {
 
   while (true) {
     const response = await fetch(
-      `https://api.octav.fi/v1/transactions?addresses=${address}&limit=${limit}&offset=${offset}&sort=DESC`,
+      `https://api.octav.fi/v1/transactions?addresses=${address}&limit=${limit}&offset=${offset}&sort=NEWEST`,
       { headers: { 'Authorization': `Bearer ${apiKey}` } }
     );
-    const batch = await response.json();
+    const { transactions: batch } = await response.json();
     if (batch.length === 0) break;
     transactions.push(...batch);
     offset += batch.length;
@@ -438,7 +462,7 @@ interface Transaction {
 | Small Team | 100,000 | $2,500 | $0.025 |
 | Intensive | 1,000,000 | $20,000 | $0.020 |
 
-Credits never expire. First-time address indexing: 1 credit per 250 transactions.
+Credits never expire. Address indexing: 1 credit each time an address's indexed transaction count passes another multiple of 250.
 
 ## Resources
 
