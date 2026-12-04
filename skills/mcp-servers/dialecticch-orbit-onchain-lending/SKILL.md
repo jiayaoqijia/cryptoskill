@@ -2,7 +2,7 @@
 name: orbit-onchain-lending
 description: Explain lending and borrowing on onchain markets. Load when the user asks about supplying assets to earn interest, borrowing against what they hold, supply or borrow rates, why rates change, collateral, loan-to-value, liquidation and its fees, or whether there is enough available to withdraw. Guidance only; execution stays in orbit-portfolio.
 metadata:
-  version: 0.1.13
+  version: 0.1.14
   reviewed_against: 0.1.8
 ---
 
@@ -86,7 +86,7 @@ A loop borrows against collateral, buys more of the collateral, and repeats. Say
 - If the swap cannot run (no route, a failed simulation, an expired quote, a held action), stop there. Say what is done and what is not: collateral may be withdrawn and the debt still open. Re-quote once; if it still cannot run, give the owner the position as it is now and the choice to wait or to repay from other funds. Do not improvise another route.
 
 ## References
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.13/concepts/data-and-trust/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.14/concepts/data-and-trust/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
 - Aave documentation: https://docs.aave.com
 - Morpho documentation: https://docs.morpho.org
 - Chainlink documentation (data feeds): https://docs.chain.link

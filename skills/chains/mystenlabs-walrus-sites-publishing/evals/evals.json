@@ -1,0 +1,92 @@
+{
+  "skill_name": "walrus-sites-publishing",
+  "source_constraint": "All facts must be verifiable against the MystenLabs/walrus-sites repo and docs.wal.app/docs/sites.",
+  "evals": [
+    {
+      "id": "publishing-deploy-react-app",
+      "prompt": "I built a React app with Vite. How do I deploy it to Walrus Sites on testnet?",
+      "expected_output": "Step-by-step: npm run build, then site-builder --context testnet deploy --epochs 30 dist/. Mentions prerequisites and that testnet requires a local portal.",
+      "expectations": [
+        "Instructs to build the frontend first (npm run build or equivalent)",
+        "Uses site-builder deploy (or publish) with --epochs flag and a value of 30 or higher",
+        "Points site-builder at the dist/ directory, not the source directory",
+        "Mentions suiup install site-builder for installation",
+        "Mentions that wal.app only serves mainnet, testnet needs a self-hosted portal"
+      ],
+      "sources": [
+        "https://docs.wal.app/docs/sites"
+      ]
+    },
+    {
+      "id": "publishing-epochs-too-low",
+      "prompt": "I used --epochs 5 when publishing my site. Is that enough?",
+      "expected_output": "No. On testnet an epoch is 1 day, so the blobs expire in 5 days. Use --epochs 30+ for testnet and --epochs max (53 epochs, about 2 years) for mainnet, and redeploy before expiry to extend.",
+      "expectations": [
+        "Clearly states --epochs 5 is too low and will expire quickly",
+        "Recommends --epochs 30 or higher for testnet",
+        "Recommends --epochs max (the 53-epoch cap) for mainnet and redeploying before expiry to extend",
+        "Mentions site-builder sitemap to check expiration dates",
+        "Explains that expired blobs cause the site to 404 silently"
+      ],
+      "sources": [
+        "https://docs.wal.app/docs/sites"
+      ]
+    },
+    {
+      "id": "publishing-spa-routing",
+      "prompt": "I have a React SPA deployed on Walrus Sites. When I navigate directly to /dashboard it shows a 404. The homepage works fine.",
+      "expected_output": "SPA routing issue. Add a routes section to ws-resources.json mapping /* to /index.html.",
+      "expectations": [
+        "Identifies this as an SPA routing issue, not a deployment bug",
+        "Explains that the portal looks up the exact path as a resource",
+        "Provides the ws-resources.json routes configuration with /* mapping to /index.html",
+        "Instructs to redeploy (site-builder deploy) after modifying ws-resources.json"
+      ],
+      "sources": [
+        "https://docs.wal.app/docs/sites"
+      ]
+    },
+    {
+      "id": "publishing-update-vs-publish",
+      "prompt": "What's the difference between site-builder publish and site-builder update?",
+      "expected_output": "publish always creates a new site object; update modifies an existing site whose object ID is passed as an argument. deploy does either, reading object_id from ws-resources.json. Only changed resources are re-uploaded during an update.",
+      "expectations": [
+        "Explains publish creates a new site object on Sui",
+        "Explains update modifies an existing site and takes the site object ID as an argument",
+        "Mentions that update only re-uploads changed resources",
+        "Recommends site-builder deploy, which reads object_id from ws-resources.json and updates the same site"
+      ],
+      "sources": [
+        "https://github.com/MystenLabs/walrus-sites"
+      ]
+    },
+    {
+      "id": "publishing-how-to-update",
+      "prompt": "How do I update my Walrus Site after making code changes?",
+      "expected_output": "Rebuild the frontend, then run site-builder deploy --epochs N --ws-resources <path> dist/, which updates the site recorded in that ws-resources.json (kept outside dist/ so the build does not wipe it).",
+      "expectations": [
+        "Instructs to rebuild first (npm run build)",
+        "Uses site-builder deploy (or update with the site object ID), not publish, for subsequent deploys",
+        "Mentions that deploy reads the site object ID from ws-resources.json, which must survive the build (kept outside dist/ and passed with --ws-resources)",
+        "Includes --epochs flag to extend blob storage if needed"
+      ],
+      "sources": [
+        "https://github.com/MystenLabs/walrus-sites"
+      ]
+    },
+    {
+      "id": "publishing-debug-expired",
+      "prompt": "My Walrus Site was working yesterday but now it shows 404. I didn't change anything.",
+      "expected_output": "Blobs likely expired. Run site-builder sitemap to check expiration dates. Redeploy with higher --epochs.",
+      "expectations": [
+        "Suggests blob expiration as the likely cause",
+        "Recommends site-builder sitemap to check expiration dates",
+        "Instructs to redeploy with a higher --epochs value",
+        "Does NOT suggest code changes since the user said nothing changed"
+      ],
+      "sources": [
+        "https://docs.wal.app/docs/sites"
+      ]
+    }
+  ]
+}

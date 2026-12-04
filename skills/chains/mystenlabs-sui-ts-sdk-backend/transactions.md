@@ -166,7 +166,7 @@ import { SuiGrpcClient } from '@mysten/sui/grpc';
 import { Transaction } from '@mysten/sui/transactions';
 
 const keypair = Ed25519Keypair.fromSecretKey('suiprivkey1...');
-const client = new SuiGrpcClient({ network: 'testnet' });
+const client = new SuiGrpcClient({ network: 'testnet', baseUrl: 'https://fullnode.testnet.sui.io:443' });
 
 const tx = new Transaction();
 tx.moveCall({

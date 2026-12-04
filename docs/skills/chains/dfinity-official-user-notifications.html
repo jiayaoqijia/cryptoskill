@@ -14,18 +14,18 @@
        even if `'unsafe-inline'` allows inline ones. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://api.cryptoskill.org; font-src 'self'; base-uri 'self'; form-action 'self';">
   <title>Dfinity Official User Notifications - CryptoSkill | Crypto AI Agent Skill</title>
-  <meta name="description" content="Notify your app&#x27;s users from your canister, on their devices and even while the app is closed. Internet Identity delivers each notification (as web push), ">
+  <meta name="description" content="Notify your app&#x27;s users from your canister, on their devices and even while the app is closed. Internet Identity delivers each notification (web push): no ">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://cryptoskill.org/skills/chains/dfinity-official-user-notifications.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Dfinity Official User Notifications - CryptoSkill">
-  <meta property="og:description" content="Notify your app&#x27;s users from your canister, on their devices and even while the app is closed. Internet Identity delivers each notification (as web push), ">
+  <meta property="og:description" content="Notify your app&#x27;s users from your canister, on their devices and even while the app is closed. Internet Identity delivers each notification (web push): no ">
   <meta property="og:url" content="https://cryptoskill.org/skills/chains/dfinity-official-user-notifications.html">
   <meta property="og:site_name" content="CryptoSkill">
   <meta property="og:image" content="https://cryptoskill.org/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Dfinity Official User Notifications - CryptoSkill">
-  <meta name="twitter:description" content="Notify your app&#x27;s users from your canister, on their devices and even while the app is closed. Internet Identity delivers each notification (as web push), ">
+  <meta name="twitter:description" content="Notify your app&#x27;s users from your canister, on their devices and even while the app is closed. Internet Identity delivers each notification (web push): no ">
   <meta name="twitter:site" content="@cryptaborgs">
   <meta name="twitter:image" content="https://cryptoskill.org/og-image.png">
   <link rel="icon" href="../../favicon.ico" sizes="any">
@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="../../styles.css?v=1d7d1559">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-3VP1G7H67L"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-3VP1G7H67L');</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Dfinity Official User Notifications", "description": "Notify your app's users from your canister, on their devices and even while the app is closed. Internet Identity delivers each notification (as web push), so there is no push service, no VAPID keys and no device tokens in the app: the canister addresses a user and II reaches their browsers. Covers asking the user's consent in the frontend (requestNotificationConsent, getNotificationConsentStatus, revokeNotificationConsent, needing @icp-sdk/auth 11.1.0), the /.well-known/ii-notification-senders document, and sending with the identity-notifications library from Motoko or Rust. Use when an app must tell a user something while they are not looking at it, when adding notifications, web push or a notifications toggle, or when the user consented and nothing arrives. Assumes sign-in already works and the app's primary origin is settled: load user-sign-in first. Do NOT use for in-app notification UI or email, or for reaching anyone who is not a signed-in user of this app.", "applicationCategory": "DeveloperApplication", "url": "https://cryptoskill.org/skills/chains/dfinity-official-user-notifications.html", "author": {"@type": "Organization", "name": "dfinity"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Dfinity Official User Notifications", "description": "Notify your app's users from your canister, on their devices and even while the app is closed. Internet Identity delivers each notification (web push): no push service, VAPID keys or device tokens in the app. Covers consent in the frontend (requestNotificationConsent, getNotificationConsentStatus, revokeNotificationConsent), the /.well-known/ii-notification-senders document, sending with the identity-notifications library from Motoko or Rust, delivering through the app's own service worker (subscribeToNotifications, fetchNotificationPayload), which an installed app (PWA) needs and a browser tab may use for its own presentation, and moving off the app's own web push. Use when an app must tell a user something while they are not looking, when adding notifications or a notifications toggle, or when nothing arrives, also in a Home Screen app. Assumes sign-in works: load user-sign-in first. Do NOT use for in-app notification UI, email, or reaching anyone who is not a signed-in user of this app.", "applicationCategory": "DeveloperApplication", "url": "https://cryptoskill.org/skills/chains/dfinity-official-user-notifications.html", "author": {"@type": "Organization", "name": "dfinity"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 </head>
 <body>
   <nav class="navbar"><div class="container">
@@ -65,11 +65,11 @@
       <span class="skill-badge">Chains</span>
       <span>by @dfinity</span>
       <span>v1.0.0</span>
-      <span class="skill-badge" style="background:rgba(234,179,8,0.12);color:#eab308">C</span>
+      <span class="skill-badge" style="background:rgba(59,130,246,0.12);color:#3b82f6">B</span>
       <span class="skill-badge" style="background:rgba(34,197,94,0.12);color:#22c55e">PASS</span>
       <span class="skill-badge trust-flag-badge trust-flag-mostly-unknown" title="0 true, 1 unknown of 11 capability flags">0 known &middot; 1 unknown</span>
     </div>
-    <p class="skill-page-desc">Notify your app&#x27;s users from your canister, on their devices and even while the app is closed. Internet Identity delivers each notification (as web push), so there is no push service, no VAPID keys and no device tokens in the app: the canister addresses a user and II reaches their browsers. Covers asking the user&#x27;s consent in the frontend (requestNotificationConsent, getNotificationConsentStatus, revokeNotificationConsent, needing @icp-sdk/auth 11.1.0), the /.well-known/ii-notification-senders document, and sending with the identity-notifications library from Motoko or Rust. Use when an app must tell a user something while they are not looking at it, when adding notifications, web push or a notifications toggle, or when the user consented and nothing arrives. Assumes sign-in already works and the app&#x27;s primary origin is settled: load user-sign-in first. Do NOT use for in-app notification UI or email, or for reaching anyone who is not a signed-in user of this app.</p>
+    <p class="skill-page-desc">Notify your app&#x27;s users from your canister, on their devices and even while the app is closed. Internet Identity delivers each notification (web push): no push service, VAPID keys or device tokens in the app. Covers consent in the frontend (requestNotificationConsent, getNotificationConsentStatus, revokeNotificationConsent), the /.well-known/ii-notification-senders document, sending with the identity-notifications library from Motoko or Rust, delivering through the app&#x27;s own service worker (subscribeToNotifications, fetchNotificationPayload), which an installed app (PWA) needs and a browser tab may use for its own presentation, and moving off the app&#x27;s own web push. Use when an app must tell a user something while they are not looking, when adding notifications or a notifications toggle, or when nothing arrives, also in a Home Screen app. Assumes sign-in works: load user-sign-in first. Do NOT use for in-app notification UI, email, or reaching anyone who is not a signed-in user of this app.</p>
 
     <h2>Install</h2>
     <div class="install-cmd"><span class="prompt">$</span> <code>cp -r cryptoskill/skills/chains/dfinity-official-user-notifications .claude/skills/</code></div>
@@ -84,8 +84,8 @@
 
     <h2>Quality Score</h2>
     <div class="skill-meta" style="margin-top:8px">
-      <span>Score: <strong>59/100</strong></span>
-      <span>Grade: <strong>C</strong></span>
+      <span>Score: <strong>69/100</strong></span>
+      <span>Grade: <strong>B</strong></span>
       <span>Risk Gate: <strong>PASS</strong></span>
     </div>
 

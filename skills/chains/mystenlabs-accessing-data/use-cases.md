@@ -19,7 +19,7 @@ First file to load when a user describes what they want to do. Pick the right da
 | Use case | Primary surface | Rationale |
 |---|---|---|
 | Show a user's SUI balance | gRPC (`client.core.listBalances`) | Single-entity read; built-in indexing |
-| Show a user's owned NFTs | gRPC (`client.core.listOwnedObjects({ owner, filter: { StructType } })`) | Paginated, type-indexed |
+| Show a user's owned NFTs | gRPC (`client.core.listOwnedObjects({ owner, type })`) | Paginated, type-indexed |
 | Show details of a specific object | gRPC (`client.core.getObject`) | Point lookup |
 | Show recent transactions by an address | gRPC (list transactions) OR GraphQL | gRPC for simple, GraphQL if joining with object changes |
 | Wallet transaction history across time | GraphQL | Needs time-range filter + relational join to effects |
@@ -40,7 +40,7 @@ First file to load when a user describes what they want to do. Pick the right da
 | Don't | Do |
 |---|---|
 | `client.getCoins(...)` (v1 method, removed) | `client.core.listCoins(...)` (v2 Core API) on `SuiGrpcClient` |
-| Polling `getOwnedObjects` every second for changes | gRPC subscription / streaming |
+| Polling `getOwnedObjects` every second for changes | `client.streamEvents` / `streamTransactions` (resumable streams) |
 | Building a custom indexer for a one-off query | Use GraphQL RPC first; indexer is ongoing ops |
 | Storing file bytes in a Move object | Walrus; reference the blob ID on-chain |
 | Hitting a different full node for the read than the write | Same node, or `waitForTransaction` first |
@@ -79,7 +79,7 @@ For mappings across SDKs per operation, see the `sui-sdks` skill (`mapping.md`).
 
 ## Migrating from JSON-RPC
 
-JSON-RPC is deprecated. Sui Foundation mainnet full nodes will disable it the week of July 27, 2026, with full code decommission by mid-October 2026. If you're staring at a codebase calling `client.getObject` / `getOwnedObjects` / `getCoins` / `getBalance` / etc.:
+JSON-RPC is disabled on Sui Foundation Mainnet full nodes (since the week of July 27, 2026), with full code decommission by mid-October 2026, and `@mysten/sui` 3.x removed the JSON-RPC client. If you're staring at a codebase calling `client.getObject` / `getOwnedObjects` / `getCoins` / `getBalance` / etc.:
 
 1. Replace the client: `SuiClient` → `SuiGrpcClient` (imports from `@mysten/sui/grpc` instead of `@mysten/sui/client`).
 2. Rename methods: all data access moves under `client.core.*` and is renamed (see `sui-sdks` / `typescript.md` for the full table).

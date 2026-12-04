@@ -212,7 +212,7 @@ Key protocol constants from the Move source:
 | Constant | Value | Description |
 |----------|-------|-------------|
 | Pool creation fee | 500 DEEP | Cost to create a new pool |
-| Version | 8 | Current package version |
+| Version | 9 | Current package version |
 | NO_RESTRICTION | 0 | Order fills and rests remainder |
 | IMMEDIATE_OR_CANCEL | 1 | Fill or cancel remainder |
 | FILL_OR_KILL | 2 | Fill entirely or reject |

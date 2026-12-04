@@ -2,7 +2,7 @@
 name: orbit-funding-the-safe
 description: Help the user put money into their Safe. Load when the Safe needs funds, at the end of onboarding or any time later, or when the user asks how to send money in, how to move it from an exchange, or how to start with only regular bank money. Covers where the money is now, sending from a wallet or an exchange, buying a first asset, country differences, a small test transfer and checking arrival. Guidance only; Orbit never moves the user's outside funds.
 metadata:
-  version: 0.1.13
+  version: 0.1.14
   reviewed_against: 0.1.4
 ---
 
@@ -82,7 +82,7 @@ Ask one short question with three choices:
 - **Scams:** "Nobody legitimate, including me, will ever ask for your recovery words or keys."
 
 ## References
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.13/using/funding-and-gas/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.14/using/funding-and-gas/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
 - Safe help center: https://help.safe.global
 - Ethereum.org (introductions to wallets, networks and decentralised finance): https://ethereum.org
 - Related skills: orbit-onboarding, orbit-portfolio, orbit-portfolio-construction.

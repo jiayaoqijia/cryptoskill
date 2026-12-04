@@ -2,7 +2,7 @@
 name: orbit-portfolio
 description: Portfolio reporting and (in read-write builds) mandate-governed execution for Safes. Use when the user asks about NAV, positions, idle balances, guardrails, curator market context, or wants to act (rebalance, deposit, withdraw, swap, harvest, exit). Read-only builds only report. You cannot approve reviews or activate a mandate.
 metadata:
-  version: 0.1.13
+  version: 0.1.14
   reviewed_against: 0.1.4
 ---
 
@@ -343,4 +343,4 @@ and the pasted `signature`. Never open a keystore outside Orbit for this.
 <!-- /write-build-only -->
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.13/reference/calling-actions/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.14/reference/calling-actions/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.

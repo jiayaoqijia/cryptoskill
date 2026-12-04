@@ -2,7 +2,7 @@
 name: orbit-hyperliquid-perps
 description: Explain trading perpetual futures on Hyperliquid from a Safe. Load when the user asks about perps, moving funds between the Safe on HyperEVM and its HyperCore trading account, cross or isolated margin, funding payments, minimum order sizes, slippage, maker and taker fees, leverage or order types. Guidance only; execution stays in orbit-portfolio.
 metadata:
-  version: 0.1.13
+  version: 0.1.14
   reviewed_against: 0.1.6
 ---
 # Orbit Hyperliquid Perps
@@ -81,7 +81,7 @@ steps here. What the Safe may trade comes from its installed, curator-signed pac
 the markets the owners approved.
 
 ## References
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.13/using/hyperliquid-perps/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.14/using/hyperliquid-perps/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
 - Hyperliquid documentation: https://hyperliquid.gitbook.io/hyperliquid-docs
 - Makina documentation: https://docs.makina.finance
 - Related skills: orbit-portfolio, orbit-portfolio-construction, orbit-capital-efficiency.

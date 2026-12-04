@@ -1,6 +1,6 @@
 ---
 name: solenrich
-description: SolEnrich onchain intelligence API for Solana agents, pay-per-call over x402 (USDC on Solana or Base) with no API key. Use for StonkFun reward coins (gems, payout status and watchlist alerts, holder yield for one coin or 25, trade cost and payback, launch intel), wallet risk scoring, token due diligence and rug flags, smart-money and whale tracking, memecoin trenches entry and exit verdicts (runner-scan, trenches-check, exit-signal), cross-venue perps funding and venue comparison (Jupiter, Adrena, Flash, Phoenix, Hyperliquid, dYdX), and plain-English questions routed to the right enricher. Returns JSON or an LLM-ready briefing.
+description: SolEnrich onchain intelligence API for Solana agents, pay-per-call over x402 (USDC on Solana or Base) with no API key. Use for pre-trade token due diligence and rug flags, wallet risk scoring, memecoin trenches entry and exit verdicts (runner-scan, trenches-check, exit-signal, audace-intent-check), cross-venue perps funding and venue comparison (Jupiter, Adrena, Flash, Phoenix, Hyperliquid, dYdX), smart-money and whale tracking, StonkFun reward coins, and plain-English questions routed to the right enricher. Returns JSON or an LLM-ready briefing, over HTTP or Paid MCP.
 ---
 
 # SolEnrich — Solana Onchain Intelligence for Agents
@@ -37,9 +37,13 @@ so a briefing costs the same as JSON and never hallucinates.
      `examples/x402/pay-per-request.ts`. Base USDC works the same way with the EVM scheme.
    - Agent has a terminal → `pay curl` from the Solana Foundation `pay` CLI handles the 402 challenge
      and returns the body. Install: `npm i -g @solana/pay`.
+   - Agent uses MCP → `https://api.solenrich.com/mcp` accepts x402 payments directly (unpaid tool calls
+     return HTTP 402 + `Payment-Required`, so `@x402/fetch` clients auto-pay; MCP-native clients can pass
+     `params._meta["x402/payment"]` and `params._meta["solenrich/format"]`). For Claude Desktop, Claude Code,
+     or Cursor, run the local stdio server (`bun run mcp`) with `SOLANA_PRIVATE_KEY` (or `EVM_PRIVATE_KEY`)
+     and `SOLENRICH_MAX_USD_PER_HOUR` spend caps.
    - No wallet at all → `POST /demo/enrich` is free (10 calls per hour, one token or wallet) and
-     `stonk-pairs` is free. The MCP endpoint `https://api.solenrich.com/mcp` lists tools but returns
-     payment instructions instead of data.
+     `stonk-pairs` is free.
 3. **Call the endpoint.** Every paid route is `POST /entrypoints/{key}/invoke` with a JSON body. A flat
    body works (`{ "mint": "...", "format": "llm" }`) and so does an `input` envelope
    (`{ "input": { ... } }`). `format` is `json` (default), `llm` (briefing), or `both`.
@@ -76,8 +80,8 @@ so a briefing costs the same as JSON and never hallucinates.
 
 5. **Chain the trade lifecycle in this order.** Find → vet → size → hold → exit:
    `runner-scan` or `smart-money-trenches` → `trenches-check` on one mint → `due-diligence` →
-   `enrich-token-light` for slippage at size → `exit-signal` while holding. Every response carries a
-   `next_steps` array naming the next call. See `examples/trade-lifecycle.md`.
+   `enrich-token-light` for slippage at size → `exit-signal` while holding. See `examples/trade-lifecycle.md`
+   (StonkFun responses also carry a `next_steps` array).
 6. **Read the transfer tax.** Token-2022 mints (all StonkFun reward coins) carry a `transfer_tax` block
    on token, runner, trenches-check, and exit-signal responses. `round_trip_pct` is the buy plus sell
    cost before slippage; `exit-signal.position.net_pnl_after_exit_tax_pct` is the number to act on.
@@ -191,7 +195,7 @@ for fees on Solana, or USDC on Base.
 - OpenAPI: https://api.solenrich.com/openapi.json
 - LLM summary of every endpoint: https://api.solenrich.com/llms.txt
 - x402 discovery: https://api.solenrich.com/.well-known/x402
-- MCP (tool listing): https://api.solenrich.com/mcp
+- MCP (Streamable HTTP, x402/MPP payable): https://api.solenrich.com/mcp
 - Landing and pricing: https://solenrich.com
 - x402 protocol: https://www.x402.org/
 - Solana Foundation `pay` CLI: https://github.com/solana-foundation/pay

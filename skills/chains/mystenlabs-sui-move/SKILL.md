@@ -1,97 +1,114 @@
 ---
 name: sui-move
 description: >
-  Sui Move smart contract development. Use when writing, reviewing, or debugging
-  Move code on Sui. Covers Move abilities (key, store, copy, drop), TxContext,
-  init functions, One-Time Witness, package publishing and upgrades, resource safety,
-  events, and coins. Also use when the user asks about struct abilities, UID,
-  how to destroy objects, or how to create a fungible token.
-
-  For object model and ownership, see the `object-model` skill.
-  For programmable transaction blocks, see the `ptbs` skill.
-  For frontend dApp development, see the `frontend-apps` skill.
-  For project setup and Move.toml, see the `sui-move-project` skill.
+  Writes, reviews, and debugs Sui Move smart contracts. Use when writing,
+  reviewing, or debugging any Sui Move code, or when the user asks about struct
+  abilities (key, store, copy, drop), UID, TxContext, ctx.epoch(), epoch
+  timestamps or the Clock object, init functions, One-Time Witness (OTW),
+  publishing or upgrading a package and the UpgradeCap, destroying objects
+  without drop, emitting or subscribing to events, or creating a fungible token
+  / currency and coin operations (mint, burn, split, join/merge). For object
+  ownership use `object-model`, for PTBs use `ptbs`, for frontends use
+  `frontend-apps`, and for Move.toml/project setup use `sui-move-project`.
 ---
 
 # Sui Move
 
-> **MCP tool:** When available in your environment, also query the Sui documentation MCP server (`https://sui.mcp.kapa.ai`) for up-to-date answers. Use it for verification and for details not covered by these reference files.
+## Quick start
 
-> **Source constraint:** All information in this skill is sourced exclusively from [docs.sui.io](https://docs.sui.io) and [move-book.com](https://move-book.com). When extending or updating this skill, only pull from these sources. Do not use third-party blogs, tutorials, or unofficial documentation.
+```move
+module example::item;
 
-Move is Sui's smart contract language, designed around resource safety and an object-centric data model. This skill covers the core Move language: the type system, abilities, resource safety, events, and coins.
+use sui::event;
 
-This skill routes to focused reference files. Load only the ones relevant to the current task.
+public struct Item has key, store { id: UID, value: u64 }
+public struct ItemCreated has copy, drop { id: ID }
 
----
+fun init(_ctx: &mut TxContext) { /* runs once at publish: create caps/registries */ }
 
-## Reference files (this skill)
+public fun create(value: u64, ctx: &mut TxContext): Item {
+    let item = Item { id: object::new(ctx), value };
+    event::emit(ItemCreated { id: object::id(&item) });
+    item
+}
 
-### move — Move Language Fundamentals
-**Path:** `move.md`
-**Load when:** writing Move code, working with abilities, TxContext, time/Clock, init functions, One-Time Witness, `internal::Permit<T>`, `type_name` deprecations, packages, modules, structs, resource safety, access control patterns, admin rotation, deny lists, security review, or advanced design patterns (ability dosing, phantom events, shared-object concurrency, receiver syntax, error attributes, `transfer::receive`, field privacy, macros).
-**Covers:** the four abilities and common combinations, TxContext methods, Clock object, init functions, OTW pattern, `internal::Permit<T>` type-level authorization, `type_name` deprecations, packages and upgrades, modules, structs, resource safety and object destruction, a worked Greeting example, admin rotation (two-step transfer), regulated coins and deny lists, security review checklist, advanced design patterns (ability dosing, phantom-type events, event denormalization, shared-object `&` vs `&mut`, receiver-syntax ordering, `#[error]` constants, `transfer::receive` privacy, field privacy, macro gotchas).
+public fun destroy(item: Item) {
+    let Item { id, value: _ } = item;
+    id.delete();
+}
+```
 
-### events-coins — Events and Coins
-**Path:** `events-coins.md`
-**Load when:** emitting events, subscribing to events offchain, creating fungible tokens, or working with coin operations (mint, burn, split, join).
-**Covers:** event emission, event struct requirements, coin::create_currency, TreasuryCap, CoinMetadata, standard coin operations.
-
----
-
-## Related skills (load from separate skill directories)
-
-| Topic | Skill | Load when |
-|-------|-------|-----------|
-| Object model, ownership, dynamic fields, collections, Display, transfer patterns | `object-model/` | Designing data models, choosing ownership types, using dynamic fields or collections, setting up Object Display |
-| Programmable transaction blocks, commands, owned-object version conflicts | `ptbs/` | Building PTBs, composing transactions, sponsored transactions, troubleshooting transaction errors |
-| Frontend dApp development, dApp Kit, wallet connection | `frontend-apps/` | Building React/Vue frontends, wallet integration, querying onchain state from the browser |
-| Project setup, Move.toml, dependencies, publishing | `sui-move-project/` | Creating a Move project, configuring Move.toml, resolving build errors, publishing packages |
-| Move 2024 syntax, method syntax, macros | `modern-move-syntax/` | Using Move 2024 edition features like method syntax, vector literals, option/loop macros |
-| Composable function design | `composable-move-functions/` | Designing functions for PTB composability, parameter ordering, return patterns |
-| Unit testing conventions | `move-unit-testing/` | Writing Move unit tests, test patterns, expected_failure, cleanup |
-| Naming conventions | `naming-conventions/` | Naming errors, constants, capabilities, events, getters, dynamic field keys |
-
----
-
-## Routing guide
-
-| Task | Load |
-|------|------|
-| Writing a Move struct with abilities | move |
-| Using TxContext or the Clock object | move |
-| Writing an init function or OTW | move |
-| Using `type_name` functions | move |
-| Proving module authority with `internal::Permit<T>` | move |
-| Publishing or upgrading a package | move |
-| Destroying an object without drop | move |
-| Emitting or subscribing to events | events-coins |
-| Creating a fungible token | move + events-coins |
-| Designing an object data model | `object-model/` skill |
-| Choosing shared vs owned objects | `object-model/` skill |
-| Using dynamic fields or collections | `object-model/` skill |
-| Setting up Object Display | `object-model/` skill |
-| Building a PTB | `ptbs/` skill |
-| Implementing sponsored transactions | `ptbs/` skill |
-| Building a frontend | `frontend-apps/` skill |
-| Setting up Move.toml | `sui-move-project/` skill |
-| Writing a complete smart contract | move + events-coins + `object-model/` + `naming-conventions/` + `modern-move-syntax/` |
-| Code review | move + events-coins + `composable-move-functions/` + `naming-conventions/` + `modern-move-syntax/` |
-| Security review / access control audit | move + `object-model/` (patterns) + events-coins |
-| Advanced design patterns / performance tuning | move |
-
----
-
-## Rules
-
-- Always use `object::new(ctx)` to create UIDs. There is no other way.
-- Use `public_transfer` (not `transfer`) when the object has `store` and the call originates outside the defining module.
-- Event structs must have `copy` and `drop` abilities.
+Rules that always apply:
+- Create UIDs only with `object::new(ctx)`. There is no other way.
+- Use `public_transfer` for `store` objects when the call comes from outside the defining module.
 - No `as` casts on numeric types. Use `from`/`into` or `try_from`/`try_into`.
-- To destroy an object without `drop`, unpack the struct and call `object::delete(id)` on the UID.
 
-## Common mistakes
+## Task: explain abilities
 
-- **Confusing `transfer` with `public_transfer`.** The non-public variant only works within the defining module. Calling it from another module is a compile error.
-- **Forgetting to delete the UID.** When destroying an object, you must call `object::delete(id)` on the UID field.
-- **Assuming `ctx.epoch_timestamp_ms()` is precise.** It returns the epoch start time. Use the Clock object (`0x6`) for real-time timestamps.
+All four abilities are enforced at compile time.
+- `key`: makes the struct a Sui object. Its first field must be `id: UID`.
+- `store`: lets the struct be stored inside other objects. On a `key` struct it also enables `public_transfer` from any module.
+- `copy`: lets the value be duplicated.
+- `drop`: lets the value be silently discarded with no explicit destruction.
+
+Answer "when to use each" with a table like this:
+
+| Combination | Use for |
+|---|---|
+| `key, store` | Freely composable or tradable objects. This is the default. |
+| `key` only | Objects whose transfer is restricted to the defining module (soulbound, controlled movement) |
+| `store` | Data kept only inside other objects |
+| `copy, drop` | Plain values and event structs |
+| none | Hot potatoes that must be consumed explicitly |
+
+## Task: destroy an object without `drop`
+
+Objects without `drop` cannot be discarded silently, and Move's resource safety enforces this at compile time. Unpack (destructure) the struct to extract all fields, then delete the UID with `id.delete()` or `object::delete(id)`. This is the `destroy` function in the quick start. A shared object can also be destroyed if the function takes it by value and deletes it. Forgetting to delete the UID is a compile error.
+
+## Task: init and One-Time Witness
+
+- `init` runs exactly once, when the package is published, and is never callable again. Typical uses are admin capabilities, registries, and treasury caps.
+- OTW: a struct named after the module in ALL CAPS, with only `drop` and no fields. The runtime creates the instance and passes it to `init`.
+- `coin::create_currency` requires an OTW to prove module authority. The OTW guarantees the currency can only be created once.
+
+## Task: epoch and time
+
+- `TxContext` is provided automatically by the runtime as the last parameter.
+- `ctx.epoch()` returns the current epoch number.
+- `ctx.epoch_timestamp_ms()` returns the epoch start timestamp in milliseconds, not the current time.
+- The Clock object at `0x6` gives a more precise current network timestamp. Pass it as an additional object parameter (`&Clock`).
+
+## Task: publish and upgrade a package
+
+Checklist:
+- [ ] Publish. The publisher receives the `UpgradeCap` as an address-owned object.
+- [ ] Optionally restrict the policy in the same PTB as the publish command: compatible (the default), additive, or dependency-only.
+- [ ] Remember that restrictions can only be tightened and cannot be widened once applied.
+- [ ] Upgrade with the UpgradeCap. The original package version is always preserved onchain, and the upgrade creates a new version.
+- [ ] For governance, transfer the UpgradeCap to a multisig. To make the package permanently immutable, destroy the cap.
+
+## Task: events
+
+- Emit events with `sui::event::emit(...)`. Event structs must have `copy` and `drop`.
+- Events are not stored onchain as objects. They exist in transaction effects.
+- To subscribe offchain, use the TypeScript SDK or the GraphQL API, filtering by event type such as `<package>::item::ItemCreated`.
+
+## Task: create a fungible token
+
+Checklist:
+- [ ] Define the OTW struct for the module.
+- [ ] In `init`, call `coin_registry::new_currency_with_otw` (preferred) or the deprecated `coin::create_currency` with the OTW, decimals, symbol, name, description, and icon URL.
+  - `new_currency_with_otw` returns `(CurrencyInitializer<T>, TreasuryCap<T>)`; then call `initializer.finalize(ctx)`.
+- [ ] Keep the returned `TreasuryCap` (for minting and burning). Handle the returned `CoinMetadata` (legacy) or `MetadataCap` from `finalize` (registry).
+- [ ] Mint with `coin::mint` using the TreasuryCap. Burn with `coin::burn`.
+- [ ] Split a coin in two with `coin::split`. Merge two coins of the same type with `coin::join`.
+
+SUI itself is a coin: `Coin<SUI>` (`0x2::sui::SUI`).
+
+## Reference and related skills
+
+- `move.md`: `internal::Permit<T>`, `type_name` deprecations, Clock, `transfer::receive`, `#[error]` constants, field privacy, macro gotchas, `&` vs `&mut` on shared objects, admin rotation, deny lists and regulated coins, and a security review checklist.
+- `events-coins.md`: event and coin API details.
+- When available, verify details with the Sui docs MCP server (`https://sui.mcp.kapa.ai`).
+- Writing or reviewing a complete contract: also load `naming-conventions`, `modern-move-syntax`, `composable-move-functions`.
+- Separate skills: `object-model`, `ptbs`, `frontend-apps`, `sui-move-project`, `modern-move-syntax`, `composable-move-functions`, `move-unit-testing`, `naming-conventions`.

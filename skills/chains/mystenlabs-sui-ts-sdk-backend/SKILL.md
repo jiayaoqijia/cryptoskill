@@ -1,112 +1,97 @@
 ---
 name: sui-ts-sdk-backend
 description: >
-  Sui TypeScript SDK for backend services and autonomous agents. Use when
-  building a backend, agent, or service that interacts with Sui programmatically
-  without CLI — keypair creation, faucet funding, client setup, transaction
-  building and signing, package publishing from code, sponsored transactions,
-  running transactions at scale with executors, cloud KMS signing (AWS/GCP),
-  and multisig workflows. Also use when the user asks how to bootstrap a Sui
-  agent, build a backend signer service, or run high-throughput transaction
-  pipelines.
-
-  For frontend dApp development with wallets, see the `frontend-apps` skill.
-  For SDK selection (TS vs Rust vs community), see the `sui-sdks` skill.
-  For PTB semantics and command reference, see the `ptbs` skill.
-  For Move smart contract development, see the `sui-move` skill.
+  Builds Sui backend services and autonomous agents with the TypeScript SDK
+  (@mysten/sui v2 or later; current is 3.x) without the Sui CLI. Covers keypair creation, testnet faucet
+  funding, SuiGrpcClient setup, transaction building, signing and execution,
+  publishing and upgrading Move packages from code, sponsored transactions and
+  gas stations, high-throughput executors, AWS/GCP KMS signing, and multisig.
+  Use when the user is building a Sui backend, agent, bot, server or signer
+  service, can't or won't use the CLI, or asks how to:
+  - create a keypair or get testnet SUI programmatically
+  - send SUI from a server
+  - sponsor gas for users
+  - run hundreds of transactions from one address (airdrops, batch jobs)
+  - avoid storing raw private keys
+  - set up a multisig (e.g. 2-of-3)
+  Not for wallet-connected frontends (frontend-apps), SDK choice (sui-sdks),
+  PTB command semantics (ptbs), or Move contract code (sui-move).
 ---
 
 # Sui TypeScript SDK — Backend & Agent Patterns
 
-> **MCP tool:** When available in your environment, also query the Sui documentation MCP server (`https://sui.mcp.kapa.ai`) for up-to-date answers. Use it for verification and for details not covered by these reference files.
+Always use `@mysten/sui` (v2 or later; current is 3.x), never the deprecated `@mysten/sui.js`. Do not route these tasks to the Sui CLI. The exception is publishing: it needs bytecode from `sui move build` (run locally, in CI, or by a build service). See `publishing.md`.
 
-> **Source constraint:** All information in this skill is sourced exclusively from [sdk.mystenlabs.com](https://sdk.mystenlabs.com). When extending or updating this skill, only pull from this source. Do not use third-party blogs, tutorials, or unofficial documentation.
+For exact signatures, open the reference file named in each section; do not guess an API. When the Sui docs MCP server (`https://sui.mcp.kapa.ai`) is available, use it to verify answers.
 
-This skill covers using the Sui TypeScript SDK (`@mysten/sui` v2) for backend services and autonomous agents that cannot use the Sui CLI. It provides the end-to-end programmatic workflow: creating keypairs, funding addresses, connecting to networks, building and signing transactions, publishing packages, sponsoring transactions for users, running at scale, and signing with cloud KMS or multisig.
+## Quick start: keypair, testnet SUI, client
 
-All patterns in this skill are derived from:
-  https://sdk.mystenlabs.com
+```ts
+import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519';
+import { SuiGrpcClient } from '@mysten/sui/grpc';
 
-If unsure about any API, fetch the relevant page before answering. Do not guess or extrapolate.
+const keypair = new Ed25519Keypair();            // or Ed25519Keypair.fromSecretKey(storedKey)
+const address = keypair.toSuiAddress();
 
----
+// Fund on testnet: call requestSuiFromFaucetV2 with getFaucetHost('testnet') and `address`
+// (exact call in bootstrap.md)
 
-## Reference files
+const client = new SuiGrpcClient({ network: 'testnet', baseUrl: 'https://fullnode.testnet.sui.io:443' });
+```
 
-### bootstrap — Keypair, Faucet, and Client Setup
-**Path:** `bootstrap.md`
-**Load when:** creating a keypair programmatically, funding an address from the faucet without CLI, configuring a `SuiGrpcClient` or `SuiGraphQLClient`, or bootstrapping an agent's first connection to Sui.
-**Covers:** keypair creation (random, mnemonic, import/export, Bech32 `suiprivkey` format), all three key types (Ed25519, Secp256k1, Secp256r1), programmatic faucet requests, client instantiation and network selection, client extensions, the complete bootstrap sequence.
+`SuiGrpcClient` is the default client. Use `SuiGraphQLClient` only for relational queries. `bootstrap.md` covers the other key types (Secp256k1, Secp256r1) and `suiprivkey` import/export.
 
-### transactions — Building, Coins, and Execution
-**Path:** `transactions.md`
-**Load when:** building transactions with `tx.coin()` or `tx.balance()`, handling address balances vs coin objects, signing and executing from a backend keypair, checking results, waiting for indexing, or handling gasless transactions.
-**Covers:** `tx.coin()` and `tx.balance()` (the recommended coin access pattern), address balances vs coin objects, splitting and merging coins, signing with keypairs directly, result handling (`FailedTransaction` checks), `waitForTransaction`, gasless stablecoin transfers.
+## Send SUI from a backend and check the result
 
-### publishing — Programmatic Package Publish and Upgrade
-**Path:** `publishing.md`
-**Load when:** publishing a Move package from TypeScript without CLI, upgrading a published package programmatically, or constructing Publish/Upgrade PTB commands.
-**Covers:** building Move bytecode, constructing Publish commands in PTBs, executing publish transactions, extracting package ID and UpgradeCap from results, programmatic upgrades with UpgradeCap, upgrade policies.
+- Access funds with `tx.coin()` or `tx.balance()`. They resolve from both address balances and coin objects. Pass `type` for non-SUI tokens.
+- Deliver the funds with a `balance::send_funds` move call rather than `transferObjects`. It deposits into the recipient's address balance and creates no new coin object.
 
-### sponsorship — Sponsored Transactions
-**Path:** `sponsorship.md`
-**Load when:** sponsoring transactions for users, building a gas station backend, using the `@mysten-incubation/sponsor` SDK, or implementing address-balance or coin-based sponsorship flows.
-**Covers:** `@mysten-incubation/sponsor` package, client-builds flow (recommended), backend validation and co-signing, config endpoint pattern, coin-based vs address-balance sponsorship, `useGasCoin: false` for token transfers, result handling (Rejected vs FailedTransaction vs success).
+```ts
+const result = await keypair.signAndExecuteTransaction({ transaction: tx, client });
 
-### executors — Running Transactions at Scale
-**Path:** `executors.md`
-**Load when:** running many transactions from one address, building a high-throughput pipeline, managing gas pools, or needing parallel or serial transaction execution without manual gas management.
-**Covers:** `SerialTransactionExecutor` (queuing, gas merging, object caching), `ParallelTransactionExecutor` (concurrent execution, gas pool, conflict detection), configuration options, best practices for unresolved object IDs.
+if (result.$kind === 'FailedTransaction') {
+  // Executed on-chain, Move call aborted, gas still consumed — report as failure
+}
 
-### signing — Cloud KMS and Multisig
-**Path:** `signing.md`
-**Load when:** signing with AWS KMS or GCP KMS, setting up multisig wallets, combining partial signatures, mixing keypair types (Ed25519 + zkLogin + passkey), or building a custody/signer service.
-**Covers:** Signer interface (shared across all signer types), AWS KMS signer (`@mysten/aws-kms-signer`), GCP KMS signer (`@mysten/gcp-kms-signer`), `MultiSigPublicKey` setup (threshold, weights), `MultiSigSigner`, combining partial signatures, hybrid multisig (keypairs + zkLogin + passkeys).
+await client.waitForTransaction({ result }); // before any read that depends on this tx
+```
 
----
+Do not treat any returned result as success. Always branch on `result.$kind`. Details are in `transactions.md`.
 
-## Routing guide
+## Sponsor transactions (gas station)
 
-| Task | Load |
-|------|------|
-| Bootstrapping an agent from scratch | bootstrap |
-| Creating a keypair without CLI | bootstrap |
-| Getting testnet SUI without CLI | bootstrap |
-| Connecting to Mainnet/Testnet/Devnet | bootstrap |
-| Building a transaction with coin access | transactions |
-| Signing and executing from a backend | transactions |
-| Handling address balances vs coin objects | transactions |
-| Publishing a Move package from TypeScript | publishing |
-| Upgrading a package programmatically | publishing |
-| Sponsoring transactions for users | sponsorship |
-| Building a gas station backend | sponsorship |
-| Running many transactions efficiently | executors |
-| Building a high-throughput pipeline | executors |
-| Signing with AWS or GCP KMS | signing |
-| Setting up multisig | signing |
-| Building a custody service | signing |
-| Full backend service from scratch | **all reference files** |
-| Agent onboarding end-to-end | bootstrap + transactions |
+Use `@mysten-incubation/sponsor`, with `createSponsor` on the backend. Details are in `sponsorship.md`.
 
----
+Checklist:
+- [ ] Use client-builds, the recommended flow. The client builds the full transaction bytes, then sends them to the backend.
+- [ ] The backend validates and co-signs. Add application-specific checks beyond `defaults()`: authentication, allowlists and rate limits. `defaults()` alone permits arbitrary Move calls that can drain the sponsor (see `sponsorship.md`).
+- [ ] For address-balance sponsorship, set an empty gas payment and set the gas owner to the sponsor.
+- [ ] If the sender transfers their own tokens, set `useGasCoin: false` on `tx.coin()`/`tx.balance()`. Never use `splitCoins(tx.gas, ...)`, because `tx.gas` belongs to the sponsor.
+- [ ] Handle three result kinds: `Rejected` (the sponsor refused), `FailedTransaction` (executed but aborted, gas consumed), and `Transaction` (success).
 
-## Rules
+## Hundreds of transactions from one address (airdrops)
 
-- Always use `@mysten/sui` v2 (`@mysten/sui/grpc`, `@mysten/sui/keypairs/ed25519`, etc.). Never use the deprecated `@mysten/sui.js` v1.
-- Always use `SuiGrpcClient` as the default client. Use `SuiGraphQLClient` only when you need flexible relational queries.
-- Always check `result.$kind` after transaction execution. A result that is not `Rejected` can still be `FailedTransaction` (executed on-chain but aborted — gas is still consumed).
-- Always call `await client.waitForTransaction({ result })` before reading state that depends on a transaction's effects.
-- Use `tx.coin()` and `tx.balance()` as the primary way to access funds. They automatically resolve from both address balances and coin objects. Specify `type` for non-SUI tokens.
-- For transfers, prefer `balance::send_funds` over `transferObjects`. It deposits directly into the recipient's address balance, avoiding versioned coin objects on the receiving side.
-- For sponsored transactions where the sender needs to transfer their own tokens, set `useGasCoin: false` on `tx.coin()` / `tx.balance()` calls to source from the sender's balance instead of the sponsor's gas coin.
-- For scale, use `SerialTransactionExecutor` or `ParallelTransactionExecutor` instead of manual gas management loops.
-- For production backends, use AWS KMS or GCP KMS signers instead of storing raw private keys.
+- Use `ParallelTransactionExecutor`. It maintains a gas coin pool automatically and uses conflict detection to order transactions that touch the same objects. Do not write manual gas-management loops.
+- For strictly ordered work, use `SerialTransactionExecutor` instead. It handles queuing, gas merging and object caching.
+- Run one executor per address. Multiple instances on the same address cause gas coin conflicts.
+- Reference objects by unresolved ID strings (`tx.object('0x...')`), not fully-specified refs, so the executor's object cache works.
 
-## Common mistakes
+Configuration options are in `executors.md`.
 
-- **Storing raw private keys in environment variables for production.** Use AWS KMS or GCP KMS signers. Raw keys are acceptable for development/testing only.
-- **Not waiting for indexing after a transaction.** Read APIs may not immediately reflect transaction effects. Always `waitForTransaction` before dependent reads.
-- **Assuming `result` means success.** Check `result.$kind !== 'FailedTransaction'`. A `FailedTransaction` was executed on-chain (gas consumed) but the Move call aborted.
-- **Using `splitCoins(tx.gas, ...)` when the sender is not the gas owner.** In sponsored transactions, `tx.gas` belongs to the sponsor. If the sender needs to transfer their own tokens, use `tx.coin()` with `useGasCoin: false` to source from the sender's balance instead.
-- **Running multiple `ParallelTransactionExecutor` instances on the same address.** This causes gas coin conflicts. Use a single executor per address.
-- **Building transactions with fully-specified object refs when using executors.** Use unresolved object IDs (`tx.object('0x...')`) so the executor can leverage its object cache.
+## Production signing without raw keys, and multisig
+
+- Use `@mysten/aws-kms-signer` or `@mysten/gcp-kms-signer`. Raw keys in environment variables are for development only.
+- KMS signers implement the same Signer interface as keypairs, so signing code is unchanged.
+
+2-of-3 multisig checklist:
+- [ ] Collect three public keys. These can be keypairs, KMS keys, zkLogin or passkeys.
+- [ ] Call `MultiSigPublicKey.fromPublicKeys` with `threshold: 2` and each key at weight 1.
+- [ ] Note that a multisig supports at most 10 accounts.
+- [ ] Sign by combining the members' partial signatures, or use `MultiSigSigner`.
+
+Details are in `signing.md`.
+
+## Other references
+
+- `publishing.md`: publish or upgrade a Move package from TypeScript, and extract the package ID and UpgradeCap.
+- `bootstrap.md`, `transactions.md`, `sponsorship.md`, `executors.md`, `signing.md`: full API detail for the sections above.

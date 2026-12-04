@@ -1,65 +1,48 @@
 ---
 name: sui-networks-gas
 description: >
-  Sui network environments and gas economics. Use when the user asks about
-  Mainnet, Testnet, Devnet, or Localnet differences, gas cost calculations
-  (computation + storage - rebate), gas budgets, epochs, or how the Sui network
-  operates at a high level. This skill covers network concepts, not CLI commands.
-
-  For CLI client setup, address management, faucets, and explorers, see the
-  `sui-client` skill. For installing the Sui CLI, see the `sui-install` skill.
+  Explains Sui network environments (Mainnet, Testnet, Devnet, Localnet) and
+  Sui gas economics: the gas cost formula (computation cost + storage cost -
+  storage rebate), storage rebates, gas budgets (--gas-budget), gas prices,
+  and epochs (length, what happens at the epoch boundary, ctx.epoch()). Use
+  when the user asks how Sui gas is calculated, what a storage rebate is, how
+  to set a gas budget, what a Sui epoch is or how long it lasts, or how Sui
+  networks differ. Covers concepts, not CLI setup; see sui-client and
+  sui-install for those.
 ---
 
 # Sui Networks and Gas
 
-> **MCP tool:** When available in your environment, also query the Sui documentation MCP server (`https://sui.mcp.kapa.ai`) for up-to-date answers. Use it for verification and for details not covered by these reference files.
+If available, use the Sui docs MCP server (`https://sui.mcp.kapa.ai`) to verify details. Facts come only from docs.sui.io. For CLI setup, faucets, and explorers, see `sui-client`. For installation, see `sui-install`.
 
-> **Source constraint:** All information in this skill is sourced exclusively from [docs.sui.io](https://docs.sui.io). When extending or updating this skill, only pull from this source. Do not use third-party blogs, tutorials, or unofficial documentation.
+## Networks
+- **Mainnet:** production; SUI has real value.
+- **Testnet:** mirrors Mainnet; free SUI from faucets; staging.
+- **Devnet:** free SUI; early experimentation.
+- **Localnet:** runs locally; offline development and tests.
 
----
-
-## Related skills
-
-| Topic | Skill |
-|-------|-------|
-| CLI client configuration, addresses, faucets, explorers | `sui-client/` |
-| Installing the Sui CLI (suiup) | `sui-install/` |
-| Move project setup and Move.toml | `sui-move-project/` |
-| Publishing and upgrading packages | `sui-publish/` |
-
----
-
-## Sui networks
-
-Sui operates four network environments:
-
-- **Mainnet:** Production network. SUI tokens have real monetary value. Use for final deployments.
-- **Testnet:** Mirrors Mainnet features. Free SUI tokens from faucets. Use for integration testing and staging.
-- **Devnet:** Development network. Free SUI tokens. Use for early-stage development and experimentation.
-- **Localnet:** Runs locally on your machine. Use for offline development and unit testing.
-
-## Gas cost model
-
-Every transaction on Sui requires SUI tokens to pay gas. The total gas cost is:
+## Gas cost
 
 **gas cost = computation cost + storage cost - storage rebate**
 
-- **Computation cost:** Proportional to the computational effort of executing the transaction.
-- **Storage cost:** The cost of storing new or expanded objects onchain. You pay for the bytes your objects occupy.
-- **Storage rebate:** When a transaction deletes objects or reduces their size, you receive a rebate for the storage freed. This incentivizes cleaning up unused state.
+- **Computation cost:** proportional to the computational effort of executing the transaction.
+- **Storage cost:** paid for the bytes that new or expanded objects occupy onchain.
+- **Storage rebate:** returned when a transaction deletes objects or reduces their size. It refunds the freed storage and so encourages cleaning up unused state.
 
-The gas budget (`--gas-budget`) sets the maximum you are willing to pay. If the transaction exceeds the budget, it fails and a portion of the gas budget is still charged. On Testnet and Devnet, tokens are free through faucets (see the `sui-client` skill for faucet methods). Gas prices can vary per epoch; query the current gas price through the RPC.
+`--gas-budget` is the maximum the user is willing to pay. If execution exceeds it, the transaction fails and part of the budget is still charged. Gas prices can vary per epoch; query the current gas price via RPC.
+
+Do not quote current gas prices or the cost of a specific transaction; query the reference gas price. Documented protocol constants (1 SUI = 10^9 MIST, min/max budget) are fine.
 
 ## Epochs
 
-An epoch is a fixed time period during which the validator set and gas price remain constant. On Mainnet, one epoch is approximately 24 hours. At the epoch boundary, the network processes staking rewards, rotates validators, and updates the gas price. Use `ctx.epoch()` to read the current epoch number in Move and `ctx.epoch_timestamp_ms()` for the epoch start time.
+An epoch is a period during which the validator set and the gas price stay constant. On Mainnet an epoch is approximately 24 hours. At the epoch boundary the network:
+1. processes staking rewards,
+2. rotates validators,
+3. updates the gas price.
 
-## Rules
+In Move, `ctx.epoch()` returns the current epoch number and `ctx.epoch_timestamp_ms()` returns the epoch start time. These are Sui epochs, not Walrus storage epochs or epochs on other chains.
 
-- Always specify `--gas-budget` when submitting transactions from the CLI.
-- Use `sui client switch --env <ENV>` to change networks. Do not edit `client.yaml` manually.
-
-## Common mistakes
-
-- **Forgetting to switch networks.** Publishing to Mainnet when you meant Testnet. Always verify with `sui client active-env`.
-- **Running out of gas on Testnet/Devnet.** Use the faucet (see `sui-client` skill) to get free tokens.
+## Rules and common mistakes
+- `--gas-budget` (in MIST) caps what you pay; if you omit it, the CLI dry-runs the transaction to estimate a budget.
+- Change networks with `sui client switch --env <ENV>`, not by editing `client.yaml`. Check with `sui client active-env` before publishing so you don't hit Mainnet by mistake.
+- Out of gas on Testnet/Devnet: get free tokens from the faucet (see `sui-client`).

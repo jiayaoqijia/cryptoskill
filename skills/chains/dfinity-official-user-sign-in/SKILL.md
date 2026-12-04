@@ -116,14 +116,14 @@ async function init() {
   }
 
   // getStatus(): 'signed-in' | 'signed-in-elsewhere' | 'expired' | 'signed-out'.
-  // subscribe() fires on any change, including in another tab.
+  // subscribe() fires on any change, made through any client, in this tab or another.
   authClient.subscribe(() => render(authClient.getStatus()));
 }
 
 init();
 ```
 
-**Lifecycle.** One client for the page, or one per component: both read and write the same sign-in. A client a view owns is disposed with it: `dispose()` releases its listeners, subscription, and scheduled refresh, and is **not** a sign-out.
+**Lifecycle.** One client for the page, or one per component: both read and write the same sign-in. A client a view owns is disposed with it: `dispose()` releases its listeners, subscription, and scheduled refresh, and is **not** a sign-out. Building a client is cheap and synchronous. Build one where an action needs its own options (a popup, a provider, a domain), use it, and dispose it afterwards: every client reads and writes the same sign-in.
 
 ## In a web or service worker
 

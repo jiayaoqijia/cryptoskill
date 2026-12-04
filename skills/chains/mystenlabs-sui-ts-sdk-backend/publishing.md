@@ -159,7 +159,7 @@ For deploying the same package to multiple networks:
 const networks = ['devnet', 'testnet'] as const;
 
 for (const network of networks) {
-  const client = new SuiGrpcClient({ network });
+  const client = new SuiGrpcClient({ network, baseUrl: `https://fullnode.${network}.sui.io:443` });
   const tx = new Transaction();
   const [upgradeCap] = tx.publish({ modules, dependencies });
   tx.transferObjects([upgradeCap], keypair.toSuiAddress());

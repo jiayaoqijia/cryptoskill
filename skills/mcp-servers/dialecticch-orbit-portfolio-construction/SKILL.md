@@ -2,7 +2,7 @@
 name: orbit-portfolio-construction
 description: Help the user build or rethink a portfolio for their Safe. Load when the user asks what to buy or invest in, wants a plan, asks how to split their money, or picks "Build your portfolio" after onboarding. Covers goals, time horizon, comfort with risk, personal targets, diversification, position sizing and rebalancing. Guidance only; execution stays in orbit-portfolio.
 metadata:
-  version: 0.1.13
+  version: 0.1.14
   reviewed_against: 0.1.6
 ---
 
@@ -111,7 +111,7 @@ over once the user has chosen. Orbit has no special support for any named protoc
 the Safe can do comes from its installed, curator-signed packages.
 
 ## References
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.13/concepts/data-and-trust/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.14/concepts/data-and-trust/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
 - Makina documentation: https://docs.makina.finance
 - For general investing basics, point the user to the investor-education pages of their own
   country's financial regulator.

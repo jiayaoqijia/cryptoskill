@@ -2,7 +2,7 @@
 name: orbit-operations
 description: Run and troubleshoot Orbit day to day. Load when Orbit looks empty, a quote or simulation is lost, connections are slow or limited, the watchdog is down, the database is damaged, or you need to send support what happened.
 metadata:
-  version: 0.1.13
+  version: 0.1.14
   reviewed_against: 0.1.8
   author: Dialectic Atelier AG
 ---
@@ -73,4 +73,4 @@ Keep the setup running yourself; the owner is needed only for what needs their s
 <!-- /write-build-only -->
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.13/using/operations-and-recovery/ (Markdown: add index.md). The guide is enough to act; the page goes deeper. When a live tool reply and a page disagree, the tool reply wins.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.14/using/operations-and-recovery/ (Markdown: add index.md). The guide is enough to act; the page goes deeper. When a live tool reply and a page disagree, the tool reply wins.

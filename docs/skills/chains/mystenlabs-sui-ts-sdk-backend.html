@@ -14,18 +14,18 @@
        even if `'unsafe-inline'` allows inline ones. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://api.cryptoskill.org; font-src 'self'; base-uri 'self'; form-action 'self';">
   <title>Mystenlabs Sui Ts Sdk Backend - CryptoSkill | Crypto AI Agent Skill</title>
-  <meta name="description" content="Sui TypeScript SDK for backend services and autonomous agents. Use when building a backend, agent, or service that interacts with Sui programmatically without C">
+  <meta name="description" content="Builds Sui backend services and autonomous agents with the TypeScript SDK (@mysten/sui v2 or later; current is 3.x) without the Sui CLI. Covers keypair creation">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://cryptoskill.org/skills/chains/mystenlabs-sui-ts-sdk-backend.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Mystenlabs Sui Ts Sdk Backend - CryptoSkill">
-  <meta property="og:description" content="Sui TypeScript SDK for backend services and autonomous agents. Use when building a backend, agent, or service that interacts with Sui programmatically without C">
+  <meta property="og:description" content="Builds Sui backend services and autonomous agents with the TypeScript SDK (@mysten/sui v2 or later; current is 3.x) without the Sui CLI. Covers keypair creation">
   <meta property="og:url" content="https://cryptoskill.org/skills/chains/mystenlabs-sui-ts-sdk-backend.html">
   <meta property="og:site_name" content="CryptoSkill">
   <meta property="og:image" content="https://cryptoskill.org/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mystenlabs Sui Ts Sdk Backend - CryptoSkill">
-  <meta name="twitter:description" content="Sui TypeScript SDK for backend services and autonomous agents. Use when building a backend, agent, or service that interacts with Sui programmatically without C">
+  <meta name="twitter:description" content="Builds Sui backend services and autonomous agents with the TypeScript SDK (@mysten/sui v2 or later; current is 3.x) without the Sui CLI. Covers keypair creation">
   <meta name="twitter:site" content="@cryptaborgs">
   <meta name="twitter:image" content="https://cryptoskill.org/og-image.png">
   <link rel="icon" href="../../favicon.ico" sizes="any">
@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="../../styles.css?v=1d7d1559">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-3VP1G7H67L"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-3VP1G7H67L');</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Mystenlabs Sui Ts Sdk Backend", "description": "Sui TypeScript SDK for backend services and autonomous agents. Use when building a backend, agent, or service that interacts with Sui programmatically without CLI — keypair creation, faucet funding, client setup, transaction building and signing, package publishing from code, sponsored transactions, running transactions at scale with executors, cloud KMS signing (AWS/GCP), and multisig workflows. Also use when the user asks how to bootstrap a Sui agent, build a backend signer service, or run high-throughput transaction pipelines.\nFor frontend dApp development with wallets, see the `frontend-apps` skill. For SDK selection (TS vs Rust vs community), see the `sui-sdks` skill. For PTB semantics and command reference, see the `ptbs` skill. For Move smart contract development, see the `sui-move` skill.", "applicationCategory": "DeveloperApplication", "url": "https://cryptoskill.org/skills/chains/mystenlabs-sui-ts-sdk-backend.html", "author": {"@type": "Organization", "name": "mystenlabs"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Mystenlabs Sui Ts Sdk Backend", "description": "Builds Sui backend services and autonomous agents with the TypeScript SDK (@mysten/sui v2 or later; current is 3.x) without the Sui CLI. Covers keypair creation, testnet faucet funding, SuiGrpcClient setup, transaction building, signing and execution, publishing and upgrading Move packages from code, sponsored transactions and gas stations, high-throughput executors, AWS/GCP KMS signing, and multisig. Use when the user is building a Sui backend, agent, bot, server or signer service, can't or won't use the CLI, or asks how to: - create a keypair or get testnet SUI programmatically - send SUI from a server - sponsor gas for users - run hundreds of transactions from one address (airdrops, batch jobs) - avoid storing raw private keys - set up a multisig (e.g. 2-of-3) Not for wallet-connected frontends (frontend-apps), SDK choice (sui-sdks), PTB command semantics (ptbs), or Move contract code (sui-move).", "applicationCategory": "DeveloperApplication", "url": "https://cryptoskill.org/skills/chains/mystenlabs-sui-ts-sdk-backend.html", "author": {"@type": "Organization", "name": "mystenlabs"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 </head>
 <body>
   <nav class="navbar"><div class="container">
@@ -69,8 +69,7 @@
       <span class="skill-badge" style="background:rgba(34,197,94,0.12);color:#22c55e">PASS</span>
       <span class="skill-badge trust-flag-badge trust-flag-some" title="5 true, 1 unknown of 11 capability flags">5 flags</span>
     </div>
-    <p class="skill-page-desc">Sui TypeScript SDK for backend services and autonomous agents. Use when building a backend, agent, or service that interacts with Sui programmatically without CLI — keypair creation, faucet funding, client setup, transaction building and signing, package publishing from code, sponsored transactions, running transactions at scale with executors, cloud KMS signing (AWS/GCP), and multisig workflows. Also use when the user asks how to bootstrap a Sui agent, build a backend signer service, or run high-throughput transaction pipelines.
-For frontend dApp development with wallets, see the `frontend-apps` skill. For SDK selection (TS vs Rust vs community), see the `sui-sdks` skill. For PTB semantics and command reference, see the `ptbs` skill. For Move smart contract development, see the `sui-move` skill.</p>
+    <p class="skill-page-desc">Builds Sui backend services and autonomous agents with the TypeScript SDK (@mysten/sui v2 or later; current is 3.x) without the Sui CLI. Covers keypair creation, testnet faucet funding, SuiGrpcClient setup, transaction building, signing and execution, publishing and upgrading Move packages from code, sponsored transactions and gas stations, high-throughput executors, AWS/GCP KMS signing, and multisig. Use when the user is building a Sui backend, agent, bot, server or signer service, can&#x27;t or won&#x27;t use the CLI, or asks how to: - create a keypair or get testnet SUI programmatically - send SUI from a server - sponsor gas for users - run hundreds of transactions from one address (airdrops, batch jobs) - avoid storing raw private keys - set up a multisig (e.g. 2-of-3) Not for wallet-connected frontends (frontend-apps), SDK choice (sui-sdks), PTB command semantics (ptbs), or Move contract code (sui-move).</p>
 
     <h2>Install</h2>
     <div class="install-cmd"><span class="prompt">$</span> <code>cp -r cryptoskill/skills/chains/mystenlabs-sui-ts-sdk-backend .claude/skills/</code></div>
@@ -85,7 +84,7 @@ For frontend dApp development with wallets, see the `frontend-apps` skill. For S
 
     <h2>Quality Score</h2>
     <div class="skill-meta" style="margin-top:8px">
-      <span>Score: <strong>52/100</strong></span>
+      <span>Score: <strong>58/100</strong></span>
       <span>Grade: <strong>C</strong></span>
       <span>Risk Gate: <strong>PASS</strong></span>
     </div>

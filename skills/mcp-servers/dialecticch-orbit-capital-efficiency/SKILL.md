@@ -2,7 +2,7 @@
 name: orbit-capital-efficiency
 description: Explain how to put idle money in the Safe to work while keeping enough easy to reach. Load when the user asks how to earn on cash or idle tokens, where yield comes from, about carry trades, about planning cash flow, or how much to keep easy to reach. Guidance only; execution stays in orbit-portfolio.
 metadata:
-  version: 0.1.13
+  version: 0.1.14
   reviewed_against: 0.1.8
 ---
 
@@ -75,7 +75,7 @@ use orbit-portfolio-construction. Orbit has no special support for any named pro
 the Safe can do comes from its installed, curator-signed packages.
 
 ## References
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.13/concepts/data-and-trust/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.14/concepts/data-and-trust/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
 - Makina documentation: https://docs.makina.finance
 - Aave documentation (lending): https://docs.aave.com
 - Morpho documentation (lending): https://docs.morpho.org

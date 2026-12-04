@@ -1,84 +1,80 @@
 ---
 name: sui-for-ethereum
 description: >
-  Migrating from Ethereum/EVM/Solidity to Sui Move. Use when the user is an
-  Ethereum developer learning Sui, comparing Solidity patterns to Move equivalents,
-  asking about differences between EVM and MoveVM, mapping Ethereum token standards
-  to Sui standards, or translating access control, state storage, contract upgrade,
-  or composability patterns from Ethereum to Sui.
+  Explains how Ethereum/EVM/Solidity concepts map to Sui Move. Covers access
+  control, token standards, inheritance, data storage, upgrades and transaction
+  composability. Use when an Ethereum or Solidity developer asks how Sui differs
+  from Ethereum or the EVM. Also use for questions about how Ownable,
+  AccessControl, msg.sender, ERC-20, ERC-721, ERC-1155, inheritance, interfaces,
+  proxy upgrades, multicall or multi-transaction workflows translate to Move,
+  objects, capabilities, the Currency Standard, Closed-Loop Token, UpgradeCap or
+  programmable transaction blocks (PTBs).
 ---
 
 # Sui for Ethereum Developers
 
-> **MCP tool:** When available in your environment, also query the Sui documentation MCP server (`https://sui.mcp.kapa.ai`) for up-to-date answers. Use it for verification and for details not covered by these reference files.
+## Quick start
 
-> **Source constraint:** All information in this skill is sourced exclusively from [docs.sui.io/getting-started/sui-for-ethereum](https://docs.sui.io/getting-started/sui-for-ethereum). When extending or updating this skill, only pull from this source. Do not use third-party blogs, tutorials, or unofficial documentation.
+Every answer contrasts two models:
+- **Ethereum (account-centric):** contracts hold the data and track ownership in mappings.
+- **Sui (object-centric):** everything is an object, including packages, addresses, coins and NFTs, and the protocol enforces ownership.
 
-This skill helps Ethereum/EVM/Solidity developers understand how Sui Move differs from the patterns they already know. It covers conceptual model shifts, pattern mappings, and concrete comparisons between the two ecosystems.
+Use only facts from docs.sui.io/getting-started/sui-for-ethereum. If the Sui docs MCP server (`https://sui.mcp.kapa.ai`) is available, use it to verify. Load `patterns.md` for detailed mappings (storage, upgrades, PTBs, tokens), the full comparison table, and the capability code example.
 
----
+Never call Sui "just another EVM chain."
 
-## Reference files
+## Answer checklist
 
-### patterns — Pattern Mappings and Comparisons
-**Path:** `patterns.md`
-**Load when:** the user asks about specific Ethereum-to-Sui pattern mappings, token standard equivalents, technical comparisons (signatures, consensus, VM), access control differences, data storage differences, contract upgrade approaches, or composability differences.
-**Covers:** account vs object model, data storage, inheritance and polymorphism, asset accessibility, access control patterns (with Move capability example), contract upgrades, development environment, state mutation, object model fundamentals, object ownership types, mutating objects, PTBs, standards mapping (ERC-20/ERC-721/ERC-1155 to Sui equivalents), and full technical comparison table.
+```
+- [ ] State the Ethereum/Solidity pattern the user knows
+- [ ] State the Sui equivalent and why it differs (object-centric)
+- [ ] Include every fact listed for that topic below
+- [ ] Avoid the topic's "Do not" claims
+```
 
----
+## Access control (Ownable, AccessControl, msg.sender)
 
-## Routing guide
+- **Solidity:** identity- or role-based access through Ownable or AccessControl. The contract checks an address against an owner or a role mapping.
+- **Sui:** the idiomatic pattern is capability-based access through owned objects.
+  - A capability object such as `AdminCap` is passed as a parameter to the gated function.
+  - Possessing the object grants the permission; there is no address check.
+  - Capabilities cheaply turn ownership transfer rules into objects.
+- Role-based access control is possible on Sui, but it is not idiomatic.
+- **Do not** suggest `msg.sender`-style checks in Move.
 
-| Task | Load |
-|------|------|
-| High-level "what is different about Sui vs Ethereum" | SKILL.md only |
-| Specific pattern mapping (access control, storage, tokens) | patterns |
-| Token standard equivalents (ERC-20, ERC-721, ERC-1155) | patterns |
-| Technical comparisons (signatures, consensus, VM, execution) | patterns |
-| How PTBs replace multi-transaction workflows | patterns |
-| Contract upgrade differences | patterns |
-| Capability-based vs role-based access control | patterns |
+Example answer shape:
 
----
+> In Solidity, `onlyOwner` or `hasRole` compares the caller's address against stored state. In Sui Move, you mint an `AdminCap` object to the admin, and gated functions require it as a parameter, for example taking `_: &AdminCap`. Whoever holds that object can call the function. Granting or revoking admin rights means transferring the object.
 
-## Core conceptual shifts
+## Token standards (ERC-20, ERC-721, ERC-1155)
 
-### Programming language
-Sui uses Move; the EVM uses Solidity. Move enforces resource safety at both compile time and through bytecode verification. Objects cannot be duplicated or silently dropped. Solidity relies on the EVM for runtime safety.
+- ERC-20, ERC-721 and ERC-1155 map to Sui's **Currency Standard** and **Closed-Loop Token**.
+- **Ownership:** in Solidity, tokens are bound to their smart contract. On Sui, anyone can access shared objects, and owners access owned objects directly without going through a contract.
+- **Currencies:** any Sui currency has the same first-class properties as SUI. On Ethereum, only ETH is first-class.
+- **Royalties:** on Sui they are enforced onchain through Kiosk and TransferPolicy, with creator control. On Ethereum they are only enforceable by marketplaces.
+- **Do not** invent other Sui token standards. Kiosk and TransferPolicy may be mentioned for royalties.
 
-### Account-centric vs object-centric
-Ethereum uses an account-centric model. Solidity implements custom ownership logic within contracts using mappings. Only Ethereum's native currency (ETH) is a first-class citizen with global APIs. Sui uses an object-centric model. Object ownership is inherent to the protocol. Objects are first-class citizens encompassing everything owned on Sui. Any currency on Sui has the same properties as SUI.
+## Inheritance and code reuse
 
-### Data storage
-In Solidity, data is stored in the smart contract. In Move, data is stored in Move objects. Logic is defined in the contract (package), but the data lives in objects separate from the contract itself. Object behavior (creation, modification, ownership, and deletion) is defined by a package.
+- **Solidity:** supports multiple inheritance, polymorphism and dynamic dispatch.
+- **Move:** has no inheritance, no interfaces, no polymorphism and no dynamic dispatch.
+- Move reuses code through composition via module imports, and abstracts over types with generics such as `Type<T>`.
+- Move enforces resource safety at compile time and through bytecode verification, so objects cannot be duplicated or silently dropped.
+- **Do not** describe any Move feature as interface-like or inheritance-like.
 
-### Object model fundamentals
-Objects store data in Move and everything in Move is an object. This includes smart contracts (Move packages), onchain addresses, coins, and NFTs.
+## Composability (multi-step workflows)
 
-### Object ownership
-- **Address-owned objects:** Single address ownership. Transferable without smart contract interaction.
-- **Shared objects:** Publicly accessible objects anyone can use.
+- **Ethereum:** each call is its own transaction and is not atomic.
+- **Sui:** programmable transaction blocks (PTBs) chain contract calls with atomicity guarantees. One PTB holds up to **1,024** different contract calls.
+- **State mutation:** Ethereum uses a compile-time ABI interface, while Sui constructs PTBs at runtime.
+- **Do not** equate PTBs with Ethereum internal contract calls or multicall.
 
-### Programmable transaction blocks (PTBs)
-PTBs give builders the ability to chain contract calls together with atomicity guarantees during runtime. A Sui PTB can have up to 1,024 different contract calls. This replaces the pattern in Ethereum where each call is its own transaction and is not atomic.
+## Data storage and upgrades
 
----
-
-## Rules
-
-- Always frame migration advice around the shift from account-centric to object-centric thinking.
-- When comparing access control, emphasize that Sui uses capability-based access control through owned objects, not identity/role-based access control through Ownable or AccessControl contracts.
-- When discussing token standards, map ERC-20 and ERC-721 to the Sui Currency Standard and Closed-Loop Token. Do not invent Sui equivalents for standards not covered in the source material.
-- When discussing contract upgrades, explain that Sui requires layout compatibility, not proxy contracts.
-- When discussing composability, emphasize PTBs as the mechanism for atomic multi-call transactions.
-- Do not describe Sui as "just another EVM chain." The programming model is fundamentally different.
-- Do not invent information beyond what is provided in the source material from docs.sui.io/getting-started/sui-for-ethereum.
-
-## Common mistakes
-
-- **Assuming Solidity inheritance patterns work in Move.** Move has no interfaces, no polymorphism, and no dynamic dispatch. It uses composition through module imports and generics (`Type<T>`) instead.
-- **Assuming only role-based access control works.** Sui can implement role-based access control, but the idiomatic pattern is capability-based access through owned objects (e.g., `AdminCap`). Capabilities cheaply objectify ownership transfer rules.
-- **Thinking data is stored in the contract like Solidity.** In Sui, logic lives in the contract (package) but data lives in Move objects.
-- **Expecting proxy-based contract upgrades.** Sui can have proxy-like patterns, but they must operate on the same object types across upgrades. Layout compatibility is required — new contracts must be layout-compatible with the old one. Upgrades are controlled through `UpgradeCap`.
-- **Treating each Move function call as a separate transaction.** Use PTBs to chain up to 1,024 contract calls into a single atomic transaction.
-- **Assuming tokens are bound to a smart contract like in Solidity.** On Sui, anyone can access shared objects, and owned objects are directly accessible by their owner without going through a contract.
+- **Storage:** Solidity stores data in the contract. Sui stores data in Move objects separate from the package. The package defines how objects are created, modified, owned and deleted.
+- **Ownership types:**
+  - Address-owned objects belong to one address and can be transferred without a contract call (if the type has `store`).
+  - Shared objects can be used by anyone.
+- **Upgrades:** An `UpgradeCap` authorizes publishing a new package version at a new package ID; the original version stays onchain, and no proxy contract is needed.
+  - New package versions must be layout-compatible with the old ones.
+  - Proxy-like patterns are possible, but they must operate on the same object types across upgrades.

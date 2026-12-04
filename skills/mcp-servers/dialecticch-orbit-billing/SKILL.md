@@ -2,7 +2,7 @@
 name: orbit-billing
 description: Plans, payments and package access in Orbit. Load when the user asks about their plan, a price, a payment or renewal, a credential, why a feed stopped, or why a paid package will not install.
 metadata:
-  version: 0.1.13
+  version: 0.1.14
   reviewed_against: 0.1.6
   author: Dialectic Atelier AG
 ---
@@ -64,4 +64,4 @@ A credential (the package-access key) is separate from a plan and free. Reuse on
 <!-- /write-build-only -->
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.13/using/billing-and-renewal/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.14/using/billing-and-renewal/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.

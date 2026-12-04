@@ -5,8 +5,8 @@ description: >
   object at 0x8 and RandomGenerator. Use when the user asks how to generate a random number,
   roll dice, shuffle, draw a lottery winner, or assign a random NFT rarity in Move; mentions
   sui::random, Random (0x8), new_generator, generate_u128, generate_u8_in_range,
-  generate_bytes, or shuffle; asks why a public function taking Random or RandomGenerator
-  fails to compile; or asks about composition and abort-filtering attacks, PTB restrictions
+  generate_bytes, or shuffle; asks why the compiler warns about a public function taking
+  Random or RandomGenerator (the `public_random` lint); or asks about composition and abort-filtering attacks, PTB restrictions
   after a MoveCall consuming Random, RandomGenerator state leakage via bcs::to_bytes,
   commit-reveal patterns, balancing gas between winning and losing paths, or passing the
   Random object from TypeScript.
@@ -40,9 +40,9 @@ Three invariants behind that snippet:
 Other generators (`generate_u128`, `generate_bytes`, `shuffle`, further range helpers): see `usage.md`.
 From TypeScript, pass the shared `Random` object at `0x8` as the argument to the Move call; see `usage.md`.
 
-## Task: my `public` function takes `Random` and won't compile
+## Task: my `public` function takes `Random` and the compiler flags it
 
-The Move compiler lints against `public` functions that accept `Random` **or** `RandomGenerator` as a parameter. The reason is the composition (abort-filtering) attack — a `public` function can be wrapped by an attacker's module:
+The Move compiler's `public_random` lint warns on `public` functions that accept `Random` **or** `RandomGenerator` as a parameter. It is a warning, not a compile error, but treat it as a blocker. The reason is the composition (abort-filtering) attack — a `public` function can be wrapped by an attacker's module:
 
 ```move
 // Attacker's module, possible only because victim::play is public.
@@ -84,7 +84,7 @@ public fun reveal(ticket: Ticket, ctx: &mut TxContext) {
 
 | Attack | How it works | Mitigation |
 |---|---|---|
-| Composition / abort-filtering | Attacker's module wraps a `public` randomness function and `assert!`s away unfavorable outcomes | Make randomness functions private `entry`; the compiler rejects `public` functions taking `Random` or `RandomGenerator` |
+| Composition / abort-filtering | Attacker's module wraps a `public` randomness function and `assert!`s away unfavorable outcomes | Make randomness functions private `entry`; the compiler's `public_random` lint warns on `public` functions taking `Random` or `RandomGenerator` |
 | PTB command chaining | Commands placed after a `MoveCall` consuming `Random` inspect the result and abort on a loss | Sui rejects PTBs with any command other than `TransferObjects` or `MergeCoins` after such a `MoveCall`; that call must be the last `MoveCall` |
 | Generator state leakage | A caller holding a `RandomGenerator` serializes it with `bcs::to_bytes(&generator)` and predicts every subsequent output | Never accept `RandomGenerator` in a `public` function; create it in-function. `public(package)`/private parameters are acceptable |
 | Gas-based inference | Winning and losing branches cost different gas, so the attacker reads the outcome from gas usage | Balance total gas (compute **and** storage) across branches |

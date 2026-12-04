@@ -2,7 +2,7 @@
 name: orbit-upgrade
 description: Update Orbit to a newer version, check it worked, and go back if it did not. Load when the user asks to upgrade, update, roll back, or says Orbit stopped loading after an update.
 metadata:
-  version: 0.1.13
+  version: 0.1.14
   reviewed_against: 0.1.6
   author: Dialectic Atelier AG
 ---
@@ -44,4 +44,4 @@ These look like Orbit faults but are not. When a refusal or failure is one of th
 `orbit-mcp self-update --rollback` restores the `.prev` copy. If the state folder was changed by the new version, restore the backup you took first. Say what was rolled back and why.
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.13/using/updates/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.14/using/updates/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.

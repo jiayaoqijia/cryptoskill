@@ -125,16 +125,16 @@ await requestSuiFromFaucetV2({
 import { SuiGrpcClient } from '@mysten/sui/grpc';
 
 // Testnet
-const client = new SuiGrpcClient({ network: 'testnet' });
+const client = new SuiGrpcClient({ network: 'testnet', baseUrl: 'https://fullnode.testnet.sui.io:443' });
 
 // Mainnet
-const client = new SuiGrpcClient({ network: 'mainnet' });
+const client = new SuiGrpcClient({ network: 'mainnet', baseUrl: 'https://fullnode.mainnet.sui.io:443' });
 
 // Devnet
-const client = new SuiGrpcClient({ network: 'devnet' });
+const client = new SuiGrpcClient({ network: 'devnet', baseUrl: 'https://fullnode.devnet.sui.io:443' });
 
 // Localnet
-const client = new SuiGrpcClient({ network: 'localnet' });
+const client = new SuiGrpcClient({ network: 'localnet', baseUrl: 'http://127.0.0.1:9000' });
 
 // Custom endpoint
 const client = new SuiGrpcClient({
@@ -143,7 +143,7 @@ const client = new SuiGrpcClient({
 });
 ```
 
-`SuiGrpcClient` reads from a full node and is the only client with real-time streaming subscriptions.
+`SuiGrpcClient` reads from a full node and is the default for real-time streams (`streamEvents`, `streamTransactions`, `streamCheckpoints`); `SuiGraphQLClient` has the same methods.
 
 ### SuiGraphQLClient (for flexible queries)
 
@@ -171,7 +171,7 @@ import { deepbook } from '@mysten/deepbook-v3';
 import { walrus } from '@mysten/walrus';
 import { seal } from '@mysten/seal';
 
-const client = new SuiGrpcClient({ network: 'mainnet' })
+const client = new SuiGrpcClient({ network: 'mainnet', baseUrl: 'https://fullnode.mainnet.sui.io:443' })
   .$extend(deepbook({ address: '0x...' }))
   .$extend(walrus())
   .$extend(seal());
@@ -200,7 +200,7 @@ await requestSuiFromFaucetV2({
 });
 
 // 3. Connect
-const client = new SuiGrpcClient({ network: 'testnet' });
+const client = new SuiGrpcClient({ network: 'testnet', baseUrl: 'https://fullnode.testnet.sui.io:443' });
 
 // 4. Verify balance
 const { balance } = await client.getBalance({ owner: address });

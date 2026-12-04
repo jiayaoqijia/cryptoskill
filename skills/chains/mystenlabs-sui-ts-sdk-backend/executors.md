@@ -24,7 +24,7 @@ import { SerialTransactionExecutor } from '@mysten/sui/transactions';
 import { SuiGrpcClient } from '@mysten/sui/grpc';
 import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519';
 
-const client = new SuiGrpcClient({ network: 'testnet' });
+const client = new SuiGrpcClient({ network: 'testnet', baseUrl: 'https://fullnode.testnet.sui.io:443' });
 const keypair = Ed25519Keypair.fromSecretKey('suiprivkey1...');
 
 const executor = new SerialTransactionExecutor({

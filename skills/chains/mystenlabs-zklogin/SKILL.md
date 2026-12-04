@@ -1,88 +1,102 @@
 ---
 name: zklogin
 description: >
-  zkLogin on Sui — architecture, protocol flow, integration, and security.
-  Use when explaining how zkLogin works, integrating zkLogin into a Sui
-  application, choosing an OpenID provider, understanding the address derivation
-  scheme, debugging session lifetime or proof issues, or answering questions
-  about zkLogin security properties (salt, ephemeral keys, JWT privacy).
-  Also use when the user asks about OAuth-based wallet-less login on Sui.
+  Explains and helps integrate zkLogin on Sui, the OAuth-based (Google,
+  Facebook, Apple, Twitch, etc.) wallet-less login that uses zero-knowledge
+  proofs. Use when the user asks how zkLogin works, about the protocol flow,
+  ephemeral keys, nonce, max_epoch, salt or the proving service, how a zkLogin
+  address is derived or whether it changes, what happens if a JWT or salt
+  leaks, which OpenID providers are supported on Mainnet/Testnet/Devnet, how to
+  integrate zkLogin into an app, how to verify zkLogin signatures offchain,
+  or debugging expired sessions or proof errors.
 ---
 
-# zkLogin Skill
+# zkLogin
 
-> **MCP tool:** When available in your environment, also query the Sui documentation MCP server (`https://sui.mcp.kapa.ai`) for up-to-date answers. Use it for verification and for details not covered by these reference files.
+## Quick start
 
-> **Source constraint:** All information in this skill is sourced exclusively from [docs.sui.io/concepts/cryptography/zklogin](https://docs.sui.io/concepts/cryptography/zklogin). When extending or updating this skill, only pull from this source. Do not use third-party blogs, tutorials, or unofficial documentation.
+- **Three entities:**
+  - the app frontend, which holds the ephemeral key and runs the OAuth flow
+  - the salt service, which returns one consistent user_salt per user
+  - the proving service, which produces the Groth16 ZK proof
+- **Authorization needs two things:** an ephemeral-key signature AND a ZK proof. Validators check both.
+- **Address vs. session:** the address is permanent. Sessions (ephemeral key plus proof) expire at `max_epoch`.
+- **Reference files:** for exact code, formulas and CLI flags, load `architecture.md` (flow, derivation, ceremony) or `integration.md` (providers, implementation, offchain verification, FAQ).
+- **Source of truth:** docs.sui.io/concepts/cryptography/zklogin. Use the Sui docs MCP (`https://sui.mcp.kapa.ai`) to verify if it is available. Do not extrapolate from other auth systems.
 
-zkLogin is a Sui primitive that lets users log in with their existing OAuth credentials (Google, Facebook, Apple, etc.) instead of managing a traditional crypto wallet. It uses zero-knowledge proofs to link an OAuth identity to a Sui address without revealing the OAuth identifier onchain. Common AI-coding mistakes include confusing the roles of the salt, ephemeral key, and ZK proof in the security model, assuming a leaked JWT means compromised funds, and not understanding that addresses are permanent but sessions are ephemeral.
+## Task: explain the protocol flow
 
-This skill routes to focused reference files. Load only the ones relevant to the current task.
+Walk through these steps in order:
+1. **Setup:** a Groth16 zkSNARK ceremony generates the Common Reference String (CRS).
+2. **Ephemeral key:** the frontend generates an ephemeral key pair. It embeds the ephemeral public key, `max_epoch` and randomness in the OAuth nonce.
+3. **Login:** the user authenticates with the OpenID provider and receives a JWT carrying that nonce.
+4. **Salt:** the frontend sends the JWT to the salt service, which returns a unique `user_salt` based on iss, aud and sub.
+5. **Proof:** the frontend sends the JWT, salt, ephemeral public key, randomness and key claim name to the proving service, which returns a ZK proof.
+6. **Address:** the frontend computes the Sui address from iss, aud, sub and user_salt.
+7. **Sign and submit:** the frontend signs the transaction with the ephemeral private key and submits the signature, the proof and the public inputs.
+8. **Verify:** validators verify both the ZK proof and the ephemeral signature.
 
-All patterns in this skill are derived from:
-  https://docs.sui.io/concepts/cryptography/zklogin
+What the proof attests:
+- the nonce was derived correctly
+- the key claim matches the JWT
+- the provider's RSA signature is valid
+- the address is consistent with the key claim and salt
 
-If unsure about any detail, fetch the relevant page before answering.
-Do not guess or extrapolate from other authentication systems.
+It does all of this without revealing sub onchain.
 
----
+Session rules:
+- A proof can be cached and reused until `max_epoch`.
+- After `max_epoch`, the user logs in again and gets a new key pair and proof. The address stays the same.
 
-## Reference files
+## Task: derive / reason about an address
 
-### architecture -- Architecture and Protocol Flow
-**Path:** `architecture.md`
-**Load when:** the user asks how zkLogin works internally, about the three key entities (frontend, salt service, proving service), the 10-step protocol flow, address derivation, session lifetime, the Groth16 ceremony, or the role of JWTs and nonces.
-**Covers:** three key entities, JWT structure, protocol flow (10 steps), address derivation formula, session lifetime and ephemeral key expiry, key notations, Groth16 ceremony.
+```
+addr_seed = Poseidon_BN254(kc_name_F, kc_value_F, aud_F, Poseidon_BN254(user_salt))
+zk_login_address = Blake2b_256(zk_login_flag, iss_L, iss, addr_seed)
+```
 
-### integration -- Integration Guide
-**Path:** `integration.md`
-**Load when:** the user needs to integrate zkLogin into an application, choose a supported OpenID provider, verify signatures offchain, understand security tradeoffs, or troubleshoot common issues.
-**Covers:** supported OpenID providers by network, implementation steps, offchain signature verification methods, security considerations, FAQ.
+Each `*_F` is `hashBytesToField(...)` of the key claim name, key claim value (sub) or aud (see `architecture.md`). `iss_L` is the length of `iss`.
 
----
+- Always state that `zk_login_flag` = **0x05** is the domain separator.
+- The address is permanent. It changes only if sub, iss, aud or user_salt changes.
+- A different OAuth provider (iss) gives a different address for the same user.
+- A different application (aud/client ID) gives a different address for the same user.
+- zkLogin addresses cannot be converted to or from traditional wallet addresses, because the derivation schemes differ.
 
-## Routing guide
+## Task: answer leak/security questions
 
-| Task | Load |
-|------|------|
-| Explaining what zkLogin is | SKILL.md only |
-| Understanding the protocol flow | architecture |
-| Understanding address derivation | architecture |
-| Understanding session lifetime and ephemeral keys | architecture |
-| Choosing an OpenID provider | integration |
-| Integrating zkLogin into an app | integration |
-| Verifying zkLogin signatures offchain | integration |
-| Understanding security properties | integration |
-| Answering zkLogin FAQ | integration |
-| Full deep dive on zkLogin | **all reference files** |
+| Scenario | Privacy | Funds |
+|---|---|---|
+| JWT leaked | May be compromised | Safe without the ephemeral private key (and salt) |
+| Salt leaked | sub can be linked to the address | Safe; a salt alone cannot sign |
+| Salt lost | n/a | Permanent loss of access |
 
----
+Always mention two things:
+- zkLogin is a two-factor system: the OAuth credential plus the salt.
+- The JWT is not published onchain, but **iss, aud and kid are revealed onchain**.
 
-## Skill Content
+Example answer style:
+> A leaked JWT can hurt privacy but cannot steal funds: an attacker would also need the ephemeral private key. A leaked salt lets someone link your OAuth `sub` to your Sui address, but still cannot move funds. Losing the salt is the real danger: it means permanent loss of access. Think of zkLogin as two factors, your OAuth login plus your salt. Note that the JWT itself never goes onchain, though `iss`, `aud` and `kid` do.
 
-### Key concepts
+## Task: integrate into an app
 
-- **Wallet-less login.** zkLogin lets users transact on Sui using OAuth credentials (Google, Facebook, Apple, etc.) instead of managing seed phrases or private keys. The user's OAuth identity maps to a deterministic Sui address.
+Providers:
+- **All networks (incl. Mainnet):** Facebook, Google, Twitch, Apple, AWS (Tenant), Karrier One, Credenza3.
+- **Devnet and Testnet only (not Mainnet):** Slack, Kakao, Microsoft.
+- **Under review:** RedBull, Amazon, WeChat, Auth0, Okta.
 
-- **Three key entities.** The system involves three components: (1) the application frontend that manages ephemeral keys and OAuth flow, (2) a salt service that returns a consistent unique salt per user, and (3) a proving service that generates zero-knowledge proofs.
+Checklist (code for each step is in `integration.md`):
+- [ ] Generate the ephemeral key pair
+- [ ] Construct the nonce (ephemeral public key, max_epoch, randomness)
+- [ ] Start the OAuth login and receive the JWT
+- [ ] Retrieve the user salt
+- [ ] Generate the ZK proof
+- [ ] Compute the zkLogin address
+- [ ] Sign with the ephemeral key and submit with the proof
 
-- **Ephemeral key pairs.** Each session uses a short-lived key pair. The ephemeral public key, a max epoch, and randomness are embedded in the OAuth nonce. When the epoch passes max_epoch, the user logs in again and generates a new key pair and ZK proof but continues using the same Sui address.
-
-- **Zero-knowledge proofs.** A Groth16 zkSNARK proof validates that the nonce was derived correctly, the key claim value matches the JWT, the RSA signature is valid, and the address is consistent with the key claim and salt -- all without revealing the OAuth subject identifier onchain.
-
-- **Permanent addresses.** The Sui address derived from zkLogin is permanent. It does not change unless the sub, iss, aud, or user_salt changes. Different providers or applications produce different addresses for the same user.
-
-### Rules
-
-1. **Never conflate JWT leaks with fund compromise.** A leaked JWT can compromise privacy but cannot steal funds as long as the ephemeral private key is safe.
-2. **Never assume the ZK proof alone authorizes transactions.** Both the ephemeral signature and the ZK proof are required; neither is sufficient on its own.
-3. **Always explain that the salt is critical for both privacy and access.** The salt unlinks the OAuth identifier from the onchain address. Losing the salt means permanent loss of access.
-4. **Always note that iss, aud, and kid are revealed onchain.** The JWT itself is not published onchain, but these three fields are visible.
-5. **Never suggest converting a traditional wallet to a zkLogin address.** They use different address derivation schemes and are not interchangeable.
-
-### Common mistakes
-
-- **Assuming a leaked JWT means stolen funds.** The JWT alone is not enough. An attacker also needs the ephemeral private key and salt to create valid transactions.
-- **Forgetting that proofs are session-scoped.** A ZK proof is valid only until the ephemeral key expires (max_epoch). Proofs cannot be reused across sessions, but can be cached and reused within a session.
-- **Ignoring the salt's role in privacy.** Without the salt, there is no link between the OAuth subject and the Sui address. If the salt leaks, the link becomes visible, though funds remain safe.
-- **Assuming all providers work on all networks.** Some providers (Slack, Kakao, Microsoft) are available on Devnet and Testnet only — not Mainnet. Others (RedBull, Amazon, WeChat, Auth0, Okta) are under review.
+Offchain signature verification. List all four methods:
+1. the Sui TypeScript SDK
+2. the GraphQL endpoint
+3. the Sui Keytool CLI. Give the full command with its flags:
+   `sui keytool zk-login-sig-verify --sig $ZKLOGIN_SIG --bytes $BYTES --intent-scope 3 --network devnet --cur-epoch 3`
+4. a self-hosted verifier

@@ -14,18 +14,18 @@
        even if `'unsafe-inline'` allows inline ones. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://api.cryptoskill.org; font-src 'self'; base-uri 'self'; form-action 'self';">
   <title>Mystenlabs Sui Move - CryptoSkill | Crypto AI Agent Skill</title>
-  <meta name="description" content="Sui Move smart contract development. Use when writing, reviewing, or debugging Move code on Sui. Covers Move abilities (key, store, copy, drop), TxContext, init">
+  <meta name="description" content="Writes, reviews, and debugs Sui Move smart contracts. Use when writing, reviewing, or debugging any Sui Move code, or when the user asks about struct abilities ">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://cryptoskill.org/skills/chains/mystenlabs-sui-move.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Mystenlabs Sui Move - CryptoSkill">
-  <meta property="og:description" content="Sui Move smart contract development. Use when writing, reviewing, or debugging Move code on Sui. Covers Move abilities (key, store, copy, drop), TxContext, init">
+  <meta property="og:description" content="Writes, reviews, and debugs Sui Move smart contracts. Use when writing, reviewing, or debugging any Sui Move code, or when the user asks about struct abilities ">
   <meta property="og:url" content="https://cryptoskill.org/skills/chains/mystenlabs-sui-move.html">
   <meta property="og:site_name" content="CryptoSkill">
   <meta property="og:image" content="https://cryptoskill.org/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mystenlabs Sui Move - CryptoSkill">
-  <meta name="twitter:description" content="Sui Move smart contract development. Use when writing, reviewing, or debugging Move code on Sui. Covers Move abilities (key, store, copy, drop), TxContext, init">
+  <meta name="twitter:description" content="Writes, reviews, and debugs Sui Move smart contracts. Use when writing, reviewing, or debugging any Sui Move code, or when the user asks about struct abilities ">
   <meta name="twitter:site" content="@cryptaborgs">
   <meta name="twitter:image" content="https://cryptoskill.org/og-image.png">
   <link rel="icon" href="../../favicon.ico" sizes="any">
@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="../../styles.css?v=1d7d1559">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-3VP1G7H67L"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-3VP1G7H67L');</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Mystenlabs Sui Move", "description": "Sui Move smart contract development. Use when writing, reviewing, or debugging Move code on Sui. Covers Move abilities (key, store, copy, drop), TxContext, init functions, One-Time Witness, package publishing and upgrades, resource safety, events, and coins. Also use when the user asks about struct abilities, UID, how to destroy objects, or how to create a fungible token.\nFor object model and ownership, see the `object-model` skill. For programmable transaction blocks, see the `ptbs` skill. For frontend dApp development, see the `frontend-apps` skill. For project setup and Move.toml, see the `sui-move-project` skill.", "applicationCategory": "DeveloperApplication", "url": "https://cryptoskill.org/skills/chains/mystenlabs-sui-move.html", "author": {"@type": "Organization", "name": "mystenlabs"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Mystenlabs Sui Move", "description": "Writes, reviews, and debugs Sui Move smart contracts. Use when writing, reviewing, or debugging any Sui Move code, or when the user asks about struct abilities (key, store, copy, drop), UID, TxContext, ctx.epoch(), epoch timestamps or the Clock object, init functions, One-Time Witness (OTW), publishing or upgrading a package and the UpgradeCap, destroying objects without drop, emitting or subscribing to events, or creating a fungible token / currency and coin operations (mint, burn, split, join/merge). For object ownership use `object-model`, for PTBs use `ptbs`, for frontends use `frontend-apps`, and for Move.toml/project setup use `sui-move-project`.", "applicationCategory": "DeveloperApplication", "url": "https://cryptoskill.org/skills/chains/mystenlabs-sui-move.html", "author": {"@type": "Organization", "name": "mystenlabs"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 </head>
 <body>
   <nav class="navbar"><div class="container">
@@ -69,8 +69,7 @@
       <span class="skill-badge" style="background:rgba(34,197,94,0.12);color:#22c55e">PASS</span>
       <span class="skill-badge trust-flag-badge trust-flag-some" title="2 true, 1 unknown of 11 capability flags">2 flags</span>
     </div>
-    <p class="skill-page-desc">Sui Move smart contract development. Use when writing, reviewing, or debugging Move code on Sui. Covers Move abilities (key, store, copy, drop), TxContext, init functions, One-Time Witness, package publishing and upgrades, resource safety, events, and coins. Also use when the user asks about struct abilities, UID, how to destroy objects, or how to create a fungible token.
-For object model and ownership, see the `object-model` skill. For programmable transaction blocks, see the `ptbs` skill. For frontend dApp development, see the `frontend-apps` skill. For project setup and Move.toml, see the `sui-move-project` skill.</p>
+    <p class="skill-page-desc">Writes, reviews, and debugs Sui Move smart contracts. Use when writing, reviewing, or debugging any Sui Move code, or when the user asks about struct abilities (key, store, copy, drop), UID, TxContext, ctx.epoch(), epoch timestamps or the Clock object, init functions, One-Time Witness (OTW), publishing or upgrading a package and the UpgradeCap, destroying objects without drop, emitting or subscribing to events, or creating a fungible token / currency and coin operations (mint, burn, split, join/merge). For object ownership use `object-model`, for PTBs use `ptbs`, for frontends use `frontend-apps`, and for Move.toml/project setup use `sui-move-project`.</p>
 
     <h2>Install</h2>
     <div class="install-cmd"><span class="prompt">$</span> <code>cp -r cryptoskill/skills/chains/mystenlabs-sui-move .claude/skills/</code></div>
@@ -85,7 +84,7 @@ For object model and ownership, see the `object-model` skill. For programmable t
 
     <h2>Quality Score</h2>
     <div class="skill-meta" style="margin-top:8px">
-      <span>Score: <strong>54/100</strong></span>
+      <span>Score: <strong>59/100</strong></span>
       <span>Grade: <strong>C</strong></span>
       <span>Risk Gate: <strong>PASS</strong></span>
     </div>

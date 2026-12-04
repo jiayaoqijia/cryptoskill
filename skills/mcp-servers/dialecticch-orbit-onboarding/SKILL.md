@@ -2,7 +2,7 @@
 name: orbit-onboarding
 description: Set up Dialectic Orbit, or resume setup from its onboarding status. Use for installation, onboarding, or adding a Safe or chain. Billing, upgrades and day-to-day operation have their own guides.
 metadata:
-  version: 0.1.13
+  version: 0.1.14
   reviewed_against: 0.1.6
   author: Dialectic Atelier AG
 ---
@@ -67,4 +67,4 @@ On a blank install the first question carries Orbit's Terms and asks for the acc
 Credentials, plans and payments: orbit-billing. Updating Orbit: orbit-upgrade. Anything that misbehaves: orbit-operations.
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.13/using/setup-and-networks/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.14/using/setup-and-networks/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.

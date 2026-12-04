@@ -110,4 +110,4 @@ Since assets in Move are not identified by their behavior (as in Solidity), stan
 | Parallel execution | Transactions can be parallel | Every transaction sequentially run |
 | Contract mutability | Native mutable and immutable support using upgrade capabilities | Not native, requires auditing Solidity code |
 | Composability | Call any number of functions within single transaction using PTBs, atomic | Each call is its own transaction, not atomic |
-| Token royalties | Only enforceable by marketplaces | Enforced by a standard implementation of NFT containers (Kiosk) with creator control over royalties and transfer permissions |
+| Token royalties | Enforced by a standard implementation of NFT containers (Kiosk) with creator control over royalties and transfer permissions | Only enforceable by marketplaces |

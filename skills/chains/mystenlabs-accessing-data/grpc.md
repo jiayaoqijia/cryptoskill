@@ -42,7 +42,7 @@ The `SuiGrpcClient` exposes these typed services (protobuf-defined):
 | `movePackageService` | Inspect published Move modules, functions, types |
 | `nameService` | SuiNS lookups (reverse / forward) |
 | `signatureVerificationService` | Verify a signature against a message |
-| `subscriptionService` | Streaming subscriptions (where available) |
+| `subscriptionService` | Raw streaming subscriptions (prefer `client.streamEvents` / `streamTransactions` / `streamCheckpoints`) |
 
 The **Core API** (`client.core.*`) is a higher-level facade that works identically across `SuiGrpcClient` and `SuiGraphQLClient` for the common CRUD-ish reads.
 
@@ -61,7 +61,7 @@ await client.core.getObject({ objectId: '0x...', include: { content: true } });
 await client.core.getObjects({ objectIds: [...], include: { content: true } });
 await client.core.listOwnedObjects({
   owner: '0x...',
-  filter: { StructType: '0xpkg::nft::NFT' },   // type filter goes under filter
+  type: '0xpkg::nft::NFT',   // optional type filter
   limit: 50,
 });
 await client.core.listCoins({ owner: '0x...', coinType: '0x2::sui::SUI', limit: 50 });
@@ -115,12 +115,17 @@ Services mirror the TS side: `ledger_service`, `transaction_execution_service`, 
 gRPC's big differentiator over HTTP: server-streaming RPCs for real-time feeds.
 
 ```ts
-// TypeScript — subscription pattern (exact API on the client depends on version;
-// consult node_modules/@mysten/sui/docs/llms-index.md for the installed surface)
-for await (const event of client.subscriptionService.subscribeEvents({ filter })) {
-  processEvent(event);
+// TypeScript — resumable stream on SuiGrpcClient (also on client.core and SuiGraphQLClient)
+for await (const frame of client.streamEvents({
+  filter: { eventType: '0xpkg::module::Created' },
+  start: savedToken ? { resumeToken: savedToken } : { checkpoint: 1000 },
+})) {
+  processEvent(frame.event);
+  saveResumeToken(frame.resumeToken); // store with the work, resume from it after a restart
 }
 ```
+
+`streamTransactions` and `streamCheckpoints` work the same way.
 
 Rust uses `tokio::stream`. Both support cancellation via dropping the stream.
 
@@ -187,9 +192,9 @@ try {
 
 ## Common mistakes
 
-- Using v1 method names: `client.getObject`, `client.getCoins`, `client.getOwnedObjects` — all from the deprecated v1/JSON-RPC surface. v2 is `client.core.getObject`, `client.core.listCoins`, `client.core.listOwnedObjects`.
+- Using v1 method names: `client.getCoins`, `client.getOwnedObjects`, `client.getTransactionBlock` — all from the removed JSON-RPC surface. Use `client.core.listCoins`, `client.core.listOwnedObjects`, `client.core.getTransaction` (or the same-named top-level methods on `SuiGrpcClient`).
 - Using `options: { showEffects: true }` — v1. v2 is `include: { effects: true }`. Note that `include` option keys differ by method — see the table above.
-- Passing `type: '0xpkg::m::T'` to `listOwnedObjects` — wrong. Type filters go under `filter: { StructType: '0xpkg::m::T' }`.
+- Filter `listOwnedObjects` by type with `type: '0xpkg::m::T'`; there is no `filter: { StructType }` in the Core API.
 - Passing `parent:` to `listDynamicFields` — wrong. It's `parentId:`.
 - Using `lastPage.hasNextPage` / `lastPage.nextCursor` on core API results — core `list*` methods return a single `cursor` field (null when done). `hasNextPage` / `pageInfo` is the GraphQL shape, not Core API.
 - Using `getFullnodeUrl` helper — removed v1 API. For gRPC, pass the URL directly as `baseUrl`.
