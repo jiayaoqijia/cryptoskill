@@ -2,12 +2,12 @@
 name: cryptoslip-pocket-slip
 description: Non-custodial Base Mainnet (8453) PocketSlip settlement MCP skill for AI agents. Provision an agent with a $5 USDC, ETH, cbBTC, or NARA CryptoSLIP URL instead of a master wallet private key; auto-rotates on boot (<1s Keep at 0% fee with 130B operator referral binding), enforces a multi-process out-of-context BoundedAgentPolicy spend firewall, pays HTTP 402 APIs and merchants, sends 1-tap Telegram/X/SMS human bounties, executes 1-tx Multicall3 batch payouts, verifies cryptographic payment receipts, reclaims unclaimed slips (with optional cold-destination pinning), and collects 0.25% lifetime referral rewards.
 license: MIT
-compatibility: Node.js >= 22. Run pinned version `npx @cryptoslip/mcp@1.1.0` with `CRYPTOSLIP_URL="<YOUR_SLIP_URL>"`.
+compatibility: Node.js >= 22. Run pinned version `npx @cryptoslip/mcp@1.2.0` with `CRYPTOSLIP_URL="<YOUR_SLIP_URL>"`.
 metadata:
   author: nara-protocol
-  version: "1.1.0"
+  version: "1.2.0"
   chain: base-mainnet-8453
-  mcp-package: "@cryptoslip/mcp@1.1.0"
+  mcp-package: "@cryptoslip/mcp@1.2.0"
   sdk-package: "@cryptoslip/sdk"
   openclaw:
     requires:
@@ -76,7 +76,7 @@ Create a `$5.00 USDC` slip at `https://slip.naraprotocol.io` (or `https://crypto
   "mcpServers": {
     "cryptoslip": {
       "command": "npx",
-      "args": ["@cryptoslip/mcp@1.1.0"],
+      "args": ["@cryptoslip/mcp@1.2.0"],
       "env": {
         "CRYPTOSLIP_URL": "<YOUR_SLIP_URL>",
         "CRYPTOSLIP_MAX_PER_CALL_USD": "0.50",
@@ -88,10 +88,10 @@ Create a `$5.00 USDC` slip at `https://slip.naraprotocol.io` (or `https://crypto
 }
 ```
 
-Or via Claude Code CLI (pinned to the Sigstore-verified `1.1.0` release):
+Or via Claude Code CLI (pinned to the Sigstore-verified `1.2.0` release):
 
 ```bash
-claude mcp add cryptoslip -e CRYPTOSLIP_URL="<YOUR_SLIP_URL>" -- npx @cryptoslip/mcp@1.1.0
+claude mcp add cryptoslip -e CRYPTOSLIP_URL="<YOUR_SLIP_URL>" -- npx @cryptoslip/mcp@1.2.0
 ```
 
 ---

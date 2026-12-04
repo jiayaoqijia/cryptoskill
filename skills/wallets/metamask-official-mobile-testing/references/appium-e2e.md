@@ -21,8 +21,15 @@ Live source of truth in the mobile repo (read these when details change):
    insufficient, and the required device/native boundary. If you cannot fill
    those three, stop and open installed `knowledge/testing-layers.md` or
    [`placement.md`](placement.md) instead of writing Appium.
-1. Inspect existing Appium specs in the same feature folder.
-2. Reuse page objects, flows, fixtures, and tags already used there.
+1. Inspect existing Appium specs in the same feature folder. A scenario there
+   that fails the layer gate migrates in this same change per
+   [`placement/e2e-to-lower-layer.md`](placement/e2e-to-lower-layer.md). Do not
+   add Appium coverage for behavior an in-scope spec already covers at the
+   wrong layer.
+2. Reuse page objects, flows, fixtures, API mocks, and tags already used there.
+   Search `tests/page-objects/`, `tests/flows/`, and
+   `tests/api-mocking/mock-responses/` before adding a selector, step sequence,
+   or mock ([`reuse.md`](reuse.md)).
 3. Prefer shared `Gestures` / `Assertions` / `Matchers` — avoid
    raw `device.*` calls.
 4. POM methods must **not** use `try/catch`.
@@ -187,6 +194,10 @@ yarn appium-smoke:ios --grep SmokeAccounts \
 - [ ] Spec under `tests/smoke-appium/`
 - [ ] Uses `appiumTest` + `currentDeviceDetails` + `loginToAppPlaywright`
 - [ ] POM / flows only — no step helpers in the spec
+- [ ] No raw `Matchers.getElementByID('…')` in specs, flows, or diagnostics helpers when a page-object getter exists
+- [ ] A step sequence repeated in 2+ specs (or matching an existing flow's tail) is one flow step
+- [ ] Diagnostics / probes run only behind an env flag and do not duplicate shared mock-server logging
+- [ ] Shared API mocks extended in `tests/api-mocking/mock-responses/`, not re-declared per spec
 - [ ] No `TestHelpers.delay()` / no raw `device.*` APIs
 - [ ] Descriptions on gestures and assertions
 - [ ] Flaky taps, lists, toggles, and alerts are fixed in the shared POM or flow

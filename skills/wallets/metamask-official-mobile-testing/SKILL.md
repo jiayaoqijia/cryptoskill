@@ -33,6 +33,7 @@ before writing any test. `references/layers.md` is only a redirect stub.
 | App↔controller seam / `*.integration.test.ts` | [`references/integration.md`](references/integration.md) |
 | Justified device/native journey / run Appium locally (after layer gate) | [`references/appium-e2e.md`](references/appium-e2e.md) → mobile `docs/testing/appium-smoke-testing.md` |
 | Area / Jira / PR coverage audit across layers | [`references/placement.md`](references/placement.md) |
+| Reuse / duplicated-code check before writing or when reviewing a test PR (every layer) | [`references/reuse.md`](references/reuse.md) |
 
 Do not read every reference up front. Follow the decision tree in installed
 `knowledge/testing-layers.md`, then open nested files only when that doc sends
@@ -48,6 +49,14 @@ you there.
    feature examples in the mobile repo before proposing code.
 4. E2E POM methods must not use `try/catch`.
 5. Placement work defaults to **ANALYZE** — implement only when the user asks.
+6. **In-scope E2E moves down.** When writing or fixing tests, migrate existing
+   Appium scenarios in the touched feature that fail the E2E gate, in the same
+   change. Follow [`references/placement/e2e-to-lower-layer.md`](references/placement/e2e-to-lower-layer.md).
+   Do not ask. Do not sweep unrelated specs.
+7. **Reuse before you write.** Before adding a helper, mock, selector, preset,
+   renderer, or multi-step sequence, search for an existing one
+   ([`references/reuse.md`](references/reuse.md)). When a test moves to another
+   layer, delete the old-layer assertion in the same PR.
 
 ## Examples
 
@@ -74,4 +83,9 @@ Agent: layers → CV (cross-screen routes) → references/component-view.md — 
 ```
 User: Analyze Perps for unit/CV/integration/e2e — MMQA-2102
 Agent: references/placement.md (ANALYZE mode)
+```
+
+```
+User: Review the tests in PR #41132
+Agent: references/reuse.md (Review pass) → flag the unit test the new CV test duplicates, preset IDs hard-coded in the test
 ```

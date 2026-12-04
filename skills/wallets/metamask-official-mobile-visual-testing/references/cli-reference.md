@@ -79,7 +79,7 @@ These flags work with every command and can appear anywhere in the command line.
 
 Observations contain `testIds` and `a11y` only, no app state. The mobile a11y tree is flat: layout-only nodes, the status bar, the navigation bar and the Expo dev-launcher "Tools" button are filtered out (the button is still drawn, and can cover a target). The Android soft keyboard is not: while it is open, its `com.google.android.inputmethod.latin:id/*` IDs appear.
 
-A mobile ref is resolved again at tap time, by the node's test ID or, without one, by its label and type, and the first matching element in the tree is tapped. A node with `"ambiguous": true` shares that identity with other nodes, so its ref can tap another one; a label-only ref can also match an element that has a test ID and the same text. Prefer a unique `--testid`.
+A mobile ref of a node with a test ID, label or text that no other node shares is resolved again at action time by that identity. Two kinds of ref only work with `mm click`: refs of nodes with no test ID, label or text, and refs marked `"ambiguous": true` (another node has the same test ID, or the same label or text and type). `mm click` taps the listed element at its `bounds`, and the result's `target` ends in ` (bounds)`. If the element is no longer at those bounds, the click fails with `MM_TARGET_NOT_FOUND` and taps nothing: run `describe-screen` again. `type`, `wait-for`, `get-text`, `scroll-to-element` and `long-press` refuse such a ref with `MM_TARGET_NOT_FOUND` (exit 4) and send nothing to the device; the `hint` says what to use instead (a unique `--testid`, `mm click <ref>`, or `mm tap-coordinates <x> <y>`).
 
 After a mutating call, an observation that takes longer than 8 s does not fail the call: it is `{"timedOut": true}` with no tree and does not replace the diff baseline. Run `describe-screen` before you use refs.
 
@@ -104,7 +104,7 @@ Branch on `error.code` or the exit code, never on the message text. `error.retry
 | 5 | timeout (click, type, queue and request timeouts: state unknown) |
 | 6 | platform, device, Metro or Hermes not available |
 
-Exit 0 is success. Exit 7 is reserved for a daemon version mismatch. Without a daemon, any command that needs one, including an unknown command, exits 3 (`MM_DAEMON_NOT_RUNNING`) before it is validated.
+Exit 0 is success. Exit 7 is reserved for a daemon version mismatch. An unknown command, or a bad `launch` value such as `--platform foo`, exits 2 with `MM_INVALID_INPUT` before any daemon starts. A numeric flag whose value is not an integer also exits 2 (`--timeout expects an integer, got "abc"`), but only once a daemon runs; with no daemon, that command exits 3 (`MM_DAEMON_NOT_RUNNING`).
 
 `mm stop` is the exception: it prints plain text, not JSON (`Daemon stopped (was PID <pid> on port <port>).`). With no daemon it prints `No daemon is running.` on stderr and exits 0. See [error-recovery.md](error-recovery.md#reading-a-failure) for recovery per code.
 
@@ -179,7 +179,7 @@ The generic core package may display environment-selection and test-state comman
 | Command | Description |
 | --- | --- |
 | `mm click <ref>` | Click by accessibility reference or test ID |
-| `mm type <ref> <text>` | Clear and type into an editable element. `""` clears it (Android: exit 0; iOS: the field is cleared, but the call exits 4 with `MM_TYPE_FAILED`) |
+| `mm type <ref> <text>` | Clear and type into an editable element. `""` clears it and exits 0 with `textLength: 0` |
 | `mm get-text <ref>` | Read an element's text |
 | `mm wait-for <ref>` | Wait for an element to become visible |
 | `mm scroll-to-element <ref>` | Swipe until the element is inside the viewport |
@@ -290,7 +290,7 @@ mm cdp Runtime.evaluate '{"expression":"1+1","returnByValue":true}' --timeout 30
 | `--app-id <id>` | Use this app identity for this call only (`io.metamask.MetaMask` on iOS, `io.metamask` on Android) |
 | `--target hermes\|android-webview` | `hermes` (default): the React Native runtime. `android-webview`: a debuggable in-app WebView (Android only, not validated) |
 
-`cdp` uses the Metro port of the session: the launch `--metro-port <port>` or `MM_METRO_PORT`, else `HERMES_METRO_PORT`, else 8081. The session keeps one Hermes connection: the first call connects, so it can take a bit longer, and later calls reuse it. A call with `--metro-port` or `--app-id` uses a one-shot connection and leaves the session's connection alone. A failure names the port: `MM_CDP_FAILED` (exit 1), `[HERMES_CONNECTION_FAILED] Hermes CDP connection failed: fetch failed (Metro port 8099)`.
+`cdp` uses the Metro port of the session: the launch `--metro-port <port>`, else the port the launch resolved from `MM_METRO_PORT`, else `HERMES_METRO_PORT`, else 8081. The session keeps one Hermes connection: the first call connects, so it can take a bit longer, and later calls reuse it. A call with `--metro-port` or `--app-id` uses a one-shot connection and leaves the session's connection alone. A failure names the port: `MM_CDP_FAILED` (exit 1), `[HERMES_CONNECTION_FAILED] Hermes CDP connection failed: fetch failed (Metro port 8099)`.
 
 ### `mm hermes-targets [flags]`
 

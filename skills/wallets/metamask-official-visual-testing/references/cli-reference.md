@@ -166,7 +166,7 @@ All interaction commands accept `--timeout <ms>` (default 15000). This is a **si
 | Target found but not clickable | `MM_CLICK_TIMEOUT`, exit 5, after the full timeout (15 s by default). The message ends with Playwright's last step |
 | Target matches several elements | `MM_TARGET_NOT_FOUND`, exit 4, at once: `strict mode violation … resolved to <n> elements`. Nothing is clicked. Scope it with `--within` or use a ref |
 
-On a target that matches nothing, only `mm click` and `mm screenshot --selector` fail fast. `wait-for`, `type`, `hover`, `inspect` and `scroll-to-element` wait the full timeout. A missing `--within` parent also waits the full timeout. A target that matches several elements fails at once with `MM_TARGET_NOT_FOUND` in every command that takes a target.
+On a target that matches nothing, only `mm click` and `mm screenshot --selector` (or `--frame`) fail fast, and only without `--timeout`. `wait-for`, `type`, `hover`, `inspect` and `scroll-to-element` wait the full timeout. A missing `--within` parent also waits the full timeout. A target that matches several elements fails at once with `MM_TARGET_NOT_FOUND` in every command that takes a target.
 
 A `MM_CLICK_TIMEOUT` message ends with `(last Playwright step: …)`, which says why:
 
@@ -205,7 +205,7 @@ mm screenshot --name chart --frame e13                                          
 mm run-steps '{"steps":[{"tool":"screenshot","args":{"name":"viewport","fullPage":false}}],"observe":"none"}'
 ```
 
-The result has the file `path`, `width` and `height`. A selector that matches no element within 2 s fails with `MM_TARGET_NOT_FOUND` (exit 4), also with a longer `--timeout`; to capture an element that appears later, `mm wait-for` it first. An element that is in the page waits up to `--timeout` (default 15000) to become visible; if it stays hidden, the command fails with `MM_SCREENSHOT_FAILED` (exit 1).
+The result has the file `path`, `width` and `height`. Without `--timeout`, a selector or frame that matches no element fails after 2 s with `MM_TARGET_NOT_FOUND` (exit 4). With `--timeout`, the command waits that long for it to appear, so pass one when the screen is still loading. An element that is in the page waits up to `--timeout` (default 15000) to become visible; if it stays hidden, the command fails with `MM_SCREENSHOT_FAILED` (exit 1).
 
 ### Iframes
 
@@ -220,7 +220,7 @@ mm wait-for --frame testid:advanced-chart-iframe --selector body  # the wrapper 
 - A `testid:` or `selector:` frame that is not an iframe but holds exactly one iframe resolves to that iframe; the command waits for it like any target. On the Extension asset page the `advanced-chart-iframe` testId is on such a wrapper `<div>`. A wrapper with several iframes fails at once with `MM_TARGET_NOT_FOUND`; one with no iframe fails with it after the wait.
 - A missing frame on `describe-screen --frame` fails after 5 s with `MM_TARGET_NOT_FOUND` (`Frame not found: no iframe matches …`); on `get-text` / `wait-for` it waits for the full `--timeout`.
 - `--frame` with a ref target is `MM_INVALID_INPUT` (exit 2): `f1e*` refs already point into their iframe. `scroll-to-element` and `long-press` reject `--frame`.
-- A canvas-only iframe (the TradingView chart) has no accessibility nodes, so `describe-screen --frame` returns `nodes: []`. Use `mm screenshot --frame` and `get-text --frame … --selector body`.
+- `--frame` enters one iframe level. The TradingView chart draws its canvas in an iframe nested inside the chart iframe, so `describe-screen --frame` returns `nodes: []` and `--selector canvas` matches nothing. Target the nested iframe element (`--selector iframe`) or `#tv_chart_container`, and use `mm screenshot --frame` and `get-text --frame … --selector body`.
 - `mm inspect --frame` on the chart iframe failed with `MM_INSPECT_FAILED` (`Playwright did not report the element it resolved`). Use `get-text` or a screenshot there.
 - `list-testids` and the `testIds` list cover the page only. Iframes inside iframes are not read.
 

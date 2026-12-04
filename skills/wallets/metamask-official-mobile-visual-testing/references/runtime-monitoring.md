@@ -246,7 +246,7 @@ Two additional log sources complement the JS interceptors:
 
 ### Daemon log
 
-Records CLI events, session lifecycle, and tool execution timing.
+Records CLI events, session lifecycle, and tool execution timing. Each request line has the outcome and what the call acted on (`testid=`, `ref=`, `method=`, …); typed text is never logged.
 
 ```bash
 # Read last 50 lines

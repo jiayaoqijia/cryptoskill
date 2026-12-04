@@ -149,8 +149,8 @@ These two views are included in Professional and Enterprise. On a Free or Develo
 
 | Parameter | Type | Value |
 |---|---|---|
-| `exchange` | `String` | `binance`, `binance-usdm-future`, `bybit`, `bybit-usdm-future`, `okx`, `okx-future`, `kraken`, `kraken-future`, `hyperliquid` or `hyperliquid-future`. Another name gives an error that lists these names. |
-| `market` | `String` | The symbol of the exchange, not the Koinju market name. Examples: `BTCUSDT` (Binance, Bybit), `BTC-USDT-SWAP` (OKX futures), `BTC/USD` (Kraken), `PF_XBTUSD` (Kraken futures), `BTC` (Hyperliquid futures). |
+| `exchange` | `String` | `binance`, `binance-usdm-future`, `binance-coinm-future`, `binance-option`, `bybit`, `bybit-usdm-future`, `okx`, `okx-future`, `kraken`, `kraken-future`, `hyperliquid` or `hyperliquid-future`. Another name gives an error that lists these names. |
+| `market` | `String` | The symbol of the exchange, not the Koinju market name. Examples: `BTCUSDT` (Binance, Bybit), `BTCUSD_PERP` (Binance COIN-M), `BTC-261225-56000-C` (Binance options), `BTC-USDT-SWAP` (OKX futures), `BTC/USD` (Kraken), `PF_XBTUSD` (Kraken futures), `BTC` (Hyperliquid futures). |
 | `at` | `DateTime64(3, 'UTC')` | An event time of the exchange. |
 
 | Column | Type | Value |

@@ -27,12 +27,20 @@ Report: <link to Jira comment or “see ticket comment”>
 - [ ] <KEEP / add pure unit: helper — scenario>
 - [ ] <EXTRACT+UNIT: extract \`foo\` + unit matrix>  <!-- only if needed -->
 - [ ] <ADD integration: …>  <!-- if applicable -->
-- [ ] <E2E: document gap / no change / add>  <!-- if applicable -->
+- [ ] <MIGRATE e2e→CV: spec — scenario>  <!-- if applicable -->
+- [ ] <MIGRATE e2e→integration: spec — scenario>  <!-- if applicable -->
+- [ ] <SPLIT e2e: spec — keep device assertions, move the rest>  <!-- if applicable -->
+- [ ] <KEEP e2e: spec — device/native boundary>  <!-- if applicable -->
 - [ ] Post final Jira report + canvas
 - [ ] Re-run unit/CV (integration) for touched files
 
 ### App code
 - None | Pure extract only: \`path\` — why
+
+### Reuse / duplicated code
+- Reused: <helpers, presets, renderers, page objects, flows, mocks — with paths>
+- Removed duplication: <old-layer tests deleted, copies folded into helpers> | None
+- New shared helper: <path — why no existing one fit> | None
 
 ### Residual / follow-ups
 - [ ] …
@@ -50,3 +58,4 @@ Report: <link to Jira comment or “see ticket comment”>
 - IMPLEMENT: check completed items; leave residuals unchecked.
 - Prefer editing the existing PR linked from the ticket; create a draft PR if the user expects one and none exists.
 - Do not commit spike-only markdown dumps into the mobile repo.
+- Always fill **Reuse / duplicated code**, even with `None`. Reviewers use it to see the reuse check in [`../reuse.md`](../reuse.md) ran.

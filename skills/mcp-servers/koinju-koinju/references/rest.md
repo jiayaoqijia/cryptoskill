@@ -245,7 +245,7 @@ Parameters:
 
 | Name | In | Required | Type | Description |
 |---|---|---|---|---|
-| `exchange` | query | yes | string (one of: binance, binance-usdm-future, bybit, bybit-usdm-future, hyperliquid, hyperliquid-future, kraken, kraken-future, okx, okx-future) | An exchange ID |
+| `exchange` | query | yes | string (one of: binance, binance-coinm-future, binance-option, binance-usdm-future, bybit, bybit-usdm-future, hyperliquid, hyperliquid-future, kraken, kraken-future, okx, okx-future) | An exchange ID |
 | `market` | query | yes | string | The symbol of the exchange for the market, for example BTCUSDT. |
 | `at` | query | yes | string | A time in ISO 8601. Milliseconds are allowed. A time with no zone is in UTC. |
 | `depth` | query | no | integer | The levels on each side. With no depth, the answer holds the full book. |
@@ -261,7 +261,7 @@ Parameters:
 
 | Name | In | Required | Type | Description |
 |---|---|---|---|---|
-| `exchange` | query | yes | string (one of: binance, binance-usdm-future, bybit, bybit-usdm-future, hyperliquid, hyperliquid-future, kraken, kraken-future, okx, okx-future) | An exchange ID of the order books. |
+| `exchange` | query | yes | string (one of: binance, binance-coinm-future, binance-option, binance-usdm-future, bybit, bybit-usdm-future, hyperliquid, hyperliquid-future, kraken, kraken-future, okx, okx-future) | An exchange ID of the order books. |
 | `market` | query | yes | string | The symbol of the exchange for the market, for example BTCUSDT, and not BTC-USDT-PERP. |
 | `at` | query | yes | string | A time in ISO 8601. Milliseconds are allowed. A time with no zone is in UTC. |
 | `side` | query | yes | string (one of: buy, sell) | buy takes the asks, and sell takes the bids. |

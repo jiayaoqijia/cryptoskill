@@ -40,7 +40,7 @@ Success has no `ok` field, and `mm stop` prints plain text. For the exact JSON s
 | `MM_NO_ACTIVE_SESSION`       | No session — `mm launch` first                                                               |
 | `MM_LAUNCH_FAILED`           | Browser launch failed                                                                        |
 | `MM_INVALID_INPUT`           | Invalid parameters or flag; nothing ran                                                      |
-| `MM_TARGET_NOT_FOUND`        | Element not found, or a selector or testId matches several elements (strict mode violation, at once); a click without `--timeout` and `screenshot --selector` fail after 2 s, a stale ref at once — `mm describe-screen` |
+| `MM_TARGET_NOT_FOUND`        | Element not found, or a selector or testId matches several elements (strict mode violation, at once); a click or `screenshot --selector` without `--timeout` fails after 2 s, a stale ref at once — `mm describe-screen` |
 | `MM_TAB_NOT_FOUND`           | Tab not found                                                                                |
 | `MM_CLICK_FAILED`            | Click failed (post-find)                                                                     |
 | `MM_CLICK_TIMEOUT`           | Click timed out; state unknown; the message ends with Playwright's last step — `mm describe-screen` before retrying |
@@ -92,7 +92,7 @@ Success has no `ok` field, and `mm stop` prints plain text. For the exact JSON s
 | A ref clicks the wrong element                          | After `--observe none`: a fallback `role=`/`text=` or icon-button ref  | `mm describe-screen`, or target by `--testid`                      |
 | Ref click fails at once with `MM_TARGET_NOT_FOUND`      | Removed, re-mounted or changed text after the snapshot                 | Expected; `mm describe-screen` and re-target                       |
 | `MM_TARGET_NOT_FOUND`: strict mode violation (exit 4)   | A fallback ref or an explicit selector/testId matches several elements; nothing was done | Target by `--testid`/`--selector`; scope it with `--within`        |
-| `MM_TARGET_NOT_FOUND` after 2 s on `mm screenshot --selector` | No element matches the selector                              | Check `mm describe-screen`; if it appears later, `mm wait-for` it before the screenshot |
+| `MM_TARGET_NOT_FOUND` after 2 s on `mm screenshot --selector` | No element matches the selector (wrong or not rendered yet)  | Check `mm describe-screen`; if the screen is still loading, retry with `--timeout <ms>` |
 | `MM_QUEUE_TIMEOUT`: `The daemon stopped the request after 30000ms` (exit 5) | A command with no action timeout ran past the queue limit, for example `run-steps` without `batchTimeoutMs` whose steps take longer | `mm describe-screen` before retry; add `batchTimeoutMs` or split the batch |
 | `MM_TARGET_NOT_FOUND`: `Frame not found: …` or `strict mode violation` on `--frame` (exit 4) | The `--frame` ref is not an iframe, or the testId/selector is not an iframe and holds zero or several iframes | Use the iframe's ref from `mm describe-screen`, or a selector that matches one iframe |
 | `MM_INVALID_INPUT`: `frame cannot be used with a ref` (exit 2) | `--frame` plus a ref target | Drop `--frame` (`f1e*` refs point into the iframe), or target by `--testid` / `--selector` |

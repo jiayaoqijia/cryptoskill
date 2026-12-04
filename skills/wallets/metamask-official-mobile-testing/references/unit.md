@@ -679,7 +679,7 @@ Before submitting any test file, verify:
 - [ ] **Assertions are specific**
 - [ ] **Elements selected by `testID`** - NOT fragile text queries
 - [ ] **Test names are descriptive**
-- [ ] **No test duplication**
+- [ ] **No test duplication** — copied `it` blocks become `it.each`; no hand-rolled module mock that `app/__mocks__/` already provides (extend it instead); no unit test kept for a press → navigation / UI behavior a CV test now covers ([`reuse.md`](reuse.md))
 - [ ] **Async operations wrapped in act()** when they trigger state updates
 
 # Common Mistakes to AVOID - CRITICAL
