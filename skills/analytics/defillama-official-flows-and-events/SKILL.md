@@ -1,6 +1,6 @@
 ---
 name: flows-and-events
-description: Guide for querying DeFi flow data and events using DefiLlama MCP tools. Covers bridge flows, ETF inflows/outflows, stablecoin supply, institutional/DAT holdings with mNAV ratios, hacks and exploits, fundraising rounds, CEX volumes, open interest, and protocol treasuries. Use when users ask about bridge volume, ETF flows, stablecoin supply, MicroStrategy holdings, DeFi hacks, funding rounds, exchange volume, or treasury data.
+description: Guide for querying DeFi flow data and events using DefiLlama MCP tools. Covers bridge flows, ETF inflows/outflows, stablecoin supply and transfer volume, institutional/DAT holdings with mNAV ratios, hacks and exploits, fundraising rounds, DAO governance, CEX volumes, open interest, funding rates, liquidations, and protocol treasuries. Use when users ask about bridge volume, ETF flows, stablecoin supply, MicroStrategy holdings, DeFi hacks, funding rounds, governance proposals, exchange volume, funding rates, liquidations, or treasury data.
 ---
 
 # DeFi Flows and Events
@@ -31,7 +31,8 @@ Tool: `defillama:get_stablecoin_supply`
 - Grain: stablecoin x chain (one row per stablecoin per chain)
 - Use `circulating_supply` (not `total_supply`) for supply queries
 - Filter by `peg_type` (usd, eur)
-- Params: `stablecoin`, `chain`, `peg_type`, `period`, `sort_by`, `limit`
+- Params: `stablecoin`, `chain`, `peg_type`, `metric`, `period`, `sort_by`, `limit`
+- `metric: "volume"` returns on-chain transfer volume (not trading volume), `volume_1d` and `volume_7d`; it lags 2-3 days
 
 ## Institutional Holdings (DAT)
 
@@ -69,8 +70,16 @@ Tool: `defillama:get_events` with `event_type: "raises"`
 
 Tool: `defillama:get_events` with `event_type: "protocol_events"`
 
-- Governance votes, upgrades, launches, and other protocol milestones
+- Upgrades, launches, migrations and other protocol milestones
 - Additional filters: `target_type` (filter by target type), `sub_protocol` (filter by sub-protocol slug)
+
+## Governance
+
+Tool: `defillama:get_events` with `event_type: "governance"`
+
+- DAO proposals from Snapshot, Tally and others: title, status, votes, voters, quorum, link
+- `protocol` matches the protocol slug or the DAO name; pass both forms if a slug differs from the DAO name (e.g. `["compound-finance", "compound"]`)
+- `status: "open"` = voting window includes now; other values match exactly (e.g. `"executed"`)
 
 ## CEX Volumes
 
@@ -85,6 +94,23 @@ Tool: `defillama:get_open_interest`
 
 - Aggregates with SUM/GROUP BY for proper protocol-level totals
 - Params: `protocol`, `chain`, `period`, `start_date`, `end_date`, `sort_by`, `limit`
+
+## Funding Rates and Perp Markets
+
+Tool: `defillama:get_perp_markets`
+
+- One row per market per venue (CEX and DEX): price, 24h volume, OI, `funding_rate_8h`, 2% depth, maker/taker fees, max leverage
+- `funding_rate_8h` and fee rates are fractions (0.0001 = 0.01% per 8h). Multiply by 100 for display
+- Filter by `exchange` and/or `base` (e.g. `base: "BTC"`); sorting by funding alone surfaces illiquid markets, so filter first
+- `interval: "hourly"` gives Hyperliquid hourly funding (needs `base`)
+
+## Liquidations
+
+Tool: `defillama:get_liquidations`
+
+- Without `token`: liquidations that happened, per protocol/chain or daily. `liquidation_volume` (perp positions) and `collateral_liquidated` (lending collateral seized) are different things, never add them
+- With `token`: current lending liquidation levels, collateral at risk per price bucket. BTC needs `token: "coingecko:bitcoin", include_family: true`; ETH uses `coingecko:ethereum` without family
+- Coverage grows over time (about 15 protocols before mid-2026, about 100 from Oct 2026); say so when comparing periods
 
 ## Treasury
 

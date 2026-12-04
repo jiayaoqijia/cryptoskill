@@ -2,10 +2,12 @@
 name: institutional-crypto
 description: >
   Institutional and TradFi crypto exposure analysis covering public company
-  holdings (MicroStrategy, Tesla, etc.), Bitcoin and Ethereum ETF flows, and
-  institutional accumulation patterns. Use when the user asks about
+  holdings (MicroStrategy, Tesla, etc.), Bitcoin and Ethereum ETF flows,
+  institutional accumulation patterns, stock prices and financials, pre-IPO
+  valuations, and tokenized real-world assets. Use when the user asks about
   institutional adoption, ETF flows, corporate treasuries, what institutions
-  are buying, or MicroStrategy holdings.
+  are buying, MicroStrategy holdings, stock prices, earnings, tokenized
+  stocks, private company valuations, or RWAs.
 ---
 
 # Institutional Crypto Analysis
@@ -58,6 +60,35 @@ Fetch current BTC and ETH prices to contextualize the flows.
 defillama:get_token_prices
   token: ["coingecko:bitcoin", "coingecko:ethereum"]
 ```
+
+### Step 5 - Equities (when stocks are involved)
+
+Stock prices, financial statements, earnings and filings for listed
+companies, including crypto stocks like COIN and MSTR.
+
+```
+defillama:get_equities
+  equity: "US:COIN"
+  query_type: "summary"   # or prices, statements, filings, earnings, onchain
+```
+
+`query_type: "onchain"` lists tokenized versions of the stock and perps on
+it. Use resolve_entity with `entity_type: "equity"` when unsure of the key.
+
+### Step 6 - Pre-IPO and RWAs (when asked)
+
+```
+defillama:get_pre_ipo
+  query_type: "valuations"   # or history, raises, perps
+
+defillama:get_rwa
+  query_type: "current"
+  group_by: "issuer"         # or asset, category, chain, total
+```
+
+`onchain_mcap` is the headline RWA figure. Pre-IPO perps carry
+`premium_vs_private_mark`; books are thin, so treat implied valuations
+as indicative.
 
 ## Output Format
 

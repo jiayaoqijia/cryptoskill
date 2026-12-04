@@ -36,6 +36,10 @@ defillama:get_protocol_metrics
 Key fields to surface: `tvl_base`, `fees_1d`, `revenue_1d`, `mcap`,
 `ps_ratio`, `pf_ratio`, `tvl_base_7d_pct_change`, `tvl_base_30d_pct_change`.
 
+For the fee split (supply-side vs protocol revenue, user fees) add
+`fee_breakdown: "split"`; for fee sources use `fee_breakdown: "labels"`.
+If the protocol is widely forked, `forked_from: "<slug>"` lists its forks.
+
 ### Step 3 - Top yield pools
 
 Retrieve the protocol's highest-TVL pools to show yield opportunities.
@@ -64,6 +68,14 @@ Also check for fundraising activity:
 defillama:get_events
   protocol: "<slug>"
   event_type: "raises"
+```
+
+And recent governance proposals:
+
+```
+defillama:get_events
+  protocol: "<slug>"
+  event_type: "governance"
 ```
 
 ### Step 5 - Income statement

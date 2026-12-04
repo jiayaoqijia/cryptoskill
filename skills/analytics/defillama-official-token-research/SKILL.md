@@ -35,6 +35,8 @@ defillama:get_token_prices
 
 Key fields: `price`, `mcap`, `volume`, `price_ath`. Distance from ATH can be computed as `(price_ath - price) / price_ath`.
 
+For a price on a specific day use `date: "YYYY-MM-DD"`; for history longer than 365d use `start_date`/`end_date`. A token known only by contract address can be passed as `"<chain>:<address>"` (e.g. `"ethereum:0xa0b8..."`).
+
 ### Step 3 - Unlock schedule
 
 Check vesting and upcoming token unlocks that may create sell pressure.

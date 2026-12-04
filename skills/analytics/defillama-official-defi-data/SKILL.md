@@ -1,6 +1,6 @@
 ---
 name: defi-data
-description: Core reference for DefiLlama MCP tools. Maps DeFi questions to the correct tool call with proper parameters. Covers entity conventions, metric interpretation, stock vs flow distinctions, percentage formatting, and error recovery. Use whenever querying DeFi data — protocol TVL, token prices, chain metrics, fees, revenue, yields, stablecoins, bridges, ETFs, hacks, raises, treasuries, or institutional holdings.
+description: Core reference for DefiLlama MCP tools. Maps DeFi and market questions to the correct tool call with proper parameters. Covers entity conventions, metric interpretation, stock vs flow distinctions, percentage formatting, and error recovery. Use whenever querying DeFi or market data — protocol TVL, token prices, chain metrics, fees, revenue, yields, stablecoins, bridges, ETFs, hacks, raises, governance, treasuries, institutional holdings, funding rates, liquidations, stock prices, pre-IPO valuations, or tokenized RWAs.
 ---
 
 # DefiLlama MCP Data Reference
@@ -11,25 +11,41 @@ description: Core reference for DefiLlama MCP tools. Maps DeFi questions to the 
 |----------|------|------------|
 | Total DeFi TVL, global volumes | `defillama:get_market_totals` | `metrics` (tvl_base, volume_dexs_1d, etc.) |
 | Protocol TVL, fees, revenue | `defillama:get_protocol_metrics` | `protocol`, `metrics` |
+| Forks of a protocol, forked TVL | `defillama:get_protocol_metrics` | `forked_from` (slug or `"all"`) |
+| Supply-side / protocol revenue, fee labels | `defillama:get_protocol_metrics` | `fee_breakdown` (`"split"`, `"labels"`) |
 | Chain TVL, gas fees, REV | `defillama:get_chain_metrics` | `chain`, `metrics` |
 | Token price, mcap, ATH | `defillama:get_token_prices` | `token` |
+| Price on a date, history beyond 365d | `defillama:get_token_prices` | `token`, `date` or `start_date`/`end_date` |
+| Price by contract address | `defillama:get_token_prices` | `token: "ethereum:0x..."` |
+| LST rates and peg | `defillama:get_token_prices` | `mode: "lst"` |
 | Category rankings | `defillama:get_category_metrics` | `category` |
 | Pool APY, lending rates | `defillama:get_yield_pools` | `token`, `chain`, `category` |
+| Borrow rate history | `defillama:get_yield_pools` | `include_borrow: true`, `period` |
 | Stablecoin supply | `defillama:get_stablecoin_supply` | `stablecoin`, `chain` |
+| Stablecoin transfer volume | `defillama:get_stablecoin_supply` | `metric: "volume"` |
 | ETF inflows/outflows | `defillama:get_etf_flows` | `token` (bitcoin/ethereum) |
 | Bridge volume | `defillama:get_bridge_flows` | `bridge`, `chain` |
 | CEX volume | `defillama:get_cex_volumes` | `cex` |
 | Open interest | `defillama:get_open_interest` | `protocol`, `chain` |
+| Funding rates, per-market OI/volume/depth | `defillama:get_perp_markets` | `exchange`, `base`, `market_type` |
+| Liquidations, liquidation price levels | `defillama:get_liquidations` | `protocol`, `chain`, or `token` for levels |
 | Hacks/exploits | `defillama:get_events` | `event_type: "hacks"` |
 | Fundraising | `defillama:get_events` | `event_type: "raises"` |
 | Protocol events | `defillama:get_events` | `event_type: "protocol_events"` |
+| DAO governance proposals | `defillama:get_events` | `event_type: "governance"`, `protocol`, `status` |
 | Protocol treasury | `defillama:get_treasury` | `treasury` |
 | Institutional holdings | `defillama:get_dat_holdings` | `institution`, `token` |
 | Token unlocks | `defillama:get_token_unlocks` | `token`, `query_type` (chart, window, day, window_all, ratio, market_window) |
 | Token TVL in protocols | `defillama:get_token_tvl` | `token`, `protocol` |
+| Bridged vs native assets per chain | `defillama:get_token_tvl` | `mode: "bridged"`, `chain` |
+| Protocol token inflows/outflows | `defillama:get_token_tvl` | `mode: "inflows"`, `protocol`, `start_date` |
 | Oracle coverage | `defillama:get_oracle_metrics` | `oracle` |
 | User activity | `defillama:get_user_activity` | `protocol`, `chain` |
 | Income statement | `defillama:get_income_statement` | `protocol` |
+| Stock prices, financials, earnings, filings | `defillama:get_equities` | `equity` (e.g. `"US:COIN"`), `query_type` |
+| Tokenized stocks and stock perps | `defillama:get_equities` | `equity`, `query_type: "onchain"` |
+| Private company valuations, pre-IPO perps | `defillama:get_pre_ipo` | `company`, `query_type` |
+| Tokenized real-world assets | `defillama:get_rwa` | `query_type`, `group_by`, `issuer`, `chain` |
 | Protocol metadata, URLs, audit | `defillama:get_protocol_info` | `protocol`, `category`, `tag`, `has_token`, `chain` |
 | Chain metadata, type, L2 parent | `defillama:get_chain_info` | `chain`, `chain_type` |
 | List valid categories | `defillama:list_categories` | `type` (protocol, token, chain) |

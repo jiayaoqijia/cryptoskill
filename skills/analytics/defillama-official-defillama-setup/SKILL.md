@@ -2,7 +2,7 @@
 name: defillama-setup
 description: >
   Install and configure the DefiLlama MCP server for DeFi analytics.
-  Provides 23 tools for TVL, token prices, yields, protocol metrics,
+  Provides 28 tools for TVL, token prices, yields, protocol metrics,
   stablecoins, bridges, ETFs, hacks, raises, and more. Supports OAuth
   login with your DefiLlama account. Use when the user wants to set up
   DefiLlama MCP, connect to DeFi data, or install DeFi analytics tools.

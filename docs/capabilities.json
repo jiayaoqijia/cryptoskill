@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T01:14:10.485896+00:00",
+  "generated_at": "2026-12-04T06:42:11.514514+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -68412,6 +68412,68 @@
         },
         "mutable_remote_runtime": {
           "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
+    "dev-tools/ashayas-harden": {
+      "name": "harden",
+      "execution_model": "router_orchestrator",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         }
@@ -273782,12 +273844,12 @@
     }
   },
   "summary": {
-    "discovered": 4401,
-    "processed": 4401,
+    "discovered": 4402,
+    "processed": 4402,
     "skipped_no_skill_md": 0,
     "execution_models": {
       "read_only": 3112,
-      "router_orchestrator": 198,
+      "router_orchestrator": 199,
       "unknown": 514,
       "analysis_only": 266,
       "unsigned_tx_builder": 124,
@@ -273797,16 +273859,16 @@
     },
     "capability_counts": {
       "auto_invocable": 3,
-      "can_execute_shell": 1654,
-      "can_install_code": 751,
-      "can_write_files": 311,
+      "can_execute_shell": 1655,
+      "can_install_code": 752,
+      "can_write_files": 312,
       "can_browse_web": 409,
-      "can_spawn_subagents": 352,
+      "can_spawn_subagents": 353,
       "can_move_funds": 330,
-      "requires_private_key": 609,
+      "requires_private_key": 610,
       "requires_hosted_operator": 400,
       "uses_remote_install_script": 55,
-      "mutable_remote_runtime": 751
+      "mutable_remote_runtime": 752
     }
   }
 }

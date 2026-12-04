@@ -1,0 +1,88 @@
+{
+  "repo": "<repo>/triple",
+  "facts": {
+    "rustls": "0.23.46",
+    "ring": "0.17.14"
+  },
+  "langs": {
+    "rust": 9,
+    "javascript": 1
+  },
+  "skipped": {
+    "binary_or_large": 0
+  },
+  "findings": [
+    {
+      "id": "22420719",
+      "rule": "cargo-tls-ring-feature",
+      "file": "Cargo.toml",
+      "line": 14,
+      "symbol": "axum-server = { version = \"0.9\", features = [\"tls-rustls-ring\"",
+      "category": "tls-kex",
+      "algorithm": "ECDH",
+      "primitive": "key-agree",
+      "quantum": "vulnerable",
+      "classical": "ok",
+      "action": "approval",
+      "choice": "rustls-aws-lc",
+      "message": "Crate feature selects rustls with *ring* (no ML-KEM); the aws-lc-rs variant gets hybrid key exchange by default",
+      "fix": null
+    },
+    {
+      "id": "174ff562",
+      "rule": "selfsigned-cert",
+      "file": "src/certs.rs",
+      "line": 44,
+      "symbol": "rcgen::",
+      "category": "certificate",
+      "algorithm": "X.509 certificate issuance",
+      "primitive": "signature",
+      "quantum": "vulnerable",
+      "classical": "ok",
+      "action": "approval",
+      "choice": "cert-private",
+      "message": "Code issues X.509 certificates (classical signature unless configured)",
+      "fix": null,
+      "also_lines": [
+        46,
+        49,
+        50,
+        51,
+        52
+      ]
+    },
+    {
+      "id": "4d213f4a",
+      "rule": "webrtc-dtls",
+      "file": "web/app.js",
+      "line": 785,
+      "symbol": "RTCPeerConnection",
+      "category": "dtls",
+      "algorithm": "DTLS (WebRTC)",
+      "primitive": "key-agree",
+      "quantum": "vulnerable",
+      "classical": "ok",
+      "action": "report",
+      "choice": "dtls",
+      "message": "WebRTC/DTLS transport: no deployable PQ key exchange in browsers' DTLS yet",
+      "fix": null
+    },
+    {
+      "id": "c2a9d34e",
+      "rule": "dependency",
+      "file": "Cargo.toml",
+      "line": 19,
+      "symbol": "rcgen",
+      "category": "dependency",
+      "algorithm": "crypto library: rcgen",
+      "primitive": "other",
+      "quantum": "n/a",
+      "classical": "ok",
+      "action": "none",
+      "choice": "sym-ok",
+      "message": "Crypto library in the dependency graph",
+      "fix": null
+    }
+  ],
+  "files_scanned": 12
+}

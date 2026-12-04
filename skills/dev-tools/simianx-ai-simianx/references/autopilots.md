@@ -46,8 +46,8 @@ below resumes from the event cursor and checks `expires_at`, when present, befor
   update of every run are `POST /v1/webhooks` (`references/developers.md`).
 - `timing_gate` (crypto, default false): while the autopilot holds no position and no resting order, our timing-gate
   model scores each decision candle before the indicator and decision agents run. Gated timeframes are the ones the
-  active model has a threshold for (now 1m, 5m, 15m); others run as usual. Below the threshold both agents skip that
-  candle without a model call:
+  active model has a threshold for (now 1m only: 5m and 15m ignore `timing_gate` and trade on their own entry rules,
+  1H and 4H have no threshold); others run as usual. Below the threshold both agents skip that candle without a model call:
   - the decision answers `analysis.completed` with `skipped: "timing_gate"`, `model` (the gate model, `SX-1`; a
     retrained model becomes `SX-2`, …), `conclusion.gate` (`passed: false`, `score`, `threshold`, `candle_close`,
     `timeframe`, `model_name`; `score` / `threshold` may be null) and `points`: 0.05 the first time the candle is
@@ -55,6 +55,8 @@ below resumes from the event cursor and checks `expires_at`, when present, befor
   - the indicator answers `analysis.completed` with `skipped: "timing_gate"` and no new report: the latest
     indicator report stays the current one.
   A manual `run` goes through the gate too; breaking-news decisions are not gated.
+- `skipped: "extension_guard"` (crypto): on 1m, 1H and 4H the decision may skip an entry while price is stretched far
+  from its recent range (no position opened that candle); 5m and 15m never skip for it, and 1D has no reading.
 - Answer: `data.autopilot` (id; session_id, the session it runs on: `/v1/live/sessions/{id}` answers 404 for it; every `/v1/autopilots/{id}` path also accepts this session id; status, models, intervals…), `data.cursor` (start reading events here), `data.events_url`,
   `data.next_step` (keep following). Ask the human before starting one that manages a paper position.
 - Limits: running autopilots per plan (Free 0: 403 `plan_required`, Starter 2, Plus 3, Pro 10); all in use: 409

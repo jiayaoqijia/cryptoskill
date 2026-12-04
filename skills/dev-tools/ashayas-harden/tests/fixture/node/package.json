@@ -1,0 +1,4 @@
+{ "name": "fixture-node", "version": "1.0.0", "private": true,
+  "engines": { "node": ">=22.20.0" },
+  "scripts": { "test": "node --test" },
+  "dependencies": { "jsonwebtoken": "^9.0.2" } }

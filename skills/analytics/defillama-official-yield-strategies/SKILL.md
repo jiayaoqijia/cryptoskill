@@ -59,6 +59,14 @@ For lending protocols, borrowing rate data is available:
 
 Use `include_borrow: true` to ensure borrow columns are populated.
 
+### Borrow Rate History
+
+Set `include_borrow: true` with a `period` or `start_date` to get daily borrow rates: `borrow_cost_apy` (net of borrow rewards, can be negative), `apy_base_borrow`, `total_borrow`, `utilization`.
+
+### LST Rates
+
+For liquid staking exchange rates and peg, use `defillama:get_token_prices` with `mode: "lst"`.
+
 ## Capacity Assessment
 
 When allocating capital, check pool TVL. Allocating more than 10% of a pool's TVL may cause significant rate impact or slippage. Larger pools absorb capital more easily.

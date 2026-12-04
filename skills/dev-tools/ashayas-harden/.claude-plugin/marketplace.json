@@ -1,0 +1,12 @@
+{
+  "name": "harden",
+  "description": "harden: post-quantum readiness for any repo",
+  "owner": { "name": "ashayas" },
+  "plugins": [
+    {
+      "name": "harden",
+      "source": "./",
+      "description": "Crypto inventory (CycloneDX CBOM), quantum-readiness gaps, and per-site hybrid PQ fixes."
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3fab450d-99cd-42a2-b2f5-993242a65caf",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-04T02:21:28Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqscan (harden skill)",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "triple",
+      "bom-ref": "repo"
+    },
+    "properties": [
+      {
+        "name": "pqe:fact:ring",
+        "value": "0.17.14"
+      },
+      {
+        "name": "pqe:fact:rustls",
+        "value": "0.23.46"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/tls-kex/ecdh",
+      "name": "ECDH",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "Cargo.toml",
+            "line": 14,
+            "symbol": "axum-server = { version = \"0.9\", features = [\"tls-rustls-ring\""
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "approval"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "rustls >= 0.23.27 with the aws-lc-rs provider"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/x.509-certificate-issuance",
+      "name": "X.509 certificate issuance",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/certs.rs",
+            "line": 44,
+            "symbol": "rcgen::"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "approval"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "Private PKI: ML-DSA-44/65 certificates (RFC 9881) where every verifier supports them; public web PKI: keep ECDSA"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/dtls/dtls-webrtc",
+      "name": "DTLS (WebRTC)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "web/app.js",
+            "line": 785,
+            "symbol": "RTCPeerConnection"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "report"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "Report only"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "dep/Cargo.toml/19",
+      "name": "rcgen",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "Cargo.toml",
+            "line": 19
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -35,6 +35,14 @@ defillama:get_events
 Any past hacks are a significant risk signal. Note the date, amount lost,
 and whether funds were recovered.
 
+For lending protocols, also check liquidation activity and collateral at
+risk near current prices:
+
+```
+defillama:get_liquidations
+  protocol: "<slug>"
+```
+
 ### Step 3 - Oracle dependencies
 
 Identify which oracle the protocol relies on and how much value it secures.

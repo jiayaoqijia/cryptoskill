@@ -1,0 +1,873 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3b17f297-e6a9-4aec-8e36-6c9bac0845e6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-04T02:56:25Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqscan (harden skill)",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "fixture",
+      "bom-ref": "repo"
+    },
+    "properties": [
+      {
+        "name": "pqe:fact:go",
+        "value": "1.24"
+      },
+      {
+        "name": "pqe:fact:node",
+        "value": "22.20"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/tls-kex/ecdh",
+      "name": "ECDH",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "deploy/nginx.conf",
+            "line": 7,
+            "symbol": "ssl_ecdh_curve prime256v1:secp384r1;"
+          },
+          {
+            "location": "go/server.go",
+            "line": 17,
+            "symbol": "CurvePreferences: []tls.CurveID{tls.CurveP256, tls.X25519}"
+          },
+          {
+            "location": "node/server.js",
+            "line": 5,
+            "symbol": "ecdhCurve: 'prime256v1:secp384r1'"
+          },
+          {
+            "location": "rust/Cargo.toml",
+            "line": 7,
+            "symbol": "rustls = { version = \"0.23\", default-features = false, features = [\"ring\", \"std\"]"
+          },
+          {
+            "location": "rust/Cargo.toml",
+            "line": 9,
+            "symbol": "axum-server = { version = \"0.9\", features = [\"tls-rustls-ring\""
+          },
+          {
+            "location": "rust/src/main.rs",
+            "line": 2,
+            "symbol": "rustls::crypto::ring::default_provider"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "approval, auto"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "X25519MLKEM768 first, X25519 kept as fallback (SecP384r1MLKEM1024 for CNSA), rustls >= 0.23.27 with the aws-lc-rs provider"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/ssh-kex/ecdh-dh",
+      "name": "ECDH/DH",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ssh"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "deploy/sshd_config",
+            "line": 3,
+            "symbol": "KexAlgorithms curve25519-sha256,ecdh-sha2-nistp256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "auto"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "mlkem768x25519-sha256 (sntrup761x25519-sha512 fallback)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/pke/rsa",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "go/server.go",
+            "line": 26,
+            "symbol": "rsa.EncryptOAEP"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "approval"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "Hybrid KEM: X25519 + ML-KEM-768 -> HKDF -> AES-256-GCM (HPKE-PQ / X-Wing once final)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/hash/md5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "go/server.go",
+            "line": 22,
+            "symbol": "md5.Sum("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "approval"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "broken"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "grover-ok"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "SHA-256 (or SHA-3/BLAKE2)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/tls-verify/tls-without-certificate-verification",
+      "name": "TLS without certificate verification",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "go/server_test.go",
+            "line": 29,
+            "symbol": "InsecureSkipVerify: true"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "approval"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "weak"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "n/a"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "Verify the peer: pin the private CA (ca=...) or use verify-full"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/hash/sha-1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "java/Crypto.java",
+            "line": 6,
+            "symbol": "getInstance(\"SHA-1\""
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "approval"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "broken"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "grover-ok"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "SHA-256 (or SHA-3/BLAKE2)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/symmetric/aes-ecb",
+      "name": "AES-ECB",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "java/Crypto.java",
+            "line": 7,
+            "symbol": "AES/ECB"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "approval"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "broken"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "grover-ok"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "AES-256-GCM or ChaCha20-Poly1305"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/symmetric/des-3des-rc4-blowfish",
+      "name": "DES/3DES/RC4/Blowfish",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "node/server.js",
+            "line": 10,
+            "symbol": "des-ede3"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "approval"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "broken"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "n/a"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "AES-256-GCM or ChaCha20-Poly1305"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/password/md5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "py/app.py",
+            "line": 12,
+            "symbol": "hashlib.md5"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "approval"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "broken"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "grover-ok"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "Argon2id with rehash-on-login"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/tls-version/tls",
+      "name": "TLS",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "py/app.py",
+            "line": 21,
+            "symbol": "maximum_version = ssl.TLSVersion.TLSv1_2"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "approval"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "Allow TLS 1.3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/hash/sha-2-sha-3",
+      "name": "SHA-2/SHA-3",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "go/server.go",
+            "line": 26,
+            "symbol": "sha256.New"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "none"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "grover-ok"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "No change"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/symmetric/aes-chacha20",
+      "name": "AES/ChaCha20",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "java/Crypto.java",
+            "line": 8,
+            "symbol": "AES/GCM"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "none"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "grover-ok"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "No change"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/kms/kms-asymmetric-key",
+      "name": "KMS asymmetric key",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "deploy/kms.tf",
+            "line": 3,
+            "symbol": "customer_master_key_spec = \"ECC_NIST_P256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "approval"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "New ML-DSA / ML-KEM KMS key (AWS KMS, Google Cloud KMS support both)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/x.509-certificate-issuance",
+      "name": "X.509 certificate issuance",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "go/server_test.go",
+            "line": 19,
+            "symbol": "x509.CreateCertificate("
+          },
+          {
+            "location": "rust/src/main.rs",
+            "line": 3,
+            "symbol": "rcgen::"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "approval"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "Private PKI: ML-DSA-44/65 certificates (RFC 9881) where every verifier supports them; public web PKI: keep ECDSA"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/ssh-auth/ssh-key",
+      "name": "SSH key",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ssh"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "deploy/Dockerfile",
+            "line": 2,
+            "symbol": "ssh-keygen -t rsa"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "report"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "Keep Ed25519 now; mldsa44-ed25519 once every peer runs OpenSSH >= 10.6"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/pinning/certificate-spki-pin",
+      "name": "Certificate/SPKI pin",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "deploy/nginx.conf",
+            "line": 8,
+            "symbol": "Public-Key-Pins"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "report"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "Pin to a CA or a set of keys and include the planned PQ key"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/signature/ecdsa",
+      "name": "ECDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "go/server_test.go",
+            "line": 16,
+            "symbol": "ecdsa.GenerateKey("
+          },
+          {
+            "location": "java/Crypto.java",
+            "line": 9,
+            "symbol": "KeyPairGenerator.getInstance(\"EC\""
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "report"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "ML-DSA-65 (or composite ML-DSA + ECDSA, RFC 10073) for keys you control; keep classical where peers can't verify PQ"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/jwt/jwt-asymmetric-signature",
+      "name": "JWT asymmetric signature",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "node/server.js",
+            "line": 14,
+            "symbol": "algorithm: 'RS256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "report"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "Keep ES256/EdDSA; plan ML-DSA-44 (RFC 9964) when your JWT library supports it; HS256 where issuer and verifier are the same service"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/signature/rsa",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "py/app.py",
+            "line": 16,
+            "symbol": "rsa.generate_private_key"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "report"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "ML-DSA-65 (or composite ML-DSA + ECDSA, RFC 10073) for keys you control; keep classical where peers can't verify PQ"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/random/csprng",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "go/server.go",
+            "line": 5,
+            "symbol": "crypto/rand"
+          },
+          {
+            "location": "go/server_test.go",
+            "line": 6,
+            "symbol": "crypto/rand"
+          },
+          {
+            "location": "node/server.test.js",
+            "line": 14,
+            "symbol": "randomBytes("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqe:action",
+          "value": "none"
+        },
+        {
+          "name": "pqe:classical",
+          "value": "ok"
+        },
+        {
+          "name": "pqe:quantum",
+          "value": "grover-ok"
+        },
+        {
+          "name": "pqe:recommendation",
+          "value": "No change"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "dep/rust/Cargo.toml/7",
+      "name": "rustls",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/Cargo.toml",
+            "line": 7
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "dep/rust/Cargo.toml/8",
+      "name": "rcgen",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/Cargo.toml",
+            "line": 8
+          }
+        ]
+      }
+    }
+  ]
+}

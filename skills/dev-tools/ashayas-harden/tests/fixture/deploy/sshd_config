@@ -1,0 +1,4 @@
+Port 22
+PermitRootLogin no
+KexAlgorithms curve25519-sha256,ecdh-sha2-nistp256
+Ciphers aes256-gcm@openssh.com,aes128-ctr

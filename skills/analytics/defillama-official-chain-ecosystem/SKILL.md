@@ -56,6 +56,16 @@ defillama:get_bridge_flows
 
 Positive net flow = capital inflow (bullish). Negative = outflow.
 
+For the stock of bridged vs native assets on the chain:
+
+```
+defillama:get_token_tvl
+  mode: "bridged"
+  chain: "<slug>"
+```
+
+Without `chain` it returns one row per chain with native, canonical, third_party, stablecoin, lst and rwa columns.
+
 ### Step 5 - Stablecoin supply
 
 Assess stablecoin liquidity available on the chain.

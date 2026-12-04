@@ -1,0 +1,9 @@
+[package]
+name = "fixture-rs"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+rcgen = "0.13"
+axum-server = { version = "0.9", features = ["tls-rustls-ring"] }
