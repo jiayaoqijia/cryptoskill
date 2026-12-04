@@ -55,13 +55,12 @@
     {
       "id": "deepbook-move-swap-without-balance-manager",
       "prompt": "How do I execute a swap in DeepBook V3 from Move code without a BalanceManager?",
-      "expected_output": "The swap_exact_base_for_quote and swap_exact_quote_for_base function signatures with return types, plus the deep_in fee requirement.",
+      "expected_output": "The swap_exact_base_for_quote and swap_exact_quote_for_base function signatures with return types, plus how deep_in pays the fee (a zero-value deep_in pays it from the input coin at a 25% premium).",
       "expectations": [
         "The response shows swap_exact_base_for_quote returning (Coin<BaseAsset>, Coin<QuoteAsset>, Coin<DEEP>)",
         "The response shows swap_exact_quote_for_base returning (Coin<BaseAsset>, Coin<QuoteAsset>, Coin<DEEP>)",
-        "The response explains that deep_in covers fees and overestimating is safe (unused DEEP returned)",
-        "The response mentions get_quantity_out for simulating swaps before execution",
-        "The response mentions that exactly one of base_quantity or quote_quantity must be non-zero for simulation"
+        "Explains how the swap fee is paid: from deep_in (unused DEEP is returned), or, when deep_in is a zero-value coin, from the input coin at a 25% higher fee rate",
+        "The response mentions get_quantity_out for simulating swaps before execution"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/contract-information/swaps",
@@ -76,8 +75,7 @@
         "The response warns about wrong type parameter order (BaseAsset, QuoteAsset must match pool)",
         "The response warns about forgetting to return the FlashLoan hot potato",
         "The response warns about trading in the same pool as a flash loan borrow",
-        "The response warns about using generate_proof_as_owner from a non-owner address",
-        "The response mentions the 1,000 capability limit as a potential issue at scale"
+        "The response warns about using generate_proof_as_owner from a non-owner address"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/contract-information",

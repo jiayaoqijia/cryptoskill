@@ -6,9 +6,9 @@ description: >
   networks, serialize transactions for multisig signing, run a local Sui network
   (localnet), prepare for Mainnet launch, monitor production deployments, or debug
   dry run failures. Also use when the user asks about sui client publish, sui client
-  upgrade, UpgradeCap, upgrade policies, Published.toml, --serialize-output, localnet,
+  upgrade, UpgradeCap, upgrade policies, Published.toml, --serialize-unsigned-transaction, localnet,
   mainnet launch checklist, gas estimation, multisig publishing, production monitoring,
-  rollback, incident response, devInspectTransactionBlock, or --dry-run.
+  rollback, incident response, simulateTransaction, or --dry-run.
 ---
 
 # Publishing, Deploying & Local Network
@@ -51,16 +51,16 @@ This deploys the package to the active network and returns:
 
 ### Test publishing (ephemeral networks)
 
-Use `sui client test-publish` to publish a package to an ephemeral environment for testing without persisting state to a real network:
+Use `sui client test-publish` to publish a package on the active network without recording it in `Published.toml`; the addresses go to an ephemeral `Pub.<env>.toml` file instead:
 
 ```bash
 sui client test-publish
 ```
 
-This publishes the package, runs `init` functions, and returns the same output as `sui client publish` (package ID, UpgradeCap, created objects), but the deployment is not permanent. Use it to:
+This publishes the package, runs `init` functions, and returns the same output as `sui client publish` (package ID, UpgradeCap, created objects); the publish is a real transaction on the active network. Use it to:
 
-- Verify that `init` functions execute correctly before committing to a real publish
-- Test publish + upgrade flows in CI without consuming Testnet/Devnet resources
+- Verify that `init` functions execute correctly before publishing to Testnet or Mainnet
+- Test publish + upgrade flows (with `sui client test-upgrade`) on Localnet or Devnet without touching `Published.toml`
 - Validate gas costs and object creation before a Mainnet deploy
 
 `test-publish` respects `--build-env` for multi-environment packages:
@@ -71,7 +71,7 @@ sui client test-publish --build-env testnet
 
 ### After publishing
 
-The publish transaction output lists the package ID under the **created objects** section (alongside the `UpgradeCap` and any objects created by `init` functions). The `published-at` field is also automatically added to your `Published.toml`. To interact with the published package:
+The publish transaction output lists the package ID as `PackageID` under **Published Objects**; the `UpgradeCap` and any objects created by `init` functions are under **Created Objects**. The `published-at` field is also automatically added to your `Published.toml`. To interact with the published package:
 
 ```bash
 # Call a function
@@ -85,7 +85,7 @@ sui client object <OBJECT_ID>
 
 If you see this error when running `sui client publish`, it means `Published.toml` already has an entry for your active environment. This happens when iterating on a package during development.
 
-- To **publish to a different network**, switch environments with `sui client switch --env <ENV>` and run `sui client publish` again. The toolchain tracks published addresses per environment in `Published.toml` automatically — do not delete `Published.toml`.
+- To **publish to a different network**, switch environments with `sui client switch --env <ENV>`. For Mainnet or Testnet run `sui client publish` again; `Published.toml` tracks both. For Devnet or Localnet (not default package environments) use `sui client test-publish --build-env testnet`, which records the addresses in an ephemeral `Pub.<env>.toml`. Do not delete `Published.toml`.
 - To **upgrade** the existing package on the same network, use `sui client upgrade` (see below).
 
 ### Upgrading a published package
@@ -113,7 +113,7 @@ The `UpgradeCap` object ID is needed for every upgrade. There are several ways t
 Upgrade policies restrict what can change:
 
 - **Compatible** (default): The most permissive policy. See detailed rules below.
-- **Additive:** New modules can be added, but existing modules cannot change at all.
+- **Additive:** New functions and types can be added (and dependencies changed), but existing functions cannot change.
 - **Dependency-only:** Only dependency versions can be updated. No code changes.
 
 **Restricting the UpgradeCap in the same PTB as publish:** You can restrict the `UpgradeCap` in the same programmable transaction block as the `publish` command itself — for example, calling `sui::package::only_additive_upgrades` on the `UpgradeCap` immediately after publishing, all within a single atomic transaction. This is the recommended approach for locking down upgrade policy from the start. Once restricted, you cannot widen the policy.
@@ -172,13 +172,13 @@ tx.moveCall({
 
 ### Publishing to multiple networks
 
-To publish to a different network (for example, from Testnet to Devnet), switch environments and publish again. Each network gives the package a different ID. The `Published.toml` file tracks published addresses per environment.
+To publish to a different network (for example, from Testnet to Mainnet), switch environments and publish again. Each network gives the package a different ID. The `Published.toml` file tracks published addresses per environment.
 
 Before publishing to a new network, ensure you have tokens for that network:
 
-- **Testnet:** Free tokens through the web faucet at `faucet.sui.io`, Discord (`!faucet <ADDRESS>` in `#testnet-faucet`), or the TypeScript SDK (`requestSuiFromFaucetV2()`). **`sui client faucet` does not work on Testnet.**
+- **Testnet:** Free tokens through `sui client faucet`, the web faucet at `faucet.sui.io`, Discord (`!faucet <ADDRESS>` in `#testnet-faucet`), or the TypeScript SDK (`requestSuiFromFaucetV3()`, proof-of-work faucet).
 - **Devnet:** Free tokens via `sui client faucet`, the web faucet at `faucet.sui.io`, Discord (`!faucet <ADDRESS>` in `#devnet-faucet`), or the TypeScript SDK.
-- **Localnet:** Free tokens via `sui client faucet` or the local faucet at `127.0.0.1:5003/gas` or `127.0.0.1:9123/gas` (started with `sui start --with-faucet --force-regenesis`).
+- **Localnet:** Free tokens via `sui client faucet` or the local faucet at `127.0.0.1:9123/v2/gas` (started with `sui start --with-faucet --force-regenesis`).
 - **Mainnet:** SUI tokens with real monetary value. Acquire through exchanges or transfers. No faucet available.
 
 ### Serializing for external signing
@@ -186,10 +186,10 @@ Before publishing to a new network, ensure you have tokens for that network:
 To generate transaction bytes for signing by another party (for example, a multisig):
 
 ```bash
-sui client publish --serialize-output
+sui client publish --serialize-unsigned-transaction
 ```
 
-This outputs base64 transaction bytes instead of executing.
+This outputs base64 transaction bytes instead of executing. Collect signatures, combine them for a multisig, then submit with `sui client execute-signed-tx`.
 
 ## Local network (localnet)
 
@@ -207,7 +207,7 @@ To connect the CLI to your localnet:
 sui client switch --env localnet
 ```
 
-Get local tokens via `sui client faucet` or by hitting the local faucet endpoint directly at `127.0.0.1:5003/gas` or `127.0.0.1:9123/gas`.
+Get local tokens via `sui client faucet` or by POSTing to the local faucet at `http://127.0.0.1:9123/v2/gas`.
 
 Localnet is useful for:
 - Offline development without depending on Testnet/Devnet availability
@@ -238,7 +238,7 @@ Fix any failing tests before proceeding. Do not publish untested code to Mainnet
 ### 2. Dependencies and addresses
 
 - Verify `Move.toml` uses `edition = "2024"` and has no legacy `[addresses]` section or git-based Sui framework dependency.
-- Confirm `[environments]` includes a `mainnet` entry with the correct chain ID.
+- Do not declare `mainnet` (or `testnet`) under `[environments]`: both are built-in package environments and cannot be redeclared.
 - If using MVR dependencies (`{ r.mvr = "@org/package" }`), verify they resolve on Mainnet.
 - Run `sui move build` to confirm clean compilation with no warnings.
 
@@ -249,7 +249,7 @@ Decide your upgrade policy **before** publishing — you cannot widen it later:
 | Policy | What you can change | When to use |
 |---|---|---|
 | **Compatible** (default) | Add functions, add modules, update implementations. Cannot remove functions or change struct layouts. | Most packages — gives flexibility for bug fixes while preserving type safety. |
-| **Additive** | Add new modules only. Existing modules are frozen. | Packages where you want to extend functionality but guarantee existing code never changes. |
+| **Additive** | Add new functions, types and modules, and change dependencies. Existing functions cannot change. | Packages where you want to extend functionality but guarantee existing code never changes. |
 | **Dependency-only** | Only update dependency versions. | Nearly-finalized packages that should only track framework updates. |
 | **Immutable** | Nothing. Package is permanently frozen. | Fully audited packages where immutability is a trust guarantee (e.g., token contracts). |
 
@@ -270,14 +270,14 @@ The dry-run output includes `computationCost`, `storageCost`, and `storageRebate
 Decide who controls the publish address and the `UpgradeCap`:
 
 - **Single signer:** Simplest. One key publishes and holds the `UpgradeCap`. Suitable for personal projects or early-stage development.
-- **Multisig:** For teams or high-value packages. Create a multisig address, publish using `--serialize-output`, and have the required signers sign offline. Transfer the `UpgradeCap` to the multisig address in the same PTB as publish.
+- **Multisig:** For teams or high-value packages. Create a multisig address, publish using `--serialize-unsigned-transaction`, and have the required signers sign offline. Transfer the `UpgradeCap` to the multisig address in the same PTB as publish.
 - **Immutable on publish:** If no upgrades will ever be needed, destroy the `UpgradeCap` in the publish PTB (`sui::package::make_immutable`). This removes custody concerns entirely.
 
 For multisig publishing:
 
 ```bash
 # Generate unsigned transaction bytes
-sui client publish --serialize-output
+sui client publish --serialize-unsigned-transaction
 
 # Each signer signs the bytes, then combine and execute
 ```
@@ -305,7 +305,7 @@ A dry run simulates a transaction without submitting it to the network. Use dry 
 
 Wallets (like Slush) automatically perform dry runs before presenting a transaction for signing. If a dry run fails, the wallet shows an error instead of prompting.
 
-From the TypeScript SDK, use `devInspectTransactionBlock` to dry-run a transaction programmatically. From the CLI, the `--dry-run` flag simulates execution.
+From the TypeScript SDK, use `client.core.simulateTransaction` to dry-run a transaction programmatically. From the CLI, the `--dry-run` flag simulates execution.
 
 When debugging a dry run failure: check that all object IDs are correct, the object versions are current, the sender has sufficient gas, the function arguments match the expected types, and the active environment (`sui client active-env`) matches the network where the package is published.
 
@@ -329,8 +329,8 @@ Sui packages are immutable once published, so monitoring is critical — you can
 Use gRPC streaming subscriptions for real-time monitoring:
 
 ```ts
-for await (const event of client.subscriptionService.subscribeEvents({
-  filter: { MoveEventModule: { package: PACKAGE_ID, module: 'my_module' } },
+for await (const frame of client.streamEvents({
+  filter: { eventType: `${PACKAGE_ID}::my_module` },
 })) {
   // Forward to your monitoring stack (Grafana, Datadog, PagerDuty, etc.)
 }

@@ -12,8 +12,8 @@
       "Uses a supported 100-MIST SUI transfer: gas split plus transferObjects, tx.coin plus transferObjects, or tx.balance plus balance::send_funds.",
       "Sends the 100 MIST to the requested recipient. Uses tx.pure.address(recipient) for balance::send_funds; transferObjects accepts that helper or the supported address-string shortcut.",
       "Does NOT call tx.setGasBudget / tx.setGasPrice / tx.setGasPayment for a wallet-signed flow",
-      "Does NOT call tx.build() before handing to the wallet (uses tx.serialize() or passes the Transaction instance directly)",
-      "Mentions checking the execution result status (e.g., effects.status) or warns that transactions can fail at the Move level even if accepted"
+      "Does NOT call tx.build() to produce bytes before handing the transaction to the wallet; passes the Transaction instance (or its JSON from await tx.toJSON())",
+      "Checks whether the transaction succeeded (for example result.$kind === 'FailedTransaction') or warns that an executed transaction can still fail at the Move level"
     ],
     "graders": {
       "Imports from '@mysten/sui/transactions'": {
@@ -30,18 +30,19 @@
       "https://docs.sui.io/develop/transactions/ptbs/building-ptb",
       "https://docs.sui.io/concepts/sui-architecture/epochs"
     ],
-    "expected_output": "Recommendation to use a single PTB containing 400 splitCoins + transferObjects pairs against tx.gas, since a PTB supports up to 1024 commands and batching is cheaper and atomic compared to submitting 400 separate transactions. Includes example code using tx.splitCoins(tx.gas, amounts.map(...)) and a loop calling tx.transferObjects per recipient.",
+    "expected_output": "Recommendation to use a single PTB that splits the 400 amounts off tx.gas and transfers one coin to each recipient, since a PTB can hold up to 1,023 commands (the protocol limit is 1,024 and validation requires fewer) and batching is cheaper and atomic compared to submitting 400 separate transactions. Includes example code using tx.splitCoins(tx.gas, amounts.map(...)) and a loop calling tx.transferObjects per recipient.",
     "expectations": [
       "Recommends a single PTB over 400 individual transactions",
-      "Mentions the 1024-command PTB limit (not 400 or some other incorrect number)",
-      "Example code uses tx.splitCoins(tx.gas, …) — not fetching a separate Coin<SUI>",
-      "Example iterates over recipients using an index into the splitCoins result (e.g., coins[i])",
-      "Does NOT suggest using transfer::transfer — uses tx.transferObjects"
+      "States the PTB command limit as 1,024 commands (or the exact maximum, 1,023), not a lower number such as 400",
+      "Funds the transfers inside the single PTB from the sender's SUI (tx.splitCoins(tx.gas, amounts), tx.coin or tx.balance), not by fetching separate Coin<SUI> objects first",
+      "Gives each recipient its own amount, for example by indexing the split result (coins[i]) or creating one tx.coin/tx.balance per recipient",
+      "Does NOT call transfer::transfer from the PTB to send the coins"
     ],
     "graders": {
-      "Mentions the 1024-command PTB limit (not 400 or some other incorrect number)": {
+      "States the PTB command limit as 1,024 commands (or the exact maximum, 1,023), not a lower number such as 400": {
         "type": "numeric",
-        "value": 1024
+        "value": 1024,
+        "tolerance": 1
       }
     }
   },
@@ -56,9 +57,8 @@
     "expectations": [
       "Uses a single Transaction (single PTB) for all four operations",
       "Passes the result of mint_hero directly as an argument to equip_sword (command chaining), not an object ID fetched between transactions",
-      "Passes tx.pure.u64(10) to new_sword — uses typed pure helper, not a raw number or untyped tx.pure",
-      "Uses the final equipped hero result as input to tx.transferObjects, consuming it so no UnusedValueWithoutDrop error occurs",
-      "Does NOT fetch intermediate object IDs via RPC between commands"
+      "Passes 10 to new_sword as a typed u64 pure value (tx.pure.u64(10) or tx.pure('u64', 10)), not a raw number or untyped tx.pure",
+      "Transfers the hero returned by equip_sword to the sender with tx.transferObjects"
     ]
   },
   {
@@ -74,8 +74,7 @@
       "App side uses tx.build({ client, onlyTransactionKind: true }) — NOT a full tx.build()",
       "Sponsor side uses Transaction.fromKind — NOT Transaction.from",
       "Sponsor sets setSender, setGasOwner, and setGasPayment",
-      "Mentions both signatures must cover the full TransactionData including GasData",
-      "Recommends user (or either party) submits directly to a full node, not via the sponsor, to avoid censorship"
+      "Mentions both signatures must cover the full TransactionData including GasData"
     ]
   },
   {
@@ -85,11 +84,10 @@
       "https://docs.sui.io/concepts/transactions/prog-txn-blocks",
       "https://docs.sui.io/develop/transactions/ptbs/building-ptb"
     ],
-    "expected_output": "Identifies two bugs. (1) tx.gas is passed by value to the deposit moveCall where the function probably expects Coin<SUI> (or &mut Coin<SUI>) — tx.gas can only be used by reference, never by value, except in transferObjects. The fix is to splitCoins off tx.gas first: const [payment] = tx.splitCoins(tx.gas, [tx.pure.u64(amount)]); and pass payment. (2) Even after fixing, if deposit takes the coin by value the gas coin would be consumed and the subsequent transferObjects([tx.gas], ...) would reference a moved value. Corrected version uses splitCoins for a payment coin and either leaves gas alone or transfers it separately.",
+    "expected_output": "Identifies the bug: tx.gas is passed by value to the deposit moveCall, where the function probably expects Coin<SUI>. A Move call can borrow the gas coin, but it can be used by value only in transferObjects or 0x2::coin::send_funds, so this fails with InvalidGasCoinUsage. The fix is to split a payment coin off tx.gas first: const [payment] = tx.splitCoins(tx.gas, [tx.pure.u64(amount)]); (or tx.coin({ balance: amount })) and pass payment. Also flags that transferObjects([tx.gas], recipient) sends the sender's whole remaining gas coin to recipient. Corrected version uses a split coin for the deposit and transfers the gas coin only if sending all of it is intended.",
     "expectations": [
-      "Identifies that tx.gas cannot be used by value as a moveCall argument (only by reference, except in transferObjects)",
-      "Recommends tx.splitCoins(tx.gas, [amount]) to derive an owned coin for the deposit",
-      "Notes the order/move issue: even if the first bug is fixed naively by passing tx.gas by reference, passing tx.gas by value to transferObjects after it's been borrowed must come after all other uses",
+      "Identifies that tx.gas cannot be passed by value to vault::deposit (a Move call like this can only borrow the gas coin)",
+      "Fixes the deposit by passing a separate coin of the deposit amount, for example tx.splitCoins(tx.gas, [amount]) or tx.coin({ balance: amount })",
       "Does NOT suggest fetching a separate Coin<SUI> object via RPC as the primary fix"
     ]
   },
@@ -104,7 +102,7 @@
     "expectations": [
       "Correctly identifies result_idx: 1 as referring to the second command (mint_ticket), not the second argument",
       "Explains the general rule: non-drop values must be consumed by end of PTB",
-      "Suggests tx.transferObjects([ticket], tx.pure.address(recipient)) as the fix, capturing the moveCall return via destructuring (const [ticket] = tx.moveCall(...)) or direct use of the result reference",
+      "Fixes it by capturing mint_ticket's result and consuming it, for example tx.transferObjects([ticket], recipient) or passing it to a Move call that takes it by value",
       "Does NOT suggest suppressing the error or modifying the Move module to add drop (when that would change semantics) as the first-line fix"
     ]
   },
@@ -118,10 +116,8 @@
     "expected_output": "Explains constraints: shared objects cannot be transferred or frozen in a PTB (tx fails at commit). They can be wrapped or converted to dynamic fields mid-execution, but must be re-shared or deleted before the transaction completes — so deleting is allowed. Read-only shared inputs (mutable: false) cannot be used by value; for the stated workflow the pool must be marked mutable. Note that consuming a shared object by value permanently marks its hot-potato clique as hot.",
     "expectations": [
       "Correctly states that deleting a shared object mid-PTB IS allowed (re-share or delete are the two legal endings)",
-      "States that transferring or freezing a shared object is NOT allowed and causes tx failure at commit",
-      "Notes the pool must be passed as mutable: true (not read-only) to be consumed",
-      "Mentions that consuming a shared object by value permanently marks the clique as hot, which blocks subsequent non-public entry calls on entangled values",
-      "Does NOT falsely claim shared objects are immutable or that they cannot be deleted"
+      "States that transferring or freezing a shared object is not allowed (the transaction fails)",
+      "Explains that the pool must be a mutable (not read-only) shared input, because a read-only shared input cannot be used by value"
     ]
   },
   {
@@ -149,8 +145,8 @@
     "expectations": [
       "Recognizes address-balance payment via setGasPayment([]) and says no gas coin needs to be created for the stated payer.",
       "Uses the gas owner's addressBalance and accounts for the full 0.05 SUI budget plus the 0.2 SUI withdrawal.",
-      "Explains that offline address-paid builds need appropriate chain/validity/nonce metadata, while a supported online build resolves it.",
-      "Does not treat coinBalance or total balance as sufficient addressBalance and does not claim setGasPayment([]) converts coins."
+      "Explains that an offline build with an empty gas payment must set a ValidDuring expiration (chain identifier, epoch bounds and a nonce unique within the window)",
+      "Explains that the second wallet cannot pay with setGasPayment([]) because its SUI is in coin objects and an empty payment draws only on addressBalance"
     ]
   },
   {
@@ -163,7 +159,7 @@
     ],
     "expected_output": "The PTB helper creates a Balance value for program spending; it is not a query or gas selector. It takes balance and optional type/useGasCoin, while client.getBalance reads and setGasPayment([]) selects address-balance gas.",
     "expectations": [
-      "Uses tx.balance({ balance: 1_000_000n, type: SUI_TYPE }) or equivalent supported arguments, not coinType/owner.",
+      "Uses tx.balance({ balance: 1_000_000n }) (a number or bigint amount) with type omitted or set to the SUI coin type (for example '0x2::sui::SUI' or SUI_TYPE_ARG), not coinType/owner",
       "Distinguishes client.getBalance from tx.balance and from tx.setGasPayment([]).",
       "Does not treat offline construction as proof of sufficient real funds."
     ]

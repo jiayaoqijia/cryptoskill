@@ -1,6 +1,6 @@
 # The Sui Stack and Ecosystem
 
-The Sui Stack is the full set of native primitives and infrastructure that Sui provides for building apps. Beyond the core blockchain, the stack includes specialized components that handle common application needs without leaving the ecosystem. These are native primitives, not third-party add-ons.
+The Sui Stack is the full set of primitives and infrastructure that Sui provides for building apps. Beyond the core blockchain, the stack includes specialized components that handle common application needs without leaving the ecosystem: primitives built into the Sui protocol and framework (onchain randomness, onchain time, zkLogin, Kiosk), an onchain protocol deployed on Sui (DeepBook), and separate services and networks built for Sui (Walrus, Seal key servers, Nautilus enclaves).
 
 ---
 
@@ -16,7 +16,7 @@ Onchain verifiable random number generation, built into the Sui framework. Use `
 - Access via `random::new_generator(random, ctx)` in a Move function that takes `&Random`
 - Generates random u8/u16/u32/u64/u128/u256, bytes, and values within ranges
 - Functions using randomness must be `entry` only (not `public`) to prevent test-and-abort attacks
-- Cannot be used in `public` functions — this is enforced by the framework
+- The `public_random` compiler lint warns on `public` functions that take `Random`; keep them private `entry` functions
 
 ### zkLogin
 
@@ -102,8 +102,8 @@ Decentralized access control and encryption for on-chain data. Seal lets you enc
 
 Sui provides two mechanisms for time-based logic:
 
-- **Clock object (`0x6`):** A shared system object providing the current network timestamp in milliseconds. More precise than epoch timestamps. Pass it to Move functions as `&Clock`. Because the Clock is a shared object, consensus assigns its version for any transaction that reads it. The Clock updates approximately every 1/4 second at the checkpoint rate.
-- **`ctx.epoch()` / `ctx.epoch_timestamp_ms()`:** Returns the current epoch number and epoch start timestamp. Less precise but does not require an additional object parameter, so a transaction that touches only owned objects stays free of shared-object inputs.
+- **Clock object (`0x6`):** A shared system object providing the current network timestamp in milliseconds. More precise than epoch timestamps. Pass it to Move functions as `&Clock`, or (from protocol 142) get it inside Move with `sui::clock::borrow()`, which returns `&Clock` without the Clock being a transaction input. When the Clock is passed as an input it is a shared object, so consensus assigns its version. The Clock advances with each consensus commit, approximately every 1/4 second.
+- **`ctx.epoch()` / `ctx.epoch_timestamp_ms()`:** Returns the current epoch number and epoch start timestamp. Less precise: the value changes only at epoch boundaries.
 
 **When to use:** Auctions, deadlines, vesting schedules, time-locked releases, cooldown periods.
 
@@ -111,7 +111,7 @@ Sui provides two mechanisms for time-based logic:
 
 ## Use cases Sui enables
 
-Sui's object-centric model, parallel execution, and native primitives make it well suited for:
+Sui's object-centric model, parallel execution, and Sui Stack primitives make it well suited for:
 
 - **DeFi:** DeepBook provides on-chain order books. PTBs enable complex multi-step financial operations atomically. Kiosk supports asset trading with royalty enforcement. Seal enables private order flow and encrypted trade data.
 - **Gaming:** Sub-second finality and parallel execution support real-time game state. On-chain randomness enables provably fair mechanics. Objects naturally represent game items with ownership and transferability. Walrus stores game assets. Nautilus enables server-side game logic with verifiable results.
@@ -145,7 +145,7 @@ Each layer builds on the one before it. Move provides the on-chain logic. Transa
 | Storing files > 256 KB | Walrus | Decentralized blob storage with on-chain references |
 | Private/gated content | Seal | On-chain policy controls who can decrypt |
 | Off-chain computation with trust | Nautilus | TEE execution + on-chain attestation verification |
-| Trading / order matching | DeepBook | Native on-chain CLOB |
+| Trading / order matching | DeepBook | Fully on-chain CLOB |
 | Asset commerce with creator rules | Kiosk | Transfer policies, royalties, allowlists |
 | Time-sensitive logic | Clock (`0x6`) | Millisecond network timestamp |
 | Epoch-level checks | `ctx.epoch()` | Epoch number, staking windows |

@@ -82,7 +82,8 @@ const client = new SuiGrpcClient({
 const { blobId } = await client.walrus.writeBlob({
   blob: fileBytes,
   deletable: false,      // permanent vs re-claimable
-  epochs: 200,           // storage duration in epochs
+  epochs: 53,            // storage duration in epochs (53 is the current maximum)
+  signer: keypair,       // required: pays and owns the Blob object
 });
 
 // Read

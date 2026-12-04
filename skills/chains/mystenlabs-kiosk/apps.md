@@ -17,7 +17,7 @@ use std::string::String;
 use sui::dynamic_field as df;
 use sui::kiosk::{Self, Kiosk, KioskOwnerCap};
 
-struct KioskName has copy, store, drop {}
+public struct KioskName has copy, store, drop {}
 
 public fun add(self: &mut Kiosk, cap: &KioskOwnerCap, name: String) {
     let uid_mut = self.uid_mut_as_owner(cap);
@@ -25,7 +25,7 @@ public fun add(self: &mut Kiosk, cap: &KioskOwnerCap, name: String) {
 }
 
 public fun name(self: &Kiosk): Option<String> {
-    if (df::exists_(self.uid(), KioskName {})) {
+    if (df::exists(self.uid(), KioskName {})) {
         option::some(*df::borrow(self.uid(), KioskName {}))
     } else {
         option::none()
@@ -48,10 +48,11 @@ Permissioned apps use the `kiosk_extension` module for restricted actions withou
 
 ```move
 module examples::letterbox_ext;
+use sui::kiosk::{Kiosk, KioskOwnerCap};
 use sui::kiosk_extension;
 
 const PERMISSIONS: u128 = 1;
-struct Extension has drop {}
+public struct Extension has drop {}
 
 public fun add(kiosk: &mut Kiosk, cap: &KioskOwnerCap, ctx: &mut TxContext) {
     kiosk_extension::add(Extension {}, kiosk, cap, PERMISSIONS, ctx)
@@ -69,6 +70,8 @@ Permissions are represented as a `u128` bitmap:
 | 0010 | 2 | Place and lock |
 | 0011 | 3 | Place and lock |
 
+The lock bit also grants place: `kiosk_extension::place` accepts an app that has either bit, so `2` and `3` grant the same permissions. `can_place` checks only the place bit, so it returns `false` for an app installed with `2`.
+
 ### Protected functions
 
 These functions require the appropriate permission bit set:
@@ -85,5 +88,5 @@ These functions require the appropriate permission bit set:
 
 Each installed app receives isolated bag-type storage, accessible via a witness token.
 
-- `storage(_ext: Extension {}, kiosk: &Kiosk): Bag` -- immutable access
-- `storage_mut(_ext: Extension {}, kiosk: &mut Kiosk): &mut Bag` -- mutable access
+- `storage<Ext: drop>(_ext: Ext, kiosk: &Kiosk): &Bag` -- immutable access
+- `storage_mut<Ext: drop>(_ext: Ext, kiosk: &mut Kiosk): &mut Bag` -- mutable access

@@ -66,7 +66,7 @@ The maximum borrowable amount equals the pool's current holdings of that asset. 
 
 3. **Match borrow and return types.** If you borrow base assets, you must return base assets (not quote). The `FlashLoan` tracks which asset was borrowed.
 
-4. **Full repayment required.** You must return at least the borrowed amount. The `FlashLoan` records the borrowed quantity and the return function verifies the coin value matches.
+4. **Exact repayment required.** You must return exactly the borrowed amount, in the borrowed asset, to the same pool. The `FlashLoan` records the pool, asset type and quantity, and the return function aborts unless all three match.
 
 ## Worked example
 
@@ -85,9 +85,9 @@ let profit_sui = do_something_profitable(borrowed_sui);
 
 // Step 3: Return the borrowed amount to the original pool
 pool_sui_usdc.return_flashloan_base<SUI, USDC>(
-    profit_sui, // must contain at least the borrowed amount
+    profit_sui, // must equal the borrowed amount exactly; split any profit off before returning
     flash_loan, // consumes the hot potato
 );
 ```
 
-If any step fails or the returned coin has less value than borrowed, the entire transaction reverts atomically — the pool never loses funds.
+If any step fails or the returned coin's value differs from the borrowed amount, the entire transaction reverts atomically — the pool never loses funds.

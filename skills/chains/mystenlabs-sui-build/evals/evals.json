@@ -12,7 +12,7 @@
         "The response mentions sui::test_scenario for multi-transaction, multi-sender test scenarios",
         "The response mentions std::unit_test for assertion macros",
         "The response mentions sui move test --coverage for tracking code coverage",
-        "The response mentions sui move coverage source --module <name> for viewing coverage results"
+        "Shows a `sui move coverage` subcommand for reading the collected coverage (for example `sui move coverage summary` or `sui move coverage source --module <name>`)"
       ],
       "sources": [
         "https://docs.sui.io/getting-started/dev-cheat-sheet",
@@ -22,11 +22,10 @@
     {
       "id": "sui-build-test-move-analyzer-setup",
       "prompt": "How do I install and set up Move Analyzer for VS Code?",
-      "expected_output": "Installation via suiup plus VS Code extension setup.",
+      "expected_output": "Installing the Move extension by Mysten Labs (`mysten.move`), which installs its own move-analyzer, plus VS Code setup; a standalone binary (for example from suiup) is optional and is used only through `move.server.path`.",
       "expectations": [
-        "The response provides the install command: suiup install move-analyzer",
-        "The response instructs the user to install the Move Analyzer extension in VS Code",
-        "The response mentions the features: code completion, go-to-definition, diagnostics, hover documentation",
+        "Explains that installing the Move extension also installs a bundled move-analyzer binary, so a separate install (such as `suiup install move-analyzer`) is optional",
+        "Instructs the user to install the Move extension by Mysten Labs (`mysten.move`) from the VS Code Marketplace",
         "The response mentions that it activates automatically for .move files"
       ],
       "sources": [

@@ -13,7 +13,7 @@
 - Karrier One
 - Credenza3
 
-### Devnet and Testnet Only (Not Mainnet)
+### Devnet Only (Not Testnet or Mainnet)
 - Slack
 - Kakao
 - Microsoft

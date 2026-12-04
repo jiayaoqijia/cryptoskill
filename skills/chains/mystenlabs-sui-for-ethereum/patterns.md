@@ -9,7 +9,7 @@ Detailed mappings between Ethereum/Solidity patterns and their Sui Move equivale
 | Programming language | Solidity | Move |
 | Data model | Account-centric | Object-centric |
 | Data storage | Data stored in the smart contract | Data stored in Move objects |
-| Inheritance | Supports multiple inheritance, polymorphism, dynamic dispatch | No interfaces, no polymorphism, no dynamic dispatch. Composition through module imports and generics (`Type<T>`) |
+| Inheritance | Supports multiple inheritance, polymorphism, dynamic dispatch | No inheritance, no interfaces, no dynamic dispatch (generics give parametric polymorphism). Composition through module imports and generics (`Type<T>`) |
 | Asset accessibility | Assets defined by smart contract behavior; no universal asset type | Assets have distinct types with uniform composition properties. Anyone can access shared objects. Owned objects only accessible by owner |
 | Access control | Identity/role-based (Ownable, AccessControl contracts) | Any access control model is possible; capability-based access through owned objects is the idiomatic pattern |
 | Contract upgrades | Proxy contract forwards user transactions | New contracts must be layout-compatible with the old one |
@@ -31,7 +31,7 @@ Detailed mappings between Ethereum/Solidity patterns and their Sui Move equivale
 
 **Solidity:** Supports multiple inheritance, polymorphism, and dynamic dispatch. Contracts can extend other contracts, override functions, and use interface-based dispatch.
 
-**Move:** No interfaces, no polymorphism, no dynamic dispatch. Move uses composition through module imports and generics (`Type<T>`) for type parameterization instead. Code reuse is achieved through module imports, generic functions, and composition, not inheritance hierarchies.
+**Move:** No inheritance, no interfaces, no dynamic dispatch (generics give parametric polymorphism). Move uses composition through module imports and generics (`Type<T>`) for type parameterization instead. Code reuse is achieved through module imports, generic functions, and composition, not inheritance hierarchies.
 
 ## Asset and token accessibility
 
@@ -80,15 +80,15 @@ Logic is defined in the contract (package). Data is stored in Move objects. Obje
 
 ## Programmable transaction blocks (PTBs)
 
-PTBs give builders the ability to chain contract calls together with atomicity guarantees during runtime. A Sui PTB can have up to 1,024 different contract calls.
+PTBs give builders the ability to chain contract calls together with atomicity guarantees during runtime. A Sui PTB can have up to 1,023 commands (Move calls and other commands).
 
-On Ethereum, each call is its own transaction and is not atomic across calls. On Sui, PTBs allow calling any number of functions within a single transaction, and the entire batch is atomic.
+On Ethereum, chaining calls atomically needs a contract function that composes them; calls sent from the client as separate transactions are not atomic. On Sui, PTBs allow calling any number of functions within a single transaction, and the entire batch is atomic.
 
 ## Standards mapping
 
 | Purpose | Ethereum | Sui |
 |---------|----------|-----|
-| Token standards | ERC-20, ERC-721, ERC-1155 | Currency Standard, Closed-Loop Token |
+| Token standards | ERC-20, ERC-721, ERC-1155 | ERC-20 maps to the Currency Standard (`Coin<T>`), with Closed-Loop Token for fungible tokens whose actions need policy approval (both are fungible). An ERC-721 NFT is an ordinary object with `key` (Kiosk and Display for trading and presentation). |
 
 Since assets in Move are not identified by their behavior (as in Solidity), standards are not a necessity for defining asset types. For example, `Balance` / `Coin` is a standard generic implementation, not a "standard" in the Ethereum sense where it defines what makes something a token.
 
@@ -109,5 +109,5 @@ Since assets in Move are not identified by their behavior (as in Solidity), stan
 | Structure | DAG | Blocks |
 | Parallel execution | Transactions can be parallel | Every transaction sequentially run |
 | Contract mutability | Native mutable and immutable support using upgrade capabilities | Not native, requires auditing Solidity code |
-| Composability | Call any number of functions within single transaction using PTBs, atomic | Each call is its own transaction, not atomic |
+| Composability | Call any number of functions within single transaction using PTBs, atomic | Calls sent as separate transactions are not atomic; atomic chaining needs a composing contract |
 | Token royalties | Enforced by a standard implementation of NFT containers (Kiosk) with creator control over royalties and transfer permissions | Only enforceable by marketplaces |

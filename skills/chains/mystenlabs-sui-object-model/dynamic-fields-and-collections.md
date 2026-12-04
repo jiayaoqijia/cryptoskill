@@ -37,10 +37,10 @@ let val: &mut V = dynamic_field::borrow_mut(&mut parent.id, name);
 let val: V = dynamic_field::remove(&mut parent.id, name);
 
 // Check existence
-let exists: bool = dynamic_field::exists_(&parent.id, name);
+let exists: bool = dynamic_field::exists(&parent.id, name);
 ```
 
-Use plain function calls (`dynamic_field::add`, `table::add`, etc.) instead of receiver syntax for dynamic field and collection operations.
+Dynamic field functions have no method form on `UID`, so call them as module functions (`dynamic_field::add(&mut parent.id, ...)`). Collections such as `Table` and `Bag` do support method syntax (`table.add(k, v)`).
 
 Replace `dynamic_field` with `dynamic_object_field` for object fields. The API is identical.
 
@@ -85,9 +85,9 @@ public fun has_item<T: key + store>(inventory: &Inventory, name: String): bool {
 }
 ```
 
-Accessing a nonexistent field aborts the transaction — use `exists_` to check first when the field's presence is uncertain. Adding a field with a name that already exists (same name and type) also aborts.
+Accessing a nonexistent field aborts the transaction — use `exists` to check first when the field's presence is uncertain. Adding a field with a name that already exists (same name and type) also aborts.
 
-> **Important:** Accessing a nonexistent dynamic field (via `borrow`, `borrow_mut`, or `remove`) aborts the transaction. Always use `exists_` to check before accessing a dynamic field whose presence is uncertain.
+> **Important:** Accessing a nonexistent dynamic field (via `borrow`, `borrow_mut`, or `remove`) aborts the transaction. Always use `exists` to check before accessing a dynamic field whose presence is uncertain.
 
 **Warning:** Deleting an object that still has dynamic fields attached renders those fields permanently inaccessible (orphaned storage). Always remove all dynamic fields before destroying the parent object.
 
@@ -153,26 +153,29 @@ Collections lack the `drop` ability. You must explicitly clean them up:
 `Table<K, V>`, `ObjectTable`, `Bag`, and `ObjectBag` each have their own `UID`. Entries are stored as dynamic fields under the **collection's own UID**, not the parent struct's UID. When querying entries from a frontend, you must resolve the collection's ID first:
 
 ```typescript
+import { bcs } from "@mysten/sui/bcs";
+
 // Step 1: Read the parent object to get the Table's ID
-const registry = await client.core.getObject({
+const { object: registry } = await client.core.getObject({
   objectId: registryId,
   include: { json: true },
 });
-const tableId = registry.json.attestations; // Table's UID, NOT registryId
+const tableId = (registry.json?.attestations as { id: string }).id; // Table's UID, NOT registryId
 
 // Step 2: Use the Table's ID for dynamic field lookup
 const entry = await client.core.getDynamicField({
   parentId: tableId, // collection ID, not parent object ID
-  name: { type: "address", value: userAddr },
+  name: { type: "address", bcs: bcs.Address.serialize(userAddr).toBytes() },
 });
 ```
 
-A common mistake is passing the parent struct's ID directly to `getDynamicField`. This returns nothing because the entries live under the collection's own object, not the struct that contains it.
+A common mistake is passing the parent struct's ID directly to `getDynamicField`. This finds nothing because the entries live under the collection's own object, not the struct that contains it.
 
 ## System limits
 
 - Maximum single object size: 256 KB
-- Maximum objects per transaction: 2,048
+- Maximum input objects per transaction: 2,048
+- Maximum dynamic fields (child objects) accessed per transaction: 1,000
 - Maximum transaction size: 128 KB
 - Maximum dynamic fields per object: No hard limit, but each field is a separate storage operation
 

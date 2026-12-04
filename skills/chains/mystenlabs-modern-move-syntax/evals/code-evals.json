@@ -21,7 +21,7 @@
       "Code compiles with sui move build",
       "All tests pass with sui move test",
       "Uses method syntax for vector operations (.push_back(), .length(), .remove())",
-      "Uses b\"...\".to_string() for string creation (not string::utf8)",
+      "Creates strings from string literals typed as `String` (or `b\"...\".to_string()`), not `string::utf8`",
       "Includes functions for add, remove, count, and contains"
     ]
   },

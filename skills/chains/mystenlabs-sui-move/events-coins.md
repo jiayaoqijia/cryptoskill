@@ -2,7 +2,7 @@
 
 ## Events
 
-Events let Move code emit data that offchain systems can subscribe to. Events are not stored onchain as objects; they exist only in the transaction's effects.
+Events let Move code emit data that offchain systems can subscribe to. Events are not objects and are not part of onchain object state. They are recorded with the transaction that emitted them (the effects carry only their digest) and are read through gRPC, GraphQL, the TypeScript SDK (`listEvents`, `streamEvents`) or an indexer.
 
 ```move
 use sui::event;
@@ -26,13 +26,13 @@ Event structs must have `copy` and `drop` abilities.
 
 > **IMPORTANT:** The function is `event::emit(...)`. There is NO `emit_event` function anywhere in the Sui framework. Never write `emit_event(...)`, `event::emit_event(...)`, or any variant — the only correct call is `event::emit(MyEventStruct { ... })`.
 
-Subscribe to events offchain using gRPC (`SubscribeEvents` for live streaming, `ListEvents` for paginated queries) or the GraphQL API, filtering by event type. The JSON-RPC event methods are deprecated.
+Subscribe to events offchain with gRPC (`SubscribeEvents` for live streaming), or page through them with gRPC `ListEvents` or the GraphQL API (the public GraphQL endpoints also serve event subscriptions, from their staging schema; production status unconfirmed), filtering by event type. JSON-RPC is disabled on Mainnet.
 
 ## Coin operations
 
 The `sui::coin` module provides the standard fungible token implementation. Key operations:
 
-- `coin::create_currency(witness, decimals, symbol, name, description, icon_url, ctx)`: Creates a new currency using a One-Time Witness. Returns a `TreasuryCap` (for minting/burning) and `CoinMetadata`. **Warning:** `CoinMetadata` is planned for deprecation — the Coin standard itself is not affected, but avoid building new logic that depends on `CoinMetadata`. **Warning:** Never freeze or share the `TreasuryCap` — doing so might allow malicious actors to call functions as the currency owner. Always transfer it to a controlled address.
+- `coin_registry::new_currency_with_otw(otw, decimals, symbol, name, description, icon_url, ctx)`: Creates a new currency using a One-Time Witness (metadata arguments are `String`). Returns a `CurrencyInitializer<T>` and the `TreasuryCap<T>` (for minting/burning). Call `finalize(initializer, ctx)` to get the `MetadataCap<T>`; after publishing, `coin_registry::finalize_registration` makes the `Currency<T>` a shared object whose address is derived from the registry (`0xc`). `coin::create_currency` is deprecated. **Warning:** Never freeze or share the `TreasuryCap` — doing so might allow malicious actors to call functions as the currency owner. Always transfer it to a controlled address, or give it up for a fixed or burn-only supply: in `init`, `initializer.make_supply_fixed(cap)` / `initializer.make_supply_burn_only(cap)` (mint first; a zero supply aborts); after publishing, `coin_registry::make_supply_fixed(&mut currency, cap)` / `make_supply_burn_only`.
 - `coin::mint(treasury_cap, amount, ctx)`: Mint new coins.
 - `coin::burn(treasury_cap, coin)`: Burn coins.
 - `coin::split(coin, amount, ctx)`: Split a coin, returning a new coin with the specified amount.

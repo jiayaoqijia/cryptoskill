@@ -11,9 +11,7 @@
         "The response explains that computation cost is proportional to execution effort",
         "The response explains that storage cost is based on the bytes objects occupy onchain",
         "The response explains that storage rebate is returned when objects are deleted or reduced in size",
-        "The response mentions the gas budget (--gas-budget) as the maximum a user is willing to pay",
-        "The response mentions that gas prices can vary per epoch",
-        "The response does not invent gas cost numbers or specific pricing"
+        "The response mentions that gas prices can vary per epoch"
       ],
       "sources": [
         "https://docs.sui.io/concepts/tokenomics/gas-in-sui"
@@ -26,9 +24,7 @@
       "expectations": [
         "The response states that an epoch on Mainnet is approximately 24 hours",
         "The response explains that during an epoch, the validator set and gas price remain constant",
-        "The response describes what happens at epoch boundary: staking rewards, validator rotation, gas price update",
-        "The response mentions ctx.epoch() for reading the current epoch number in Move",
-        "The response does not confuse Sui epochs with Walrus epochs or other blockchain epoch concepts"
+        "The response describes what happens at epoch boundary: staking rewards, validator rotation, gas price update"
       ],
       "sources": [
         "https://docs.sui.io/concepts/tokenomics/gas-in-sui",

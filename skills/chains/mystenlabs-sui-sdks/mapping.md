@@ -18,7 +18,7 @@ All examples assume a signer is available.
 | Op | TypeScript | Rust (new) |
 |---|---|---|
 | gRPC client | `new SuiGrpcClient({ network, baseUrl })` | `sui_rpc::client::Client::new(url)` |
-| JSON-RPC client (deprecated) | `new SuiJsonRpcClient({ network, url: getJsonRpcFullnodeUrl(n) })` | use legacy `sui-sdk` crate |
+| JSON-RPC client | None: `SuiJsonRpcClient` throws in `@mysten/sui` 3.x | None: the legacy `sui-sdk` crate's JSON-RPC client was removed |
 | GraphQL client | `new SuiGraphQLClient({ network, url })` | `sui_graphql::client::Client::new(url)` |
 
 ## Build a PTB
@@ -40,8 +40,8 @@ let mut tx = TransactionBuilder::new();
 ### Python (pysui)
 
 ```python
-from pysui.sui.sui_txn import SyncTransaction
-txn = SyncTransaction(client=client)
+import pysui.sui.sui_common.sui_commands as cmd  # SuiCommand classes used below
+txn = await client.transaction()  # AsyncSuiTransaction
 ```
 
 ## Core operations
@@ -51,86 +51,86 @@ txn = SyncTransaction(client=client)
 | TS | `const [coin] = tx.splitCoins(tx.gas, [1_000_000]);` |
 |---|---|
 | Rust | `let coin = tx.split_coins(tx.gas(), vec![tx.pure(&1_000_000u64)]);` |
-| Python | `coin = txn.split_coin(coin=txn.gas, amounts=[1_000_000])` |
+| Python | `coin = await txn.split_coin(coin=txn.gas, amounts=[1_000_000])` |
 
 ### Move call
 
 | TS | `tx.moveCall({ target: 'pkg::m::f', arguments: [a, b], typeArguments: ['0x2::sui::SUI'] });` |
 |---|---|
-| Rust | `tx.move_call(Function::new(pkg, "m", "f", vec![type_arg]), vec![a, b]);` |
-| Python | `txn.move_call(target='pkg::m::f', arguments=[a, b], type_arguments=['0x2::sui::SUI'])` |
+| Rust | `tx.move_call(Function::new(pkg, "m".parse()?, "f".parse()?).with_type_args(vec![type_arg]), vec![a, b]);` |
+| Python | `await txn.move_call(target='pkg::m::f', arguments=[a, b], type_arguments=['0x2::sui::SUI'])` |
 
 ### Transfer objects
 
 | TS | `tx.transferObjects([obj], tx.pure.address(to));` |
 |---|---|
 | Rust | `tx.transfer_objects(vec![obj], tx.pure(&to));` |
-| Python | `txn.transfer_objects(transfers=[obj], recipient=to)` |
+| Python | `await txn.transfer_objects(transfers=[obj], recipient=to)` |
 
 ### Pure inputs
 
 | TS | `tx.pure.u64(100n)` / `tx.pure.address('0x..')` / `tx.pure.string('s')` |
 |---|---|
 | Rust | `tx.pure(&100u64)` / `tx.pure(&address)` / `tx.pure(&"s".to_string())` |
-| Python | `SuiU64(100)` / `SuiAddress('0x..')` / `SuiString('s')` (passed as arguments) |
+| Python | Plain values (`100`, `'0x..'`, `'s'`) passed as arguments; `move_call` encodes them from the function signature |
 
 ### Object input
 
 | TS | `tx.object('0x...')` (SDK resolves) |
 |---|---|
-| Rust | `tx.input(ObjectInput::owned(id, version, digest))` (you supply ref) |
-| Python | `ObjectID('0x...')` passed as an argument |
+| Rust | `tx.object(ObjectInput::owned(id, version, digest))` (you supply the ref for an offline build) |
+| Python | The object ID string `'0x...'` passed as an argument |
 
 ### Sign & execute
 
 | TS | `const result = await keypair.signAndExecuteTransaction({ transaction: tx, client });` |
 |---|---|
-| Rust | build → sign with `sui-crypto` → `client.transaction_execution_service().execute_transaction(tx, vec![sig]).await` |
-| Python | `result = txn.execute(gas_budget='10000000')` |
+| Rust | build → sign with `sui-crypto` → `client.execution_client().execute_transaction(ExecuteTransactionRequest::new(tx.into()).with_signatures(vec![sig.into()])).await` |
+| Python | `result = await client.execute(command=cmd.ExecuteTransaction(**await txn.build_and_sign()))` |
 
 ### Wait for indexing
 
 | TS | `await client.waitForTransaction({ digest });` |
 |---|---|
-| Rust | Poll `ledger_service().get_transaction(digest)` until finalized |
-| Python | `client.wait_for_transaction(digest)` |
+| Rust | `client.execute_transaction_and_wait_for_checkpoint(request, timeout)`, or poll `ledger_client().get_transaction(GetTransactionRequest::new(&digest))` |
+| Python | `await client.wait_for_transaction(digest=...)` (GraphQL client) |
 
 ### Dry run / simulate
 
-| TS | `await client.simulateTransaction({ transaction: tx, sender });` |
+| TS | `tx.setSender(sender); await client.simulateTransaction({ transaction: tx });` |
 |---|---|
-| Rust | `client.transaction_execution_service().dry_run_transaction(...).await` |
-| Python | `txn.inspect_for_result()` / `txn.inspect_all()` |
+| Rust | `client.execution_client().simulate_transaction(...).await` |
+| Python | `await client.execute(command=cmd.SimulateTransaction(tx_bytestr=(await txn.transaction_data()).serialize()))` |
 
 ## Data access
 
 ### Get one object
 
-| TS | `await client.core.getObject({ objectId, include: { content: true } });` |
+| TS | `await client.getObject({ objectId, include: { content: true } });` |
 |---|---|
-| Rust | `client.ledger_service().get_object(ObjectId, read_mask).await` |
-| Python | `client.get_object('0x...')` |
+| Rust | `client.ledger_client().get_object(GetObjectRequest::new(&object_id)).await` |
+| Python | `await client.execute(command=cmd.GetObject(object_id='0x...'))` |
 
 ### List owned objects (paginated)
 
-| TS | `await client.core.listOwnedObjects({ owner, filter: { StructType }, limit: 50 });` |
+| TS | `await client.listOwnedObjects({ owner, type: '0xpkg::nft::NFT', limit: 50 });` |
 |---|---|
-| Rust | `client.state_service().list_owned_objects(owner, object_type).await` |
-| Python | `client.get_owned_objects(owner='0x...')` |
+| Rust | `client.state_client().list_owned_objects(ListOwnedObjectsRequest::default().with_owner(owner).with_object_type(object_type)).await` |
+| Python | `await client.execute(command=cmd.GetObjectsOwnedByAddress(owner='0x...'))` |
 
 ### List balances
 
-| TS | `await client.core.listBalances({ owner });` |
+| TS | `await client.listBalances({ owner });` |
 |---|---|
-| Rust | `client.ledger_service().list_balances(owner).await` |
-| Python | `client.get_all_balances(owner='0x...')` |
+| Rust | `client.state_client().list_balances(ListBalancesRequest::default().with_owner(owner)).await` |
+| Python | `await client.execute(command=cmd.GetAddressCoinBalances(owner='0x...'))` |
 
 ### Get transaction
 
-| TS | `await client.core.getTransaction({ digest, include: { effects: true } });` |
+| TS | `await client.getTransaction({ digest, include: { effects: true } });` |
 |---|---|
-| Rust | `client.ledger_service().get_transaction(digest).await` |
-| Python | `client.get_transaction(digest=...)` |
+| Rust | `client.ledger_client().get_transaction(GetTransactionRequest::new(&digest)).await` |
+| Python | `await client.execute(command=cmd.GetTransaction(digest=...))` |
 
 ## Error / status shape
 
@@ -145,7 +145,7 @@ txn = SyncTransaction(client=client)
 |---|---|---|---|
 | PTB construction | ✅ | ✅ | ✅ |
 | gRPC | ✅ (`SuiGrpcClient`) | ✅ (`sui-rpc`) | ✅ |
-| JSON-RPC (deprecated) | ✅ (`SuiJsonRpcClient`) | ❌ (use legacy `sui-sdk`) | ✅ |
+| JSON-RPC (disabled on Mainnet) | ❌ (`SuiJsonRpcClient` throws in 3.x) | ❌ (removed from legacy `sui-sdk`) | ❌ (removed in pysui 1.0.0) |
 | GraphQL | ✅ (`SuiGraphQLClient`) | ✅ (`sui-graphql`) | ✅ |
 | Coin intents | ✅ (`tx.balance()` / `tx.coin()`) | ✅ (`Coin`, `Balance` intents) | partial |
 | MVR name resolution | ✅ (automatic v2) | depends on crate | ❌ |
@@ -157,8 +157,8 @@ txn = SyncTransaction(client=client)
 
 ## Porting gotchas
 
-- **Object input**: TS resolves versions automatically (`tx.object('0x..')`); Rust requires you to supply the `ObjectInput` ref. When porting TS → Rust, insert a preparatory `client.ledger_service().get_object(...)` to fetch the ref first.
+- **Object input**: TS resolves versions automatically (`tx.object('0x..')`); Rust requires you to supply the `ObjectInput` ref. When porting TS → Rust, insert a preparatory `client.ledger_client().get_object(...)` to fetch the ref first.
 - **Pure typing**: TS uses typed helpers (`tx.pure.u64`); Rust uses generic BCS serialization (`tx.pure(&value)`). The Python SDK passes typed wrapper classes (`SuiU64`).
-- **Async model**: Rust is explicitly async (`.await` everywhere); TS is async but the builder is sync until `.build` or `.sign`; pysui has both sync and async clients — don't mix in the same program.
+- **Async model**: Rust is explicitly async (`.await` everywhere); TS is async but the builder is sync until `.build` or `.sign`; pysui's clients are async (1.0.0 removed the synchronous ones).
 - **Gas config defaults**: TS auto-resolves gas via dry-run; Rust's offline `try_build` does not — you must set budget/price or use the `intents` feature with `build(client).await`.
 - **Response shape**: TS uses `$kind` discriminant; Rust returns typed enum variants; pysui wraps in a result object. Don't assume shape parity.

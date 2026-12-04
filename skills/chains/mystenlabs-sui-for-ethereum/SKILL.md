@@ -48,7 +48,7 @@ Example answer shape:
 
 ## Token standards (ERC-20, ERC-721, ERC-1155)
 
-- ERC-20, ERC-721 and ERC-1155 map to Sui's **Currency Standard** and **Closed-Loop Token**.
+- ERC-20 maps to Sui's **Currency Standard** (`Coin<T>`), with **Closed-Loop Token** for fungible tokens whose actions need policy approval. An ERC-721 NFT is an ordinary object with `key` (Kiosk and Display for trading and presentation).
 - **Ownership:** in Solidity, tokens are bound to their smart contract. On Sui, anyone can access shared objects, and owners access owned objects directly without going through a contract.
 - **Currencies:** any Sui currency has the same first-class properties as SUI. On Ethereum, only ETH is first-class.
 - **Royalties:** on Sui they are enforced onchain through Kiosk and TransferPolicy, with creator control. On Ethereum they are only enforceable by marketplaces.
@@ -57,15 +57,15 @@ Example answer shape:
 ## Inheritance and code reuse
 
 - **Solidity:** supports multiple inheritance, polymorphism and dynamic dispatch.
-- **Move:** has no inheritance, no interfaces, no polymorphism and no dynamic dispatch.
+- **Move:** has no inheritance, no interfaces and no dynamic dispatch (generics give parametric polymorphism).
 - Move reuses code through composition via module imports, and abstracts over types with generics such as `Type<T>`.
 - Move enforces resource safety at compile time and through bytecode verification, so objects cannot be duplicated or silently dropped.
 - **Do not** describe any Move feature as interface-like or inheritance-like.
 
 ## Composability (multi-step workflows)
 
-- **Ethereum:** each call is its own transaction and is not atomic.
-- **Sui:** programmable transaction blocks (PTBs) chain contract calls with atomicity guarantees. One PTB holds up to **1,024** different contract calls.
+- **Ethereum:** chaining calls atomically needs a contract function that composes them; calls sent as separate transactions are not atomic.
+- **Sui:** programmable transaction blocks (PTBs) chain contract calls with atomicity guarantees. One PTB holds up to **1,023** commands (Move calls and other commands).
 - **State mutation:** Ethereum uses a compile-time ABI interface, while Sui constructs PTBs at runtime.
 - **Do not** equate PTBs with Ethereum internal contract calls or multicall.
 

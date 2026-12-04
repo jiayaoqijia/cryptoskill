@@ -40,7 +40,7 @@ This skill routes to focused reference files. Load only the ones relevant to the
 ### dynamic-fields-and-collections — Dynamic Fields and Collections
 **Path:** `dynamic-fields-and-collections.md`
 **Load when:** using dynamic fields, choosing between `dynamic_field` and `dynamic_object_field`, working with collections (`Table`, `Bag`, `VecMap`, `LinkedTable`), or designing storage for large datasets.
-**Covers:** dynamic field vs dynamic object field visibility, field naming, core API (add/borrow/remove/exists_), all collection types with decision table, cleanup requirements, system limits (256 KB object size, 2048 objects/txn).
+**Covers:** dynamic field vs dynamic object field visibility, field naming, core API (add/borrow/remove/exists), all collection types with decision table, cleanup requirements, system limits (256 KB object size, 2048 input objects/txn, 1000 dynamic fields accessed/txn).
 
 ### patterns — Common Patterns and Derived Objects
 **Path:** `patterns.md`
@@ -106,7 +106,7 @@ public struct Sword has key, store {
 }
 ```
 
-`object::new(ctx)` is the only way to create a `UID`. You cannot call `ctx.new()` directly.
+Create a fresh `UID` with `object::new(ctx)`, or a `UID` at a deterministic address with `derived_object::claim(&mut parent.id, key)`. You cannot call `ctx.new()` directly.
 
 ## Move abilities and objects
 
@@ -133,13 +133,13 @@ Because `UID` has neither `copy` nor `drop`, objects (structs with `key`) can on
 
 ## Rules
 
-- `object::new(ctx)` is the only way to create a UID. The `id: UID` field must be first.
+- Create UIDs with `object::new(ctx)` (or `derived_object::claim` for deterministic IDs). The `id: UID` field must be first.
 - Once `store` is added to a type, custom transfer rules are permanently disabled.
 - Once an object is shared, it cannot be converted back to address-owned.
 - Always remove all dynamic fields before deleting a parent object — orphaned fields become permanently inaccessible.
-- Accessing a nonexistent dynamic field (via `borrow`, `borrow_mut`, or `remove`) aborts the transaction. Use `exists_` to check first.
+- Accessing a nonexistent dynamic field (via `borrow`, `borrow_mut`, or `remove`) aborts the transaction. Use `exists` to check first.
 - Wrapping and unwrapping can happen within the same transaction — a PTB can wrap an object and later unwrap it atomically.
-- Common capabilities: `AdminCap`, `TreasuryCap`, `UpgradeCap`. Always mention all three when discussing the capability pattern.
+- Common capabilities: `AdminCap`, `TreasuryCap`, `UpgradeCap`.
 - Each `Table` entry is a separate storage operation — gas cost scales linearly with entries accessed per transaction.
 - Prefer immutable references (`&`) on shared objects to maximize parallel execution.
 - Do not use `VecMap` for collections larger than ~100 entries. Use `Table` instead.

@@ -75,21 +75,21 @@ Owners can mint up to 1,000 total capabilities per BalanceManager (combined acro
 ```move
 public fun mint_trade_cap(
     balance_manager: &mut BalanceManager,
-    ctx: &TxContext,
+    ctx: &mut TxContext,
 ): TradeCap
 ```
 
 ```move
 public fun mint_deposit_cap(
     balance_manager: &mut BalanceManager,
-    ctx: &TxContext,
+    ctx: &mut TxContext,
 ): DepositCap
 ```
 
 ```move
 public fun mint_withdraw_cap(
     balance_manager: &mut BalanceManager,
-    ctx: &TxContext,
+    ctx: &mut TxContext,
 ): WithdrawCap
 ```
 
@@ -100,7 +100,7 @@ All mint functions verify that the caller is the owner and that the total cap co
 ```move
 public fun revoke_trade_cap(
     balance_manager: &mut BalanceManager,
-    trade_cap_id: ID,
+    trade_cap_id: &ID,
     ctx: &TxContext,
 )
 ```
@@ -117,7 +117,7 @@ Owner deposit:
 public fun deposit<T>(
     balance_manager: &mut BalanceManager,
     coin: Coin<T>,
-    ctx: &TxContext,
+    ctx: &mut TxContext,
 )
 ```
 
@@ -128,6 +128,7 @@ public fun deposit_with_cap<T>(
     balance_manager: &mut BalanceManager,
     deposit_cap: &DepositCap,
     coin: Coin<T>,
+    ctx: &TxContext,
 )
 ```
 
@@ -174,7 +175,7 @@ public fun set_balance_manager_referral(
 public fun unset_balance_manager_referral(
     balance_manager: &mut BalanceManager,
     pool_id: ID,
-    trade_proof: &TradeProof,
+    trade_cap: &TradeCap,
 )
 ```
 
@@ -200,7 +201,7 @@ pool.place_limit_order(
     quantity,
     true, // is_bid
     true, // pay_with_deep
-    0,    // no expiration
+    std::u64::max_value!(), // no expiration (0 would abort)
     clock,
     ctx,
 );

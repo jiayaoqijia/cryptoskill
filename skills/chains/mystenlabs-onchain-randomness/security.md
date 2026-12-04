@@ -22,7 +22,7 @@ An attacker writes a wrapper that aborts on losing outcomes:
 ```move
 public fun attack(guess: u8, r: &Random, ctx: &mut TxContext): Ticket {
     let t = dice::play_dice(guess, r, ctx);
-    assert!(!dice::is_winner(&t), 0);
+    assert!(dice::is_winner(&t), 0); // abort unless the ticket won
     t
 }
 ```
@@ -107,8 +107,8 @@ The first step is a private `entry` function (consumes `Random`), while the seco
 
 ### Balanced gas usage
 
-Ensure winning and losing execution paths consume approximately equal total gas (both compute and storage). If branches differ significantly in gas consumption, attackers can infer outcomes from gas usage without seeing the result. The success path should cost equal or more gas than the failure path.
+Ensure winning and losing execution paths consume approximately equal total gas (both compute and storage). If the unfavorable branch costs more gas than the favorable one, an attacker can set a gas budget that covers only the favorable branch, so every unfavorable outcome runs out of gas and aborts. The success path should cost equal or more gas than the failure path.
 
 To achieve balanced gas, either perform a simple standard update (e.g., set a bool flag) in the randomness function and claim the result object in a follow-up function, or create an equally sized object (e.g., a dynamic field) in the failure path.
 
-For example, if a winning path creates three objects and a losing path creates one, the gas difference reveals the outcome. Gas values must be measured carefully and tested in each published environment before going live.
+For example, if a losing path creates three objects and a winning path creates one, an attacker can set a gas budget that covers only the winning path. Gas values must be measured carefully and tested in each published environment before going live.

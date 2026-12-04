@@ -17,7 +17,7 @@ Install (React):
 npm install @mysten/dapp-kit-react @mysten/sui @tanstack/react-query
 ```
 
-**Check current versions before installing.** `@mysten/dapp-kit-react` and `@mysten/sui` are both on major version 2.x. Run `npm view @mysten/dapp-kit-react version` and `npm view @mysten/sui version` to get the latest. Do not guess version numbers.
+**Check current versions before installing.** `@mysten/dapp-kit-react` and `@mysten/sui` are both on major version 3.x. Run `npm view @mysten/dapp-kit-react version` and `npm view @mysten/sui version` to get the latest. Do not guess version numbers.
 
 Install (Vue / vanilla):
 ```bash
@@ -148,7 +148,7 @@ export const dAppKit = createDAppKit({
 });
 ```
 
-No `declare module` augmentation needed — that's React-only.
+The `declare module` augmentation is optional here; if you add it, target `'@mysten/dapp-kit-core'`.
 
 Register Web Components once at app entry:
 ```ts

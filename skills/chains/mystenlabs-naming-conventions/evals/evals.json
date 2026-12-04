@@ -56,7 +56,7 @@
     "expected_output": "A Move access-control module following Sui naming conventions: EPascalCase error constants (ENotAuthorized), capability structs suffixed Cap, events in past tense (RoleGranted, RoleRevoked), and getters named after the field they return rather than get_-prefixed.",
     "expectations": [
       "Error constants use EPascalCase (e.g. ENotAuthorized, not NOT_AUTHORIZED)",
-      "If capabilities are used, structs are suffixed with Cap (e.g. AdminCap); or role objects use PascalCase nouns (e.g. RoleRegistry, AccessControl)",
+      "If the response defines capability structs, each name ends in `Cap` (for example `AdminCap`, not `Admin`); non-capability objects such as `RoleRegistry` need no suffix, and a design with no capability structs meets this line",
       "Events are named in past tense (e.g. RoleGranted, RoleRevoked — not GrantRole, RevokeRole)",
       "Getter functions named after field (e.g. role_admin() not get_role_admin())"
     ],

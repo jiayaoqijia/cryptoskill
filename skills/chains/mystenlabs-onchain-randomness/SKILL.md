@@ -87,7 +87,7 @@ public fun reveal(ticket: Ticket, ctx: &mut TxContext) {
 | Composition / abort-filtering | Attacker's module wraps a `public` randomness function and `assert!`s away unfavorable outcomes | Make randomness functions private `entry`; the compiler's `public_random` lint warns on `public` functions taking `Random` or `RandomGenerator` |
 | PTB command chaining | Commands placed after a `MoveCall` consuming `Random` inspect the result and abort on a loss | Sui rejects PTBs with any command other than `TransferObjects` or `MergeCoins` after such a `MoveCall`; that call must be the last `MoveCall` |
 | Generator state leakage | A caller holding a `RandomGenerator` serializes it with `bcs::to_bytes(&generator)` and predicts every subsequent output | Never accept `RandomGenerator` in a `public` function; create it in-function. `public(package)`/private parameters are acceptable |
-| Gas-based inference | Winning and losing branches cost different gas, so the attacker reads the outcome from gas usage | Balance total gas (compute **and** storage) across branches |
+| Gas-budget abort | If the unfavorable branch costs more gas, the attacker sets a gas budget that only the favorable branch fits, so unfavorable outcomes run out of gas and abort | Make the favorable branch cost at least as much gas as the unfavorable one (compute **and** storage) |
 
 ## Task: balance gas across branches
 

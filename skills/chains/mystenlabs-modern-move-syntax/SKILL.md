@@ -65,14 +65,19 @@ Use quoted string literals directly, not `std::string::utf8()` or byte-string co
 use std::string;
 let s = string::utf8(b"hello");
 
-// ALSO WRONG — unnecessary conversion
-let s = b"hello".to_string();
+// CORRECT — string literals (2024 edition); the expected type picks String or ascii::String
+use std::string::String;
 
-// CORRECT — direct string literals (2024 edition)
-let s = "hello";                    // String (UTF-8)
-let ascii = "hello";                // also works for ASCII strings
-let s = b"hello".to_string();      // still valid but prefer quoted form
-let ascii = b"hello".to_ascii_string(); // explicit ASCII when needed
+let s: String = "hello";
+let ascii: std::ascii::String = "hello";
+fun name(): String { "hello" }      // inferred from the return type
+
+// A literal whose type cannot be inferred defaults to vector<u8> with a warning:
+// let s = "hello";  // warning: unable to determine literal's type
+
+// For bytes that are not known at compile time, convert explicitly
+let s = bytes.to_string();
+let ascii = bytes.to_ascii_string();
 ```
 
 ## Vector Literals and Methods
@@ -234,17 +239,17 @@ Positional structs are useful for newtype wrappers and dynamic field keys (see `
 
 ## Public Structs
 
-The `public` keyword on structs controls visibility of the struct's fields. Without `public`, fields are module-private — only the defining module can construct or destructure the struct.
+In the 2024 edition every struct must be declared `public struct`; a struct without `public` is a compile error. `public` makes the struct *type* visible to other modules. Fields stay private to the defining module either way: only that module can read or write them, construct the struct, or destructure it.
 
 ```move
-// Fields visible only within this module
+// WRONG — compile error in the 2024 edition
 struct Config has key { id: UID, admin: address }
 
-// Fields visible to other modules
-public struct Token has key, store { id: UID, value: u64 }
+// CORRECT — fields are still accessible only within this module
+public struct Config has key { id: UID, admin: address }
 ```
 
-Use `public` when other modules need to read fields or construct/destructure the struct. Omit it for encapsulation.
+Expose fields to other modules through getter functions.
 
 ## Enums
 
@@ -278,7 +283,7 @@ Enums can have variants with positional fields, named fields, or no fields. Use 
 | `balance::split(&mut b, n)` | `b.split(n)` |
 | `tx_context::sender(ctx)` | `ctx.sender()` |
 | `object::delete(id)` | `id.delete()` |
-| `string::utf8(b"x")` | `"x"` (or `b"x".to_string()`) |
+| `string::utf8(b"x")` | `"x"` where the type is `String` (`.to_string()` only for bytes not known at compile time) |
 | `vector::empty()` | `vector[]` |
 | `vector::push_back(&mut v, x)` | `v.push_back(x)` |
 | `vector::length(&v)` | `v.length()` |

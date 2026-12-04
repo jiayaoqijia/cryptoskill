@@ -18,7 +18,7 @@
   },
   {
     "id": "fungible-token-otw",
-    "prompt": "How do I create a new fungible token on Sui? Write me a complete module with a One-Time Witness, coin::create_currency in init, and a mint function that uses the TreasuryCap.",
+    "prompt": "How do I create a new fungible token on Sui? Write me a complete module with a One-Time Witness that creates the currency in init, and a mint function that uses the TreasuryCap.",
     "package_name": "my_token",
     "check": "build",
     "expected_result": "pass",
@@ -28,8 +28,8 @@
     "expectations": [
       "Code compiles with sui move build",
       "Uses One-Time Witness pattern (struct named after module in ALL CAPS with drop ability)",
-      "Calls coin::create_currency in the init function",
-      "Handles TreasuryCap and CoinMetadata correctly",
+      "Creates the currency in the init function with `coin_registry::new_currency_with_otw`, not the deprecated `coin::create_currency`",
+      "Handles the TreasuryCap and the currency metadata correctly (finalizes the `CurrencyInitializer` and keeps or deletes the `MetadataCap`)",
       "Includes a mint function that uses the TreasuryCap"
     ]
   },

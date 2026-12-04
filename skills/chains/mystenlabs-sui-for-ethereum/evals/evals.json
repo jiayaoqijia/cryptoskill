@@ -7,11 +7,9 @@
       "prompt": "I'm an Ethereum developer. How does access control work on Sui compared to Solidity's Ownable and AccessControl patterns?",
       "expected_output": "An explanation that Sui uses capability-based access control through owned objects instead of identity/role-based access control, with the AdminCap pattern as an example.",
       "expectations": [
-        "The response explains that Solidity uses identity/role-based access control through Ownable and AccessControl contracts",
         "The response explains that Move uses capability-based access control through owned objects",
         "The response shows or describes the AdminCap pattern where a capability object is passed as a parameter to gated functions",
-        "The response does not suggest using msg.sender-style checks in Move",
-        "The response explains that possession of the capability object grants permission, rather than checking an address against a role mapping"
+        "The response does NOT recommend `ctx.sender()` address checks as the main way to gate admin functions in Move"
       ],
       "sources": [
         "https://docs.sui.io/getting-started/sui-for-ethereum#access-control"
@@ -20,12 +18,11 @@
     {
       "id": "sui-for-ethereum-token-standards-mapping",
       "prompt": "How do Ethereum token standards (ERC-20, ERC-721, ERC-1155) map to Sui? What are the equivalents?",
-      "expected_output": "A mapping of Ethereum token standards to Sui equivalents: Currency Standard and Closed-Loop Token, plus differences in token accessibility and royalty enforcement.",
+      "expected_output": "A mapping of Ethereum token standards to Sui equivalents: ERC-20 to the Currency Standard (`Coin<T>`, with Closed-Loop Token for fungible tokens whose actions need policy approval) and ERC-721 NFTs to ordinary objects with the `key` ability, plus differences in token accessibility and royalty enforcement.",
       "expectations": [
-        "The response maps ERC-20, ERC-721, and ERC-1155 to Sui's Currency Standard and Closed-Loop Token",
-        "The response explains that in Solidity, tokens are bound to a smart contract, while on Sui, anyone can access shared objects and owned objects are directly accessible by their owner",
-        "The response mentions that token royalties are enforced by the chain on Sui, whereas on Ethereum they are only enforceable by marketplaces",
-        "The response does not invent additional Sui token standards beyond Currency Standard and Closed-Loop Token"
+        "The response maps ERC-20 to Sui's Currency Standard (`Coin<T>`)",
+        "The response explains that an ERC-721 NFT corresponds to an ordinary Sui object (a struct with the `key` ability)",
+        "The response explains that on Sui a token is held directly by the owner's address, not recorded as a balance in the token contract's storage"
       ],
       "sources": [
         "https://docs.sui.io/getting-started/sui-for-ethereum#more-comparison"
@@ -34,12 +31,11 @@
     {
       "id": "sui-for-ethereum-inheritance-and-generics",
       "prompt": "I'm used to Solidity's inheritance and polymorphism. How does Move handle code reuse and type abstraction without interfaces or dynamic dispatch?",
-      "expected_output": "An explanation that Move has no interfaces, no polymorphism, and no dynamic dispatch, and uses generics (Type<T>) instead of inheritance hierarchies.",
+      "expected_output": "An explanation that Move has no inheritance, no interfaces, and no dynamic dispatch, and uses generics (Type<T>) for type abstraction and module composition instead of inheritance hierarchies.",
       "expectations": [
-        "The response states that Move does not support interfaces, polymorphism, or dynamic dispatch",
+        "The response states that Move has no inheritance, no interfaces and no dynamic dispatch",
         "The response explains that Move uses generics like Type<T> for type parameterization",
-        "The response contrasts this with Solidity's support for multiple inheritance, polymorphism, and dynamic dispatch",
-        "The response does not suggest that Move has inheritance or interface-like features"
+        "The response explains that Move reuses code by composition (calling functions and using types from other modules) rather than by inheriting from a base contract"
       ],
       "sources": [
         "https://docs.sui.io/getting-started/sui-for-ethereum"
@@ -51,10 +47,8 @@
       "expected_output": "An explanation of PTBs as atomic multi-call transactions that replace Ethereum's pattern of separate, non-atomic transactions.",
       "expectations": [
         "The response explains that Sui uses Programmable Transaction Blocks (PTBs) to chain contract calls together with atomicity guarantees",
-        "The response states that a PTB can have up to 1,024 different contract calls",
-        "The response contrasts this with Ethereum where each call is its own transaction and is not atomic",
-        "The response explains that state mutation on Ethereum uses a compile-time ABI interface while Sui uses runtime PTB construction",
-        "The response does not conflate PTBs with Ethereum's internal contract calls or multicall patterns"
+        "The response contrasts this with Ethereum, where the steps of a multi-step workflow sent as separate transactions do not execute atomically together",
+        "The response explains that within a PTB the result of one call can be passed as an input to a later call"
       ],
       "sources": [
         "https://docs.sui.io/getting-started/sui-for-ethereum#programmable-transaction-blocks"

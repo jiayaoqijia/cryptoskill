@@ -7,9 +7,9 @@ Source: https://github.com/MystenLabs/sui-rust-sdk · https://docs.rs/sui-transa
 There are two. They serve different projects:
 
 - **Recommended: `sui-rust-sdk` family of crates** (this page). Modular, published on `crates.io` as independent crates. Pay only for what you use, wasm-compatible where possible.
-- **Legacy: the `sui-sdk` crate in the `MystenLabs/sui` monorepo.** Monolithic, JSON-RPC-based (deprecated). Still used by some existing projects but not the recommended target for new code. Docs: https://docs.sui.io/references/rust-sdk.
+- **Legacy: the `sui-sdk` crate in the `MystenLabs/sui` monorepo.** Its JSON-RPC client (`SuiClientBuilder`) was removed; it is now the wallet and client-configuration layer the Sui CLI uses (`WalletContext`, `SuiClientConfig`). Not a general-purpose SDK. Docs: https://docs.sui.io/references/rust-sdk.
 
-New code → use the modular crates. Existing code on the legacy `sui-sdk` crate → can stay there for now; migrate if you need gRPC or want to move off JSON-RPC before the mainnet shutdown (week of July 27, 2026).
+New code → use the modular crates. Code that used the legacy `SuiClientBuilder` JSON-RPC client must migrate: that client was removed and JSON-RPC is disabled on Mainnet.
 
 ## Crates
 
@@ -80,15 +80,15 @@ let transaction = tx.try_build().expect("build should succeed");
 |---|---|
 | `new Transaction()` | `TransactionBuilder::new()` |
 | `tx.pure.u64(n)` / `tx.pure('u64', n)` | `tx.pure(&n)` (generic over `BCS`-serializable) |
-| `tx.object('0x...')` | `tx.input(ObjectInput::owned(...))` / `ObjectInput::shared(...)` / `ObjectInput::receiving(...)` |
+| `tx.object('0x...')` | `tx.object(ObjectInput::owned(...))` / `ObjectInput::shared(...)` / `ObjectInput::receiving(...)` |
 | `tx.gas` | `tx.gas()` |
 | `tx.splitCoins(coin, amounts)` | `tx.split_coins(coin, vec![amounts])` |
 | `tx.mergeCoins(dest, srcs)` | `tx.merge_coins(dest, srcs)` |
 | `tx.transferObjects(objs, addr)` | `tx.transfer_objects(objs, addr)` |
-| `tx.moveCall({ target, arguments, typeArguments })` | `tx.move_call(Function::new(pkg, module, name, type_args), args)` |
+| `tx.moveCall({ target, arguments, typeArguments })` | `tx.move_call(Function::new(pkg, module, name).with_type_args(type_args), args)` |
 | `tx.makeMoveVec({ type, elements })` | `tx.make_move_vec(Some(type), elements)` |
 | `tx.publish({ modules, dependencies })` | `tx.publish(modules, dependencies)` |
-| `tx.upgrade({ modules, dependencies, packageId, ticket })` | `tx.upgrade(modules, deps, pkg_id, ticket)` |
+| `tx.upgrade({ modules, dependencies, package: packageId, ticket })` | `tx.upgrade(modules, deps, pkg_id, ticket)` |
 | `tx.setSender(addr)` | `tx.set_sender(addr)` |
 | `tx.setGasBudget(n)` | `tx.set_gas_budget(n)` |
 | `tx.setGasPrice(n)` | `tx.set_gas_price(n)` |
@@ -123,34 +123,38 @@ sui-transaction-builder = { version = "...", default-features = false }
 
 ```rust
 use sui_crypto::ed25519::Ed25519PrivateKey;
-use sui_crypto::SuiKeyPair;
+use sui_crypto::SuiSigner;
 
-let kp = SuiKeyPair::Ed25519(Ed25519PrivateKey::generate(&mut rng));
-let address = kp.public().derive_address();
-let signature = kp.sign_transaction(&transaction)?;
+let private_key = Ed25519PrivateKey::generate(&mut rng);
+let address = private_key.public_key().derive_address();
+let signature = private_key.sign_transaction(&transaction)?;
 ```
 
-(Exact API evolves — consult `docs.rs/sui-crypto` for the current surface.)
+(For mixed key types, `sui_crypto::simple::SimpleKeypair` wraps them. Consult `docs.rs/sui-crypto` for the current surface.)
 
 ## Execution (`sui-rpc`)
 
 The `sui-rpc` crate is the gRPC client. Pattern:
 
 ```rust
-use sui_rpc::client::Client;
+use sui_rpc::Client;
+use sui_rpc::proto::sui::rpc::v2::ExecuteTransactionRequest;
 
-let client = Client::new("https://fullnode.mainnet.sui.io:443")?;
+let mut client = Client::new(Client::MAINNET_FULLNODE)?;
 let response = client
-    .transaction_execution_service()
-    .execute_transaction(transaction, vec![signature])
+    .execute_transaction_and_wait_for_checkpoint(
+        ExecuteTransactionRequest::new(transaction.into())
+            .with_signatures(vec![signature.into()]),
+        std::time::Duration::from_secs(10),
+    )
     .await?;
 ```
 
-Services mirror the TS SDK's service clients:
-- `transaction_execution_service`
-- `ledger_service` — object reads, transaction reads
-- `move_package_service` — package / function introspection
-- `name_service` — SuiNS
+Service clients on `Client`:
+- `execution_client()` — execute and simulate transactions
+- `ledger_client()` — object, transaction and checkpoint reads
+- `state_client()` — owned objects, balances, dynamic fields
+- `package_client()` — package / function introspection
 
 ## Querying with GraphQL
 
@@ -164,22 +168,11 @@ let gql = Client::new("https://graphql.mainnet.sui.io/graphql")?;
 
 Typed queries are built with `sui-graphql-macros`.
 
-## Legacy `sui-sdk` crate (older monolithic)
+## Legacy `sui-sdk` crate
 
-Lives in `MystenLabs/sui/crates/sui-sdk`. Monolithic, JSON-RPC-based (deprecated).
+Lives in `MystenLabs/sui/crates/sui-sdk`. Its JSON-RPC client (`SuiClientBuilder`, `read_api()`, ...) was removed together with the full node JSON-RPC service. What remains is the wallet and configuration layer shared by the Sui CLI: `WalletContext` (signs and executes over gRPC) and `SuiClientConfig` (`client.yaml`). It re-exports `sui-rpc` and `sui-sdk-types`.
 
-```rust
-use sui_sdk::SuiClientBuilder;
-
-let client = SuiClientBuilder::default().build("https://fullnode.mainnet.sui.io:443").await?;
-let owned = client.read_api().get_owned_objects(address, None, None, None).await?;
-```
-
-When to use:
-- Existing codebase already uses it.
-- You need JSON-RPC compatibility with older infrastructure (deprecated — Sui Foundation mainnet shutdown week of July 27, 2026).
-
-Otherwise: migrate to the new modular crates.
+For a general-purpose Rust SDK, use the `sui-rust-sdk` crates above.
 
 Legacy docs: https://docs.sui.io/references/rust-sdk
 
@@ -187,6 +180,6 @@ Legacy docs: https://docs.sui.io/references/rust-sdk
 
 - **Using both `sui-sdk` (legacy) and `sui-rust-sdk` crates in the same project.** Type conflicts. Pick one.
 - **Skipping `set_sender` / `set_gas_budget` / `set_gas_price` on offline builds.** `try_build` will fail. For online builds with the `intents` feature, `build(client).await` auto-fills gas.
-- **Using `tx.pure(&value)` for an object argument.** Object inputs go through `tx.input(ObjectInput::...)`. Pure is only for BCS-encodable value types.
+- **Using `tx.pure(&value)` for an object argument.** Object inputs go through `tx.object(ObjectInput::...)`. Pure is only for BCS-encodable value types.
 - **Assuming the Rust SDK tracks the TS SDK's API shape exactly.** Method names are similar (`split_coins` vs `splitCoins`) but the argument types and async-ness differ. Check `docs.rs` for the exact signature.
 - **Forgetting `.await` on `tx.build(client)`.** Offline `try_build()` is sync and returns `Result<Transaction>`; `build(client)` is async.

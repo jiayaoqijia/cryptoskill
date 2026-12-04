@@ -2,7 +2,7 @@
 
 All seven PTB commands, with argument types, return shape, and common pitfalls.
 
-Source: https://docs.sui.io/references/ptb-commands · https://docs.sui.io/concepts/transactions/prog-txn-blocks
+Source: https://docs.sui.io/references/ptb-commands · https://docs.sui.io/develop/transactions/ptbs/prog-txn-blocks
 
 ## `TransferObjects`
 
@@ -17,7 +17,7 @@ Returns:    []
 - All object arguments must have `key + store`.
 - Address can be a `Pure` input or a `Result` (e.g., the return of a `MoveCall` that produces an address).
 - TS SDK: `tx.transferObjects([coin1, coin2], tx.pure.address(to))`.
-- The one case where `tx.gas` can be passed by value: `tx.transferObjects([tx.gas], to)` transfers the entire remaining gas balance.
+- `tx.gas` can be passed by value here (the only other by-value use is `0x2::coin::send_funds`): `tx.transferObjects([tx.gas], to)` transfers the entire remaining gas balance.
 - Do **not** include shared objects — sharing is permanent; such a tx will fail at commit.
 
 ## `SplitCoins`
@@ -71,11 +71,11 @@ Call a Move function. The core command for business logic.
 
 ```
 MoveCall(Package, Module, Function, TypeArgs, Args)
-Returns:  values per the Move function signature (no references)
+Returns:  values per the Move function signature (references allowed since protocol 140)
 ```
 
 - Callable functions: **`public`** functions, **all `entry` functions** (including private `entry fun` and `public(package) entry`). Non-entry private or non-entry `public(package)` functions are **not** callable.
-- **Cannot** return `&T` or `&mut T`. Returning a reference makes the function uncallable from a PTB.
+- Can return `&T` or `&mut T` since protocol 140 (for example `kiosk::borrow`); later commands can use the returned reference.
 - `TxContext` parameters (`&TxContext` / `&mut TxContext`) are auto-injected. Do **not** supply them; do **not** count them when indexing arguments. They can appear at any position and multiple `&TxContext` are allowed.
 - **Module-private type parameters can't be supplied from PTBs.** For generics, use `transfer::public_transfer` instead of `transfer::transfer`, and `transfer::public_share_object` instead of `transfer::share_object` — the `public_*` variants require `T: store` instead of a private type witness.
 - TS SDK:
@@ -120,7 +120,7 @@ Returns:  [UpgradeReceipt]   (sui::package::UpgradeReceipt)
 - Module digest and package ID in the ticket must match exactly.
 - Upgrade policy (compatible / additive / dep-only) is enforced from the ticket.
 - The `UpgradeReceipt` must be committed back to the `UpgradeCap` via `package::commit_upgrade` (typically another `MoveCall` in the same PTB).
-- TS SDK: `tx.upgrade({ modules, dependencies, packageId, ticket })`.
+- TS SDK: `tx.upgrade({ modules, dependencies, package: packageId, ticket })`.
 
 ## Quick reference
 

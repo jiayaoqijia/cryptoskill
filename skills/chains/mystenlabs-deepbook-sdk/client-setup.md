@@ -15,7 +15,10 @@ import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { deepbook } from "@mysten/deepbook-v3";
 import { Ed25519Keypair } from "@mysten/sui/keypairs/ed25519";
 
-const suiClient = new SuiGrpcClient({ network: "testnet" });
+const suiClient = new SuiGrpcClient({
+  network: "testnet",
+  baseUrl: "https://fullnode.testnet.sui.io:443",
+});
 const keypair = new Ed25519Keypair(); // or load from existing key
 
 const client = suiClient.$extend(
@@ -76,16 +79,18 @@ import { Transaction } from "@mysten/sui/transactions";
 const tx = new Transaction();
 client.deepbook.balanceManager.createAndShareBalanceManager()(tx);
 
-const result = await suiClient.signAndExecuteTransaction({
+const result = await suiClient.core.signAndExecuteTransaction({
   transaction: tx,
   signer: keypair,
+  include: { effects: true, objectTypes: true },
 });
+if (result.$kind === "FailedTransaction") throw new Error("Transaction failed");
 
-// Extract the BalanceManager ID from changed objects in effects
-const managerObj = result.Transaction?.effects?.changedObjects?.find(
-  ([_id, change]) => change.objectType?.includes("BalanceManager")
-);
-const managerId = managerObj?.[0];
+// Extract the BalanceManager ID from the created objects in effects
+const objectTypes = result.Transaction?.objectTypes ?? {};
+const managerId = result.Transaction?.effects?.changedObjects?.find(
+  (obj) => obj.idOperation === "Created" && objectTypes[obj.objectId]?.includes("BalanceManager"),
+)?.objectId;
 ```
 
 After creation, reinitialize the client with the BalanceManager address:
@@ -132,14 +137,14 @@ Withdrawals move settled balances back to the wallet. Funds locked in resting or
 ### Checking balances
 
 ```typescript
-const balance = await client.deepbook.balanceManager.checkManagerBalance("MANAGER_1", "SUI");
+const balance = await client.deepbook.checkManagerBalance("MANAGER_1", "SUI");
 ```
 
 ## SDK API overview
 
 ### Read-only operations (no BalanceManager required)
 
-- `client.deepbook.balanceManager.checkManagerBalance(managerKey, coinKey)` — query BalanceManager balances
+- `client.deepbook.checkManagerBalance(managerKey, coinKey)` — query BalanceManager balances
 - `client.deepbook.getLevel2TicksFromMid(poolKey, depth)` — retrieve order book data around the mid price (returns `{ bid_prices, bid_quantities, ask_prices, ask_quantities }`)
 
 ### BalanceManager operations

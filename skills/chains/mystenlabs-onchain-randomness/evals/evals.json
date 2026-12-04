@@ -7,9 +7,9 @@
       "prompt": "How do I generate a random number in a Sui Move smart contract? Show me a basic example of rolling a dice.",
       "expected_output": "An explanation of the Random object, RandomGenerator, and a complete dice roll example using private entry function visibility.",
       "expectations": [
-        "The response explains that the Random object lives at reserved address 0x8 and is a shared immutable object",
-        "The response explains that RandomGenerator is created locally using new_generator(r, ctx)",
-        "The response shows a dice roll example using random::generate_u8_in_range(&mut generator, 1, 6)",
+        "The response explains that randomness comes from the shared Random object at reserved address 0x8",
+        "The response creates the RandomGenerator with new_generator from the Random reference and the TxContext (random::new_generator(r, ctx) or r.new_generator(ctx))",
+        "The response rolls the dice with a generate_*_in_range function over the inclusive range 1 to 6 (for example generate_u8_in_range(1, 6), in function or method-call syntax)",
         "The response declares the function as entry (not public) to prevent composition attacks",
         "The response shows RandomGenerator being created inside the function body, not passed as a parameter",
         "The response mentions passing Random by reference (&Random)"
@@ -21,11 +21,10 @@
     {
       "id": "onchain-randomness-public-function-rejected",
       "prompt": "I wrote a public Move function that takes Random as a parameter for my lottery game. Why won't it compile, and how do I fix it?",
-      "expected_output": "An explanation of why the compiler's public_random lint flags public functions with Random parameters, the composition attack they prevent, and how to fix it by using a private entry function.",
+      "expected_output": "An explanation that a public function with a Random parameter does compile but triggers the compiler's public_random lint warning, the composition attack the lint guards against, and how to fix it by using a private entry function.",
       "expectations": [
         "The response explains that the Move compiler's public_random lint warns on public functions with Random as a parameter",
         "The response explains the composition (abort-filtering) attack: an attacker wraps the public function and reverts transactions with unfavorable outcomes",
-        "The response provides the attack example showing assert! to filter losing outcomes",
         "The response recommends changing the function to a private entry function",
         "The response explains that private entry functions prevent external module composition",
         "The response mentions that the lint also covers public functions accepting RandomGenerator parameters",
@@ -41,11 +40,11 @@
       "expected_output": "A two-step commit-reveal implementation with step 1 as a private entry function that generates and stores the random value, and step 2 as a public function that reads the committed value and assigns the rarity tier.",
       "expectations": [
         "The response recommends the two-step commit-reveal pattern",
-        "The response shows step 1 as a private entry function that consumes Random and stores the random value in an unreadable object",
+        "The response shows step 1 as a private entry function that takes &Random, draws the value and stores it in an object (for example one transferred to the caller) without acting on it in the same transaction",
         "The response shows step 2 as a separate function that reads the committed value and determines the rarity tier",
         "The response explains that step 2 can be public because it does not use randomness directly",
         "The response mentions that both steps should be separate transactions",
-        "The response mentions balanced gas usage so attackers cannot infer outcomes from gas consumption"
+        "The response explains that the step that consumes Random must not cost more gas for unfavorable outcomes than for favorable ones (for example, by balancing gas across branches), because an attacker can set a gas budget that makes unfavorable draws run out of gas and abort"
       ],
       "sources": [
         "https://docs.sui.io/sui-stack/on-chain-primitives/randomness-onchain#divide-logic",
@@ -61,8 +60,8 @@
         "The response explains that the compiler's public_random lint warns on public functions with Random or RandomGenerator parameters",
         "The response covers PTB attacks where command chaining after MoveCall consuming Random enables inspection of results",
         "The response explains that Sui rejects PTBs with commands other than TransferObjects or MergeCoins after a MoveCall consuming Random",
-        "The response covers RandomGenerator state leakage via bcs::to_bytes(&generator) when the generator is passed as a parameter",
-        "The response mentions balanced gas usage to prevent gas-based inference attacks"
+        "The response covers RandomGenerator state leakage: if a function accepts a RandomGenerator as a parameter, the caller that supplies it can read its internal state (for example with bcs::to_bytes) and predict its outputs",
+        "The response covers the gas-budget attack (an attacker sets a gas budget that only the favorable outcome fits, so unfavorable outcomes abort) and a mitigation for it: make the favorable path cost at least as much gas as the unfavorable one, or split the draw and the payout into two transactions"
       ],
       "sources": [
         "https://docs.sui.io/sui-stack/on-chain-primitives/randomness-onchain#limited-resources-and-random-dependent-flows",

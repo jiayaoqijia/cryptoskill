@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T12:33:14.391732+00:00",
+  "generated_at": "2026-12-04T18:33:21.533791+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -36408,6 +36408,68 @@
       },
       "hosted_operators": []
     },
+    "chains/dfinity-official-motoko-commandments": {
+      "name": "motoko-commandments",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "chains/dfinity-official-multi-canister": {
       "name": "multi-canister",
       "execution_model": "read_only",
@@ -38684,7 +38746,7 @@
           "source": "extracted"
         },
         "requires_private_key": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -130034,6 +130096,68 @@
     },
     "mcp-servers/claudy-research-mcp": {
       "name": "claudy-research-mcp",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
+    "mcp-servers/cleave-protocol-cleave-swap": {
+      "name": "cleave-swap",
       "execution_model": "read_only",
       "capabilities": {
         "auto_invocable": {
@@ -276350,11 +276474,11 @@
     }
   },
   "summary": {
-    "discovered": 4442,
-    "processed": 4442,
+    "discovered": 4444,
+    "processed": 4444,
     "skipped_no_skill_md": 0,
     "execution_models": {
-      "read_only": 3135,
+      "read_only": 3137,
       "router_orchestrator": 200,
       "unknown": 514,
       "analysis_only": 274,
@@ -276371,7 +276495,7 @@
       "can_browse_web": 409,
       "can_spawn_subagents": 353,
       "can_move_funds": 338,
-      "requires_private_key": 612,
+      "requires_private_key": 613,
       "requires_hosted_operator": 412,
       "uses_remote_install_script": 55,
       "mutable_remote_runtime": 753

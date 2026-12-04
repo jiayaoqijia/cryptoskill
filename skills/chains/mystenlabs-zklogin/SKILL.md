@@ -82,7 +82,7 @@ Example answer style:
 
 Providers:
 - **All networks (incl. Mainnet):** Facebook, Google, Twitch, Apple, AWS (Tenant), Karrier One, Credenza3.
-- **Devnet and Testnet only (not Mainnet):** Slack, Kakao, Microsoft.
+- **Devnet only (not Testnet or Mainnet):** Slack, Kakao, Microsoft.
 - **Under review:** RedBull, Amazon, WeChat, Auth0, Okta.
 
 Checklist (code for each step is in `integration.md`):

@@ -94,21 +94,25 @@ Default fields on every object response: `objectId`, `version`, `digest`, `owner
 
 ```rust
 use sui_rpc::client::Client;
+use sui_rpc::proto::sui::rpc::v2::{ExecuteTransactionRequest, GetObjectRequest};
 
-let client = Client::new("https://fullnode.mainnet.sui.io:443")?;
+let mut client = Client::new("https://fullnode.mainnet.sui.io:443")?;
 
 let response = client
-    .ledger_service()
-    .get_object(object_id, read_mask)
+    .ledger_client()
+    .get_object(GetObjectRequest::new(&object_id))
     .await?;
 
 let result = client
-    .transaction_execution_service()
-    .execute_transaction(transaction, vec![signature])
+    .execution_client()
+    .execute_transaction(
+        ExecuteTransactionRequest::new(transaction.into())
+            .with_signatures(vec![signature.into()]),
+    )
     .await?;
 ```
 
-Services mirror the TS side: `ledger_service`, `transaction_execution_service`, `move_package_service`, `name_service`.
+Service clients mirror the TS side: `ledger_client()`, `state_client()`, `execution_client()`, `package_client()`, `subscription_client()`.
 
 ## Streaming / subscriptions
 
@@ -185,7 +189,7 @@ try {
 ## Performance tips
 
 - **Batch via `getObjects` when you have many IDs** rather than looping `getObject`.
-- **Paginate eagerly** — core `list*` methods return `{ ..., cursor }`. Iterate while `cursor` is non-null, passing it back as the next request's `cursor`.
+- **Paginate eagerly** — collection `list*` methods return `{ ..., hasNextPage, cursor }`. Iterate while `hasNextPage` is true, passing `cursor` back as the next request's `cursor`.
 - **Reuse the client.** Creating a new `SuiGrpcClient` per request opens a new connection.
 - **Dry-run before signing for gas budget.** Saves failed txs.
 - **Use subscriptions over polling** where possible.
@@ -196,7 +200,7 @@ try {
 - Using `options: { showEffects: true }` — v1. v2 is `include: { effects: true }`. Note that `include` option keys differ by method — see the table above.
 - Filter `listOwnedObjects` by type with `type: '0xpkg::m::T'`; there is no `filter: { StructType }` in the Core API.
 - Passing `parent:` to `listDynamicFields` — wrong. It's `parentId:`.
-- Using `lastPage.hasNextPage` / `lastPage.nextCursor` on core API results — core `list*` methods return a single `cursor` field (null when done). `hasNextPage` / `pageInfo` is the GraphQL shape, not Core API.
+- Using `lastPage.nextCursor` on core API results — `nextCursor` is the JSON-RPC shape. Collection `list*` methods (`listOwnedObjects`, `listCoins`, `listBalances`, `listDynamicFields`) return `hasNextPage` and `cursor`; loop on `hasNextPage`, because on `SuiGraphQLClient` the last page's `cursor` is not null. `listTransactions`, `listEvents` and `listCheckpoints` return `hasNextPage` with `startCursor` / `endCursor`.
 - Using `getFullnodeUrl` helper — removed v1 API. For gRPC, pass the URL directly as `baseUrl`.
 - Instantiating `SuiClient` — removed in v2. Use `SuiGrpcClient`.
 - Checking `result.effects?.status?.status` — v1. v2 uses `$kind` discriminant.

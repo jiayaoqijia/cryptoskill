@@ -37,7 +37,6 @@ The `random.move` module provides the official APIs:
 | `generate_u32_in_range(&mut generator, min: u32, max: u32): u32` | Generates a random `u32` within the specified inclusive range. |
 | `generate_u64_in_range(&mut generator, min: u64, max: u64): u64` | Generates a random `u64` within the specified inclusive range. |
 | `generate_u128_in_range(&mut generator, min: u128, max: u128): u128` | Generates a random `u128` within the specified inclusive range. |
-| `generate_u256_in_range(&mut generator, min: u256, max: u256): u256` | Generates a random `u256` within the specified inclusive range. |
 | `shuffle(&mut generator, &mut vector<T>)` | Shuffles a vector in place using Fisher-Yates algorithm. |
 | `generate_bytes(&mut generator, num_of_bytes: u16): vector<u8>` | Generates a specified number of random bytes. |
 

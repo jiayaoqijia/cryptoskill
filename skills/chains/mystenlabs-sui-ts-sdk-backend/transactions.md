@@ -45,7 +45,7 @@ const usdcCoin = tx.coin({
 });
 ```
 
-For transfers, prefer `balance::send_funds` over `transferObjects` — it deposits directly into the recipient's address balance, avoiding versioned coin objects on the receiving side.
+For transfers, `tx.transferObjects([tx.coin({ balance })], recipient)` is the SDK's standard pattern; `balance::send_funds` deposits into the recipient's address balance instead of creating a coin object.
 
 ### `tx.balance()` — produces a `Balance<T>`
 

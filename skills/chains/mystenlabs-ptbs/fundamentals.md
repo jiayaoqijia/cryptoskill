@@ -2,7 +2,7 @@
 
 The data model, execution semantics, and protocol constraints for Sui Programmable Transaction Blocks.
 
-Source: https://docs.sui.io/concepts/transactions/prog-txn-blocks · https://docs.sui.io/develop/transactions/ptbs/inputs-and-results
+Source: https://docs.sui.io/develop/transactions/ptbs/prog-txn-blocks · https://docs.sui.io/develop/transactions/ptbs/inputs-and-results
 
 ## Structure
 
@@ -15,7 +15,7 @@ Source: https://docs.sui.io/concepts/transactions/prog-txn-blocks · https://doc
 
 - Commands execute **in declaration order**.
 - Effects are applied **atomically at the end**. Any failing command reverts the entire block.
-- A PTB can contain up to **1,024 commands**. More intricate flows (loops, conditionals) require publishing a Move package.
+- A PTB can contain up to **1,023 commands**. More intricate flows (loops, conditionals) require publishing a Move package.
 
 Transaction metadata surrounding the PTB:
 - `sender` — address that signed.
@@ -64,7 +64,7 @@ Each command produces a (possibly empty) vector of typed results:
 
 | Command | Results |
 |---------|---------|
-| `MoveCall` | Whatever the Move function returns (zero or more; no references) |
+| `MoveCall` | Whatever the Move function returns (zero or more; references allowed since protocol 140) |
 | `SplitCoins` | `[Coin<T>, Coin<T>, …]` (one per amount) |
 | `MergeCoins` | empty |
 | `TransferObjects` | empty |
@@ -107,7 +107,7 @@ For each argument position:
 
 - Every value created or returned by a Move command must be **consumed** by end of tx: transferred, destroyed, or passed into another command. Exception: values whose type has `drop` can be left to drop.
 - Shared objects **cannot** be transferred or frozen at tx end (the ops "succeed" during execution but the tx fails at commit).
-- Shared objects **cannot** be wrapped or converted to dynamic fields mid-execution — doing so causes the transaction to fail. Shared objects must be re-shared or deleted before commit.
+- Shared objects **can** be wrapped or converted to dynamic fields during execution, but every shared object taken by value must be re-shared or deleted by the end of the transaction; otherwise the transaction fails with `SharedObjectOperationNotAllowed`.
 - Gas coin returns to its owner; remaining budget refunded.
 
 ### Hot-potato cliques (non-public `entry` calls)
@@ -134,10 +134,10 @@ If you're calling non-public entries, resolve hot potatoes (e.g., repay a flash 
 
 ## Protocol limits
 
-- **Max unique operations per PTB: 1,024.**
+- **Max commands per PTB: 1,023.** The protocol limit `max_programmable_tx_commands` is 1,024, and validation requires fewer commands than that.
 - **Max Move object size: 250 KB.** Exceeding aborts the tx.
 - `vector`-backed collections (`vector`, `VecSet`, `VecMap`, `PriorityQueue`): recommend ≤ 1,000 items. Use `Table`, `Bag`, `ObjectBag`, `ObjectTable`, `LinkedTable` for unbounded or third-party-written collections.
-- `MoveCall` return values **cannot be references** (`&T`, `&mut T`) — restriction may be lifted later.
+- `MoveCall` return values can be references (`&T`, `&mut T`) since protocol 140 (`allow_references_in_ptbs`); later commands can use them.
 - Only `public` functions and `entry` functions (including private `entry` and `public(package) entry`) are callable from a PTB.
 - Shared objects passed as `mutable: false` cannot be used by value.
 - Module-private type parameters cannot be supplied from a PTB — use the `public_*` variants of `transfer::transfer` / `transfer::share_object`.

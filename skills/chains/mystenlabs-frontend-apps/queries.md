@@ -22,8 +22,8 @@ function Balance() {
   if (isPending) return <Spinner />;
   if (error) return <Error message={error.message} />;
 
-  const sui = data.find((b) => b.coinType === '0x2::sui::SUI');
-  return <p>{Number(sui?.totalBalance ?? 0n) / 1e9} SUI</p>;
+  const sui = data.balances.find((b) => b.coinType === '0x2::sui::SUI');
+  return <p>{Number(sui?.balance ?? 0) / 1e9} SUI</p>;
 }
 ```
 
@@ -31,7 +31,7 @@ function Balance() {
 
 ## Paginated queries
 
-`client.core.list*` methods return a single nullable `cursor` field — iterate while it's non-null. The response shape also contains the results under a method-specific key: `objects` for `listOwnedObjects`, `coins` for `listCoins`, `dynamicFields` for `listDynamicFields`, etc. Use TanStack's `useInfiniteQuery`:
+Collection `list*` methods (`listOwnedObjects`, `listCoins`, `listBalances`, `listDynamicFields`) return `hasNextPage` and a nullable `cursor` — iterate while `hasNextPage` is true. The response shape also contains the results under a method-specific key: `objects` for `listOwnedObjects` and `listCoins`, `dynamicFields` for `listDynamicFields`, etc. Use TanStack's `useInfiniteQuery`:
 
 ```tsx
 import { useCurrentClient, useCurrentAccount } from '@mysten/dapp-kit-react';
@@ -52,8 +52,8 @@ function OwnedNFTs() {
         limit: 50,
       }),
     initialPageParam: undefined,
-    // v2 returns null (not undefined) when there are no more pages; coerce to undefined so TanStack Query stops paginating.
-    getNextPageParam: (lastPage) => lastPage.cursor ?? undefined,
+    // Stop on hasNextPage, not on a null cursor: SuiGraphQLClient returns a cursor on the last page too.
+    getNextPageParam: (lastPage) => (lastPage.hasNextPage ? lastPage.cursor : undefined),
     enabled: !!account,
   });
 
@@ -79,10 +79,10 @@ All hang off `client.core`:
 |---|---|
 | `getObject({ objectId, include })` | `{ object }` |
 | `getObjects({ objectIds, include })` | `{ objects }` — elements can be `Object` or `Error` (see note below) |
-| `listOwnedObjects({ owner, type?, cursor?, limit?, include? })` | `{ objects, cursor }` |
-| `listCoins({ owner, coinType?, cursor?, limit? })` | `{ coins, cursor }` |
-| `listBalances({ owner })` | `{ balances }` |
-| `listDynamicFields({ parentId, cursor?, limit? })` | `{ dynamicFields, cursor }` |
+| `listOwnedObjects({ owner, type?, cursor?, limit?, include? })` | `{ objects, hasNextPage, cursor }` |
+| `listCoins({ owner, coinType?, cursor?, limit? })` | `{ objects, hasNextPage, cursor }` |
+| `listBalances({ owner })` | `{ balances, hasNextPage, cursor }` |
+| `listDynamicFields({ parentId, cursor?, limit? })` | `{ dynamicFields, hasNextPage, cursor }` |
 | `getDynamicField({ parentId, name })` | `{ dynamicField }` |
 | `getCoinMetadata({ coinType })` | `{ coinMetadata }` |
 | `getTransaction({ digest, include })` | `{ Transaction, FailedTransaction }` |
@@ -252,9 +252,9 @@ useQuery({
 Prefer to derive in the component, not in the query:
 
 ```tsx
-const { data: balances } = useQuery({ queryKey: ['balances', addr], queryFn: ... });
-const sui = balances?.find((b) => b.coinType === '0x2::sui::SUI');  // derive here
-const suiAmount = Number(sui?.totalBalance ?? 0n) / 1e9;
+const { data } = useQuery({ queryKey: ['balances', addr], queryFn: ... });
+const sui = data?.balances.find((b) => b.coinType === '0x2::sui::SUI');  // derive here
+const suiAmount = Number(sui?.balance ?? 0) / 1e9;
 ```
 
 Don't transform inside `queryFn` — TanStack's dedupe / cache works on the raw return, and double-transforming confuses invalidation.

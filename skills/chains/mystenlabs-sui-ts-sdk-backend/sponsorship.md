@@ -64,7 +64,7 @@ const { signature: userSignature } = await userKeypair.signTransaction(bytes);
 
 ```typescript
 import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519';
-import { createSponsor, defaults, gasBudget } from '@mysten-incubation/sponsor';
+import { createSponsor, defaults, gasBudget, allowedFunctions } from '@mysten-incubation/sponsor';
 
 const sponsorKeypair = Ed25519Keypair.fromSecretKey(process.env.SPONSOR_KEY!);
 
@@ -215,7 +215,7 @@ tx.moveCall({
 
 - `tx.balance()` / `tx.coin()` (default `useGasCoin: true`) — sources from the gas owner's (sponsor's) funds. Rejected by `defaults()` unless you build a custom policy that omits `gasCoinNotUsed()`.
 - `tx.balance({ useGasCoin: false })` / `tx.coin({ useGasCoin: false })` — sources from the sender's funds. Works with `defaults()`.
-- For transfers, prefer `balance::send_funds` over `transferObjects` — it deposits into the recipient's address balance.
+- For transfers, `tx.transferObjects([tx.coin({ balance })], recipient)` is the SDK's standard pattern; `balance::send_funds` deposits into the recipient's address balance instead of creating a coin object.
 
 ---
 

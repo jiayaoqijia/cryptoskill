@@ -20,7 +20,7 @@ public fun return_item(safe: &mut Safe, item: Item, receipt: Receipt) {
 }
 ```
 
-The borrower must call `return_item` in the same PTB, because `Receipt` cannot be stored or dropped. If they do not, the transaction aborts.
+The borrower must call `return_item` in the same PTB, because `Receipt` cannot be stored or dropped. If they do not, the transaction fails.
 
 ## Capability pattern
 
@@ -51,11 +51,11 @@ The flow:
 3. The caller uses the cap (for example, mints tokens with a `TreasuryCap`).
 4. The caller must call `borrow::put_back(&mut referent, cap, receipt)` in the same PTB to return the cap and consume the receipt.
 
-Because the `Borrow` receipt has no `drop`, the caller cannot keep the cap — the transaction aborts if the receipt is not consumed. This is safer than transferring the cap, which would give permanent access.
+Because the `Borrow` receipt has no `drop`, the caller cannot keep the cap — the transaction fails if the receipt is not consumed. This is safer than transferring the cap, which would give permanent access.
 
 ## Soulbound objects
 
-An object without `store` can only be transferred by its defining module. To make it fully non-transferable, simply do not expose any transfer function. To allow temporary borrowing with forced return, use the hot potato pattern with a `ReturnReceipt`: the module lends the soulbound object out and issues a `ReturnReceipt` hot potato (a struct with no abilities) that forces the borrower to return the object in the same PTB. If the borrower does not call the return function, the transaction aborts because the receipt cannot be stored or dropped.
+An object without `store` can only be transferred by its defining module. To make it fully non-transferable, simply do not expose any transfer function. To allow temporary borrowing with forced return, use the hot potato pattern with a `ReturnReceipt`: the module lends the soulbound object out and issues a `ReturnReceipt` hot potato (a struct with no abilities) that forces the borrower to return the object in the same PTB. If the borrower does not call the return function, the transaction fails because the receipt cannot be stored or dropped.
 
 ## Inventory pattern
 
@@ -105,7 +105,7 @@ Key properties:
 | Independent ownership | Yes (owned, shared, party, immutable, or wrapped) | No (always owned by parent) |
 | Can receive objects | Yes | No |
 | Parallel access | Yes | Limited (sequenced through parent) |
-| Supports reclaiming | Not currently supported | Yes (remove from parent) |
+| Supports reclaiming | Yes, with `derived_object::release` and then `claim` again (not for shared derived objects) | Yes (remove from parent) |
 | Supports deletion | Yes | Yes |
 
 Use derived objects for registries, per-user configurations, soulbound tokens, and cases where you need parallel access without bottlenecking through a parent.

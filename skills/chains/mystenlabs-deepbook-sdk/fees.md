@@ -67,11 +67,7 @@ Two methods:
 Use `getQuantityOut` to simulate a trade and determine the exact DEEP needed for fees:
 
 ```typescript
-const result = await client.deepbook.deepBook.getQuantityOut({
-  poolKey: "SUI_USDC",
-  baseQuantity: 10,
-  quoteQuantity: 0,
-});
+const result = await client.deepbook.getQuantityOut("SUI_USDC", 10, 0); // (poolKey, baseQuantity, quoteQuantity)
 // result includes the DEEP fee amount
 ```
 
@@ -98,7 +94,7 @@ const [baseCoin, quoteCoin, deepCoin] = tx.add(
   })
 );
 
-// Transfer returned coins back to sender — required or coins are destroyed
+// Transfer returned coins back to sender — unused coin results make the transaction fail (UnusedValueWithoutDrop)
 tx.transferObjects([baseCoin, quoteCoin, deepCoin], keypair.toSuiAddress());
 await signAndExecute(tx);
 ```

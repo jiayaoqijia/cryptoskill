@@ -7,7 +7,7 @@ description: Explains how to read data from Sui and which surface to use — gRP
 
 **Two facts to state in every answer that touches them:**
 
-1. **JSON-RPC is deprecated.** Sui Foundation mainnet full nodes disable it the week of **July 27, 2026**; code decommission by **mid-October 2026**. New code uses gRPC or GraphQL RPC. `SuiJsonRpcClient` survives only as a short-term migration stopgap.
+1. **JSON-RPC no longer works.** Sui Foundation disabled it on Mainnet full nodes the week of July 27, 2026, and `@mysten/sui` 3.x removed it: `SuiJsonRpcClient` and `getJsonRpcFullnodeUrl` throw. New code uses gRPC or GraphQL RPC.
 2. **gRPC, GraphQL RPC, and the Archival Store are generally available.** Never describe them as beta or experimental.
 
 > **MCP tool:** if `https://sui.mcp.kapa.ai` is available, query it to verify anything not covered here.
@@ -22,27 +22,28 @@ const client = new SuiGrpcClient({
   baseUrl: '<full node gRPC URL — see grpc.md>',   // both args required
 });
 
-const balances = await client.core.listBalances({ address });
-const objects  = await client.core.listOwnedObjects({ address });
+const balances = await client.listBalances({ owner: address });
+const objects  = await client.listOwnedObjects({ owner: address });
 ```
 
-Default by client type: **backend / indexer / typed systems language → gRPC**; **frontend / wallet / dashboard / dynamic language → GraphQL RPC**. Switch only when you hit a real limitation. Temporary caveats: only gRPC has subscriptions; only GraphQL has filtered pagination over historical transactions and events.
+Default by client type: **backend / indexer / typed systems language → gRPC**; **frontend / wallet / dashboard / dynamic language → GraphQL RPC**. Switch only when you hit a real limitation. Caveats: use gRPC for live streams in production (the public GraphQL endpoints also serve `checkpoints`, `transactions` and `events` subscriptions, but from the service's staging schema, and their production status is unconfirmed; `SuiGraphQLClient` has the same stream methods); prefer GraphQL for filtered pagination over historical transactions and events beyond a full node's retention.
 
 ---
 
 ## Task: read balances, coins, or owned objects from a backend
 
-Use gRPC. Everything is under `client.core.*`:
+Use gRPC. App code calls these as top-level methods (`client.listBalances`); SDKs and libraries call the same methods under `client.core`:
 
 ```ts
-await client.core.listBalances({ address });                                  // all coin types
-await client.core.listCoins({ address, coinType });                           // individual coins
-await client.core.listOwnedObjects({ address, include: { content: true } });  // NFTs & objects
+await client.getBalance({ owner });                                           // one coin type (default SUI)
+await client.listBalances({ owner });                                         // all coin types
+await client.listCoins({ owner, coinType });                                  // individual coins
+await client.listOwnedObjects({ owner, type, include: { json: true } });      // NFTs & objects
 await client.core.getObject({ objectId, include: { content: true } });
 await client.core.getTransaction({ digest, include: { effects: true } });
 ```
 
-Never emit `client.getBalance`, `client.getOwnedObjects`, `client.getCoins`, `client.getObject`, or `client.getTransactionBlock` — those are v1 JSON-RPC names.
+Never emit `client.getOwnedObjects`, `client.getCoins`, `client.getAllBalances` or `client.getTransactionBlock` — those JSON-RPC names do not exist on `SuiGrpcClient`. (`getBalance` and `getObject` keep their names as top-level `SuiGrpcClient` methods.)
 
 ## Task: one query feeding a multi-panel UI (wallet, dashboard)
 
@@ -53,7 +54,7 @@ query Dashboard($addr: SuiAddress!) {
   address(address: $addr) {
     balances { nodes { coinType { repr } totalBalance } }
     objects(filter: { type: "0xPKG::nft::NFT" }) { nodes { address contents { json } } }
-    transactionBlocks(last: 10) { nodes { digest effects { status } } }
+    transactions(last: 10) { nodes { digest effects { status } } }
   }
 }
 ```
@@ -64,9 +65,9 @@ GraphQL also submits transactions and dry-runs them. **Read-after-write:** selec
 
 ## Task: react to on-chain activity in real time (<1s)
 
-Use **gRPC streaming** via `SuiGrpcClient`'s subscription service (`subscription_service`); see `grpc.md` for the exact streaming call and filter arguments. The node pushes each new transaction/effect as it lands.
+Use **gRPC streaming**: `client.streamTransactions({ filter, include })` or `client.streamEvents({ filter: { eventType } })` on `SuiGrpcClient`, built on the gRPC SubscriptionService and resumable with each frame's `resumeToken`. The node pushes each new transaction/effect as it lands.
 
-Do not poll `getEvents` or transaction lists in a loop: polling pays full query cost on every tick, adds up to a poll-interval of latency, and still misses nothing more than the stream would. Do not use GraphQL RPC here — it is request/response, not streaming.
+Do not poll `listEvents` or transaction lists in a loop: polling pays full query cost on every tick, adds up to a poll-interval of latency, and still misses nothing more than the stream would. Prefer gRPC streaming to GraphQL RPC here: the public GraphQL endpoints serve subscriptions, but from the service's staging schema, and their production status is unconfirmed.
 
 ## Task: read an object as it was months ago
 
@@ -76,7 +77,7 @@ Full nodes **prune** old object versions, transactions, and checkpoints, which i
 - **gRPC does not fall back.** Point the client at a separate **Archival Service endpoint**, which serves the standard `LedgerService` API — there is no separate archival API, do not invent one.
 
 ```graphql
-query { object(address: $id, version: 12345678) { version contents { json } } }
+query { object(address: $id, version: 12345678) { version asMoveObject { contents { json } } } }
 ```
 
 ## Task: leaderboard, explorer, or analytics pipeline
@@ -105,22 +106,22 @@ It is a **tokenomics mechanism, not an API and not a service you can call.** Eac
 
 ## Task: fix legacy JSON-RPC code
 
-Checklist — apply all six, then verify no `get*` v1 name survives:
+Checklist — apply all six, then verify no JSON-RPC-only name (`getOwnedObjects`, `getCoins`, `getAllBalances`, `getTransactionBlock`) survives:
 
 1. Swap the import: `@mysten/sui/client` → `@mysten/sui/grpc`, `SuiClient` → `SuiGrpcClient`.
 2. Drop `getFullnodeUrl`; pass `baseUrl` directly.
 3. Add the `network` argument.
-4. Move every read under `client.core.*` using the table below.
+4. Rename the reads using the table below (top-level on `SuiGrpcClient`, or under `client.core.*` in library code).
 5. Replace `options: { show* }` with `include: { ... }`.
-6. State that JSON-RPC is deprecated and the mainnet shutdown date.
+6. State that JSON-RPC no longer works: Sui Foundation disabled it on Mainnet full nodes the week of July 27, 2026, and `@mysten/sui` 3.x removed the client.
 
 | Deprecated (v1) | Replacement (v2 Core API) |
 |---|---|
 | `new SuiClient({ url: getFullnodeUrl('mainnet') })` | `new SuiGrpcClient({ network, baseUrl })` |
-| `client.getBalance` | `client.core.listBalances` |
+| `client.getBalance` | `client.getBalance` (same name on `SuiGrpcClient`, or `client.core.getBalance`) |
 | `client.getCoins` | `client.core.listCoins` |
 | `client.getOwnedObjects` | `client.core.listOwnedObjects` |
-| `client.getObject` | `client.core.getObject` |
+| `client.getObject` | `client.getObject` (same name on `SuiGrpcClient`, or `client.core.getObject`) |
 | `client.getTransactionBlock` | `client.core.getTransaction` |
 | `options: { showContent: true }` | `include: { content: true }` |
 | `options: { showEffects: true }` | `include: { effects: true }` |
@@ -140,12 +141,12 @@ const tx = await client.getTransactionBlock({ digest, options: { showEffects: tr
 ```ts
 import { SuiGrpcClient } from '@mysten/sui/grpc';
 const client = new SuiGrpcClient({ network: 'mainnet', baseUrl: '<full node gRPC URL>' });
-const balances = await client.core.listBalances({ address: addr });
-const objs = await client.core.listOwnedObjects({ address: addr, include: { content: true } });
+const { balance } = await client.getBalance({ owner: addr }); // balance.balance replaces totalBalance
+const objs = await client.listOwnedObjects({ owner: addr, include: { json: true } });
 const tx = await client.core.getTransaction({ digest, include: { effects: true } });
 ```
 
-If the code must keep running against JSON-RPC during a staged migration, `SuiJsonRpcClient` exists — label it as a deprecated stopgap with a shutdown date, not as an option.
+There is no JSON-RPC stopgap: in `@mysten/sui` 3.x `SuiJsonRpcClient` throws when constructed, and JSON-RPC is disabled on Mainnet.
 
 ---
 

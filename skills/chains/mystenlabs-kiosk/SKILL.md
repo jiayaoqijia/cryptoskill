@@ -73,7 +73,7 @@ Do not guess or extrapolate from other protocols or NFT standards.
 
 - **TransferRequest.** A hot potato returned by `kiosk::purchase` that must be resolved by satisfying all TransferPolicy terms before the transaction completes.
 
-- **Asset states.** Items in a Kiosk exist in one of four states: PLACED (withdrawable, borrowable, listable), LOCKED (non-withdrawable but mutable-borrowable and listable), LISTED (immutably borrowable only, no modifications), and LISTED EXCLUSIVELY (extension-managed via `kiosk::list_with_purchase_cap`).
+- **Asset states.** Items in a Kiosk exist in one of four states: PLACED (withdrawable, borrowable, listable), LOCKED (non-withdrawable but mutable-borrowable and listable), LISTED (immutably borrowable only, no modifications), and LISTED EXCLUSIVELY (set via `kiosk::list_with_purchase_cap`; only the resulting `PurchaseCap` can buy or delist the item).
 
 - **MIST.** The smallest unit of SUI. 1 SUI = 10^9 MIST. Listing prices are specified in MIST.
 
@@ -82,7 +82,7 @@ Do not guess or extrapolate from other protocols or NFT standards.
 1. **A TransferPolicy must exist for type `T` before items of that type can be traded.** Without one, `kiosk::purchase` cannot complete. Items can still be stored (placed) without a TransferPolicy.
 2. **Listed items cannot be mutably borrowed.** Only immutable borrows are available for items in the LISTED state.
 3. **Locked items cannot be withdrawn.** Items placed via `kiosk::lock` require an associated TransferPolicy and cannot be taken out of the Kiosk, only listed and sold.
-4. **The `borrow_val` hot potato must be returned via `return_val`.** Failure to return causes a transaction abort.
+4. **The `borrow_val` hot potato must be returned via `return_val`.** Failure to return causes the transaction to fail.
 5. **Only the KioskOwnerCap holder can modify Kiosk contents.** All place, take, list, borrow, and withdrawal operations require the cap.
 
 ### Common mistakes

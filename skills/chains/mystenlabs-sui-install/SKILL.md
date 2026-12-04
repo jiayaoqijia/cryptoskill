@@ -48,11 +48,7 @@ Update to the latest version:
 suiup update sui@testnet
 ```
 
-**Important:** `suiup update` downloads the new version but does not automatically make it the active default. After updating, you must switch to the new version:
-
-```bash
-suiup switch sui@testnet     # set the latest installed testnet version as default
-```
+`suiup update` downloads the latest release for that network and sets it as the default (suiup 0.0.14 and later), and `suiup install` also sets the default (0.1.1 and later). Use `suiup switch` to make a different installed version the default, for example another network's version (`suiup switch sui@mainnet`) or a specific installed release (`suiup switch sui@testnet-1.84.1`). If the latest version is already installed, `suiup update` only reports that it is up to date and does not change the default; use `suiup switch` in that case.
 
 To verify which versions are installed and which is active:
 
@@ -65,11 +61,12 @@ suiup show                   # list all installed binaries and their default sta
 | Command | Syntax | What it does |
 |---|---|---|
 | `install` | `suiup install sui@testnet` | Download and install a binary for a network |
-| `update` | `suiup update sui@testnet` | Download the latest version (does NOT switch to it) |
+| `update` | `suiup update sui@testnet` | Download the latest version for the network and set it as the default |
 | `switch` | `suiup switch sui@testnet` | Set the latest installed version for a network as the active default |
 | `show` | `suiup show` | List all installed binaries with versions and defaults |
 | `status` | `suiup status` | Show which installed binaries have updates available and the command to update them |
 | `self update` | `suiup self update` | Update suiup itself |
+| `default` | `suiup default get` / `suiup default set sui@testnet` | Show or set the default version (`switch` is a shortcut for `default set`) |
 
 The `switch` command takes a `binary@network` argument (for example, `sui@testnet`, `walrus@testnet`, `move-analyzer@testnet`). It does not accept separate positional arguments like `suiup switch sui testnet v1.70.2`.
 
@@ -86,7 +83,7 @@ These alternatives do not support installing additional Sui Stack components lik
 sui --version
 ```
 
-If the command returns "sui not found", run `suiup switch sui@testnet` to set the active default. Do **not** suggest manual PATH manipulation (`export PATH=...`) or reinstalling — `suiup switch` is the correct fix.
+If the shell cannot find `sui`, suiup's default binary directory (`~/.local/bin` on macOS/Linux, `%LOCALAPPDATA%\bin` on Windows) is probably not on PATH. Run `suiup doctor`, then add the directory to PATH (for example `export PATH="$HOME/.local/bin:$PATH"` in the shell profile). Do not reinstall.
 
 ## Version management
 
@@ -114,15 +111,16 @@ sui --version                 # your installed version
 sui client active-env         # which network you are targeting
 ```
 
-If the version is out of date, update and switch:
+If the version is out of date, update (this also makes it the default):
 
 ```bash
-suiup update sui@testnet      # download the latest version
-suiup switch sui@testnet      # make it the active default
-suiup show                     # verify which version is now active
+suiup update sui@testnet      # download the latest version and set it as default
+sui --version                 # verify
 ```
 
-The `client/server api version mismatch` warning in CLI output means your local CLI is older than the network. **Do not ignore this warning** — version mismatches can cause build failures and unexpected behavior. Update and switch to fix it.
+If `sui --version` still shows the old version, check `which sui` for another install earlier on PATH. If a suiup older than 0.0.14 downloaded the new version without making it the default, run `suiup switch sui@testnet` (re-running `suiup update` only reports that it is up to date). Update suiup itself with `suiup self update`.
+
+The `client/server api version mismatch` warning in CLI output means your local CLI is older than the network. **Do not ignore this warning** — version mismatches can cause build failures and unexpected behavior. Run `suiup update sui@<network>` to fix it.
 
 ### Optional additional tools
 
@@ -135,9 +133,4 @@ suiup install walrus          # Walrus CLI for decentralized storage
 suiup install site-builder    # Walrus site builder
 ```
 
-After installing, switch each tool to make it the active default:
-
-```bash
-suiup switch move-analyzer@testnet
-suiup switch walrus@testnet
-```
+`suiup install` makes each tool the default (suiup 0.1.1 and later); no separate switch is needed.

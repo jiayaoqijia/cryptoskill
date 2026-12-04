@@ -34,7 +34,7 @@ If a tutorial or tool recommends any of the removed hooks, it's out of date.
 
 ## `ConnectButton`
 
-**`ConnectButton` is exported from `@mysten/dapp-kit-react/ui`**, not from the main `@mysten/dapp-kit-react` entry point. This is the most common import mistake — using the wrong path causes a silent white screen with no error.
+**`ConnectButton` is exported from `@mysten/dapp-kit-react/ui`**, not from the main `@mysten/dapp-kit-react` entry point. This is the most common import mistake — the main entry does not export it, so the wrong path fails with a missing-export error.
 
 ```tsx
 // ✅ Correct import

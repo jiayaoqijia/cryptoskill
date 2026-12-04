@@ -11,22 +11,10 @@ Canonical inventory: https://docs.sui.io/references/sui-sdks
 | Repo | https://github.com/FrankC01/pysui |
 | Install | `pip install pysui` · upgrade: `pip install -U --upgrade-strategy eager pysui` |
 | Maintainer | Community (FrankC01) |
-| Protocols | JSON-RPC (deprecated), GraphQL, gRPC |
-| Supports PTBs | Yes — via `transaction()` with `build()`, `build_and_sign()`, `transaction_data()` |
+| Protocols | gRPC and GraphQL (the JSON-RPC client was removed in pysui 1.0.0) |
+| Supports PTBs | Yes — `await client.transaction()` returns an `AsyncSuiTransaction` with async `build()`, `build_and_sign()`, `transaction_data()` |
 
-Most mature community SDK. Sync and async clients. Supports PTB construction and execution.
-
-```python
-from pysui import SuiConfig, SyncClient
-from pysui.sui.sui_txn import SyncTransaction
-
-cfg = SuiConfig.default_config()
-client = SyncClient(cfg)
-txn = SyncTransaction(client=client)
-txn.split_coin(coin=txn.gas, amounts=[1_000_000])
-txn.transfer_objects(transfers=[...], recipient='0x...')
-result = txn.execute(gas_budget='10000000')
-```
+Most mature community SDK. Async gRPC (`GrpcProtocolClient`) and GraphQL (`GqlProtocolClient`) clients, a unified `SuiCommand` interface, and `AsyncSuiTransaction` for PTB construction and execution. The old `SuiConfig` / `SyncClient` / `SyncTransaction` API was JSON-RPC based and was removed in 1.0.0; see https://pysui.readthedocs.io for current examples.
 
 Check `docs` directory and `pypi` page for current API — the surface evolves.
 
@@ -37,7 +25,7 @@ Check `docs` directory and `pypi` page for current API — the surface evolves.
 | Repo | https://github.com/block-vision/sui-go-sdk |
 | Install | `go get github.com/block-vision/sui-go-sdk` |
 | Maintainer | Community (BlockVision) |
-| Protocols | Primarily JSON-RPC (deprecated) |
+| Protocols | JSON-RPC and gRPC (the `sui/v2` client supports both; use gRPC, since JSON-RPC is disabled on Mainnet) |
 
 Other Go SDKs exist (SuiVision, Pattonkan). `block-vision` is the one listed on docs.sui.io; assess staleness before use.
 
@@ -56,7 +44,7 @@ Other Go SDKs exist (SuiVision, Pattonkan). `block-vision` is the one listed on 
 |---|---|
 | Repo | https://github.com/mcxross/ksui |
 | Maintainer | Community (mcxross) |
-| Use case | Kotlin Multiplatform; JSON-RPC wrapper (deprecated) + crypto utilities |
+| Use case | Kotlin Multiplatform; JSON-RPC wrapper (JSON-RPC is disabled on Mainnet) + crypto utilities |
 
 ## Swift — `SuiKit` (`opendive/suikit`)
 
@@ -89,6 +77,6 @@ For React, use `@mysten/dapp-kit-react` instead (official, covered in the `front
 1. **Can you use TypeScript or Rust?** If yes — stop here, use the official SDK.
 2. **Is Python / Go / Swift / Kotlin / Dart a hard requirement?** Check the relevant community SDK for recent commits + protocol support.
 3. **Is the community SDK stale?** Consider FFI-wrapping the Rust SDK (`sui-rust-sdk`) in your target language.
-4. **Still stuck?** Use the community SDK but flag the staleness risk to the user and be prepared to fall back to JSON-RPC (deprecated) / raw BCS construction or wrapping the Rust SDK via FFI.
+4. **Still stuck?** Use the community SDK but flag the staleness risk to the user and be prepared to fall back to raw BCS construction or wrapping the Rust SDK via FFI.
 
 Always tell the user when they're relying on a community SDK. They may prefer to switch languages for an official SDK.

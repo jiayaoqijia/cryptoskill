@@ -44,11 +44,11 @@ public fun place_limit_order<BaseAsset, QuoteAsset>(
     pay_with_deep: bool,
     expire_timestamp: u64,
     clock: &Clock,
-    ctx: &mut TxContext,
+    ctx: &TxContext,
 ): OrderInfo
 ```
 
-`place_market_order` takes the same arguments minus `price` and `expire_timestamp`.
+`place_market_order` takes the same arguments minus `order_type`, `price` and `expire_timestamp`.
 `cancel_order<BaseAsset, QuoteAsset>(pool, balance_manager, trade_proof, order_id, clock, ctx)`.
 
 `order_type` constants: `0` = NO_RESTRICTION, `1` = IMMEDIATE_OR_CANCEL (IOC), `2` = FILL_OR_KILL (FOK), `3` = POST_ONLY.
@@ -84,7 +84,7 @@ public fun swap_exact_quote_for_base<BaseAsset, QuoteAsset>(
 ): (Coin<BaseAsset>, Coin<QuoteAsset>, Coin<DEEP>)
 ```
 
-Both return three coins: leftover base, leftover quote, and unused DEEP. `deep_in` pays the taker fee — overestimating is safe because the unused DEEP is returned; underestimating aborts.
+Both return three coins: leftover base, leftover quote, and unused DEEP. A non-zero `deep_in` pays the taker fee in DEEP — overestimating is safe because the unused DEEP is returned; underestimating aborts. Pass a zero-value `deep_in` (`coin::zero<DEEP>(ctx)`) to pay the fee from the input coin instead, at a 25% higher rate.
 
 Simulate first:
 

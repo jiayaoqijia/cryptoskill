@@ -54,7 +54,7 @@ First file to load when a user describes what they want to do. Pick the right da
 | Client type | Frontends, dashboards, developer tools, scripts, dynamic languages | Backends, indexers, exchanges, low-latency services, typed systems languages |
 | Query patterns | Flexible, nested, filtered, or historical queries combining transactions, objects, events, balances in one request | Point lookups, transaction execution, simulation, workflows modeled around protobuf messages |
 | Historical access | Can use configured Archival Service for supported historical point lookups; supports filtered pagination over historical txs and events | Does not implicitly fall back to archival; clients need a separate Archival Service endpoint for historical data beyond full-node retention |
-| Streaming | No subscription support yet | gRPC subscriptions for live checkpoint/event streaming |
+| Streaming | The public endpoints serve subscriptions from the staging schema; production status unconfirmed | gRPC SubscriptionService (`streamTransactions` / `streamEvents`) for live checkpoint, transaction and event streams |
 | Consistency | Execution-attached and simulation-attached queries provide read-after-write for fields that don't require indexed history | Use `waitForTransaction` or read from the same node you wrote to |
 
 A good default: **GraphQL for frontends, tools, and flexible query workloads**; **gRPC for backend systems, indexers, streaming, and performance-sensitive typed clients**. You can use both in one application when different components have different requirements.
@@ -82,7 +82,7 @@ For mappings across SDKs per operation, see the `sui-sdks` skill (`mapping.md`).
 JSON-RPC is disabled on Sui Foundation Mainnet full nodes (since the week of July 27, 2026), with full code decommission by mid-October 2026, and `@mysten/sui` 3.x removed the JSON-RPC client. If you're staring at a codebase calling `client.getObject` / `getOwnedObjects` / `getCoins` / `getBalance` / etc.:
 
 1. Replace the client: `SuiClient` → `SuiGrpcClient` (imports from `@mysten/sui/grpc` instead of `@mysten/sui/client`).
-2. Rename methods: all data access moves under `client.core.*` and is renamed (see `sui-sdks` / `typescript.md` for the full table).
+2. Rename methods: `getOwnedObjects` → `listOwnedObjects`, `getCoins` → `listCoins`, `getTransactionBlock` → `getTransaction` (`getBalance` and `getObject` keep their names); call them top-level on `SuiGrpcClient`, or under `client.core.*` in library code (see `sui-sdks` / `typescript.md` for the full table).
 3. Replace `options: { show*: true }` with `include: { ... }`.
 4. Replace result shape checks (`result.effects?.status?.status`) with `$kind` discriminant.
 

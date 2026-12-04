@@ -33,7 +33,7 @@ import { SuiGrpcClient } from '@mysten/sui/grpc';
 const keypair = new Ed25519Keypair();            // or Ed25519Keypair.fromSecretKey(storedKey)
 const address = keypair.toSuiAddress();
 
-// Fund on testnet: call requestSuiFromFaucetV2 with getFaucetHost('testnet') and `address`
+// Fund on testnet: call requestSuiFromFaucetV3 (the faucet requires proof of work) with getFaucetHost('testnet') and `address`
 // (exact call in bootstrap.md)
 
 const client = new SuiGrpcClient({ network: 'testnet', baseUrl: 'https://fullnode.testnet.sui.io:443' });
@@ -44,7 +44,7 @@ const client = new SuiGrpcClient({ network: 'testnet', baseUrl: 'https://fullnod
 ## Send SUI from a backend and check the result
 
 - Access funds with `tx.coin()` or `tx.balance()`. They resolve from both address balances and coin objects. Pass `type` for non-SUI tokens.
-- Deliver the funds with a `balance::send_funds` move call rather than `transferObjects`. It deposits into the recipient's address balance and creates no new coin object.
+- Deliver the funds with `tx.transferObjects([tx.coin({ balance })], recipient)`, the SDK's standard pattern. To deposit into the recipient's address balance instead of creating a coin object, use `balance::send_funds` with `tx.balance()`.
 
 ```ts
 const result = await keypair.signAndExecuteTransaction({ transaction: tx, client });

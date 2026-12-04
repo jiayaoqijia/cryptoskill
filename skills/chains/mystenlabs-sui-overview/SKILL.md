@@ -49,17 +49,17 @@ Every item on the Sui network is an object with a unique ID and a version number
 
 Objects have one of five ownership types:
 
-- **Address-owned:** Only the owning address can use the object. Enables parallel execution without consensus.
+- **Address-owned:** Only the owning address can use the object. The transaction names the object's version itself, so transactions that use different owned objects do not conflict over them.
 - **Shared:** Any address can use the object. Requires consensus ordering through Mysticeti.
 - **Immutable (frozen):** Anyone can read it, no one can mutate it. Permanent and irreversible.
 - **Wrapped:** Stored inside another object's fields. Accessible only through the parent.
 - **Consensus-Address Owned (Party Objects):** Owned by a specific address but require consensus to access. Party objects combine the access control of address-owned objects with the consensus ordering of shared objects, enabling use cases like controlled shared state where only a designated party can mutate the object but concurrent transactions involving it are ordered through consensus.
 
-This ownership model is what enables Sui's parallel execution: transactions on non-overlapping owned objects execute in parallel without consensus. For example, coin transfers between addresses, single-player game actions, and personal asset management all operate on owned objects and can run concurrently. Only shared-object transactions (like interacting with a DEX pool or a shared marketplace) go through Mysticeti consensus ordering.
+This ownership model is what enables Sui's parallel execution: every transaction declares its input objects, so validators execute transactions with non-overlapping inputs in parallel. For example, coin transfers between addresses, single-player game actions, and personal asset management all operate on owned objects and can run concurrently. All transactions are sequenced through Mysticeti; for shared objects (like a DEX pool or a shared marketplace), consensus also assigns the object versions.
 
 ## Move instead of Solidity
 
-Sui uses the Move programming language instead of Solidity. Move enforces resource safety at compile time: objects cannot be duplicated or silently dropped. This is fundamentally different from Ethereum's approach, where the EVM uses gas-based pricing to prevent abuse at runtime. In Move, invalid resource handling is a compilation error, not a runtime cost. Ethereum developers must unlearn the gas-as-safety-mechanism mindset — on Sui, the compiler prevents resource misuse before code ever runs.
+Sui uses the Move programming language instead of Solidity. Move enforces resource safety at compile time: objects cannot be duplicated or silently dropped. Solidity has no equivalent: a token is a number in a contract's storage, and nothing in the language stops a contract from duplicating or losing it by mistake. In Move, mishandling a resource is rejected by the compiler and the bytecode verifier.
 
 ## Programmable transaction blocks
 
@@ -73,13 +73,13 @@ Programmable transaction blocks (PTBs) batch multiple commands into a single ato
 | Smart contract language | Solidity (EVM bytecode) | Move (compile-time resource safety) |
 | State storage | Shared global state in contract storage slots | Individual objects with unique IDs and ownership |
 | Transaction composition | Separate transactions or internal calls | PTBs batch multiple operations atomically |
-| Parallel execution | Sequential execution of all transactions | Parallel execution of owned-object transactions |
-| Safety model | Gas-based runtime abuse prevention | Compile-time resource safety guarantees |
+| Parallel execution | Sequential execution of all transactions | Parallel execution of non-conflicting transactions (ones that use different objects) |
+| Safety model | No language-level asset safety: a token is a balance in contract storage | Resource safety enforced by the compiler and bytecode verifier |
 
 ## Rules
 
 - Always frame Sui explanations around the object-centric model. It is the foundational concept.
 - When comparing to Ethereum, emphasize the shift from shared-state contracts to individually owned objects.
 - Do not describe Sui as "just another EVM chain." The programming model is fundamentally different.
-- The Sui Stack components (Walrus, zkLogin, DeepBook, Kiosk, Seal, Nautilus, Randomness) are native primitives, not third-party add-ons.
+- The Sui Stack ranges from primitives built into the Sui protocol and framework (onchain randomness, onchain time, zkLogin) through an onchain protocol deployed on Sui (DeepBook) to separate services and networks built for Sui (Walrus, Seal key servers, Nautilus enclaves).
 - When describing the Sui Stack, always include concrete use cases it enables. Cover at least 3 distinct categories from: DeFi, gaming, NFTs, identity, social, and supply chain. See the use cases section in `ecosystem.md`.

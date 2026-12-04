@@ -91,7 +91,7 @@ Do not guess or extrapolate from other SDKs or libraries.
 ### Common mistakes
 
 - **Creating a new BalanceManager every run.** This creates orphaned shared objects. Check for existing managers via the indexer or persist the ID.
-- **Using `POST_ONLY` for taker orders.** `POST_ONLY` guarantees the order rests on the book. If it would cross and fill, it is silently rejected — no order is returned and no error is thrown.
+- **Using `POST_ONLY` for taker orders.** `POST_ONLY` guarantees the order rests on the book. If it would cross and fill, the whole transaction aborts with `EPOSTOrderCrossesOrderbook`. Check the execution result: a failed transaction comes back with `$kind: 'FailedTransaction'`.
 - **Forgetting to deposit before trading.** Orders draw from BalanceManager balances, not wallet balances. Funds must be deposited first.
-- **Not depositing DEEP for fees.** On non-whitelisted pools, DEEP must be in the BalanceManager to pay fees. Without it, trades fail.
+- **Not depositing DEEP for fees.** Orders default to `payWithDeep: true`, so on non-whitelisted pools DEEP must be in the BalanceManager to pay fees or the order fails. Pass `payWithDeep: false` to pay fees in the input token at a 25% premium.
 - **Ignoring self-matching.** When `selfMatchingOption` is not specified, the SDK defaults to `SelfMatchingOptions.SELF_MATCHING_ALLOWED`, which means your taker order can fill against your own resting maker orders. This is often unintentional. Explicitly set `SelfMatchingOptions.CANCEL_TAKER` or `SelfMatchingOptions.CANCEL_MAKER` to prevent self-fills.

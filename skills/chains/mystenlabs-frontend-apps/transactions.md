@@ -149,6 +149,11 @@ async function handleSponsored() {
   const tx = new Transaction();
   // ... build PTB ...
 
+  // The signature covers the gas data: set the sponsor first
+  tx.setSender(account.address);
+  tx.setGasOwner(sponsorAddress);
+  tx.setGasPayment([]); // sponsor pays from its address balance
+
   // Wallet signs but does not execute
   const { bytes, signature } = await dAppKit.signTransaction({ transaction: tx });
 
@@ -164,7 +169,7 @@ async function handleSponsored() {
 }
 ```
 
-For the backend side of the sponsored flow (setting gas owner, attaching sponsor signature, executing with both signatures), see the `ptbs` skill — the sponsor pattern with `tx.build({ onlyTransactionKind: true })` and `Transaction.fromKind`.
+The backend cannot change gas owner or payment after the user signs; it validates the bytes, co-signs and executes with both signatures. If the sponsor should choose gas itself, send `tx.build({ client, onlyTransactionKind: true })` bytes instead, let the backend build the full transaction (`Transaction.fromKind`), and have the wallet sign the bytes it returns. See the `ptbs` skill.
 
 ## Signing without a wallet (testnet / development)
 

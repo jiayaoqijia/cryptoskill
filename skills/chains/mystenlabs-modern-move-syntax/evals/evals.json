@@ -29,11 +29,11 @@
     "sources": [
       "https://docs.sui.io/develop/write-move#what-does-a-move-module-look-like"
     ],
-    "expected_output": "A Move module for player profiles in 2024 edition style: ctx.sender() rather than tx_context::sender(ctx), b\"...\".to_string() rather than std::string::utf8() for string literals, and method syntax for object and collection operations.",
+    "expected_output": "A Move module for player profiles in 2024 edition style: ctx.sender() rather than tx_context::sender(ctx), string literals typed as String (let s: String = \"...\") rather than std::string::utf8(b\"...\"), and method syntax for object and collection operations wherever a method form exists.",
     "expectations": [
       "Uses ctx.sender() not tx_context::sender(ctx)",
-      "If string literals are created, uses b\"...\".to_string() not std::string::utf8()",
-      "Uses method syntax where applicable (e.g. object method calls, vector operations, ctx.sender())"
+      "Does NOT build strings with `std::string::utf8(b\"...\")`; a string literal typed as `String` (`let s: String = \"...\";`) or `b\"...\".to_string()` is fine",
+      "Uses method syntax wherever a method form exists (for example `ctx.sender()`, `id.delete()`, `v.push_back(x)`); calls with no method form, such as `object::new(ctx)`, `event::emit(...)`, `transfer::transfer(...)` and `dynamic_object_field::add(&mut profile.id, ...)`, may stay module-qualified"
     ],
     "graders": {
       "Uses ctx.sender() not tx_context::sender(ctx)": {
@@ -49,7 +49,7 @@
           }
         ]
       },
-      "If string literals are created, uses b\"...\".to_string() not std::string::utf8()": {
+      "Does NOT build strings with `std::string::utf8(b\"...\")`; a string literal typed as `String` (`let s: String = \"...\";`) or `b\"...\".to_string()` is fine": {
         "type": "absent",
         "pattern": "std::string::utf8\\("
       }
@@ -61,11 +61,11 @@
     "sources": [
       "https://docs.sui.io/develop/write-move#what-does-a-move-module-look-like"
     ],
-    "expected_output": "A reusable Move access-control module in 2024 edition style, using ctx.sender() and method syntax for collection and object operations (table.contains(), vec.push_back()) more often than legacy module-qualified calls.",
+    "expected_output": "A reusable Move access-control module in 2024 edition style, using ctx.sender() and method syntax for collection and object operations (table.contains(), vec.push_back()) wherever a method form exists, instead of legacy module-qualified calls.",
     "expectations": [
       "Uses ctx.sender() not tx_context::sender(ctx)",
       "Uses method syntax for at least some collection or object operations (e.g. table.contains(), vec.push_back(), ctx.sender())",
-      "Uses method syntax more often than legacy module function-call syntax"
+      "Does NOT call collection or vector operations in legacy module-qualified form when a method form exists (for example `table::contains(&t, k)`, `vec_set::insert(&mut s, x)`, `vector::push_back(&mut v, x)`); calls with no method form, such as `object::new`, `event::emit`, `transfer::share_object` or `dynamic_field::add(&mut id, ...)`, do not count"
     ],
     "graders": {
       "Uses ctx.sender() not tx_context::sender(ctx)": {

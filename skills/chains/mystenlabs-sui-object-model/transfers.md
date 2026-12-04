@@ -9,7 +9,7 @@ These can only be called from the module that defines the object's type:
 | Function | Effect |
 |---|---|
 | `transfer::transfer(obj, recipient)` | Transfer to an address |
-| `transfer::party_transfer(obj, recipient)` | Transfer to consensus-address-owned (party) state |
+| `transfer::party_transfer(obj, party)` | Transfer to consensus-address-owned (party) state; `party` is a `sui::party::Party`, currently `party::single_owner(addr)` |
 | `transfer::share_object(obj)` | Make the object shared |
 | `transfer::freeze_object(obj)` | Make the object immutable |
 
@@ -20,7 +20,7 @@ These can be called from any module, but the object must have the `store` abilit
 | Function | Effect |
 |---|---|
 | `transfer::public_transfer(obj, recipient)` | Transfer to an address or object ID |
-| `transfer::public_party_transfer(obj, recipient)` | Transfer to consensus-address-owned (party) state |
+| `transfer::public_party_transfer(obj, party)` | Transfer to consensus-address-owned (party) state; `party` is a `sui::party::Party` |
 | `transfer::public_share_object(obj)` | Make the object shared |
 | `transfer::public_freeze_object(obj)` | Make the object immutable |
 

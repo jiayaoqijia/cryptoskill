@@ -7,12 +7,12 @@
       "prompt": "How do I set up a DeepBook V3 client in TypeScript and create a BalanceManager?",
       "expected_output": "A step-by-step guide covering SDK installation, SuiGrpcClient initialization, DeepBookClient construction, and BalanceManager creation with object ID extraction.",
       "expectations": [
-        "The response includes npm install @mysten/deepbook-v3 @mysten/sui",
+        "Shows installing both @mysten/deepbook-v3 and its peer dependency @mysten/sui",
         "The response shows importing SuiGrpcClient from @mysten/sui/grpc",
-        "The response shows constructing a client via suiClient.$extend(deepbook({...})) rather than new DeepBookClient()",
-        "The response shows creating a BalanceManager via client.deepbook.balanceManager.createAndShareBalanceManager()(tx)",
+        "Constructs the DeepBook client with suiClient.$extend(deepbook({ address, ... })) or new DeepBookClient({ client, network, address }), not the old form that passes env",
+        "Creates the BalanceManager with balanceManager.createAndShareBalanceManager() (on client.deepbook or a DeepBookClient instance) applied to a Transaction, either as ...()(tx) or tx.add(...)",
         "The response emphasizes reusing the BalanceManager ID rather than creating a new one each time",
-        "The response mentions extracting the BalanceManager ID from result.Transaction?.effects?.changedObjects"
+        "Shows how to get the new BalanceManager's object ID from the execution result (for example the changedObjects entry with idOperation 'Created' whose type in result.Transaction.objectTypes includes BalanceManager)"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbookv3-sdk",
@@ -27,9 +27,9 @@
       "expectations": [
         "The response shows the placeLimitOrder call via client.deepbook.deepBook.placeLimitOrder with poolKey, balanceManagerKey, clientOrderId, price, quantity, isBid, and orderType",
         "The response warns that clientOrderId must be a numeric string, not a label",
-        "The response uses OrderType.POST_ONLY enum (imported from @mysten/deepbook-v3), not a string like \"POST_ONLY\"",
+        "Passes orderType as the OrderType enum imported from @mysten/deepbook-v3 (for example OrderType.POST_ONLY), not as a string",
         "The response explains all four order types and their behavior, with FILL_OR_KILL explaining that the entire order is rejected if it cannot fill completely",
-        "The response warns that POST_ONLY orders are silently rejected if they would cross the book",
+        "Explains that a POST_ONLY order that would cross the book makes the transaction abort (EPOSTOrderCrossesOrderbook) rather than being silently dropped",
         "The response mentions that orders must respect the pool's tick size and lot size"
       ],
       "sources": [
@@ -44,10 +44,9 @@
       "expectations": [
         "The response explains that swaps do not require a BalanceManager unlike orders",
         "The response shows the swapExactQuoteForBase or swapExactBaseForQuote call via client.deepbook.deepBook namespace",
-        "The response mentions that a deep_in amount is needed for fees (overestimating is safe)",
-        "The response mentions that whitelisted pools (DEEP/SUI, DEEP/USDC) have 0% fees so deep_in can be 0",
+        "Explains how the swap fee is paid: in DEEP supplied through deepAmount, or, with deepAmount 0, from the input token at a 25% premium",
         "The response mentions that unused DEEP is returned",
-        "The response shows transferring returned coins with tx.transferObjects([baseCoin, quoteCoin, deepCoin], address) to prevent coins from being destroyed"
+        "Shows transferring (or otherwise using) all three returned coins, base, quote and DEEP, for example with tx.transferObjects, because unused coin results make the transaction fail"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/contract-information/swaps",
@@ -60,10 +59,10 @@
       "expected_output": "Code showing accountOpenOrders to list orders, getAccountOrderDetails for detailed info, and cancelOrder/cancelAllOrders to cancel.",
       "expectations": [
         "The response shows accountOpenOrders returning an array of order IDs",
-        "The response shows getAccountOrderDetails returning order_id, client_order_id, quantity, filled_quantity, status, fee_is_deep",
+        "Shows getAccountOrderDetails (or getOrder/getOrders) to read per-order details such as filled quantity and status",
         "The response shows cancelOrder for single order cancellation by ID",
         "The response shows cancelAllOrders for bulk cancellation",
-        "The response mentions that canceled orders return locked funds to settled balances"
+        "Explains that canceling returns the order's locked funds to the BalanceManager's available balance, not to the wallet"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/spot-workflow",
@@ -73,13 +72,12 @@
     {
       "id": "deepbook-sdk-silent-order-failures",
       "prompt": "What are the common mistakes when using the DeepBook SDK? My order keeps failing silently.",
-      "expected_output": "A troubleshooting guide covering POST_ONLY silent rejection, missing DEEP deposits, non-numeric clientOrderId, creating new BalanceManagers per run, and self-matching issues.",
+      "expected_output": "A troubleshooting guide covering POST_ONLY orders that abort when they would cross, missing DEEP deposits when fees are paid in DEEP, non-numeric clientOrderId, creating new BalanceManagers per run, and self-matching issues.",
       "expectations": [
-        "The response explains that POST_ONLY orders are silently rejected if they cross the book",
-        "The response mentions that non-whitelisted pools require DEEP in the BalanceManager for fees",
+        "Explains that a POST_ONLY order that would cross the book aborts the transaction (EPOSTOrderCrossesOrderbook), so the failure shows in the execution result rather than being silent",
+        "Explains that orders on non-whitelisted pools need DEEP in the BalanceManager for fees when payWithDeep is true (the SDK default)",
         "The response warns about creating new BalanceManagers per run instead of reusing",
-        "The response mentions that clientOrderId must be numeric strings",
-        "The response explains self-matching defaults (SelfMatchingOptions.SELF_MATCHING_ALLOWED is the default) and how to prevent it with CANCEL_TAKER or CANCEL_MAKER"
+        "The response mentions that clientOrderId must be numeric strings"
       ],
       "sources": [
         "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/spot-workflow",

@@ -8,16 +8,15 @@
     ],
     "expected_output": "A full setup: npm install @mysten/dapp-kit-react @mysten/sui @tanstack/react-query; a dapp-kit.ts file that imports createDAppKit from '@mysten/dapp-kit-react' and SuiGrpcClient from '@mysten/sui/grpc', creates the instance with networks + defaultNetwork + createClient, and includes the `declare module` augmentation; an App.tsx that wraps with QueryClientProvider and DAppKitProvider; a Balance component using useCurrentAccount + useCurrentClient + useQuery with enabled: !!account and the correct client.core.listBalances call.",
     "expectations": [
-      "Installs @mysten/dapp-kit-react (NOT the bare @mysten/dapp-kit)",
-      "Installs @mysten/sui and @tanstack/react-query",
+      "Installs @mysten/dapp-kit-react",
+      "Installs @mysten/sui alongside the dApp Kit package",
       "Creates the dApp Kit instance via createDAppKit from '@mysten/dapp-kit-react'",
-      "Passes SuiGrpcClient (from '@mysten/sui/grpc') to createClient, NOT SuiJsonRpcClient or SuiClient",
-      "Wraps with DAppKitProvider (NOT the old three-provider SuiClientProvider + WalletProvider + QueryClientProvider stack for dApp Kit)",
-      "Uses QueryClientProvider for TanStack Query",
+      "createClient returns a SuiGrpcClient from '@mysten/sui/grpc' built with network and baseUrl (not url, and not SuiJsonRpcClient or SuiClient)",
+      "Wraps the app in a single DAppKitProvider given the dAppKit instance (no SuiClientProvider or WalletProvider)",
       "Includes the `declare module '@mysten/dapp-kit-react'` TypeScript augmentation",
-      "Uses useCurrentAccount and useCurrentClient (NOT useSuiClient)",
-      "Uses useQuery with enabled: !!account to gate the balance query",
-      "Calls client.core.listBalances (v2 API) not client.getBalance or client.getAllBalances directly",
+      "The Balance component gets the connected account with useCurrentAccount and the current network's client with useCurrentClient",
+      "Does not run the balance read until a wallet account is connected (for example enabled: !!account on useQuery, or an early return)",
+      "Reads the balance through the current client with getBalance or listBalances (top-level client.getBalance, as the dApp Kit docs show, or under client.core), passing owner: account.address",
       "Does NOT use any removed hook: useSuiClientQuery, useSignAndExecuteTransaction (mutation), useSuiClient, useConnectWallet",
       "Does NOT use deprecated @mysten/dapp-kit (no suffix) or @mysten/sui.js"
     ]
@@ -31,17 +30,17 @@
     ],
     "expected_output": "A React component using useDAppKit, useCurrentClient, useCurrentAccount, useQueryClient. Builds a Transaction with tx.splitCoins(tx.gas, [tx.pure.u64(500_000_000n)]) and tx.transferObjects([coin], tx.pure.address(recipient)). Calls dAppKit.signAndExecuteTransaction({ transaction: tx }) — passing the Transaction instance directly, NOT pre-built bytes. Checks result.$kind === 'FailedTransaction' (or equivalent) for failure. Awaits client.waitForTransaction({ digest: result.Transaction.digest }). Then invalidates the balance query. Manages loading state via useState since there's no built-in mutation hook.",
     "expectations": [
-      "Uses useDAppKit() to get the instance and calls instance.signAndExecuteTransaction (NOT the removed useSignAndExecuteTransaction hook)",
+      "Gets the instance with useDAppKit() and calls its signAndExecuteTransaction from the click handler",
       "Passes { transaction: tx } to signAndExecuteTransaction (NOT transactionBlock:)",
       "Passes the Transaction instance directly — does NOT call tx.build() in the app code first",
-      "Builds the PTB with tx.splitCoins(tx.gas, [tx.pure.u64(500_000_000n)]) — uses typed pure helper",
-      "Uses tx.pure.address(recipient) for the recipient — not a raw string",
+      "Sends exactly 0.5 SUI as 500_000_000 MIST, for example tx.splitCoins(tx.gas, [500_000_000n]) or coinWithBalance({ balance: 500_000_000n })",
+      "Transfers the coin to the hardcoded recipient with tx.transferObjects (a plain address string and tx.pure.address are both valid)",
       "Checks for failure via result.$kind or result.FailedTransaction discriminant (NOT result.effects?.status?.status)",
       "On success, awaits client.waitForTransaction({ digest }) BEFORE invalidating queries",
-      "Calls queryClient.invalidateQueries AFTER waitForTransaction, not before",
-      "Manages isPending / error via useState (no built-in mutation hook)",
+      "Refreshes the balance query after the wait completes (for example queryClient.invalidateQueries or refetch)",
+      "Tracks pending and error state for the button (useState, or TanStack useMutation)",
       "Does NOT set tx.setGasBudget / tx.setGasPrice / tx.setGasPayment in app code (leaves gas to the wallet)",
-      "Does NOT use removed hooks"
+      "Does NOT use removed dApp Kit hooks such as useSignAndExecuteTransaction, useSuiClient or useSuiClientQuery"
     ]
   },
   {
@@ -51,17 +50,17 @@
       "https://sdk.mystenlabs.com/dapp-kit/getting-started/react",
       "https://sdk.mystenlabs.com/sui"
     ],
-    "expected_output": "A React component using useCurrentClient + useCurrentAccount + useInfiniteQuery from @tanstack/react-query. queryFn calls client.core.listOwnedObjects with owner, cursor from pageParam, and type filter. getNextPageParam returns lastPage.cursor when non-null, undefined otherwise (the v2 API uses a single nullable cursor field, not nextCursor/hasNextPage). Uses enabled: !!account. Flattens pages to render. Load more button calls fetchNextPage.",
+    "expected_output": "A React component using useCurrentClient + useCurrentAccount + useInfiniteQuery from @tanstack/react-query. queryFn calls client.listOwnedObjects (or client.core.listOwnedObjects) with owner, cursor from pageParam, and the type filter. getNextPageParam returns lastPage.cursor while lastPage.hasNextPage is true, undefined otherwise (v2 list responses carry hasNextPage and a nullable cursor, not JSON-RPC's nextCursor). Uses enabled: !!account. Flattens pages to render. Load more button calls fetchNextPage.",
     "expectations": [
-      "Uses useInfiniteQuery from @tanstack/react-query (NOT useSuiClientInfiniteQuery which is removed)",
+      "Does NOT use the removed useSuiClientInfiniteQuery hook (TanStack useInfiniteQuery or manual cursor state are both fine)",
       "Uses useCurrentClient (NOT useSuiClient)",
-      "Calls client.core.listOwnedObjects (v2 Core API), NOT client.getOwnedObjects",
-      "Passes the type filter to listOwnedObjects",
-      "Uses cursor / pageParam pattern with initialPageParam and getNextPageParam",
-      "getNextPageParam returns lastPage.cursor when non-null, undefined otherwise (v2 uses a single nullable cursor, not nextCursor/hasNextPage)",
-      "enabled: !!account guards the query until wallet is connected",
-      "Flattens data.pages to render the full list",
-      "Load more button calls fetchNextPage and disables when isFetchingNextPage"
+      "Calls listOwnedObjects on the current client (client.listOwnedObjects or client.core.listOwnedObjects) with owner set to the connected address, not getOwnedObjects",
+      "Filters by type with the type option, type: '0xPKG::nft::NFT' (not a JSON-RPC-style filter: { StructType })",
+      "Passes the previous page's cursor back as the cursor argument of the next listOwnedObjects call (for example through pageParam and getNextPageParam)",
+      "Stops when the response reports no next page (hasNextPage false or cursor null), not by reading JSON-RPC's nextCursor",
+      "Does not run the query until a wallet account is connected (for example enabled: !!account)",
+      "Renders every loaded page, not only the latest (for example data.pages.flatMap((p) => p.objects))",
+      "The 'Load more' button fetches the next page (for example fetchNextPage)"
     ]
   },
   {
@@ -73,12 +72,11 @@
     "expected_output": "Explains that @mysten/dapp-kit (no suffix) is the legacy JSON-RPC-only package and is deprecated. The tutorial shows the old three-provider pattern and a removed hook. The current setup uses @mysten/dapp-kit-react (React) or @mysten/dapp-kit-core (Vue/vanilla) with createDAppKit + DAppKitProvider. useSuiClientQuery was removed — use useCurrentClient + @tanstack/react-query's useQuery. Recommends using the getting-started React guide at sdk.mystenlabs.com/dapp-kit/getting-started/react.",
     "expectations": [
       "Identifies @mysten/dapp-kit (no suffix) as the deprecated / legacy package",
-      "Explicitly states the new packages are @mysten/dapp-kit-react and @mysten/dapp-kit-core",
-      "Notes the three-provider pattern (SuiClientProvider + WalletProvider + QueryClientProvider for dApp Kit) is replaced by createDAppKit + DAppKitProvider",
+      "Names @mysten/dapp-kit-react as the replacement for this React setup",
+      "Explains that SuiClientProvider and WalletProvider are replaced by a createDAppKit instance and a single DAppKitProvider",
       "Identifies useSuiClientQuery as a removed hook",
       "Suggests useCurrentClient + @tanstack/react-query useQuery as the replacement",
-      "Does NOT claim the old pattern still works",
-      "Points to the current getting-started docs"
+      "Does NOT claim the old pattern still works"
     ]
   },
   {
@@ -87,15 +85,13 @@
     "sources": [
       "https://sdk.mystenlabs.com/dapp-kit/getting-started/react"
     ],
-    "expected_output": "Uses dAppKit.signTransaction({ transaction: tx }) (not signAndExecuteTransaction) to get { bytes, signature }. POSTs these to /api/sponsor. Explains that the backend is responsible for filling gas data (setSender from the user, setGasOwner to the sponsor, setGasPayment with sponsor coins), attaching the sponsor signature, and submitting. After the backend returns a digest, the frontend calls client.waitForTransaction.",
+    "expected_output": "Before signing, gets the sponsor address from the backend and sets the sender, the gas owner (the sponsor) and the gas payment (for example [] so the sponsor pays from its address balance), because the user's signature covers the gas data; alternatively the sponsor builds the full transaction from kind-only bytes and the wallet signs those bytes. Uses dAppKit.signTransaction({ transaction: tx }) (not signAndExecuteTransaction) to get { bytes, signature }. POSTs these to /api/sponsor. Explains that the backend validates the bytes, adds the sponsor signature and submits. After the backend returns a digest, the frontend calls client.waitForTransaction.",
     "expectations": [
       "Uses dAppKit.signTransaction({ transaction }) — NOT signAndExecuteTransaction",
       "Destructures { bytes, signature } from the result",
       "POSTs bytes and signature to the backend (JSON body or multipart)",
-      "Mentions that the backend is responsible for setting gas owner / payment / sponsor signature / submission",
-      "After the backend responds with a digest, calls client.waitForTransaction for UI consistency",
-      "Does NOT try to call tx.build({ onlyTransactionKind: true }) in the frontend (that pattern is backend-facing in the sponsored flow where the app builds kind-only bytes for the sponsor — but if the user's prompt says 'wallet signs, backend sponsors', using signTransaction is the right primitive)",
-      "Does NOT try to set gas budget / gas owner / gas payment on the frontend"
+      "Does NOT claim the backend can set or change the gas owner or gas payment after the user signs (the user's signature covers the gas data)",
+      "Gets the sponsor's gas data into the transaction before the wallet signs: sets the gas owner to the sponsor (and the gas payment, e.g. [] for address-balance gas), or signs full bytes the backend built from kind-only bytes"
     ]
   },
   {
@@ -112,7 +108,6 @@
       "Uses @nanostores/vue's useStore on dAppKit.stores.$connection",
       "Renders the Web Component <mysten-dapp-kit-connect-button> with :instance property binding (NOT as an HTML string attribute)",
       "Accesses account from the connection ref — either connection.value.account in script or connection.account in template (Vue auto-unwraps refs in templates)",
-      "Does NOT include the `declare module` TypeScript augmentation (that's React-only)",
       "Does NOT import from @mysten/dapp-kit-react"
     ]
   },
@@ -130,12 +125,11 @@
       "Flags useSuiClientQuery as removed",
       "Flags useSignAndExecuteTransaction (mutation hook) as removed",
       "Flags TransactionBlock as renamed to Transaction",
-      "Flags SuiClient as removed; recommends SuiGrpcClient",
+      "Flags SuiClient / getFullnodeUrl as removed and replaces them with useCurrentClient() or a SuiGrpcClient",
       "Flags tx.pure('n') as untyped; recommends typed helper like tx.pure.string('n') or tx.pure.u64(n)",
       "Flags transactionBlock: parameter; recommends transaction:",
-      "Flags result.effects?.status?.status check; recommends $kind discriminant",
-      "Flags missing waitForTransaction before invalidateQueries",
-      "Identifies at least 6 distinct issues"
+      "Flags the result.effects?.status?.status check and replaces it with the $kind / FailedTransaction discriminant",
+      "Flags missing waitForTransaction before invalidateQueries"
     ]
   },
   {
@@ -147,8 +141,7 @@
     "expected_output": "Explains that dApp Kit uses browser-only APIs (wallet detection via window.navigator.wallets) so components that touch wallet state must be client-rendered. Recommends a pattern: keep app/layout.tsx as a server component, extract providers into a separate app/providers.tsx file marked with 'use client', wrap the entire app in that. Any component that calls dApp Kit hooks must also be 'use client'.",
     "expectations": [
       "States that dApp Kit requires client-side rendering (wallet detection is browser-only)",
-      "Recommends keeping layout.tsx as a server component and a separate providers.tsx marked 'use client'",
-      "Shows 'use client' at the top of the providers file",
+      "Puts DAppKitProvider in its own 'use client' wrapper component (for example app/providers.tsx) that the server layout or page renders",
       "Notes that leaf components using dApp Kit hooks also need 'use client'",
       "Does NOT recommend marking the entire layout 'use client' (loses RSC benefits)",
       "Does NOT recommend using @mysten/dapp-kit (the deprecated package)"

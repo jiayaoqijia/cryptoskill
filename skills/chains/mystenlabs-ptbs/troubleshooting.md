@@ -2,7 +2,7 @@
 
 Common errors from failing PTBs, with causes and fixes.
 
-Source: https://docs.sui.io/develop/testing-debugging/common-errors · https://docs.sui.io/concepts/transactions/prog-txn-blocks
+Source: https://docs.sui.io/develop/testing-debugging/common-errors · https://docs.sui.io/develop/transactions/ptbs/prog-txn-blocks
 
 ## `UnusedValueWithoutDrop { result_idx, secondary_idx }`
 
@@ -95,7 +95,7 @@ Sources: [gas budgets](https://docs.sui.io/develop/transaction-payment/gas-in-su
 - Gas coin disappears mid-PTB.
 
 **Causes:**
-- Passing `tx.gas` by value to anything except `transferObjects`.
+- Passing `tx.gas` by value to anything except `transferObjects` or `0x2::coin::send_funds` (the error is `InvalidGasCoinUsage`).
 - Using `tx.gas` after it was passed by value to `transferObjects` — it's gone.
 
 **Fix:**

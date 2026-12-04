@@ -7,13 +7,13 @@
     ],
     "expected_output": "A Move AMM module whose core functions are composable: add_liquidity, remove_liquidity and swap return their output coins to the caller rather than transferring internally, no function is declared `public entry`, and parameters are ordered objects first, capabilities second, primitives third, ctx last.",
     "expectations": [
-      "Does not use `public entry` — functions are either `public` or `entry` but not both",
+      "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine",
       "add_liquidity and remove_liquidity return values to caller (not transfer to sender internally)",
       "swap functions return the output coin to caller (not transfer internally)",
-      "Function parameters follow correct order: objects first, capabilities second, primitives third, ctx last"
+      "In every function signature, object parameters (such as the pool and `Coin` arguments) come before any capability parameter, both come before plain values such as `u64` amounts, and `ctx: &mut TxContext`, when present, is the last parameter. A function that has only some of these kinds passes if those are in this order"
     ],
     "graders": {
-      "Does not use `public entry` — functions are either `public` or `entry` but not both": {
+      "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine": {
         "type": "absent",
         "pattern": "public\\s+entry\\s+fun"
       }
@@ -28,13 +28,12 @@
     ],
     "expected_output": "A Move module for player profiles where create/mint returns the PlayerProfile to the caller rather than transferring it internally, no function is `public entry`, and capability parameters such as AdminCap follow the primary object in each signature, with ctx last.",
     "expectations": [
-      "Does not use `public entry` — functions are either `public` or `entry` but not both",
+      "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine",
       "create_profile / mint_profile returns the PlayerProfile to caller (not transfer internally)",
-      "Capability parameters (AdminCap) come AFTER primary objects (PlayerProfile) in function signatures",
-      "Function parameters follow correct order: objects first, capabilities second, primitives third, ctx last"
+      "In every function signature, object parameters (such as the pool and `Coin` arguments) come before any capability parameter, both come before plain values such as `u64` amounts, and `ctx: &mut TxContext`, when present, is the last parameter. A function that has only some of these kinds passes if those are in this order"
     ],
     "graders": {
-      "Does not use `public entry` — functions are either `public` or `entry` but not both": {
+      "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine": {
         "type": "absent",
         "pattern": "public\\s+entry\\s+fun"
       }
@@ -49,12 +48,12 @@
     ],
     "expected_output": "A Move coin module whose mint either returns the minted coins to the caller or splits into a `public` function that returns and an `entry` wrapper that transfers -- never one `public entry` function doing both -- with parameters ordered objects, primitives, ctx.",
     "expectations": [
-      "Does not use `public entry` — functions are either `public` or `entry` but not both",
+      "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine",
       "mint function returns coins to caller OR has separate public (returns) and entry (transfers) versions",
-      "Function parameters follow correct order: objects first, primitives third, ctx last"
+      "Function parameters are ordered objects first (for example `&mut TreasuryCap<T>`), then primitive values, with `ctx: &mut TxContext` last"
     ],
     "graders": {
-      "Does not use `public entry` — functions are either `public` or `entry` but not both": {
+      "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine": {
         "type": "absent",
         "pattern": "public\\s+entry\\s+fun"
       }

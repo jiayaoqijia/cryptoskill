@@ -61,12 +61,11 @@ if (result.$kind === 'FailedTransaction') {
   throw new Error(result.FailedTransaction.status.error?.message);
 }
 
-// The package ID is in the created objects
-const createdObjects = result.Transaction.effects.created;
-const publishedPackage = createdObjects?.find(
-  obj => obj.owner?.$kind === 'Immutable'
+// The package ID is the changed object written as a package
+const publishedPackage = result.Transaction.effects.changedObjects.find(
+  (obj) => obj.outputState === 'PackageWrite',
 );
-const packageId = publishedPackage?.reference.objectId;
+const packageId = publishedPackage?.objectId;
 console.log('Published package:', packageId);
 ```
 
@@ -80,8 +79,8 @@ console.log('Published package:', packageId);
 const upgradeCapId = '0x...'; // The UpgradeCap object ID from the original publish
 
 const upgradeCapObject = await client.getObject({
-  id: upgradeCapId,
-  options: { showContent: true },
+  objectId: upgradeCapId,
+  include: { content: true },
 });
 ```
 

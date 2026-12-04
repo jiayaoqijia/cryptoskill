@@ -39,9 +39,9 @@ public fun destroy(item: Item) {
 ```
 
 Rules that always apply:
-- Create UIDs only with `object::new(ctx)`. There is no other way.
+- Create UIDs with `object::new(ctx)`, or with `derived_object::claim(&mut parent_uid, key)` when the object's ID should be derived from a parent and a key.
 - Use `public_transfer` for `store` objects when the call comes from outside the defining module.
-- No `as` casts on numeric types. Use `from`/`into` or `try_from`/`try_into`.
+- Cast integers with `as` (`(x as u8)`); a down-cast that does not fit aborts. For a non-aborting down-cast use `std::u64::try_as_u8` and similar, which return `Option`. Move has no `from`/`into`/`try_from`/`try_into`.
 
 ## Task: explain abilities
 
@@ -67,13 +67,13 @@ Objects without `drop` cannot be discarded silently, and Move's resource safety 
 
 ## Task: init and One-Time Witness
 
-- `init` runs exactly once, when the package is published, and is never callable again. Typical uses are admin capabilities, registries, and treasury caps.
+- `init` runs exactly once, when its module is published (with the package, or with the upgrade that adds the module), and is never callable again. Typical uses are admin capabilities, registries, and treasury caps.
 - OTW: a struct named after the module in ALL CAPS, with only `drop` and no fields. The runtime creates the instance and passes it to `init`.
-- `coin::create_currency` requires an OTW to prove module authority. The OTW guarantees the currency can only be created once.
+- `coin_registry::new_currency_with_otw` takes the OTW to prove module authority, so the currency can only be created once. `coin::create_currency` is deprecated.
 
 ## Task: epoch and time
 
-- `TxContext` is provided automatically by the runtime as the last parameter.
+- The runtime passes `TxContext` to any function that declares a `&TxContext` or `&mut TxContext` parameter; callers never pass it. It may be any parameter; only `init` must take it last.
 - `ctx.epoch()` returns the current epoch number.
 - `ctx.epoch_timestamp_ms()` returns the epoch start timestamp in milliseconds, not the current time.
 - The Clock object at `0x6` gives a more precise current network timestamp. Pass it as an additional object parameter (`&Clock`).

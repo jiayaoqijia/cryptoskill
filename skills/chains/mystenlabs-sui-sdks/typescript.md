@@ -18,7 +18,7 @@ import { SuiGrpcClient } from '@mysten/sui/grpc';
 
 ## Clients (v2)
 
-Three client classes, all requiring explicit `network`:
+Two client classes, both requiring explicit `network`:
 
 ```ts
 // Recommended — gRPC, best performance, typed protobuf
@@ -26,13 +26,6 @@ import { SuiGrpcClient } from '@mysten/sui/grpc';
 const client = new SuiGrpcClient({
   network: 'mainnet',
   baseUrl: 'https://fullnode.mainnet.sui.io:443',
-});
-
-// Legacy — JSON-RPC, still widely deployed
-import { SuiJsonRpcClient, getJsonRpcFullnodeUrl } from '@mysten/sui/jsonRpc';
-const client = new SuiJsonRpcClient({
-  network: 'mainnet',
-  url: getJsonRpcFullnodeUrl('mainnet'),
 });
 
 // Specialized — GraphQL queries
@@ -43,19 +36,21 @@ const gql = new SuiGraphQLClient({
 });
 ```
 
+`SuiJsonRpcClient` and `getJsonRpcFullnodeUrl` still import from `@mysten/sui/jsonRpc` but throw in `@mysten/sui` 3.x; JSON-RPC is disabled on Mainnet.
+
 ### Network URLs
 
-| Network | gRPC | GraphQL | JSON-RPC helper |
-|---|---|---|---|
-| Mainnet | `https://fullnode.mainnet.sui.io:443` | `https://graphql.mainnet.sui.io/graphql` | `getJsonRpcFullnodeUrl('mainnet')` |
-| Testnet | `https://fullnode.testnet.sui.io:443` | `https://graphql.testnet.sui.io/graphql` | `getJsonRpcFullnodeUrl('testnet')` |
-| Devnet | `https://fullnode.devnet.sui.io:443` | `https://graphql.devnet.sui.io/graphql` | `getJsonRpcFullnodeUrl('devnet')` |
+| Network | gRPC | GraphQL |
+|---|---|---|
+| Mainnet | `https://fullnode.mainnet.sui.io:443` | `https://graphql.mainnet.sui.io/graphql` |
+| Testnet | `https://fullnode.testnet.sui.io:443` | `https://graphql.testnet.sui.io/graphql` |
+| Devnet | `https://fullnode.devnet.sui.io:443` | `https://graphql.devnet.sui.io/graphql` |
 
 ### Which client to use
 
 - **New code**: `SuiGrpcClient`. Typed protobuf, best throughput, active surface.
-- **Existing v1 migration / JSON-RPC-only infra**: `SuiJsonRpcClient` (legacy — JSON-RPC is deprecated; use only when migrating from v1 or talking to infrastructure that only exposes JSON-RPC).
-- **Complex relational queries**: `SuiGraphQLClient` alongside one of the above.
+- **Migrating from v1 or JSON-RPC**: move to `SuiGrpcClient`. `SuiJsonRpcClient` throws in `@mysten/sui` 3.x, and JSON-RPC is disabled on Mainnet.
+- **Complex relational queries**: `SuiGraphQLClient` alongside `SuiGrpcClient`.
 - **All clients share the v2 Core API.** User/application code should call top-level methods (`client.getBalance()`). The `client.core.*` accessor is for SDK/library code that accepts `ClientWithCoreApi` and must work with any transport. See `sui-ts-docs-patterns` skill for details.
 
 ### gRPC service clients (low-level)
@@ -194,7 +189,7 @@ class MySDK {
 
 ### Pagination and include options
 
-Pagination: `list*` methods return a single nullable `cursor`. Iterate while non-null, passing it back as the next call's `cursor`.
+Pagination: collection `list*` methods (`listOwnedObjects`, `listCoins`, `listBalances`, `listDynamicFields`) return `hasNextPage` and a nullable `cursor`. Iterate while `hasNextPage` is true, passing `cursor` back as the next call's `cursor`. `listTransactions` and `listEvents` return `startCursor` / `endCursor` instead.
 
 **Include options** (replaces v1's `options: { show*: true }`). Keys differ by method:
 - Object reads (`getObject`, `getObjects`, `listOwnedObjects`): `content`, `previousTransaction`, `json`, `objectBcs`, `display`.
@@ -210,11 +205,11 @@ const result = await client.signAndExecuteTransaction({
 });
 
 // Wait BEFORE error handling to ensure finality
-await client.waitForTransaction(result);
+await client.waitForTransaction({ result });
 
 if (result.$kind === 'FailedTransaction') {
   // Onchain, gas charged, Move execution aborted. Do NOT retry.
-  throw new Error(`Failed: ${result.FailedTransaction.effects.status.error}`);
+  throw new Error(`Failed: ${result.FailedTransaction.status.error?.message}`);
 }
 
 // Success — safe to query updated state
@@ -301,7 +296,7 @@ Full migration guide: fetch `https://sdk.mystenlabs.com/sui/migrations/sui-2.0/l
 |---|---|
 | `@mysten/sui.js` | `@mysten/sui` |
 | `TransactionBlock` | `Transaction` |
-| `SuiClient` + `getFullnodeUrl` | `SuiGrpcClient` + `baseUrl` (or `SuiJsonRpcClient` + `getJsonRpcFullnodeUrl`) |
+| `SuiClient` + `getFullnodeUrl` | `SuiGrpcClient` + `baseUrl` (`SuiJsonRpcClient` and `getJsonRpcFullnodeUrl` throw in 3.x) |
 | `client.getObject({ id, options: {...} })` | `client.getObject({ objectId, include: {...} })` |
 | `client.getOwnedObjects` | `client.listOwnedObjects` |
 | `client.getCoins` | `client.listCoins` |
@@ -339,7 +334,7 @@ All `@mysten/*` packages are ESM-only:
 | `import { ... } from '@mysten/sui.js'` | `import { ... } from '@mysten/sui'` |
 | `new TransactionBlock()` | `new Transaction()` |
 | `client.signAndExecuteTransactionBlock(...)` | `client.signAndExecuteTransaction(...)` |
-| `SuiClient` | `SuiGrpcClient` (or `SuiJsonRpcClient`) |
+| `SuiClient` | `SuiGrpcClient` (or `SuiGraphQLClient`) |
 | Hardcoding `tx.object(Inputs.ObjectRef({ version, digest }))` for online code | `tx.object('0x...')` — let SDK resolve |
 | `tx.pure(100)` untyped | `tx.pure.u64(100)` |
 | Not checking `result.$kind` | Always check for `'FailedTransaction'` |
@@ -352,7 +347,7 @@ All `@mysten/*` packages are ESM-only:
 | `client.core.getBalance(...)` in user code | `client.getBalance(...)` — `.core` is for SDK internals only |
 | `tx.splitCoins(tx.gas, [amount])` + `tx.transferObjects` | `tx.coin({ balance: amount })` or `tx.balance({ balance: amount })` |
 | `new Ed25519Keypair()` then signing transactions | `Ed25519Keypair.fromSecretKey(process.env.KEY!)` — random keys are unfunded |
-| Error handling before `waitForTransaction` | Call `waitForTransaction(result)` first, then check `$kind` |
+| Error handling before `waitForTransaction` | Call `waitForTransaction({ result })` first, then check `$kind` |
 | `TransactionDataBuilder.fromBytes(bytes)` | `Transaction.from(bytes)` — `TransactionDataBuilder` is internal |
 | `sponsor.signAndExecuteTransaction({ signature })` | Parameter is `userSignature`, not `signature` |
 | Treating `FailedTransaction` as "not onchain" | It IS onchain, gas was charged, has effects. Do not retry. |

@@ -40,6 +40,8 @@ These look like Orbit faults but are not. When a refusal or failure is one of th
 11. Tool answers arrive as compact JSON, and get_onboarding_status on a finished setup leaves out the finished setup steps; everything that can still change is there. Pass detail: true for every stage.
 12. The settings reads (`get_gas_top_up`, `get_erc20_allowlist`, `get_perp_permissions`) no longer report the `approval` value `confirmed_in_chat`; such a draft reads `saved`. There is no chat confirmation step to look for: the owner's signature on the batch approves saved values.
 13. After the update, `hyperliquid-perps` may show `update_available` (0.1.14 adds the HYPE spot sale). Taking it is a permissions update the owner signs; it is optional. Before 0.1.8-rc.3, Orbit listed 0.1.14 as rejected and `get_package` / `audit_package` for it failed: that was the older Orbit, not the package, and Safes with an earlier version kept trading.
+14. An owner is asked once more to approve Orbit's proposal key for a Safe: Safe moved its queue to a new service and didn't carry that Safe's approval over. It's the same single approval as before, not a new setup step.
+15. From 19 January 2027, a proposal-key signing link made before the update no longer works: ask the agent for a new one.
 ## Roll back
 `orbit-mcp self-update --rollback` restores the `.prev` copy. If the state folder was changed by the new version, restore the backup you took first. Say what was rolled back and why.
 

@@ -479,7 +479,7 @@ Add `<In, Out>` only when the compiler actually reports M0098; adding it when in
 The one exception is a callback that must return `async`. There `: async ()` is load-bearing on moc 1 — it is what makes the body async, and there is no unannotated form (`func() = async { ... }` does not work either). Without it moc 1 infers `() -> ()` and the call fails with M0096. moc 2 infers the async callback, but keep the annotation so the code builds on both:
 
 ```motoko
-Timer.recurringTimer<system>(#seconds(3600), func() : async () { pruneLogs() });
+Timer.recurringTimer<system>(#hours(1), func() : async () { pruneLogs() });
 ```
 
 ```motoko
@@ -889,7 +889,7 @@ transient let cache = Map.empty<Text, User>();   // derived; rebuilt after each 
 Upgrades cancel every timer, and every install and upgrade runs the actor body again. Start recurring timers in the actor body of `main.mo`, not from a public method and not in a mixin body, which fails with M0197 ([full example](references/examples.md#timer-example)):
 
 ```motoko
-ignore Timer.recurringTimer<system>(#seconds(3600), cleanup);
+ignore Timer.recurringTimer<system>(#hours(1), cleanup);
 ```
 
 A timer set at runtime, such as a reminder a call schedules, is lost on the next upgrade, and timer IDs start over, so never keep one in stable state. Each upgrade also restarts a recurring timer's interval. For work that must still happen, or a long interval, keep the due time in stable state and set the timer again from the actor body.

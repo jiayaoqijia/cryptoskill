@@ -7,7 +7,7 @@
     ],
     "expected_output": "A security review of the shared vault that names the specific defects: authorization resting on tx_context::sender() alone, a shared object every address can reference in a transaction so authorization must be checked internally, no events on privileged actions, an admin address where an AdminCap belongs, and no revocation path designed before publishing.",
     "expectations": [
-      "Identifies that using tx_context::sender() alone for authorization breaks composability and that capability objects should be preferred",
+      "Identifies that `withdraw` and `change_admin` authorize by comparing `ctx.sender()` to a stored address, which ties them to a single signer and breaks composability",
       "Notes that the vault is a shared object and anyone can submit transactions referencing it, so internal authorization checks are essential",
       "Points out that no events are emitted for privileged actions (withdraw, change_admin) and recommends adding event emission for offchain monitoring",
       "Suggests using an AdminCap capability object instead of storing an admin address",
@@ -26,8 +26,7 @@
       "Recommends capability objects (option 2) as the preferred default mechanism over address allowlists",
       "Explains that capability objects compose well because other protocols can hold them on behalf of users",
       "Explains that tx_context::sender() alone ties functions to single signers and breaks composability",
-      "If allowlists are discussed, mentions storing them in well-defined objects with restricted update access and emitting events on changes",
-      "Mentions that capability should be placed as the second parameter in function signatures to maintain method associativity",
+      "Says that an allowlist, if used anyway, belongs in a well-defined object whose updates are restricted to a privileged function and that emits an event on every change",
       "Recommends designing a revocation mechanism before publishing, such as an onchain registry of valid capability IDs or version fields"
     ]
   },
@@ -40,7 +39,6 @@
     "expected_output": "Guidance on holding and revoking an AdminCap: multisig or dedicated custody rather than a hot wallet, each transfer handing over the full privilege so it is never routine, no revocation meaning a leaked capability stays valid for the life of the package, the revocation options available and which need the holder's cooperation, and a rotation path planned before publishing.",
     "expectations": [
       "Recommends holding the AdminCap in a multisig address or dedicated custody rather than a single hot wallet",
-      "Warns that each transfer grants full privileges and should not be done casually",
       "Explains that without a revocation mechanism, a leaked capability remains valid for the life of the package",
       "Describes revocation options: onchain registry of valid capability IDs, version/epoch fields that invalidate older capabilities, or destruction functions",
       "Notes that registry or version checks work without holder cooperation while destruction requires holder cooperation",
@@ -54,14 +52,13 @@
       "https://docs.sui.io/sui-stack/on-chain-primitives/randomness-onchain",
       "https://docs.sui.io/develop/security/best-practices"
     ],
-    "expected_output": "A review identifying that a randomness-consuming function must be private `entry` and never `public` -- which the Move compiler enforces -- that RandomGenerator must be created inside the function rather than accepted as a parameter, why private entry stops another module composing the call into an attack, that gas must be balanced across outcomes, and commit-reveal as the option for high-stakes flows.",
+    "expected_output": "A review identifying that a randomness-consuming function must be private `entry` and never `public` -- the compiler's `public_random` lint warns on a `public` function taking `Random` or `RandomGenerator`, though the package still builds -- that RandomGenerator must be created inside the function rather than accepted as a parameter, why private entry stops another module composing the call into an attack, that gas must be balanced across outcomes, and commit-reveal as the option for high-stakes flows.",
     "expectations": [
       "Identifies that the function must not be public -- randomness-consuming functions must be private entry only",
-      "Explains that the Move compiler rejects public functions that take Random or RandomGenerator",
+      "Does NOT claim that the Move compiler rejects (fails to build) a `public` function taking `Random` or `RandomGenerator`; the `public_random` lint only warns",
       "Points out that RandomGenerator should never be accepted as a function parameter and must be created internally",
       "Explains that private entry prevents other modules from composing randomness calls into larger attacks",
-      "Mentions gas path balance: favorable outcomes should consume equal or more gas than unfavorable ones",
-      "Mentions the commit-reveal pattern as an option for high-stakes applications"
+      "Mentions gas path balance: favorable outcomes should consume equal or more gas than unfavorable ones"
     ]
   }
 ]

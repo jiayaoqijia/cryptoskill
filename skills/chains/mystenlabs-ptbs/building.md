@@ -76,7 +76,7 @@ tx.pure(new Uint8Array([0, 1, 2]))
 ### The gas coin
 
 `tx.gas` references the `GasCoin` argument. Usage rules:
-- Valid as any arg position, but **must be by reference** unless passed to `transferObjects` (value) or used as the source of `splitCoins` (mutable borrow).
+- Valid as any arg position, but **must be by reference** unless passed by value to `transferObjects` or `0x2::coin::send_funds`, or used as the source of `splitCoins` (mutable borrow).
 - `tx.splitCoins(tx.gas, [tx.pure.u64(amount)])` — most common pattern: derive an owned `Coin<SUI>` from gas.
 - `tx.mergeCoins(tx.gas, [tx.object(extra1), tx.object(extra2)])` — consolidate owned SUI into the gas coin before using it.
 
@@ -122,7 +122,7 @@ tx.makeMoveVec({ type?: string, elements: Arg[] })
 tx.publish({ modules: number[][], dependencies: string[] })
 //   returns: UpgradeCap
 
-tx.upgrade({ modules, dependencies, packageId, ticket })
+tx.upgrade({ modules, dependencies, package: packageId, ticket })
 //   returns: UpgradeReceipt
 
 tx.balance({ balance, type?: string, useGasCoin?: boolean })
@@ -285,7 +285,8 @@ const sponsored = Transaction.fromKind(kindBytes);
 sponsored.setSender(userAddress);
 sponsored.setGasOwner(sponsorAddress);
 sponsored.setGasPayment(sponsorCoins);   // [{ objectId, version, digest }]
-const sponsorSigned = await sponsorSigner.signTransaction(sponsored);
+const sponsoredBytes = await sponsored.build({ client });
+const sponsorSigned = await sponsorSigner.signTransaction(sponsoredBytes);
 sendBackToUser(sponsorSigned);
 
 // User signs (over the same TransactionData, including GasData) and submits.
@@ -298,18 +299,18 @@ Both parties sign over the **entire TransactionData** including `GasData`. Signi
 ## Signing & executing
 
 ```ts
-const result = await keypair.signAndExecuteTransaction({
+const result = await client.signAndExecuteTransaction({
   transaction: tx,
-  client,
+  signer: keypair,
   include: { effects: true, balanceChanges: true, objectTypes: true },
 });
 
 if (result.$kind === 'FailedTransaction') {
-  throw new Error(`Tx failed: ${result.error}`);
+  throw new Error(`Tx failed: ${result.FailedTransaction.status.error?.message}`);
 }
 
 // Ensure the RPC you'll read from next has indexed these effects
-await client.waitForTransaction({ digest: result.digest });
+await client.waitForTransaction({ result });
 ```
 
 **Always check status.** A transaction can execute (validators accept it) but still fail at the Move level (assertion, insufficient gas budget, etc.). Check `result.$kind === 'FailedTransaction'`.
@@ -331,7 +332,7 @@ Use `client.simulateTransaction` to preview effects, estimate gas, and inspect r
 - Inputs: either `tx.object(stringId)` (online) or `Inputs.*Ref` (offline); pure values typed.
 - No shared object passed to `transferObjects`.
 - Every non-`drop` result either consumed or transferred.
-- `tx.gas` only by value in `transferObjects`; otherwise `splitCoins`/`mergeCoins`/borrow.
+- `tx.gas` only by value in `transferObjects` or `0x2::coin::send_funds`; otherwise `splitCoins`/`mergeCoins`/borrow.
 - Multi-return `moveCall` results destructured or indexed.
 - For user-signed flows: no `setGasBudget`/`setGasPrice`/`setGasPayment`, no `tx.build()` before handing to wallet — use `await tx.toJSON()` or pass the `Transaction` directly.
 - For sponsored flows: `build({ onlyTransactionKind: true })` → sponsor `setSender`/`setGasOwner`/`setGasPayment` → both signatures over full `TransactionData`.

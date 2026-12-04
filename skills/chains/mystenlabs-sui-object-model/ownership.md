@@ -1,6 +1,6 @@
 # Ownership Types and Versioning
 
-Every object on Sui has one of five ownership types. The ownership type determines who can use the object, whether it goes through consensus, and how it behaves in transactions.
+Every object on Sui has one of five ownership types. The ownership type determines who can use the object, whether consensus assigns its version, and how it behaves in transactions.
 
 ## Address-owned objects
 

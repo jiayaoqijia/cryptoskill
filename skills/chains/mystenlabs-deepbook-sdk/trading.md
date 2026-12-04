@@ -6,7 +6,7 @@ Limit orders require a BalanceManager with deposited funds. Prices and quantitie
 
 ### Maker order (POST_ONLY)
 
-A `POST_ONLY` order guarantees the order rests on the book as a maker. If it would cross the spread and fill immediately, it is silently rejected — no order is placed and no error is thrown.
+A `POST_ONLY` order guarantees the order rests on the book as a maker. If it would cross the spread and fill immediately, the transaction aborts with `EPOSTOrderCrossesOrderbook` and nothing is placed.
 
 ```typescript
 import { OrderType, SelfMatchingOptions } from "@mysten/deepbook-v3";
@@ -50,7 +50,7 @@ await signAndExecute(tx);
 | Type | Behavior |
 |------|----------|
 | `NO_RESTRICTION` | Fills what it can, rests the remainder |
-| `POST_ONLY` | Must rest entirely — silently rejected if it would cross |
+| `POST_ONLY` | Must rest entirely — aborts (`EPOSTOrderCrossesOrderbook`) if it would cross |
 | `IMMEDIATE_OR_CANCEL` | Fills what it can immediately, cancels the rest |
 | `FILL_OR_KILL` | Must fill entirely or the whole order is rejected |
 
@@ -106,7 +106,7 @@ const [baseCoin, quoteCoin, deepCoin] = tx.add(
   })
 );
 
-// Transfer returned coins back to sender — required or coins are destroyed
+// Transfer returned coins back to sender — unused coin results make the transaction fail (UnusedValueWithoutDrop)
 tx.transferObjects([baseCoin, quoteCoin, deepCoin], keypair.toSuiAddress());
 await signAndExecute(tx);
 ```
@@ -115,25 +115,28 @@ await signAndExecute(tx);
 
 - **Base to quote:** `base_in` must be positive; `quote_in` must be zero
 - **Quote to base:** `quote_in` must be positive; `base_in` must be zero
-- A `deep_in` amount is necessary to cover trading fees — overestimating is safe since unused DEEP is returned
-- Whitelisted pools (DEEP/SUI, DEEP/USDC) have 0% fees, so `deep_in` can be 0
+- `deepAmount` (Move `deep_in`) pays the trading fee in DEEP — overestimating is safe since unused DEEP is returned. With `deepAmount: 0` the fee comes from the input token at a 25% premium
+- Whitelisted pools (DEEP/SUI, DEEP/USDC) have 0% fees, so a swap there costs no fee in either DEEP or the input token
 
 ### Swap with BalanceManager
 
+Swaps that draw from a BalanceManager use the `*WithManager` builders. They take the manager's `TradeCap`, `DepositCap` and `WithdrawCap` instead of a DEEP coin, pay the fee in DEEP from the manager's balance, and return two coins, base and quote:
+
 ```typescript
 const tx = new Transaction();
-const [baseCoin, quoteCoin, deepCoin] = tx.add(
-  client.deepbook.deepBook.swapExactBaseForQuote({
+const [baseCoin, quoteCoin] = tx.add(
+  client.deepbook.deepBook.swapExactBaseForQuoteWithManager({
     poolKey: "DEEP_SUI",
     balanceManagerKey: "MANAGER_1",
+    tradeCap: TRADE_CAP_ID,
+    depositCap: DEPOSIT_CAP_ID,
+    withdrawCap: WITHDRAW_CAP_ID,
     amount: 100,          // base amount
-    deepAmount: 1,
     minOut: 0,
   })
 );
 
-// Transfer returned coins back to sender
-tx.transferObjects([baseCoin, quoteCoin, deepCoin], keypair.toSuiAddress());
+tx.transferObjects([baseCoin, quoteCoin], keypair.toSuiAddress());
 await signAndExecute(tx);
 ```
 
@@ -142,11 +145,7 @@ await signAndExecute(tx);
 Use `getQuantityOut` to simulate a swap and determine the exact DEEP required for fees before executing:
 
 ```typescript
-const result = await client.deepbook.deepBook.getQuantityOut({
-  poolKey: "DEEP_SUI",
-  baseQuantity: 100,
-  quoteQuantity: 0,
-});
+const result = await client.deepbook.getQuantityOut("DEEP_SUI", 100, 0); // (poolKey, baseQuantity, quoteQuantity)
 ```
 
 ## Querying the order book
@@ -178,21 +177,15 @@ if (bid_prices.length > 0 && ask_prices.length > 0) {
 ### Querying open orders
 
 ```typescript
-const orders = await client.deepbook.deepBook.accountOpenOrders({
-  poolKey: "DEEP_SUI",
-  balanceManagerKey: "MANAGER_1",
-});
-// Returns array of order IDs
+const orderIds = await client.deepbook.accountOpenOrders("DEEP_SUI", "MANAGER_1");
+// string[] of order IDs
 ```
 
 ### Getting order details
 
 ```typescript
-const details = await client.deepbook.deepBook.getAccountOrderDetails({
-  poolKey: "DEEP_SUI",
-  balanceManagerKey: "MANAGER_1",
-});
-// Returns: order_id, client_order_id, quantity, filled_quantity, status, fee_is_deep
+const details = await client.deepbook.getAccountOrderDetails("DEEP_SUI", "MANAGER_1");
+// each: order_id, client_order_id, quantity, filled_quantity, fee_is_deep, status, expire_timestamp, ...
 ```
 
 ### Canceling orders
@@ -201,11 +194,7 @@ Cancel a specific order by ID:
 
 ```typescript
 const tx = new Transaction();
-client.deepbook.deepBook.cancelOrder({
-  poolKey: "DEEP_SUI",
-  balanceManagerKey: "MANAGER_1",
-  orderId: "123456",
-})(tx);
+client.deepbook.deepBook.cancelOrder("DEEP_SUI", "MANAGER_1", "123456")(tx);
 
 await signAndExecute(tx);
 ```
@@ -214,13 +203,12 @@ Cancel all open orders:
 
 ```typescript
 const tx = new Transaction();
-client.deepbook.deepBook.cancelAllOrders({
-  poolKey: "DEEP_SUI",
-  balanceManagerKey: "MANAGER_1",
-})(tx);
+client.deepbook.deepBook.cancelAllOrders("DEEP_SUI", "MANAGER_1")(tx);
 
 await signAndExecute(tx);
 ```
+
+A cancel returns the order's locked funds to the BalanceManager in the same transaction.
 
 ## Complete order lifecycle
 
@@ -240,7 +228,7 @@ Fills move funds into settled balances within the BalanceManager. Settled balanc
 | Option | Behavior |
 |--------|----------|
 | `SelfMatchingOptions.SELF_MATCHING_ALLOWED` (default) | Allows self-trades — taker fills against own resting orders |
-| `SelfMatchingOptions.CANCEL_TAKER` | Cancels the incoming taker order on self-match |
-| `SelfMatchingOptions.CANCEL_MAKER` | Cancels the resting maker order on self-match |
+| `SelfMatchingOptions.CANCEL_TAKER` | Aborts the transaction (`ESelfMatchingCancelTaker`) if the taker would match its own resting order |
+| `SelfMatchingOptions.CANCEL_MAKER` | Cancels the resting maker order on self-match and keeps matching |
 
 The SDK defaults to `SelfMatchingOptions.SELF_MATCHING_ALLOWED`. Set explicitly to avoid unintended self-fills when the same account has resting orders on both sides.

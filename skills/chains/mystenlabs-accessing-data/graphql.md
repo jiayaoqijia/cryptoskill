@@ -26,7 +26,7 @@ Typical fit:
 
 ## When not to use
 
-- Real-time / streaming subscriptions. → gRPC (GraphQL does not support subscriptions yet; this will change in the coming months).
+- Real-time / streaming subscriptions in production. → gRPC. The public GraphQL endpoints serve `checkpoints`, `transactions` and `events` subscriptions from the service's staging schema; their production status is unconfirmed, and another operator's deployment may not enable them. `SuiGraphQLClient` has the same stream methods as `SuiGrpcClient`.
 - Ultra-low-latency trading. → gRPC.
 - App-specific analytics over millions of rows. → Custom indexer (`sui-indexer-alt`).
 
@@ -94,7 +94,7 @@ query {
   object(address: "0x...") {
     version
     digest
-    owner { ... on AddressOwner { owner } }
+    owner { ... on AddressOwner { address { address } } }
   }
 }
 ```
@@ -166,7 +166,7 @@ GraphQL is not read-only. Use `Mutation.executeTransaction` to submit transactio
 
 ```graphql
 mutation ($tx: String!, $sigs: [String!]!) {
-  executeTransaction(txBytes: $tx, signatures: $sigs) {
+  executeTransaction(transactionDataBcs: $tx, signatures: $sigs) {
     effects {
       status
       checkpoint { sequenceNumber }
@@ -203,7 +203,7 @@ Limitations in execution-attached scope:
 ## Operational notes
 
 - Rate limits on public endpoints can be tight. For production-scale traffic, use a provider endpoint or operate your own GraphQL stack (which runs atop the General-Purpose Indexer). This is not the same as building a custom `sui-indexer-alt` pipeline — it's just self-hosting the standard GraphQL service.
-- GraphQL currently supports filtered pagination over historical transactions and events that gRPC does not yet offer.
+- GraphQL supports filtered pagination over historical transactions and events beyond a full node's retention; gRPC's filtered `listTransactions` / `listEvents` reach only what the full node retains.
 - Archival routing is operator-configured: the GraphQL service routes supported historical point lookups to Archival when the operator has set it up. Without archival configuration, retention is limited to the Postgres database's retention policy.
 
 ## Relationship to the indexer
@@ -215,7 +215,7 @@ GraphQL RPC doesn't exist without the General-Purpose Indexer. If you need a que
 
 ## Common mistakes
 
-- **Using it for real-time subscriptions.** GraphQL doesn't push (yet). Use gRPC subscriptions for streaming.
+- **Using it for production real-time feeds.** GraphQL subscriptions come from the service's staging schema, and their production status is unconfirmed. Use gRPC streaming (`streamTransactions` / `streamEvents` on `SuiGrpcClient`).
 - **Importing from `@mysten/sui/graphql/schemas/latest`** — v1. v2 is `@mysten/sui/graphql/schema`.
 - **Treating pagination as offset-based.** GraphQL uses cursors. Don't pass integer offsets.
 - **Over-fetching by selecting every field.** GraphQL's whole point is "ask for only what you need." Trim queries to the fields actually used.
