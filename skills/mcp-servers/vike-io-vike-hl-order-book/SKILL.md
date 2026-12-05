@@ -78,4 +78,5 @@ Use the first of these that is available:
 - `vike-hl-liquidation-radar`: the liquidation heatmap and liquidation risk by symbol
 - `vike-hl-trader-profile`: what became of one wallet's orders (`hl orders --view wallet --address <a>`)
 - `vike-hl-asset-briefing`: the book next to funding, open interest and cohorts for one symbol
-- `vike-stream`: walls as they appear, the `hl.order_walls` channel of `vike-data stream hl`
+- `vike-stream`: walls as they appear, the `hl.order_walls` channel of `vike-data stream hl`; the whole book live, order
+  by order with owners, the `hl.book` channel

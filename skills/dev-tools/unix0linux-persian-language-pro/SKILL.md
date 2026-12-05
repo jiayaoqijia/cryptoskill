@@ -9,7 +9,7 @@ metadata:
 
 # Persian Language Pro
 
-Persian is used by 110+ million people, yet almost no agent skills cover it. This skill makes Persian output correct, natural and machine-safe.
+Persian has roughly 127 million speakers — about 91 million first-language and 35 million second-language, per Ethnologue's 2020–2024 figures as tabulated at [en.wikipedia.org/wiki/Persian_language](https://en.wikipedia.org/wiki/Persian_language) — yet almost no agent skills cover it. The number depends on a judgement, not only a census: Persian is a macrolanguage, so whether Dari and Tajik are counted moves the total by tens of millions, and estimates elsewhere run from about 110 to about 130 million. The figure is cited rather than asserted because no tool in this repository produces it, and an uncited number is exactly what the rest of this repository refuses to publish. This skill makes Persian output correct, natural and machine-safe.
 
 ## 1. Orthography (Academy of Persian Language and Literature rules)
 - **ZWNJ (نیم‌فاصله, U+200C)** joins without connecting: `می‌روم`، `نمی‌دانم`، `کتاب‌ها`، `خانه‌ای`، `بزرگ‌تر`، `بزرگ‌ترین`، `آن‌ها`، `دانشگاه‌ها`. Never a full space and never stuck together (`میروم`, `کتابها` are wrong in formal text).

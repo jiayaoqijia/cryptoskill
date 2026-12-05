@@ -1,6 +1,6 @@
 ---
 name: vike-stream
-description: Live events over WebSocket with `vike-data stream` - Hyperliquid fills, liquidations, positions (with leverage and liquidation price), top-10 positions per coin, closed trades, liquidation risk, order walls, closed candles, TWAPs, ledger, leverage changes and funding; HL cohort flow, indices, cohort bias and cohort leverage; on-chain transfers on eth, bsc, base and hyperevm; Polymarket trades, wallet position changes, resolutions, price moves and new markets - printed as NDJSON, resumed by cursor after any drop. Use when the user wants to "watch", "tail", "follow live", "stream" or "be notified as it happens" rather than query history.
+description: Live events over WebSocket with `vike-data stream` - the live Hyperliquid order book (every order with its owner's labels), Hyperliquid fills, liquidations, positions (with leverage and liquidation price), top-10 positions per coin, closed trades, liquidation risk, order walls, closed candles, TWAPs, ledger, leverage changes and funding; HL cohort flow, indices, cohort bias and cohort leverage; on-chain transfers on eth, bsc, base and hyperevm; Polymarket trades, wallet position changes, resolutions, price moves and new markets - printed as NDJSON, resumed by cursor after any drop. Use when the user wants to "watch", "tail", "follow live", "stream" or "be notified as it happens" rather than query history.
 allowed-tools: Bash(vike-data:*)
 ---
 
@@ -17,7 +17,7 @@ server sent them. Status lines (subscribed, reconnecting, errors) go to stderr. 
 
 | Path | Channels |
 |---|---|
-| `hl` | `hl.fills`, `hl.liquidations`, `hl.positions`, `hl.liq_risk`, `hl.order_walls`, `hl.candles`, `hl.twaps`, `hl.ledger`, `hl.leverage`, `hl.funding`, `hl.top_positions`, `hl.closed_trades` |
+| `hl` | `hl.book`, `hl.fills`, `hl.liquidations`, `hl.positions`, `hl.liq_risk`, `hl.order_walls`, `hl.candles`, `hl.twaps`, `hl.ledger`, `hl.leverage`, `hl.funding`, `hl.top_positions`, `hl.closed_trades` |
 | `hl-cohorts` | `hl.cohort_flow`, `hl.indices`, `hl.cohort_bias`, `hl.cohort_leverage` |
 | `onchain` | `chain.transfers` |
 | `polymarket` | `pm.trades`, `pm.positions`, `pm.resolutions`, `pm.price_moves`, `pm.new_markets` |
@@ -28,6 +28,16 @@ channel the path does not serve is refused with `unknown_channel` and the list. 
 `hl.candles` is the Hyperliquid candle stream: closed bars, filtered by `coin`, `interval` (`1m 5m 15m 30m 1h 4h 1d`),
 `market` (`perp` or `spot`) and `dex` (`HL` or a HIP-3 dex). The old `wss://data.vike.io/v1/stream` is closed (410).
 
+- `hl.book`: the live order book of a coin, every resting order with its owner (`wallet`, `size_cohort`,
+  `pnl_cohort`, `pnl_cum_usd`). A subscription first gets the whole book as snapshot events (`data.part` 0 to
+  `data.parts` - 1, a big coin in several), then one `diff` event per change tick: `data.changes`, each
+  `{op: new|update|remove, oid, side: B|A, px, sz, wallet}`, applied in order (new and update set the order, remove deletes
+  it). `data.seq` is per coin: the first diff after a snapshot of seq n is n + 1, so a skipped number is a hole. `px` and
+  `sz` are decimal strings. One coin per subscription on the server; the CLI makes one per `--filter coin` value, all on
+  one connection. No cursor and no catch-up: after any drop (a server restart or a new book epoch closes the connection)
+  the CLI subscribes again and a FRESH snapshot follows: on `data.part` 0, start that coin's book over. BTC is ~60,000
+  orders, ~12 MB of snapshot (measured 2026-12-05). Past moments of the book:
+  `vike-data hl orders --view book`.
 - `hl.positions`: the fills that change a big position. `data.leverage` and `data.liquidation_px` are the wallet's own
   at the last position capture, i.e. BEFORE that fill (`null` for an `open`; a `liquidation_px` of 0 is "none"),
   `labels.tags` its trader tags. Filters `min_leverage` (a number) and `tag` (a list) exist on this channel only.
@@ -51,6 +61,9 @@ channel the path does not serve is refused with `unknown_channel` and the list. 
 ## Examples
 
 ```bash
+# The live BTC and ETH order books with each order's owner (a snapshot per coin, then every change)
+vike-data stream hl --channel hl.book --filter coin=BTC,ETH
+
 # Hyperliquid BTC and ETH fills of $100k or more, by smart wallets
 vike-data stream hl --channel hl.fills --filter coin=BTC,ETH --filter min_usd=100000 --filter "pnl_cohort=3x smart,2x smart"
 

@@ -37,7 +37,7 @@ lb config \
   --distribution bookworm \
   --archive-areas "main contrib non-free non-free-firmware" \
   --binary-images iso-hybrid \
-  --debian-installer none \
+  --debian-installer false \   # `none` is rejected — see Tier 5, defect 4
   --bootappend-live "boot=live components quiet splash" \
   --iso-application "MyLive" --iso-volume "MyLive"
 ```

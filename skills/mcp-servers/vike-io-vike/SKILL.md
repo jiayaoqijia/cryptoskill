@@ -86,7 +86,7 @@ When the user wants more than 50 requests a day, or hit the limit, tell them:
 
 `vike-data login` waits up to 5 minutes for the user to finish in the browser: run it in the foreground and ask the user to complete the sign-in, do not retry it in a loop.
 
-If the client talks to the MCP server directly (without the CLI), the user connects it once in the client's own settings: sign in through the client where it offers that, or add an `X-API-KEY` header with their key there. The key never goes through the chat or a tool call: never ask for it and never write it into one.
+If the client talks to the MCP server directly (without the CLI), the user connects it once: `vike-data mcp add --cursor` (or `--vscode`, `--claude-code`, `--gemini`, `--codex`) writes the server into that client's settings with the CLI's own credential; elsewhere, in the client's own settings, sign in through the client where it offers that, or add an `X-API-KEY` header with their key there. The key never goes through the chat or a tool call: never ask for it and never write it into one.
 
 ---
 
@@ -181,7 +181,7 @@ Pick by the question, then read the named skill for the recipe and the traps. If
 | Find a Polymarket market and its ids from a name, link or slug words (open or closed), or one by condition_id | `vike-data search`, `polymarket markets --view search --query btc-updown` / `--view market --condition-id 0x...` | `vike-polymarket-find-market` |
 | Alerts: create / list / edit / delete / events (transfer and Hyperliquid) | `vike-data alerts ...` / `alerts_*` | `vike-alerts-setup` |
 | Alert delivery to an HTTPS webhook | `vike-data alerts register-webhook`, `test-webhook`, `rotate-secret` | `vike-alerts-webhook` |
-| Live events: HL fills, liquidations, positions, top-10 positions, closed trades, candles, TWAPs, ledger, leverage, funding, cohort flow, bias and leverage; on-chain transfers; Polymarket trades, position changes and new markets | `vike-data stream <hl\|hl-cohorts\|onchain\|polymarket> --channel ...`; `stream info`, `check`, `events`, `connections` | `vike-stream` |
+| Live events: the HL order book order by order with owners, HL fills, liquidations, positions, top-10 positions, closed trades, candles, TWAPs, ledger, leverage, funding, cohort flow, bias and leverage; on-chain transfers; Polymarket trades, position changes and new markets | `vike-data stream <hl\|hl-cohorts\|onchain\|polymarket> --channel ...`; `stream info`, `check`, `events`, `connections` | `vike-stream` |
 | A tool with no command of its own | `vike-data call <tool> --args '{...}'` | this skill |
 | Requests used and left today, plan, when the limit resets | `vike-data call account_usage` / `account_usage` (no command of its own); `vike-data whoami` for an anonymous token | `vike-account-usage` |
 | Install, auth, errors, conventions | — | `vike-core` |

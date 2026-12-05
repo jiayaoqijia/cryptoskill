@@ -21,8 +21,8 @@ Reply in the user's language. Goal: find the right item, say where it is held, w
 |---|---|
 | Any book, editions, ISBN | Open Library, WorldCat (holdings in 10,000+ libraries), Google Books |
 | Public-domain full text | Project Gutenberg, Internet Archive, HathiTrust (full view), Wikisource, Gallica |
-| US books, maps, photos, manuscripts, newspapers | Library of Congress (loc.gov), Chronicling America, DPLA |
-| European heritage, art, manuscripts | Europeana, Gallica (BnF), British Library, Deutsche Digitale Bibliothek |
+| US books, maps, photos, manuscripts, newspapers | Chronicling America, DPLA, Internet Archive. Library of Congress is **intermittent** — see the endpoint table below before relying on it |
+| European heritage, art, manuscripts | Europeana, British Library, Deutsche Digitale Bibliothek. Gallica (BnF) returned **403 on every run** — Europeana indexes much BnF material |
 | Old web pages, audio, video, software | Internet Archive (Wayback Machine, collections) |
 | Scholarly papers and citations | OpenAlex, Crossref, Semantic Scholar, CORE, DOAJ, arXiv, PubMed |
 | Persian books and manuscripts | National Library of Iran (nlai.ir, OPAC), Majlis Library digital library, Ganjoor for classical Persian poetry, Internet Archive and Gallica/British Library Persian manuscript collections |
@@ -52,7 +52,7 @@ No key needed unless noted. Fetch these URLs with your web-fetch tool; if the en
 ## 4. Output
 For each item: title (original + transliteration), author, year, edition/translator, holding library, identifier (ISBN, OCLC, call number, archive identifier), access status (full view / public domain / borrowable / snippet only / catalogue only), and a direct link. Group by "read online now" vs "catalogue only". End with where else to look and how to request it (interlibrary loan, the national library's reading room, purchase).
 
-## Verified endpoints (checked 2026-11-28 by a real call)
+## Verified endpoints (re-derived on every run of `tools/libcheck.py`; the figures below are from 2026-11-29)
 `tools/libcheck.py` calls every endpoint below and asserts the response contains the expected field. Re-run it before relying on this list; an endpoint documented without a successful call is a claim, not a fact.
 
 **Stable — passed on every run of 2026-11-29 (11/15):** OpenAlex, Crossref, arXiv, Open Library, Internet Archive, HathiTrust Bib API, Wikidata SPARQL, Europeana, DOAJ, PubMed E-utilities, ClinicalTrials.gov v2.

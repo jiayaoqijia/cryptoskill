@@ -1,6 +1,6 @@
 ---
 name: agent-company
-description: "Run a whole company's work with a team of specialist AI agents in any field: the main session acts as CEO/orchestrator, designs the org, generates expert role cards (hundreds available, dozens active), dispatches work in parallel waves, reviews it through quality gates, and sets up the infrastructure (Claude Code subagent files, task board, shared memory, approvals). Use for build a company of agents, multi-agent team, automate a business, run a project end to end."
+description: "Run a whole company's work with a team of specialist AI agents in any field: the main session acts as CEO/orchestrator, designs the org, generates expert role cards (54 named in the catalogue, any of them expandable into finer specialists), dispatches work in parallel waves, reviews it through quality gates, and sets up the infrastructure (Claude Code subagent files, task board, shared memory, approvals). Use for build a company of agents, multi-agent team, automate a business, run a project end to end."
 license: MIT
 metadata:
   author: Sasan

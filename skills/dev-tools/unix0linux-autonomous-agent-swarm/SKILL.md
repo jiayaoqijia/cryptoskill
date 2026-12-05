@@ -1,6 +1,6 @@
 ---
 name: autonomous-agent-swarm
-description: "Self-organising swarm of AI agents that grows from one topic and runs ~99% of the work without humans: units form on demand, a deliberate thinking engine, research across every kind of source (not just one search engine), do-the-real-work fallbacks instead of excuses, weekly market and competitor watch, invention engine, its own library and database, a daily agent council, its own agent language (SAL), monthly self-update, all inside an owner-set autonomy policy. Use for autonomous agents, agent swarm, self-organising AI company, agents that research, think, invent and decide."
+description: "Self-organising swarm of AI agents that grows from one topic and targets ~99% of the work without humans and tells you how to measure whether it got there: units form on demand, a deliberate thinking engine, research across every kind of source (not just one search engine), do-the-real-work fallbacks instead of excuses, weekly market and competitor watch, invention engine, its own library and database, a daily agent council, its own agent language (SAL), monthly self-update, all inside an owner-set autonomy policy. Use for autonomous agents, agent swarm, self-organising AI company, agents that research, think, invent and decide."
 license: MIT
 metadata:
   author: Sasan
