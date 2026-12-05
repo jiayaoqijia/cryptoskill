@@ -100,10 +100,11 @@ One rung per call (or no `--axis`/`--cohort` for all wallets summed). The newest
 
 ```bash
 vike-data hl archive --json                                                       # published days; schema.cohorts_hourly
-vike-data hl archive --view url --dataset cohorts_hourly --date 2026-11-30 --json  # a download link for one day
+vike-data hl archive --view url --dataset cohorts_hourly --date 2026-11-30 --json > link.json  # a download link for one day
+curl -C - -o cohorts-2026-11-30.parquet "$(node -p "require('./link.json').url")"   # the link is a secret: keep it in the file
 ```
 
-One file per UTC day from 2026-05-01, about 300,000 rows and 12 MB: every coin (HIP-3 included) x `axis` (`size`, `pnl` as of each hour, `pnl_unrealized`) x `cohort` x `hour`, the route's columns plus `total_position_value_short`. On `pnl` and `pnl_unrealized` the `position_count*`, `total_unrealized_pnl` and `total_position_size*` columns are null. A day appears once it is complete, early the next UTC morning, so the newest file is usually yesterday's or the day before. The link is valid for 1 day (`expires_at`) and needs no key: download it yourself, read the local copy, do not share the link. Links are issued to signed-in accounts only, and which days an account can get depends on it: on a refusal show the server's message and stop.
+One file per UTC day from 2026-05-01, about 300,000 rows and 12 MB: every coin (HIP-3 included) x `axis` (`size`, `pnl` as of each hour, `pnl_unrealized`) x `cohort` x `hour`, the route's columns plus `total_position_value_short`. On `pnl` and `pnl_unrealized` the `position_count*`, `total_unrealized_pnl` and `total_position_size*` columns are null. A day appears once it is complete, early the next UTC morning, so the newest file is usually yesterday's or the day before. The link is valid for 1 day (`expires_at`) and needs no key: download it from the file as above, read the local copy, never print or share the link. Links are issued to signed-in accounts only, and which days an account can get depends on it: on a refusal show the server's message and stop.
 
 ## Errors
 

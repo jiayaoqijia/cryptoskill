@@ -79,17 +79,14 @@ When the user wants more than 50 requests a day, or hit the limit, tell them:
 > **For 400 requests a day, sign in with a free vike.io account:**
 >
 > 1. Run `vike-data login`. It opens vike.io in your browser: sign in (Google, GitHub, X or email) and click **Allow**. The CLI saves the sign-in and refreshes it by itself.
-> 2. No browser on this machine (a server, a container)? Get a key at https://vike.io/account?tab=api-keys&utm_source=skill&utm_medium=ai&utm_campaign=cli_skill (starts with `vk_`) and run `vike-data login --api-key vk_...` (or `export VIKE_API_KEY=vk_...`).
+> 2. No browser on this machine (a server, a container)? Get a key at https://vike.io/account?tab=api-keys&utm_source=skill&utm_medium=ai&utm_campaign=cli_skill (starts with `vk_`) and save it yourself: run `vike-data init` and paste the key at its prompt, or set `VIKE_API_KEY` in your shell or CI secrets. Don't paste the key into the chat.
 > 3. Verify: `vike-data doctor`.
 >
 > No account: 50 requests a day. Free account (`vike-data login`): 400 requests a day. Paid plans: https://vike.io/pricing. The MCP server and the REST API share the count.
 
 `vike-data login` waits up to 5 minutes for the user to finish in the browser: run it in the foreground and ask the user to complete the sign-in, do not retry it in a loop.
 
-If using the MCP server directly (without the CLI), authenticate with the key in this header:
-```
-X-API-KEY: vk_...
-```
+If the client talks to the MCP server directly (without the CLI), the user connects it once in the client's own settings: sign in through the client where it offers that, or add an `X-API-KEY` header with their key there. The key never goes through the chat or a tool call: never ask for it and never write it into one.
 
 ---
 
@@ -129,10 +126,11 @@ Pick by the question, then read the named skill for the recipe and the traps. If
 | Cross-venue carry after fees and slippage (price gap plus funding, net APR, break-even); funding history of one symbol | `vike-data md carry`, `md funding <symbol>` (REST `/v1/marketdata`) | `vike-perp-carry` |
 | Cross-venue price spread now, "perp market overview"; CEX long/short of one symbol | `vike-data perp spreads` + `perp funding` + `perp top-traders`; `md long-short` | `vike-perp-overview` |
 | How the price gap between two venues moved over time (perp or spot legs, bps per 1h/4h/1d) | `vike-data md spreads-history <symbol> --a <venue> --b <venue>` / `perp_spreads_history` | `vike-perp-spread-history` |
-| CEX open interest of one coin per venue, now or over time; the coins with the most open interest | `vike-data md oi <symbol>`, `md funding-oi` / `perp_open_interest`, `perp_funding_oi_weighted` | `vike-perp-open-interest` |
+| CEX open interest of one coin per venue, now or over time; the coins with the most open interest; the coins whose open interest rose or fell most | `vike-data md oi <symbol>`, `md funding-oi`, `md oi-movers` / `perp_open_interest` (view `movers`), `perp_funding_oi_weighted` | `vike-perp-open-interest` |
 | CEX liquidations (binance, bybit, okx, deribit, aster), longs vs shorts, per row or per bucket | `vike-data md liquidations [symbol]` / `perp_liquidations` | `vike-perp-liquidations` |
 | Dated futures: basis and cash-and-carry yield to expiry | `vike-data md basis [symbol]` / `futures_basis` | `vike-futures-basis` |
 | Deribit option flow of BTC, ETH, SOL: put/call, net premium bought or sold | `vike-data md options-flow [symbol]` / `options_flow` | `vike-options-flow` |
+| Implied volatility of BTC, ETH: ATM vol, 25-delta risk reversal and butterfly at 7/30/90 days; the DVOL index | `vike-data md options-skew [currency]`, `md options-dvol [currency]` / `options_vol` | `vike-options-vol` |
 | Is X crowded: funding, open interest net of price, long/short per venue | `perp funding` + `md oi` + `md long-short` + `candles hl` | `vike-perp-crowding` |
 | Top Hyperliquid traders; the full leaderboard | `vike-data perp top-traders` / `hl_perp_top_traders`; `vike-data hl leaderboard` | `vike-hl-top-traders` |
 | HL share card → which wallet holds it | `vike-data perp find-position` / `hl_position_match` | `vike-hl-position-match` |
@@ -145,18 +143,20 @@ Pick by the question, then read the named skill for the recipe and the traps. If
 | Every coin ranked by a cohort's bias, SMI/WSI or new positions ("where are whales most short") | `vike-data hl segments --view heatmap` | `vike-hl-cohort-screener` |
 | Did cohort positioning lead price (a backtest without look-ahead) | `hl cohort-metrics --label-basis point_in_time` + `candles hl` | `vike-hl-cohort-backtest` |
 | Brief on one HL symbol: price, funding, OI, cohorts, liquidations | several `hl` calls + `perp funding` | `vike-hl-asset-briefing` |
-| Liquidation risk by symbol, liquidation heatmap, recent or live liquidations | `vike-data hl liquidations`; `stream hl --channel hl.liq_risk hl.liquidations` | `vike-hl-liquidation-radar` |
+| Liquidation risk by symbol, liquidation heatmap now or step by step over time, what a BTC move liquidates through cross margin, recent or live liquidations | `vike-data hl liquidations`, `hl cross-margin`; `stream hl --channel hl.liq_risk hl.liquidations` | `vike-hl-liquidation-radar` |
+| What moved an HL perp's open interest (new longs, new shorts, closes, liquidations) per hour; the HL perps whose open interest rose or fell most | `vike-data hl oi-flow <symbol>`, `hl oi-movers` / `hl_market` views `oi_flow`, `oi_movers` | `vike-hl-oi-flow` |
+| Which published HL values changed afterwards (leaderboard, labels, cohort hours, hourly PnL) and our recorded repairs | `vike-data hl revisions <date>` / `hl_stats` view `revisions` | `vike-hl-revisions` |
 | Builder codes: fees, users, routed share | `vike-data hl builders` | `vike-hl-builder-intel` |
 | Hyperliquid's size: open interest, equity and volume by the hour; the funding board of every perp | `vike-data hl market` (`--view open_interest`, `funding_rates`, `hourly`), `hl stats` / `hl_market`, `hl_stats` | `vike-hl-market-stats` |
 | HL vaults: ranked by PnL and return, drawdowns, depositors, vault money flows | `vike-data hl vaults`, `hl vault <address>` / `hl_vaults`, `hl_vault` | `vike-hl-vaults` |
-| HIP-3 markets (stocks, indices, commodities on builder DEXs: `xyz:NVDA`): the board now, one market's funding, basis, open interest and whale bias over time | `vike-data hl hip3`, `hl hip3-history <market>` (REST `/v1/hyperliquid/hip-3`) | `vike-hl-hip3` |
+| HIP-3 markets (stocks, indices, commodities on builder DEXs: `xyz:NVDA`): the board now, one market's funding, basis, open interest, whale bias and oracle age over time (5m to 1d) | `vike-data hl hip3`, `hl hip3-history <market>` (REST `/v1/hyperliquid/hip-3`) | `vike-hl-hip3` |
 | HL order book (perp, or spot with `--market spot`), order walls and fake walls (pulled with no fill), one wallet's walls, a symbol's squeeze map, which cohorts own the book, order clusters, open orders | `vike-data hl orders --view book\|walls\|order_stats\|squeeze\|book_cohorts\|clusters\|open` / `hl_orders` | `vike-hl-order-book` |
 | HL TWAPs: who is buying or selling slowly, how big, how far along | `vike-data hl twaps` / `hl_twaps` | `vike-hl-twaps` |
 | The largest deposits, withdrawals and transfers on Hyperliquid, across wallets | `vike-data hl ledger` / `hl_ledger` | `vike-hl-money-flows` |
 | Who just raised or cut leverage on HL, or switched cross / isolated | `vike-data hl leverage-changes` / `hl_leverage_changes` | `vike-hl-leverage-shifts` |
 | The newest big fills on an HL coin, and that wallet's recent trades | `vike-data hl market --view large_fills`, `hl wallet-trades` / `hl_market`, `hl_wallet_trades` | `vike-hl-whale-trades` |
 | The largest HYPE holders, spot plus staked | `vike-data hl hype-holders` / `hl_hype_holders` | `vike-hl-hype-holders` |
-| The Hyperliquid Parquet archive: daily fills and positions, hourly positions, cohorts and wallets | `vike-data hl archive` / `hl_archive` | `vike-hl-archive` |
+| The Hyperliquid Parquet archive: daily fills and positions, hourly positions, cohorts, wallets, open-interest flow, liquidation levels, revisions | `vike-data hl archive` / `hl_archive` | `vike-hl-archive` |
 | A name, symbol, address, ENS name or link → what it is, across every product | `vike-data search <q>` / `search` | `vike-search` |
 | Candles: Hyperliquid perp/spot (history, or the newest bar of every symbol), Polymarket outcome token; live HL bars | `vike-data candles hl` (`--view latest`), `candles polymarket`; `stream hl --channel hl.candles` | `vike-candles` |
 | Trending Polymarket markets (by 24h volume) | `vike-data polymarket markets` / `polymarket_markets` | `vike-polymarket-markets` |
@@ -219,7 +219,7 @@ Any MCP tool, including one with no command of its own, is one `call` away; it p
 vike-data call hl_wallet --args '{"address":"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045","view":"summary"}'
 ```
 
-**B) Via an MCP connector (recommended when your client has one).** All 84 tools live at `https://data.vike.io/mcp`. Connect the client to that address with the `X-API-KEY` header above, then call a tool by name with its arguments, for example `wallet_summary` with `address` set to a full 0x address.
+**B) Via an MCP connector (recommended when your client has one).** All 84 tools live at `https://data.vike.io/mcp`. The user connects the client to that address in its own settings (sign-in, or the `X-API-KEY` header, as above), then call a tool by name with its arguments, for example `wallet_summary` with `address` set to a full 0x address.
 
 Run `vike-data schema --pretty` (or call MCP `tools/list`) to see the live arg shape for every tool. Always read the schema before constructing arguments — defaults and enum values change.
 
@@ -271,6 +271,8 @@ Further `md` commands:
 - `md funding-oi [symbol]`: each coin's funding averaged across venues by open interest (`rate_8h`, `apr`, `oi_usd`, `venues`).
 - `md basis [symbol]`: dated futures on binance, bybit, okx, deribit, gate and kraken, with `basis` against `--ref index|spot|perp` and `apr`, the cash-and-carry yield to expiry before fees (`null` under 2 days).
 - `md options-flow [symbol]`: Deribit option flow of BTC, ETH or SOL per expiry (`--by expiry`, the default) or per UTC bucket (`--by time --interval 1h`), then the window's `total`: `put_call_ratio`, call and put premium in USD, and the net premium (taker buys minus sells: positive is net buying). Default window: the last 24 hours; history from 2024-12-03. The same answer as the MCP tool `options_flow`.
+- `md options-skew [currency]`, `md options-dvol [currency]`: Deribit implied vol of BTC or ETH per hour, newest first: `atm_iv`, `rr_25` (negative = puts dearer) and `bf_25` at 7, 30 and 90 days (from December 2026), and the DVOL index as hourly candles (from 2021-03-24). The MCP tool `options_vol` (`view` `skew` or `dvol`). A Free account reads the last 30 days.
+- `md oi-movers`: the coins whose open interest, summed over the venues, rose (`rising`) and fell (`falling`) most over `--window 1h|4h|24h`, with `chg_1h_pct`/`_4h_pct`/`_24h_pct` in percent. The MCP tool `perp_open_interest` with `view` `movers`.
 
 `md funding-now` rows also carry:
 - per venue: `avg_apr_7d`/`_30d`, `cum_1d`/`_7d`/`_30d` (settled funding) and `oi_usd`;
@@ -289,9 +291,9 @@ Funding, spread and carry rows carry `market_status` (`delisting`, `reduce_only`
 | `hl_cohort_metrics` (`hl cohort-metrics <symbol>`) | hourly long/short notional per cohort of one symbol; `bias` is a fraction -1..+1. For a backtest pass `--label-basis point_in_time` |
 | `hl_segments` (`hl segments`) | the cohort labels (`--view cohorts`), one cohort now (`summary`), the symbol x cohort board (`heatmap`), one cohort hour by hour (`history`) |
 | `hl_leaderboard` (`hl leaderboard`) | traders on 20 metrics; `--min-win-rate` is a FRACTION here (0.6), a percent in `perp top-traders` |
-| `hl_liquidations`, `hl_market`, `hl_builders`, `hl_vaults`, `hl_vault` | liquidations / risk / heatmap; open interest, symbol series, positions, indices, large fills, an hourly panel of up to 64 symbols; builder codes; vaults |
+| `hl_liquidations`, `hl_market`, `hl_builders`, `hl_vaults`, `hl_vault` | liquidations / risk / heatmap (now, or over time with `start`/`end`/`at`, `interval` 5m-4h, `cohort` whales/smart/others/hlp, `leverage_band`, `step_pct`) / `cross_margin` (`vike-data hl cross-margin`: what a BTC move liquidates through shared margin); open interest, symbol series, positions, indices, large fills, an hourly panel of up to 64 symbols, `oi_flow` and `oi_movers` (`vike-data hl oi-flow <symbol>`, `hl oi-movers`: new longs, new shorts, closes and liquidations per hour; the perps whose open interest moved most); builder codes; vaults. The history of the heatmap, cross-margin and oi-flow: the last 30 days on a Free account, all of it on a paid plan |
 | `hl_orders`, `hl_twaps`, `hl_ledger`, `hl_leverage_changes` | resting orders at one instant (each with its owner's `sizeCohort`, `pnlCohort`, `pnlCumUsd`; `--cohort-axis` + `--cohort` keep one cohort's), one wallet's orders, order clusters, the order book (`--view book`: price levels best first, `--side`, `--levels`); walls (`--view walls`: orders of `--min-usd`, default $1M, of a `--symbol` and/or `--wallet` and their `outcome`: `filled`, `partially_filled`, `pulled` = left with no fill, a fake wall if it keeps happening, `open`, `unknown`; `near_touch` = the price was close when it left); `--view order_stats --address`: one wallet's walls in totals and per symbol, `pulled_share` and `cancel_to_fill_ratio`; `--view squeeze`: per price bucket the resting book, the stops and the liquidations that would trade into it, `pressure` = that forced flow over the book, above 1 = a squeeze; `--view book_cohorts`: each cohort's share of the bids and asks within `--band-bps` of the mid, per `--interval`; `open`, `clusters`, `book`, `book_cohorts`, `walls` and `order_stats` read the perp books unless `--market spot` (a pair, `HYPE/USDC`), `squeeze` is perp only; the cross-wallet feeds (follow one with `--order asc` and each `nextCursor`, stop on an empty page) |
-| `hl_wallet_trades`, `hl_stats`, `hl_hype_holders`, `hl_archive` | one wallet's closed trades; hourly venue equity / open interest / volume; HYPE holders; the daily Parquet files: `fills`, `positions`, and from 2026-05-01 `positions_hourly`, `cohorts_hourly`, `wallets_hourly` (`--view url` = a link that expires after 1 day) |
+| `hl_wallet_trades`, `hl_stats`, `hl_hype_holders`, `hl_archive` | one wallet's closed trades; hourly venue equity / open interest / volume, and view `revisions` (`vike-data hl revisions <date>`: published values that changed afterwards); HYPE holders; the daily Parquet files: `fills`, `positions`, and from 2026-05-01 `positions_hourly`, `cohorts_hourly`, `wallets_hourly`, plus `oi_flow_hourly`, `liq_levels_hourly` and `revisions` (`--view url` = a link that expires after 1 day) |
 
 Every `hl` command takes `--view` (the first view is the default) and only the flags that view uses: a flag the view does not take is refused by name, not ignored.
 

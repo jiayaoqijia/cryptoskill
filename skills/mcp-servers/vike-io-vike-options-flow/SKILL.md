@@ -6,7 +6,7 @@ allowed-tools: Bash(vike-data:*)
 
 # vike-options-flow
 
-Deribit's option tape for one underlying, summed. 1 request per call. BTC and ETH are Deribit's inverse options; SOL is its `SOL_USDC` options. Every number is a sum over trades: there is no per-strike breakdown, no list of single (block) trades, no open interest, implied volatility or greeks.
+Deribit's option tape for one underlying, summed. 1 request per call. BTC and ETH are Deribit's inverse options; SOL is its `SOL_USDC` options. Every number is a sum over trades: there is no per-strike breakdown, no list of single (block) trades, no open interest or greeks. Implied volatility (ATM vol, 25-delta skew, DVOL) is `vike-options-vol`.
 
 ## Call it
 
@@ -65,7 +65,7 @@ Example of the read (BTC, the 24 hours to 2026-12-02 01:08 UTC): calls net sold 
 
 - **Deribit only**, and three underlyings: `BTC`, `ETH`, `SOL`. Another symbol is a 400.
 - The taker side says who crossed the spread, not whether a trade opened or closed a position: a taker buying a put can be closing a short put.
-- No strike, no single trades, no open interest, no implied volatility. Don't promise "where the big strikes are" or "the largest block today".
+- No strike, no single trades, no open interest. Don't promise "where the big strikes are" or "the largest block today". Implied volatility and skew: `vike-options-vol`.
 - A window spans at most 366 days; a long window with `--by time --interval 1m` hits `--limit`, so pick a bucket that fits.
 
 ## Errors
@@ -83,6 +83,7 @@ Example of the read (BTC, the 24 hours to 2026-12-02 01:08 UTC): calls net sold 
 
 ## Pairs well with
 
+- `vike-options-vol` for the implied volatility, 25-delta skew and DVOL of BTC and ETH
 - `vike-futures-basis` for what Deribit's dated futures on the same expiries pay over spot
 - `vike-perp-funding` and `vike-perp-crowding` for the perpetual side of the same coin
 - `vike-perp-liquidations` for forced selling or buying in the same window

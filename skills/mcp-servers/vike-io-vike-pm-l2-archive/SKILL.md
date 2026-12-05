@@ -12,9 +12,9 @@ The archive is one Parquet file per UTC day and stream, recorded since 2026-07-2
 
 ```bash
 vike-data polymarket archive --view datasets --asset btc --tenor 5m --stream trades --date-from 2026-10-15 --date-to 2026-10-17 --json
-vike-data polymarket archive --view url --stream trades --date 2026-10-16 --json                         # multi-asset file, one day
-vike-data polymarket archive --view url --stream trades --asset btc --tenor 5m --date 2026-10-16 --json  # family file
-vike-data polymarket archive --view url --stream trades --category sports --date 2026-11-29 --json       # category file
+vike-data polymarket archive --view url --stream trades --date 2026-10-16 --json > link.json                         # multi-asset file, one day
+vike-data polymarket archive --view url --stream trades --asset btc --tenor 5m --date 2026-10-16 --json > link.json  # family file
+vike-data polymarket archive --view url --stream trades --category sports --date 2026-11-29 --json > link.json       # category file
 vike-data polymarket settlements --slug-prefix btc-updown-5m- --from-ms <start> --to-ms <end> --limit 1000 --json   # how each market resolved
 ```
 
@@ -29,11 +29,13 @@ Streams: `book_events` (full L2: snapshots, `price_change` deltas, trades, tick-
 
 ## Fetch (outside this skill's tool grant; hand the user the command)
 
+The `--view url` answer goes to a file, never into the conversation: its `url` opens the file with no API key until `expires_at` (1 day), so it is a secret: don't print, quote or paste it. Read the other fields from the same file (`node -p "require('./link.json').bytes"`; a refusal is its `error`: show it and stop) and let curl take the link from it:
+
 ```bash
-curl -C - -o trades-2026-10-16.parquet "<url from the row>"
+curl -C - -o trades-2026-10-16.parquet "$(node -p "require('./link.json').url")"
 ```
 
-The link needs no API key and is valid for 1 day (`expires_at`): treat it as a secret, don't paste it anywhere shared. **Download the file whole and read the local copy** with DuckDB, polars or pyarrow: pointing a reader at the URL turns one file into thousands of range requests. The manifest and a small sample need no key at all: `https://data.vike.io/archive/manifest.json`, `https://data.vike.io/archive/samples/`.
+**Download the file whole and read the local copy** with DuckDB, polars or pyarrow: pointing a reader at the URL turns one file into thousands of range requests. The manifest and a small sample need no key at all: `https://data.vike.io/archive/manifest.json`, `https://data.vike.io/archive/samples/`.
 
 ## Reading the files
 

@@ -74,9 +74,9 @@ The board is one instant. For "which coins did smart money turn on this week":
 2. **Every coin, from the Parquet archive**: one `cohorts_hourly` file per UTC day from 2026-05-01 holds every coin x `size` / `pnl` (as of each hour) / `pnl_unrealized` x cohort x hour.
    ```bash
    vike-data hl archive --json                                                       # published days
-   vike-data hl archive --view url --dataset cohorts_hourly --date 2026-11-30 --json  # one day's link, valid 1 day
+   vike-data hl archive --view url --dataset cohorts_hourly --date 2026-11-30 --json > link.json  # one day's link, valid 1 day
    ```
-   Download each link yourself (no key needed; do not share it) and compare the first hour with the last:
+   Download each day from its file, `curl -C - -o cohorts-2026-11-30.parquet "$(node -p "require('./link.json').url")"` (no key needed; the link is a secret: never print or share it), and compare the first hour with the last:
    ```python
    import sys
    import polars as pl

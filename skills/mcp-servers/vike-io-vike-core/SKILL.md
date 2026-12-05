@@ -53,10 +53,12 @@ before the first query. For more (400 a day), one of these:
 
 ```bash
 vike-data login                         # opens the browser: sign in on vike.io, click Allow (waits up to 5 min)
-vike-data login --api-key vk_...        # or save an API key (servers, CI: no browser needed)
-export VIKE_API_KEY=vk_...         # env (wins over the saved key, sign-in or anonymous token)
-vike-data init                          # interactive: prompt for an API key + verify
+vike-data init                          # no browser (servers, CI): the user runs it and pastes an API key at its prompt + verify
 ```
+
+An API key (`vk_...`) is the user's secret: the user saves it, with `vike-data init` in their own terminal or as
+`VIKE_API_KEY` in their shell or CI secrets (the env var wins over the saved key, sign-in or anonymous token).
+Never ask for the key in the chat, and never write it into a command or a file yourself.
 
 A skill pack can tag the anonymous tokens it creates with `VIKE_ANON_SOURCE=<name>` (`[a-z0-9-]`, up to 40
 characters). `VIKE_NO_ANON=1` turns the anonymous token off.
@@ -84,7 +86,7 @@ vike-data --help                        # command list; add --help to any comman
 
 ## Errors
 
-- `Not signed in` → run `vike-data login` (browser), or `vike-data login --api-key <key>` / set `VIKE_API_KEY`.
+- `Not signed in` → run `vike-data login` (browser); with no browser, ask the user to run `vike-data init` or set `VIKE_API_KEY` themselves.
 - Exit code 3 → the anonymous token's limit (50 a day, or a tool it may not call): the server's message is on stderr. Do not retry; tell the user to run `vike-data login` (400 a day). A warning on stderr while it works means few requests are left today.
 - `The vike.io sign-in has expired or was revoked` → run `vike-data login` again.
 - `HTTP 429` / `MCP error -32000: ... limit exceeded` with a key or sign-in → the plan's request limit (free account 400 requests a day; paid plans at https://vike.io/pricing). Do not retry in a loop.

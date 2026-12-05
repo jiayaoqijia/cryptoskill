@@ -1,6 +1,6 @@
 ---
 name: vike-hl-hip3
-description: Is a stock, index or commodity perp on Hyperliquid trading above its real price, what does it pay in funding, and are whales long or short it? The HIP-3 builder-DEX markets (xyz:NVDA, xyz:CL, xyz:SP500, para:10Y and the rest - stocks, ETFs, indices, commodities, FX, rates, pre-IPO) - the whole board now with basis to the oracle, hourly funding, open interest and whale bias, and one market hour by hour or day by day since 2026-04-02. Use when the user asks "is NVDA on Hyperliquid trading at a premium" / "which tokenized stocks pay the highest funding" / "biggest stock perps on Hyperliquid" / "are whales short the S&P 500 perp" / "basis and funding of xyz:TSLA over the last month".
+description: Is a stock, index or commodity perp on Hyperliquid trading above its real price, what does it pay in funding, and are whales long or short it? The HIP-3 builder-DEX markets (xyz:NVDA, xyz:CL, xyz:SP500, para:10Y and the rest - stocks, ETFs, indices, commodities, FX, rates, pre-IPO) - the whole board now with basis to the oracle, hourly funding, open interest and whale bias, and one market per 5 minutes, hour or day since 2026-04-02, with how long its oracle has held still. Use when the user asks "is NVDA on Hyperliquid trading at a premium" / "which tokenized stocks pay the highest funding" / "biggest stock perps on Hyperliquid" / "are whales short the S&P 500 perp" / "basis and funding of xyz:TSLA over the last month".
 allowed-tools: Bash(vike-data:*)
 ---
 
@@ -21,6 +21,7 @@ Use the first of these that is available:
    vike-data hl hip3 --sort abs_basis --min-oi-usd 0 --limit 10 --json               # the same with markets under $500k open too
    vike-data hl hip3-history xyz:NVDA --interval 1d --start 2026-11-01 --json        # one market per day, oldest first
    vike-data hl hip3-history xyz:NVDA --interval 1h --start 2026-11-01 --all --json  # every hour, following nextCursor
+   vike-data hl hip3-history xyz:NVDA --interval 5m --start 2026-12-04T13:00:00Z --json   # every 5-minute reading, with oracle_changed_at
    ```
    The table leaves out each row's `cohorts`; `--json` keeps it.
 3. **curl:** send `X-API-KEY: $TOKEN` (the credential is `VIKE_API_KEY`, else `api_key` or `anon_token` from `~/.vike/config.json`; `vike-core` says how to get an anonymous token).
@@ -57,8 +58,10 @@ Envelope: `as_of` (the reading), `cohorts_hour` (the settled hour the cohorts co
 
 `hl hip3-history <dex:NAME>` returns `market`, `interval`, `start`, `end`, `items` oldest first and `nextCursor` (null on the last page). Per bucket: `mark_px`, `oracle_px`, `open_interest`, `open_interest_usd` and `cohorts` are the bucket's LAST reading; `basis`, `premium` and `funding_rate` the MEAN of its readings; plus `funding_rate_annualized` and `whale_bias`.
 
+- **`oracle_changed_at`**: the reading at which the oracle took the value it holds at the bucket's last reading (5-minute resolution). An operator can hold a share's oracle while its exchange is closed: on `5m` the oracle's age is `ts` minus `oracle_changed_at`. `null` before 2026-12-01 03:15 UTC (a `note` says so) and while the oracle has not moved since.
+
 - **`basis_source` says what `basis` is**: `premium` (the venue's premium, before 2026-12-01 03:15 UTC, with `mark_px` and `oracle_px` null) or `mark_oracle` (mark / oracle - 1, after). Do not read a jump at that switch as a market move.
-- `--interval` `1h` (default), `4h`, `1d` (the last two start at 00:00 UTC). `--start` is inclusive, `--end` exclusive; ISO-8601 or unix seconds, floored to the interval; default the 7 days before the bucket in progress. Data from 2026-04-02.
+- `--interval` `5m`, `1h` (default), `4h`, `1d` (the last two start at 00:00 UTC). `5m` is one reading a bucket; positioning is hourly, so on `5m` `cohorts` and `whale_bias` sit on the bucket that starts each hour. **On a Free account `5m` covers the last 30 days** (an earlier window is a 403 that names the limit); `1h`, `4h` and `1d` are whole on every plan. `--start` is inclusive, `--end` exclusive; ISO-8601 or unix seconds, floored to the interval; default the 7 days before the bucket in progress. Data from 2026-04-02.
 - `--limit` 1-1000 buckets a page (default 50); `--all` follows `nextCursor` to the last page (1000 a page), each page one request. A window of more than 10,000 buckets is refused.
 - The server lower-cases the dex (`XYZ:NVDA` is read as `xyz:NVDA`); the ticker must be the market's own.
 - An empty window comes back with a `note` naming the dates the market has readings for.
