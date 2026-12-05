@@ -17496,7 +17496,7 @@
     "dev-tools/eth2-quickstart": {
       "repo": "chimera-defi/eth2-quickstart",
       "path": "skills/eth2-quickstart/SKILL.md",
-      "revision": "ea799533cb48e5d72cf877404b0fe87be47fc9f4",
+      "revision": "82550bd14bfe3472fb525b315d7b37995d07d6b7",
       "files": {
         "SKILL.md": "5b1b76c2c4ad5ecf5a77a456bc121bc310914bb529cfd9785d0f5bbc051a703c",
         "evals/evals.json": "24af89da13714e05dbeee8eb97198468ce5bdc7e9e686941aa8c54fe376f29ac",
@@ -17509,7 +17509,8 @@
         "references/safety.md": "a7c966c09a04c8574e412be28955aca9a157a9e658ae7c0f020b6af0dd191259",
         "references/sizing.md": "7ea359caa4496564277e38eb6a83ebd6bf48d3b921ff484e978b5b8f46642a15",
         "references/workflow.md": "1aace9d65691e6867173125879c6089ce91f285e592b868fb9e9ed6c4f02b135",
-        "scripts/resolve_repo_root.sh": "5eff82a08540675c32e67ba37915ae93ef863cd6f4ed43a9321ff2d2e9372046"
+        "scripts/resolve_repo_root.sh": "5eff82a08540675c32e67ba37915ae93ef863cd6f4ed43a9321ff2d2e9372046",
+        "LICENSE": "f160988406210010141e32e97176197d555a168f4e77668f2dc43606308eeb6a"
       },
       "modes": {
         "SKILL.md": 420,
@@ -17523,7 +17524,8 @@
         "references/safety.md": 420,
         "references/sizing.md": 420,
         "references/workflow.md": 420,
-        "scripts/resolve_repo_root.sh": 420
+        "scripts/resolve_repo_root.sh": 420,
+        "LICENSE": 420
       }
     },
     "exchanges/okx-official-cex-trade": {
@@ -66764,6 +66766,55 @@
         "SKILL.md": 420,
         "LICENSE": 420
       }
+    },
+    "chains/drcintas-quantum-safe": {
+      "repo": "drcintas/quantum-safe",
+      "path": "skills/quantum-safe/SKILL.md",
+      "revision": "6e5ada37aa7630f06a822f45581c9a265fb15e42",
+      "files": {
+        "SKILL.md": "40ec903b9e9efa4dbb476244a58b85ef529034dbb3a884ef1f614af55f07eff3",
+        "references/agents-rules.md": "847fbb03b0178a88f92423fa29f80ed5a6e0ec05e8abbcb2f485fb96fe962dd0",
+        "references/algorithms.md": "29282605473411136bdce83939a141aef0d557a10f5d18189143dbca57b3e7f3",
+        "references/crypto-module.md": "e1fae5988e43017ab5f4ceaa0719cd4f90354c49f2067ab3f771a5a8eb675106",
+        "references/data-at-rest.md": "7830684c2383c4e9e0d31feb2fbc79e1ca9d2df99743f1f385e416e4e8560fa5",
+        "references/infrastructure.md": "256146de42720090b05f3dd6fedd27d96dc0eb5cc39bbbf30a6e65b551c04ca2",
+        "references/inventory.md": "ccce60a3bb8cc91a6a91882f62b31db972252b1c2901fd0280d95839e5b23264",
+        "references/report-template.md": "c860d65c0a0674366bbc5d45a6a12b02867de1fc5633fc58aba6469fa53ec739",
+        "references/stacks/dotnet.md": "e54199c040ef60b527de0c87ed196599c21ba0ddc5aaed7ca76bd4fae61502d1",
+        "references/stacks/go.md": "45f2988cd218ad43b47241e2997d14b166aab2db1c8a5ac4f92ee2efb2c9ddfc",
+        "references/stacks/java.md": "eb032c104235c7ed56cfc3acd35b21ba8e6d5e570d2013ee89ce17aa3d316ab4",
+        "references/stacks/node.md": "2229e71b2796023941ca36df05bcd2330784a4871081ad155d2bb86d70b56e35",
+        "references/stacks/other.md": "918f83a7e9e25474ac730791177e388ba3fc18f93a6a1444e526b9f825f1d0b6",
+        "references/stacks/python.md": "81d96297f3efd1b5f967edc7f349b2270c24eb91a22222ff656c676f1b95e4b2",
+        "references/stacks/rust.md": "f91cc81060373c6eceda01aaf5cbe712a6bd6cdacba1c5294d0fe71a9852e58e",
+        "references/testing.md": "015ce6574d455cc43dde380570aeb59e339e617517945988bb3f430b87d781ac",
+        "references/tokens-certs-signing.md": "d00b9978b34327198240df2bcc87e567f1cd53dc338522fd0a8a4c6a46c9afbf",
+        "scripts/check_tls.sh": "28f5b9c539f353f74a8cbd7558561feec7ae453c0dd50bbfcee127ab3273fbb1",
+        "scripts/pqc_scan.py": "f81d618c9655a315417b466eca0608b1d7e48911e85f2f6eb9dea48a97eeb307",
+        "LICENSE": "2860202e2d3a724bcaab234165e777c69607675b620a3cc35cc860ac396b1cdd"
+      },
+      "modes": {
+        "SKILL.md": 420,
+        "references/agents-rules.md": 420,
+        "references/algorithms.md": 420,
+        "references/crypto-module.md": 420,
+        "references/data-at-rest.md": 420,
+        "references/infrastructure.md": 420,
+        "references/inventory.md": 420,
+        "references/report-template.md": 420,
+        "references/stacks/dotnet.md": 420,
+        "references/stacks/go.md": 420,
+        "references/stacks/java.md": 420,
+        "references/stacks/node.md": 420,
+        "references/stacks/other.md": 420,
+        "references/stacks/python.md": 420,
+        "references/stacks/rust.md": 420,
+        "references/testing.md": 420,
+        "references/tokens-certs-signing.md": 420,
+        "scripts/check_tls.sh": 493,
+        "scripts/pqc_scan.py": 493,
+        "LICENSE": 420
+      }
     }
   },
   "repositories": {
@@ -66944,7 +66995,7 @@
     "sajanmelcher/plumbline-mcp": "9ba469df6139395ecd8478dca71bf4494083d874",
     "nirholas/perpad": "566266107bf9ee286510b0f5d0d60776100d70fc",
     "nirholas/boosty": "429b537a4a9d8b28fffb4ecdf6069821b9fe077d",
-    "truenorth-lj/sofinance-public": "564deb9d6e8a4facfc1e4f976813d0cf52b79132",
+    "truenorth-lj/sofinance-public": "475153e6ee249f7ed0e43c85bc5b3bc563a1845f",
     "bitpunklabs/market-brief": "7a5edc8952291a684fb57ff849477d2c8272a6bd",
     "altoninelli/selfpaid-mcp": "4aef4c2adb2a95dbb9466dc520539d3f8b4c9316",
     "rustok-org/mcp": "209d422d3e35d968955a71263ca476fb3bdbe969",
@@ -67029,7 +67080,7 @@
     "abhay2008/ctf-skills-share": "86f8c9a57daf42f7d7393d370fc0144d88d914e2",
     "tradelord223/solguard-mcp": "5a7876960a4ccf547597b44ecfae65034682d1a2",
     "koinju/agent-skill": "333b259646e2942d93ae2b2c0d9f53b0801eecc2",
-    "apexliqradar/apexliqradar-mcp": "13a186f8ed5b36dab33a1ada61560c500a129780",
+    "apexliqradar/apexliqradar-mcp": "3e52ce765ca16e950e619c66bc5579d373487cfa",
     "ericchengech/xynaptic-catalog": "47da92ff9b5a96875b5e2d6fd7fd6d467b81031c",
     "anoscranel/agent-skills-subskills": "158c81b623127dfd5144fe1a47c40188646dd798",
     "tljooo1130-lab/crypto-deleverage-watch": "061570630718d88e0391cb6b06fe84998eae5304",
@@ -67098,7 +67149,7 @@
     "anthroposlab/anthropos": "b773cc0144da563b2e38cc94fb961cfd88967378",
     "shellshelltorres-pixel/x402-preflight-api": "7dc6181e893de46271a71a0cf03a78ee9d1ee93a",
     "aethercore-ai/aether": "f633b1fce0f9ac8ed0ec0e1ddb9235f20e9c155b",
-    "vike-io/vike-data-cli": "9bce24094951b1d02863b1163f74de5839449e5f",
+    "vike-io/vike-data-cli": "6ad37c432cf27f336ae4ceedc9347e7222706328",
     "matvans-tech/matthew-x402-mcp-server": "0de1b2c50fc615e1f2dac7ba2578fdb621af9ab2",
     "viprasol-tech/viprasol-agent-skills": "929e62fe5fa118d097d616888666b75373403923",
     "rosariov25/nokyc-crypto-swap-mcp": "ff56aa7e90642d0045d918267ba8df3cfeb1253c",
@@ -67112,6 +67163,9 @@
     "sperax/sperax-skills": "5ba5aa53739541a04daaa862bd22fe1bf7f0acf2",
     "bvlthvzvrprotocol-art/-bvlthvzvr-mcp-server": "d7b1998d97b57f8da27c56156d394c0b0601de06",
     "cleave-protocol/cleave-swap": "8c1e2bbbb58422ecaeee96c4f2717bbaabb83401",
-    "nonfungibleh/vestream-mcp-server": "9c27d4a3fcd8305b677bee88d71861a6b2ed9610"
+    "nonfungibleh/vestream-mcp-server": "9c27d4a3fcd8305b677bee88d71861a6b2ed9610",
+    "spleyapp/polytax-8949-mcp": "cc84fb56fb4d0a467e426fdb0372fc53b1d34080",
+    "drcintas/quantum-safe": "6e5ada37aa7630f06a822f45581c9a265fb15e42",
+    "spleyapp/vault-sentinel-mcp": "2cd9bebc14829a0478fafdaa835ce6f92e6d5127"
   }
 }
