@@ -1,6 +1,6 @@
 ---
 name: vike-perp-funding
-description: Perpetual-futures funding rates across CEX venues and Hyperliquid — the top cross-venue funding-arb opportunities, and the per-venue funding of one symbol. Use when the user asks "any funding arb today" / "where to long-short X for funding" / "highest funding rates" / "where to trade X" / "compare BTC perp across exchanges" / "best venue for ETH long".
+description: Perpetual-futures funding rates across CEX venues and Hyperliquid — the top cross-venue funding-arb opportunities, the per-venue funding of one symbol, every coin's rate on every venue at once, and the markets venues are delisting or hold reduce-only. Use when the user asks "any funding arb today" / "which perps are being delisted" / "where to long-short X for funding" / "highest funding rates" / "where to trade X" / "compare BTC perp across exchanges" / "best venue for ETH long".
 allowed-tools: Bash(vike-data:*)
 ---
 
@@ -50,7 +50,11 @@ vike-data md funding BTC --exchange bybit --start 2026-11-23 --json   # settled 
 vike-data md funding-now BTC --json                                   # every venue now (no symbol: the top-5 arb list)
 vike-data md carry --costs fees_slippage --horizon 48 --json          # cross-venue pairs: gross_apr vs net_apr, breakeven_h
 vike-data md funding-oi --limit 20 --json                             # each coin's funding averaged across venues by open interest
+vike-data md funding-matrix --exchange binance --json                 # every coin's rate now on one venue (or all), by symbol then exchange
+vike-data md market-status --json                                     # markets the venues are delisting or hold reduce-only
 ```
+
+`md funding-matrix` (MCP `perp_funding` `view: "matrix"`): `rows` of `symbol`, `exchange`, `funding_rate`, `interval_h`, `interval_src`, `rate_8h`, `apr`, `capped`, `next_ts`, `vol_24h_usd`, `market_status`, `delist_ts`, as in `md funding-now` but without the settled history, open interest or HIP-3 markets; `--limit` (default 500, max 5000) a page, `--cursor <next_cursor>` (shown with `--json`) for the next. `md market-status` (MCP `perp_funding` `view: "market_status"`): `venues` (the venues that publish a status) and `markets`, soonest delisting first: `exchange`, `symbol`, `status` (`delisting` or `reduce_only`), `delist_ts`, `since_ts` (when the status was first seen); `--exchange`, `--status`. A market of a venue not in `venues` is never listed: that is not "no delistings there".
 
 `md funding` rows carry `rate` (one settlement), `interval_h`, `rate_8h` (the rate scaled to 8 hours, so 1h and 8h venues compare), `apr` (a fraction: 0.11 = 11 % a year) and `venue_symbol`, the venue's own name for the perp. A stock perp gathers every venue's: `md funding NVDA` also returns Hyperliquid's HIP-3 markets `xyz:NVDA` and `io:NVDA` (both `exchange` `hyperliquid`: tell them apart by `venue_symbol`) and BingX `NCSKNVDA2USD`; `md funding xyz:NVDA` (dex lower case) is that one market. `md funding-now BTC` rows carry `rate_8h`, `apr` and `venue_symbol` too. Arbitrage rows (no symbol) carry `long_`/`short_` versions of the last two fields below. Two more fields on each venue's rate:
 - `capped: true`: the rate sits at the venue's published cap or floor, so the real pressure may be larger. `null` means the venue publishes no cap.

@@ -1,12 +1,12 @@
 ---
 name: vike-options-flow
-description: Are option traders betting up or down on BTC, ETH or SOL - every Deribit option trade summed per expiry or per time bucket (1 minute to 1 day) over any window since 2024-12-03 - put/call ratio by volume and by premium, call and put premium in USD, and the net premium takers bought or sold on calls and on puts, with the window's total. Use when the user asks "are traders buying calls or puts on BTC today" / "BTC options put call ratio" / "is there put buying in ETH options this week" / "what is being traded in the December 25 expiry" / "options flow sentiment on Deribit" / "net premium on SOL options".
+description: Are option traders betting up or down on BTC, ETH or SOL - every Deribit option trade summed per expiry or per time bucket (1 minute to 1 day) over any window since 2024-12-03 - put/call ratio by volume and by premium, call and put premium in USD, and the net premium takers bought or sold on calls and on puts, with the window's total; the single prints (largest blocks, one strike) and one option's candles. Use when the user asks "are traders buying calls or puts on BTC today" / "BTC options put call ratio" / "is there put buying in ETH options this week" / "what is being traded in the December 25 expiry" / "options flow sentiment on Deribit" / "net premium on SOL options" / "largest BTC option trades today" / "price history of BTC-25DEC26-100000-C".
 allowed-tools: Bash(vike-data:*)
 ---
 
 # vike-options-flow
 
-Deribit's option tape for one underlying, summed. 1 request per call. BTC and ETH are Deribit's inverse options; SOL is its `SOL_USDC` options. Every number is a sum over trades: there is no per-strike breakdown, no list of single (block) trades, no open interest or greeks. Implied volatility (ATM vol, 25-delta skew, DVOL) is `vike-options-vol`.
+Deribit's option tape for one underlying, summed, or its single prints, or one option's candles. 1 request per call. BTC and ETH are Deribit's inverse options; SOL is its `SOL_USDC` options. The flow is a sum over trades; `md options-trades` lists the prints (filter by instrument, expiry, strike, type, size) and `md options-ohlcv` gives one instrument's candles. Open interest, greeks and the chain are `md options-chain` (`vike-options-vol`), as are implied volatility, 25-delta skew and DVOL.
 
 ## Call it
 
@@ -21,6 +21,13 @@ Use the first of these that is available:
    vike-data md options-flow SOL --by time --interval 1h --json             # SOL per hour, the last 24 hours
    ```
    The table view prints the rows and then the window's `total` as a last row.
+   ```bash
+   vike-data md options-trades --min-usd 1000000 --json                     # BTC prints of $1M+, the last 24 hours, newest first
+   vike-data md options-trades ETH --expiry 2026-12-25 --strike 4000 --type C --json
+   vike-data md options-trades --instrument BTC-25DEC26-100000-C --json      # one option's prints
+   vike-data md options-ohlcv BTC-25DEC26-100000-C --interval 1d --start 2026-11-01 --json
+   ```
+   MCP: `options_flow` with `view: "trades"` (`instrument`, `expiry`, `strike`, `type`, `min_usd`, `cursor`, ...) or `view: "ohlcv"` (`instrument`, `interval` `1h|4h|1d`, `start`, `end`).
 3. **curl:** the credential is `VIKE_API_KEY`, else `api_key` or `anon_token` from `~/.vike/config.json` (Windows `%USERPROFILE%\.vike\config.json`); with none, get a free anonymous token as `vike-core` says.
    ```bash
    curl -s "https://data.vike.io/v1/marketdata/options/flow?symbol=ETH&by=time&interval=4h" -H "X-API-KEY: $TOKEN"
@@ -59,19 +66,21 @@ How to read direction:
 - Lead with `total` for "today"; use `expiries` to say where the flow sits (this week's expiry or the quarterly).
 - The default window ends now, so the newest bucket or today's expiry is partial; say so.
 
+**Prints** (`options-trades`, `trades`): `ts`, `trade_id`, `instrument`, `expiry`, `strike`, `type`, `price` (as Deribit quotes it: in the coin for BTC and ETH, USDC for SOL), `iv` (vol points), `mark_price`, `index_price`, `size` (in the coin), `usd` (price x size), `direction` (the taker's side). Default the last 24 hours; a whole currency (no `--instrument` or `--expiry`) spans at most 7 days a call; page back with `--cursor <next_cursor>` (shown with `--json`). **Candles** (`options-ohlcv`, `candles`, oldest first): `ts`, `open`, `high`, `low`, `close` (quoted as the prints), `iv_open`, `iv_close`, `volume` (in the coin), `usd`, `trades`; default the last 7 days; a bucket without a trade has no row. Both: a Free account reads the last 30 days (a 403 says so).
+
 Example of the read (BTC, the 24 hours to 2026-12-02 01:08 UTC): calls net sold for $2.79M, puts net bought for $2.20M, put/call 0.86 by volume and 1.05 by premium: takers paid for puts and sold calls, a downside or hedging lean.
 
 ## Limits
 
 - **Deribit only**, and three underlyings: `BTC`, `ETH`, `SOL`. Another symbol is a 400.
 - The taker side says who crossed the spread, not whether a trade opened or closed a position: a taker buying a put can be closing a short put.
-- No strike, no single trades, no open interest. Don't promise "where the big strikes are" or "the largest block today". Implied volatility and skew: `vike-options-vol`.
+- The flow has no strike split: for a strike or the largest prints use `md options-trades`. No open interest here: that is `md options-chain` (`vike-options-vol`), as are implied volatility and skew.
 - A window spans at most 366 days; a long window with `--by time --interval 1m` hits `--limit`, so pick a bucket that fits.
 
 ## Errors
 
 - `symbol must be one of ['BTC', 'ETH', 'SOL']`, `expiry must be a date, YYYY-MM-DD`, `start must be before end`, `the window may span at most 366 days`: a 400; the CLI exits 1 with the message. Fix the flag.
-- `unknown query parameter 'strike'` (curl): there is no strike filter; the route takes `by`, `end`, `expiry`, `interval`, `limit`, `start`, `symbol`.
+- `unknown query parameter 'strike'` (curl, `/options/flow`): the flow route takes `by`, `end`, `expiry`, `interval`, `limit`, `start`, `symbol`; a strike filter is `/options/trades`.
 - Exit code 3 or HTTP 429: the day's requests are used up; show the server's message and stop.
 
 ## Anti-patterns

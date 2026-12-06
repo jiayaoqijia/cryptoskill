@@ -1,6 +1,6 @@
 ---
 name: vike-hl-top-traders
-description: Rank Hyperliquid perp traders by PnL / ROI / win rate / volume / trade count / drawdown over a window - the quick top list, or the full leaderboard with Calmar, profit factor, streaks, cohort filters, paging and PnL net of deposits - and see where one address ranks. Use when the user asks "top HL traders" / "best Hyperliquid wallets" / "HL leaderboard" / "who made the most on Hyperliquid this week" / "top traders net of deposits".
+description: Rank Hyperliquid perp traders by PnL / ROI / win rate / volume / trade count / drawdown over a window - the quick top list, or the full leaderboard with Calmar, profit factor, streaks, cohort filters, paging and PnL net of deposits, or the best traders of one perp on their trades in it - and see where one address ranks. Use when the user asks "top HL traders" / "best ETH traders on Hyperliquid" / "best Hyperliquid wallets" / "HL leaderboard" / "who made the most on Hyperliquid this week" / "top traders net of deposits".
 allowed-tools: Bash(vike-data:*)
 ---
 
@@ -55,12 +55,13 @@ vike-data hl leaderboard
   [--view ranking|flow_adjusted] [--window 1d|7d|30d|all]
   [--sort pnl|realized_pnl|roi|volume|trades|win_rate|profit_factor|expectancy|calmar|max_drawdown|current_drawdown|fees|win_streak|...]   # an unknown key is refused
   [--order asc|desc] [--cohort <label> --axis size|pnl|pnl_abs]
+  [--symbol ETH]         # one perp's traders on their trades in it; sort pnl|realized_pnl|roi|volume|trades|win_rate|fees|avg_duration; no --cohort
   [--min-trades N] [--min-win-rate F] [--min-volume USD]   # win rate is a FRACTION here: 0.6 = 60%
   [--limit N]            # default 25, max 500; page with nextCursor -> --cursor (resend the same filters)
   [--json]
 ```
 
-Rows are keyed `wallet` (not `address`) with `account_value`, `total_realized_pnl`, `pnl_pct`, `roi`, `win_rate` (a fraction), `profit_factor`, `expectancy`, `max_drawdown_pct`, `current_drawdown_pct`, `calmar_ratio`, streaks, `size_cohort`, `pnl_cohort`. Prefer `pnl_pct` to `roi` (`roi` is unguarded on a near-empty account). Here the drawdown fields are computed over the window's equity (0-100; `null` = too little equity history), unlike `perp top-traders`. `--view flow_adjusted` ranks fills-derived trading PnL, which excludes deposits, and takes only `--window`, `--min-trades`, `--limit`, `--cursor`; when its `flow_unbalanced` is true the flow figures are unreliable.
+Rows are keyed `wallet` (not `address`) with `account_value`, `total_realized_pnl`, `pnl_pct`, `roi`, `win_rate` (a fraction), `profit_factor`, `expectancy`, `max_drawdown_pct`, `current_drawdown_pct`, `calmar_ratio`, streaks, `size_cohort`, `pnl_cohort`. Prefer `pnl_pct` to `roi` (`roi` is unguarded on a near-empty account). Here the drawdown fields are computed over the window's equity (0-100; `null` = too little equity history), unlike `perp top-traders`. **With `--symbol`** (MCP `hl_leaderboard` `symbol`, `ranking` only): the traders of that one perp over the window's whole UTC days (the current day and the N before; `all` is 365), from their trades in it only: `symbol_pnl` (realized), `symbol_long_pnl`, `symbol_short_pnl`, `symbol_volume`, `symbol_fees`, `symbol_roi` (PnL over the largest position), `trade_count`, `win_count`, `loss_count`, `win_rate`, `open_trades`, `avg_duration_seconds`, `peak_size_usd` and `position` (its open position in the symbol now, null when flat); `days_from` is the window's first day. `--view flow_adjusted` ranks fills-derived trading PnL, which excludes deposits, and takes only `--window`, `--min-trades`, `--limit`, `--cursor`; when its `flow_unbalanced` is true the flow figures are unreliable.
 
 ## Is this specific address any good?
 

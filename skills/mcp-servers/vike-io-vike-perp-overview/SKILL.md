@@ -18,6 +18,7 @@ vike-data md oi BTC --exchange binance --hours 48 --json  # hourly series, 1-876
 vike-data md oi BTC --start 2026-06-01 --end 2026-12-01 --interval 1d --json  # a past window, daily
 vike-data md long-short ETH --json
 vike-data md long-short ETH --exchange okx --hours 24 --json
+vike-data md long-short-matrix --json                     # every coin's newest long/short print on every venue
 ```
 
 Pass the base asset (`BTC`, not `BTCUSDT`); `--exchange` is lower case. A series is the last print per `--interval` bucket (`1h` default, `4h`, `1d`; 4h and 1d start at 00:00 UTC) over `--hours` before now OR `--start`/`--end` (ISO-8601 or unix seconds; both is a 400). History from 2026-04-10; at most 10,000 buckets a venue (a longer window is a 400, never cut short). The answer carries the window's `start` and `end`.
@@ -25,6 +26,7 @@ Pass the base asset (`BTC`, not `BTCUSDT`); `--exchange` is lower case. A series
 - **`oi_usd` is USD notional** (open contracts x mark price when polled): not a contract count, so venues add up, and it moves with price even when no position opens or closes. Venues: aster, binance, bitget, bybit, deribit, hyperliquid, kraken, kucoin, okx (9). A venue silent for over an hour is under `stale_venues` and NOT in `venues`: never add it into a total.
 - **`long_share` / `short_share` are fractions of 1**; `long_short_ratio` = long / short, above 1 = long-heavy. **Each venue counts something different, named in the row's `basis`**: binance top traders by positions; okx and gate top traders by accounts; bybit and bitget all accounts. Never average across venues; compare a venue with its own history.
 - Long/short covers every perp whose open interest is collected on the venue (stock perps included); bitget publishes it for about 20 symbols only. Until December 2026 only about 40 major symbols were covered, so the others' history starts then. A symbol no venue covers returns empty lists and a `note`, never zeros.
+- `md long-short-matrix` (MCP `perp_long_short` `view: "matrix"`): `rows` of `symbol`, `exchange`, `long_share`, `short_share`, `long_short_ratio`, `basis`, each coin's newest print of the last hour, by symbol then exchange; `--exchange`, `--limit` (default 500, max 5000), `--cursor <next_cursor>` (shown with `--json`). The `basis` rule above holds row by row.
 - Whether a symbol is crowded: `vike-perp-crowding`.
 
 ## Price spreads

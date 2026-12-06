@@ -1,24 +1,26 @@
 ---
 name: vike-options-vol
-description: How much implied volatility BTC and ETH options price, and whether puts or calls are dearer - Deribit's at-the-money vol, 25-delta risk reversal and butterfly at 7, 30 and 90 days every hour (from December 2026), and Deribit's DVOL 30-day volatility index as hourly candles since 2021-03-24. Use when the user asks "what is BTC implied volatility" / "is the BTC skew negative" / "are puts more expensive than calls on ETH" / "25 delta risk reversal" / "DVOL today" / "how has ETH implied vol moved this month".
+description: How much implied volatility BTC and ETH options price, and whether puts or calls are dearer - Deribit's at-the-money vol, 25-delta risk reversal and butterfly at 7, 30 and 90 days every hour (from December 2026), and Deribit's DVOL 30-day volatility index as hourly candles since 2021-03-24, and the option chain itself (bid, ask, mark, implied vol, open interest per strike; greeks and sizes on Bybit). Use when the user asks "what is BTC implied volatility" / "is the BTC skew negative" / "are puts more expensive than calls on ETH" / "25 delta risk reversal" / "DVOL today" / "how has ETH implied vol moved this month" / "show the BTC option chain" / "open interest by strike for the Friday expiry".
 allowed-tools: Bash(vike-data:*)
 ---
 
 # vike-options-vol
 
-Deribit's implied volatility of BTC or ETH, two reads, 1 request each. **Skew** is read every hour from Deribit's option chain (mark implied vols) and interpolated to fixed tenors; **DVOL** is Deribit's own index. Who traded which options is `vike-options-flow`.
+Deribit's implied volatility of BTC or ETH, two reads, and one venue's option chain, 1 request each. **Skew** is read every hour from Deribit's option chain (mark implied vols) and interpolated to fixed tenors; **DVOL** is Deribit's own index. Who traded which options is `vike-options-flow`.
 
 ## Call it
 
 Use the first of these that is available:
 
-1. **MCP:** the `options_vol` tool, `view: "skew"` (default; optional `currency`, `tenor`, `start`, `end`, `limit`) or `view: "dvol"` (optional `currency`, `start`, `end`, `limit`).
+1. **MCP:** the `options_vol` tool, `view: "skew"` (default; optional `currency`, `tenor`, `start`, `end`, `limit`), `view: "dvol"` (optional `currency`, `start`, `end`, `limit`) or `view: "chain"` (optional `currency`, `venue`, `at`, `expiry`, `type`, `limit`).
 2. **CLI:**
    ```bash
    vike-data md options-skew --json                                  # BTC, the last 7 days, 7/30/90-day rows per hour, newest first
    vike-data md options-skew ETH --tenor 30 --limit 48 --json        # ETH 30-day skew, the last 48 hours
    vike-data md options-dvol --json                                  # BTC DVOL, hourly candles, the last 7 days
    vike-data md options-dvol ETH --start 2026-11-10 --end 2026-11-20 --json
+   vike-data md options-chain --json                                 # BTC on Bybit now: near-money, up to 8 days, with greeks
+   vike-data md options-chain ETH --venue deribit --expiry 2026-12-25 --type P --json   # every listed ETH put of one expiry, hourly
    ```
 3. **curl:** the credential is `VIKE_API_KEY`, else `api_key` or `anon_token` from `~/.vike/config.json` (Windows `%USERPROFILE%\.vike\config.json`); with none, get a free anonymous token as `vike-core` says.
    ```bash
@@ -55,11 +57,15 @@ How to read it:
 - A 7-day `atm_iv` well above the 30-day one: the market prices a move soon (an event or a nearby expiry).
 - `rr_25` moving more negative while price falls: protection getting dearer; say so as a change, not as a call on direction.
 
+## Reading the chain
+
+`md options-chain [currency]` (`BTC` default, `ETH`, `SOL` on Bybit only), `--venue bybit|deribit` (default bybit), `--at` (the newest snapshot at or before it, within the day before; default now), `--expiry YYYY-MM-DD`, `--type C|P`, `--limit`. Envelope `{currency, venue, at, coverage, contracts}`; each contract, by expiry then strike: `ts`, `instrument` (Deribit's name, `null` on Bybit), `expiry`, `strike`, `type`, `dte`, `bid`, `ask`, `mark`, `bid_size`, `ask_size`, `index`, `forward` (Deribit), `iv` (vol points), `delta`, `gamma`, `theta`, `vega`, `oi` (contracts), `vol_24h`. A field the venue does not publish is `null`: Bybit has no `instrument` or `forward`; Deribit has no sizes or greeks and quotes `bid`, `ask`, `mark` **in the coin** (BTC, ETH), not USD. Bybit is recorded every minute from 2026-06-10, strikes within 5 % of spot and at most 8 days to expiry (`coverage`); Deribit every listed option, hourly, from December 2026.
+
 ## Limits
 
 - Skew history starts **December 2026** (Deribit publishes no past option chains); DVOL from 2021-03-24.
 - **A Free account reads the last 30 days** (from 00:00 UTC 30 days back) of both: an earlier `--start` is a 403 that names the paid plans.
-- Deribit only, BTC and ETH only; no per-strike surface, no greeks, no open interest.
+- Skew and DVOL: Deribit only, BTC and ETH only. Per strike (quotes, `iv`, `oi`, Bybit greeks) is the chain; past chains exist only from when each venue was first recorded. A Free account reads the chain's last 30 days too.
 
 ## Errors
 

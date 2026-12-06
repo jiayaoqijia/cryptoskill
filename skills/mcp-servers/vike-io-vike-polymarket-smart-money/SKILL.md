@@ -1,6 +1,6 @@
 ---
 name: vike-polymarket-smart-money
-description: Smart-money signals on Polymarket, plus a one-pass market overview. Two modes — flows (markets with largest net cohort inflow) or mispricings (markets where the cohort bought meaningfully below the current mid); the overview combines them with trending markets. Use when the user asks "what is smart money buying on Polymarket", "any prediction-market alpha", "give me a Polymarket overview" or "what's happening in prediction markets today".
+description: Smart-money signals on Polymarket, plus a one-pass market overview. Four modes — flows (markets with largest net cohort inflow), mispricings (markets where the cohort bought meaningfully below the current mid), feed (the cohort's trades one by one, newest first) and unusual (the hourly unusual-bets board - positions that looked unusual before the outcome was known); the overview combines flows and mispricings with trending markets. Use when the user asks "what is smart money buying on Polymarket", "show the smart-money trades of the last hour", "any unusual bets on Polymarket", "any prediction-market alpha", "give me a Polymarket overview" or "what's happening in prediction markets today".
 allowed-tools: Bash(vike-data:*)
 ---
 
@@ -13,7 +13,11 @@ The "smart-money cohort" is the set of wallets with at least $1,000 of realized 
 ```bash
 vike-data polymarket smart-money --mode flows|mispricings [--hours N] [--category C] [--limit N] [--json]
 # --hours 1-720 (default 24); --limit default 10, max 20; category names are exact
+vike-data pm smart-money --mode feed --from-ms <ms> [--to-ms <ms>] [--side BUY|SELL] [--category C] [--min-trade-usd N] [--min-pnl N] [--limit N] [--cursor C] [--json]
+vike-data pm smart-money --mode unusual [--block open|resolved|groups|accuracy] [--wallet 0x...] [--condition-id 0x...] [--json]
 ```
+
+A flag left out is not sent, so each mode keeps the server's default. MCP: `polymarket_smart_money` with `mode` and the same parameters in snake case. REST: `/v1/polymarket/smart_money/trades` (feed) and `/v1/polymarket/unusual_bets` (unusual).
 
 ## Mode A — flows (default)
 
@@ -37,6 +41,29 @@ Output: `condition_id`, `title`, `slug`, `smart_wallets`, `last_buy_ts`, `total_
 
 - `delta = current_mid − avg_buy_price` for the side they bought, as a probability difference (0.05 = 5 cents). It records where the cohort was early; it is not a forecast.
 - `side` is `YES` (the first outcome) or `NO` (the second), not literally Yes/No: on a two-team or Over/Under market take the names from the market.
+
+## Mode C — feed
+
+```bash
+vike-data pm smart-money --mode feed --from-ms 1796083200000 --min-trade-usd 1000 --json
+```
+
+The cohort's trades in `[from_ms, to_ms)`, newest first: `{trades, has_more, next_cursor}`. `--to-ms` defaults to `--from-ms` + 7 days, and a window is at most 7 days; without `--from-ms` it is the `--hours` before now. `--side BUY|SELL` (default both), `--min-trade-usd` (default 0), `--min-pnl` (the cohort's minimum realized P&L, default 1000), `--limit` (default 50, max 500). Page with `--cursor <next_cursor>` and the same filters while `has_more` is true. A Free account reads the last 30 days: an earlier `--from-ms` is a 403.
+
+## Mode D — unusual
+
+```bash
+vike-data pm smart-money --mode unusual --json                       # open positions that looked unusual when placed
+vike-data pm smart-money --mode unusual --block accuracy --json      # how often each score band won against its prices
+```
+
+One block of the stored hourly board (`asof` is the run, UTC). **A flag is a reason to look, not evidence of insider trading or of any wrongdoing**: who is behind a wallet and what they knew is not visible, and the `accuracy` block shows whether high scores won more often than their prices implied. Say so whenever you report a row.
+
+- `open` (default): `rows`, one position each: `wallet`, `condition_id`, `question`, `outcome`, `usd` staked, `avg_price`, `wallet_age_days` at entry (`null` = first seen before February 2026), `markets_at_entry`, `share_of_buying_pct`, `first_buy`, `sold_pct`, `score` and `signals` (`[label, points]` pairs that add up to it), and its record on resolved markets (`luck_p`, `bets_won` / `bets_resolved`, `wins_implied`, `longshots_won`); plus `last_price` and `buying_24h` per market. The table shows `wallet`, `condition_id`, `question`, `outcome`, `usd`, `avg_price`, `score`; `--json` has every key.
+- `resolved`: `markets` resolved on chain in the last 7 days, each with its winning `outcome`, `resolved_at`, `flagged` positions, `flagged_usd`, `top_score`, `rows` and a price `series`.
+- `groups`: new wallets that bought one outcome within days (`same_week`) or in the same minute (`same_minute`), with their `wallets`.
+- `accuracy`: per score `band`, `positions`, `won_pct`, `implied_pct`, `return_pct`; takes no `--wallet` or `--condition-id`.
+- `--wallet` / `--condition-id` keep only those rows; `total` and `flagged` still count the whole block. An empty object means no board was written in 3 days.
 
 ## Market overview (3 parallel calls)
 
@@ -79,6 +106,7 @@ vike-data stream polymarket --channel pm.positions --filter market=<condition_id
 
 ## Anti-patterns
 
+- Don't call an unusual bet insider trading, or a wallet guilty: the board flags what looked unusual, nothing more.
 - Don't treat "smart-money cohort" as omniscient. They're filtered for past performance — survivorship bias applies, especially in fast-moving political markets.
 - Mispricings can be slow-to-resolve. A 5% mispricing on a market resolving in 3 months might be efficient pricing for tail risk, not edge.
 - Don't combine the cohort definition with strict ROI filters — the cohort is built on realized PnL, not Sharpe.

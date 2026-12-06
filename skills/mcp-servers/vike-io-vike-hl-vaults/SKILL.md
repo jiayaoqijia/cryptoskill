@@ -1,6 +1,6 @@
 ---
 name: vike-hl-vaults
-description: Which Hyperliquid vaults make money, how deep are their drawdowns, and who has money in them? Returns over 7 days to all time, leaders, depositors and where vault money is flowing - every vault ranked by TVL, APR, PnL, return or net flow, platform vault totals, deposits and withdrawals across vaults (optionally only by top-PnL wallets), and one vault's profile, depositors, own ledger and daily equity and share-price series, HLP included. Use when the user asks "best Hyperliquid vaults" / "is HLP making money" / "which vaults are smart wallets depositing into" / "who are the depositors of vault 0x..." / "what was this vault's drawdown" / "is money leaving Hyperliquid vaults".
+description: Which Hyperliquid vaults make money, how deep are their drawdowns, and who has money in them? Returns over 7 days to all time, leaders, depositors and where vault money is flowing - every vault ranked by TVL, APR, PnL, return or net flow, platform vault totals, deposits and withdrawals across vaults (optionally only by top-PnL wallets), one vault's profile, depositors, own ledger and daily equity and share-price series, HLP included, and the vaults one wallet put money in. Use when the user asks "best Hyperliquid vaults" / "is HLP making money" / "which vaults are smart wallets depositing into" / "who are the depositors of vault 0x..." / "what was this vault's drawdown" / "is money leaving Hyperliquid vaults" / "which vaults is 0x... in".
 allowed-tools: Bash(vike-data:*)
 ---
 
@@ -25,6 +25,7 @@ Use the first of these that is available:
    vike-data hl vault $V --view depositors --limit 20 --json        # current depositors, largest share first
    vike-data hl vault $V --view series --bucket 1d --start 2026-11-01 --json   # equity, share price, net flow, PnL per day
    vike-data hl vault $V --view flows --type withdraw --json        # its own ledger rows
+   vike-data hl wallet 0x... --view vaults --json                   # the vaults one wallet put money in, from its ledger
    ```
 3. **curl:** send `X-API-KEY: $TOKEN` (the credential is `VIKE_API_KEY`, else `api_key` or `anon_token` from `~/.vike/config.json`; `vike-core` says how to get an anonymous token).
    ```bash
@@ -42,6 +43,7 @@ Use the first of these that is available:
 | "Which vaults are smart wallets putting money into?" | `hl vaults --view flows --smart-only true --type deposit` |
 | "Drawdown of vault 0x... since November" | `hl vault 0x... --view series --bucket 1d --start 2026-11-01` |
 | "Who has money in vault 0x...?" | `hl vault 0x... --view depositors` |
+| "Which vaults is wallet 0x... in?" | `hl wallet 0x... --view vaults`, then `hl vault <vault> --view depositors` for its share now |
 
 ## Reading
 
@@ -53,6 +55,7 @@ Use the first of these that is available:
 - **`series`**: `points` oldest first, `ts`, `equity_usd`, `nav` (the chained share price, 1 at the first point), `net_flow_usd`, `pnl_usd`; `--bucket 1h|1d`. **Drawdown comes from `nav`, not equity** (equity moves with deposits): the largest fall of `nav` from its running peak. A parent vault's series is its whole family.
 - **`stats`**: `tvl_usd`, `user_vault_tvl_usd`, `vaults`, `open_vaults`, `deposits_usd`, `withdrawals_usd`, `net_flow_usd`, `hlp_net_flow_usd`, `new_vaults_by_month`.
 - **`flows`** (all vaults, default the last 7 days, `--min-usd` default 10000): `flows` of `ts`, `vault`, `vault_name`, `depositor`, `event_type` (`vaultDeposit`, `vaultWithdraw`, ...), `direction` (`in` | `out`), `amount_usd`, `fee_usd`, `pnl_rank`, `hash`. `--type all|deposit|withdraw|distribution|commission`. One vault's `flows` takes `--type` and `--window` (default 30d).
+- **One wallet's vaults** (`hl wallet <address> --view vaults`, MCP `hl_wallet` view `vaults`): per vault it touched, largest deposit first, `vault`, `deposited_usd` (the creation deposit included), `withdrawn_usd` (withdrawals and distributions), `commission_usd` (leader commission), `last_event`, `last_ts`. These are ledger sums, not its equity in the vault now.
 - Windows end on the newest recorded day. Money is USD, `*_pct` are percents.
 - `--limit`: list 50 (max 500), flows and depositors 100 (max 1000), series 500 (max 5000); page with `--cursor <nextCursor>`.
 

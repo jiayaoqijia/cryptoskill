@@ -12,13 +12,14 @@ One coin, two legs, one series: leg A's price over leg B's, in basis points. 1 r
 
 Use the first of these that is available:
 
-1. **MCP:** `perp_spreads_history` with `symbol`, `exchange_a`, `exchange_b` (all three required) and the optional `market_a`, `market_b`, `interval`, `start`, `end`. For the gap now: `perp_spreads` with `symbol`.
+1. **MCP:** `perp_spreads_history` with `symbol`, `exchange_a`, `exchange_b` (all three required) and the optional `market_a`, `market_b`, `interval`, `start`, `end`, `level_bps`. For the gap now: `perp_spreads` with `symbol`.
 2. **CLI:**
    ```bash
    vike-data md spreads-history BTC --a binance --b okx --interval 4h --json            # the last 7 days, 4-hour buckets
    vike-data md spreads-history ETH --a bybit --market-a spot --b hyperliquid --interval 1d --start 2026-11-01 --json
    vike-data md spreads-history SOL --a binance --b bybit --interval 1h --start 2026-11-28 --end 2026-11-29 --json
    vike-data md spreads BTC --json                                                       # now: BTC's cheapest and dearest venue, whatever the gap
+   vike-data md spreads-history BTC --a binance --b okx --level-bps 20 --json           # adds hold_hours: how long the gap has held at 20 bps or more
    ```
 3. **curl:** the credential is `VIKE_API_KEY`, else `api_key` or `anon_token` from `~/.vike/config.json` (Windows `%USERPROFILE%\.vike\config.json`); with none, get a free anonymous token as `vike-core` says.
    ```bash
@@ -32,6 +33,7 @@ Use the first of these that is available:
 | `--market-a`, `--market-b` | `perp` | `perp` or `spot` |
 | `--interval` | `1h` | `1h`, `4h`, `1d`; 4h and 1d buckets start at 00:00 UTC |
 | `--start`, `--end` | the last 7 days | ISO-8601 or unix seconds, UTC; `start` floored to the interval, `end` exclusive; from 2026-05-30 |
+| `--level-bps` | none | adds `level_bps`, `hold_hours` and `hold_last_ts` to the envelope |
 
 ## Reading the answer
 
@@ -45,6 +47,7 @@ The envelope is `{symbol, a, b, interval, unit, rows}`; `a` and `b` name each le
 
 How to read it:
 
+- **`hold_hours`** (with `--level-bps`): how many hours in a row, back from `hold_last_ts` (the newest hour before `--end`), the hourly `avg_bps` stayed at or above the level, at most 168; `0` = the newest hour is below it or has no row, `null` = no history at all. It is the Holds column of vike.io/perp/spreads.
 - **Is the gap persistent?** Look at the sign and size of `avg_bps` across the buckets. A gap that keeps its sign for days is structural (fees, funding, a different contract); one that flips around zero is noise.
 - **Is it tradeable?** Compare `avg_bps` with both legs' `book_bps` plus taker fees on four fills. A 3 bps average gap does not pay 2 x 5 bps of fees.
 - Spot against perp (`--market-a spot`) shows the perp's premium or discount to spot on those venues.

@@ -1,6 +1,6 @@
 ---
 name: vike-perp-open-interest
-description: How much open interest a perpetual future holds on each exchange and how it moved - one coin's open interest in USD on Binance, Bybit, OKX, Bitget, Hyperliquid, Deribit, KuCoin, Kraken and Aster now, or per hour, 4 hours or day back to 2026-04-10; which coins hold the most open interest across all those venues, each with its funding averaged by open interest; and which coins' open interest rose or fell most over the last 1h, 4h or 24h. Use when the user asks "what is BTC open interest across exchanges" / "which exchange has the most ETH open interest" / "how has SOL open interest changed this month" / "which perps have the most open interest" / "is open interest at a high" / "market-wide funding of BTC weighted by open interest" / "which coins had the biggest open interest jump today" / "open interest movers".
+description: How much open interest a perpetual future holds on each exchange and how it moved - one coin's open interest in USD on Binance, Bybit, OKX, Bitget, Hyperliquid, Deribit, KuCoin, Kraken and Aster now, or per hour, 4 hours or day back to 2026-04-10; which coins hold the most open interest across all those venues, each with its funding averaged by open interest; which coins' open interest rose or fell most over the last 1h, 4h or 24h; and per hour whether the volume opened positions or churned them (open interest change at constant price against taker volume). Use when the user asks "what is BTC open interest across exchanges" / "which exchange has the most ETH open interest" / "how has SOL open interest changed this month" / "which perps have the most open interest" / "is open interest at a high" / "market-wide funding of BTC weighted by open interest" / "which coins had the biggest open interest jump today" / "open interest movers".
 allowed-tools: Bash(vike-data:*)
 ---
 
@@ -12,7 +12,7 @@ Open interest per venue for one coin, and the cross-venue ranking of coins by op
 
 Use the first of these that is available:
 
-1. **MCP:** `perp_open_interest` with `symbol` (required) and the optional `exchange`, `hours`, `start`, `end`, `interval`, or with `view: "movers"` (no symbol; optional `window`, `min_oi_usd`, `limit`); `perp_funding_oi_weighted` with the optional `symbol`, `limit`.
+1. **MCP:** `perp_open_interest` with `symbol` (required) and the optional `exchange`, `hours`, `start`, `end`, `interval`, with `view: "movers"` (no symbol; optional `window`, `min_oi_usd`, `limit`), or with `view: "participation"` (`symbol`; optional `exchange`, `start`, `end`); `perp_funding_oi_weighted` with the optional `symbol`, `limit`.
 2. **CLI:**
    ```bash
    vike-data md oi BTC --json                                             # newest print per venue
@@ -21,6 +21,7 @@ Use the first of these that is available:
    vike-data md funding-oi --limit 20 --json                              # the 20 coins with the most open interest, with OI-weighted funding
    vike-data md funding-oi SOL --json                                     # one coin's total and weighted funding
    vike-data md oi-movers --window 24h --limit 10 --json                  # the 10 biggest risers and fallers over 24 hours
+   vike-data md oi-participation BTC --json                               # per hour, the last 168: OI change at constant price vs taker volume
    ```
 3. **curl:** the credential is `VIKE_API_KEY`, else `api_key` or `anon_token` from `~/.vike/config.json` (Windows `%USERPROFILE%\.vike\config.json`); with none, get a free anonymous token as `vike-core` says.
    ```bash
@@ -40,6 +41,8 @@ Use the first of these that is available:
 **`md funding-oi`** (`{symbol, rows}`, largest open interest first): `symbol`, `oi_usd` (the open interest of the venues weighed, summed), `venues`, and the funding averaged by open interest as `rate_8h` and `apr`, both fractions (0.036 = 3.6 % a year; positive: longs pay shorts). On 2026-12-02 BTC's `oi_usd` there (18.71B) matched the sum of `md oi BTC`'s nine venues (18.73B). The list includes stock and commodity perps (`XAU`, `SOXL`).
 
 **`md oi-movers`** (`{view, window, min_oi_usd, as_of, coins, rising, falling}`): every coin's open interest summed over the venues, `rising` largest rise first and `falling` largest fall first, ranked by `--window`. `as_of` is the newest print the hours count back from, `coins` how many coins clear `min_oi_usd`, a `note` when no venue printed in the last hour. Each row: `symbol`, `oi_usd`, **`chg_1h_pct`, `chg_4h_pct`, `chg_24h_pct` (percent: 13.3 = +13.3 %)** over the venues that printed at both times (a venue joining or going silent moves nothing), `vol_24h_usd`, `venues` (largest first). The table prints `rising` then `falling`, each row marked by its `side`.
+
+**`md oi-participation <symbol>`** (`{symbol, exchange, start, end, rows}`, oldest first): per hour `ts`, **`oi_change_usd`** (the change in open interest in coins valued at that hour's price, so a price move alone is 0), `taker_volume_usd` and `venues` (those with both that hour; an hour with none is left out, a `note` when no hour has both). `--exchange`, `--start`/`--end` (default the last 168 hours, at most 744 a call; a Free account reads the last 30 days). Large volume with a small `oi_change_usd` is churn; volume that moves `oi_change_usd` the same way is positions opening or closing.
 
 How to read it:
 

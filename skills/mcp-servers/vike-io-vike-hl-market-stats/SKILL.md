@@ -37,6 +37,7 @@ Use the first of these that is available:
 | Ask | Run |
 |---|---|
 | "How much open interest is on Hyperliquid?" | `hl stats --view ecosystem --limit 1` (`open_interest`) or `hl market` per coin |
+| "Which perps' open interest grew most today?" | `hl market --view oi_board --sort change_24h`: every perp with its 1h/4h/24h open-interest change, funding and 24h volume (read in `vike-hl-oi-flow`) |
 | "Hyperliquid BTC volume over the last 24 hours" | `hl stats --view volume --symbol BTC --limit 25`, drop the first row (hour in progress) |
 | "Which Hyperliquid perps pay the most funding?" | `hl market --view funding_rates --sort rate --limit 20` (markets with $500k+ open interest) |
 | "BTC funding on Hyperliquid this month" | `hl market --view funding_rates --symbol BTC --start 2026-11-01T00:00:00Z` |
