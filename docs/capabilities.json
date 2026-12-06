@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T18:26:31.767739+00:00",
+  "generated_at": "2026-12-06T00:47:31.651101+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -74578,6 +74578,68 @@
       },
       "hosted_operators": []
     },
+    "dev-tools/mor-sec-crypto-review": {
+      "name": "crypto-review",
+      "execution_model": "unknown",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "dev-tools/moralis": {
       "name": "moralis",
       "execution_model": "analysis_only",
@@ -121396,7 +121458,7 @@
           "source": "unknown"
         },
         "can_execute_shell": {
-          "value": true,
+          "value": false,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -121840,7 +121902,7 @@
           "source": "extracted"
         },
         "can_write_files": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -276722,13 +276784,13 @@
     }
   },
   "summary": {
-    "discovered": 4448,
-    "processed": 4448,
+    "discovered": 4449,
+    "processed": 4449,
     "skipped_no_skill_md": 0,
     "execution_models": {
       "read_only": 3140,
       "router_orchestrator": 201,
-      "unknown": 514,
+      "unknown": 515,
       "analysis_only": 274,
       "unsigned_tx_builder": 132,
       "local_executor": 114,
@@ -276738,15 +276800,15 @@
     "capability_counts": {
       "auto_invocable": 3,
       "can_execute_shell": 1660,
-      "can_install_code": 754,
-      "can_write_files": 314,
+      "can_install_code": 755,
+      "can_write_files": 316,
       "can_browse_web": 409,
       "can_spawn_subagents": 353,
       "can_move_funds": 338,
-      "requires_private_key": 614,
+      "requires_private_key": 615,
       "requires_hosted_operator": 412,
       "uses_remote_install_script": 55,
-      "mutable_remote_runtime": 754
+      "mutable_remote_runtime": 755
     }
   }
 }
