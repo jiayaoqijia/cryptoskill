@@ -1,6 +1,6 @@
 ---
 name: cloud-engine-canisters
-description: "Rules for canister code on a cloud engine (CloudEngine subnet, e.g. OpenCloud). Engine canisters hold 0 cycles: drop `(with cycles = …)` clauses (IC0504). Cross-subnet calls must be bounded-wait and cycle-free (`(with timeout = N)`, `Call::bounded_wait`) or rejected: 'Unbounded-wait calls and calls with cycles are not allowed to CloudEngine subnets'. HTTPS outcalls use the ordinary wrapper and are free; never via the proxy ('Replicas had different responses'). XRC, threshold ECDSA/Schnorr, vetKD, the Bitcoin API and EVM/SOL RPC go via the engine's proxy canister: ask the user for its id first. Hand-encode arguments: chain-key helpers attach cycles. Derived keys belong to the proxy. AI inference goes through the engine-operator's `inference_request` (it holds the key; never call the provider yourself; set `max_tokens`, outcalls have 30 s). Use when planning, writing or debugging engine canister code, signing or deriving keys, or on these errors. Do NOT use for deploying a proxy (deploy-to-cloud-engine)."
+description: "Rules for canister code on a cloud engine (CloudEngine subnet, e.g. OpenCloud). Engine canisters hold 0 cycles: drop `(with cycles = …)` (IC0504). Cross-subnet calls must be bounded-wait and cycle-free (`(with timeout = N)`, `Call::bounded_wait`) or rejected: 'Unbounded-wait calls and calls with cycles are not allowed to CloudEngine subnets'. HTTPS outcalls use the ordinary wrapper and are free; never via the proxy ('Replicas had different responses'). XRC, threshold ECDSA/Schnorr, vetKD, the Bitcoin API and EVM/SOL RPC go via the engine's proxy canister: get its id first (`listEngineProxyIds`). Hand-encode arguments: chain-key helpers attach cycles. Derived keys belong to the proxy. AI inference goes through the engine-operator's `inference_request` (it holds the key; never call the provider yourself; set `max_tokens`, outcalls have 30 s). Use when planning, writing or debugging engine canister code, signing or deriving keys, or on these errors. Do NOT use for deploying a proxy (deploy-to-cloud-engine)."
 license: Apache-2.0
 compatibility: "A cloud engine (CloudEngine subnet) to run on, plus a deployed proxy canister for any chain-key or XRC call; Motoko examples need moc >= 0.14.2 (parenthetical `(with cycles = …)` / `(with timeout = N)` call attributes) and `to_candid` / `from_candid`, Rust examples need ic-cdk >= 0.18 (bounded-wait `Call` API); Rust outcalls use whichever wrapper the crate line provides (`ic-cdk-management-canister` 0.2 needs ic-cdk >= 0.20.3; `ic_cdk::management_canister` only up to 0.19)"
 metadata:
@@ -23,7 +23,7 @@ That model comes with protocol-enforced call rules. Code that works on a normal 
 | 1 | **Never attach cycles** to any call — remove `(with cycles = …)` and cycle-attaching wrappers |
 | 2 | **Cross-subnet calls must be bounded-wait** — `(with timeout = N)` in Motoko, `Call::bounded_wait` in Rust |
 | 3 | **HTTPS outcalls: ordinary code, zero cost** — keep the standard wrapper, transform on your own canister, never through the proxy |
-| 4 | **Cycle-bearing cross-subnet targets** (XRC, threshold signing, vetKD, the Bitcoin API, EVM/SOL RPC) go **through the console proxy canister**. Ask the user for its id before writing that code |
+| 4 | **Cycle-bearing cross-subnet targets** (XRC, threshold signing, vetKD, the Bitcoin API, EVM/SOL RPC) go **through the console proxy canister**. Get its id before writing that code: look it up (`listEngineProxyIds`), else ask the user |
 | 5 | **AI inference goes through the engine operator** — call its `inference_request` with no provider or model; it adds the key of the provider that is on. Never hold a key, never call a provider yourself |
 
 ## Rule 1 — Never attach a cycles amount you computed yourself
@@ -113,18 +113,31 @@ A console proxy relays nothing else for your canisters (see "What a console prox
 
 The workaround is the **console proxy canister**: deployed on a normal Application subnet and kept funded out of the engine's balance. Your engine canister makes a cheap, cycle-less, bounded-wait call to the proxy, which re-issues it locally **with the cycles attached** and relays the raw reply back. Same-subnet or cycle-less calls do **not** need it — and neither do HTTPS outcalls (Rule 3).
 
-### Before writing the code: ask the user for the proxy
+### Before writing the code: get the proxy's id
 
-Neither your canister code nor you can create the console proxy: the engine's **owner** deploys it from the console, and the app only receives its canister id as configuration. So as soon as a task needs any target in the list above (a feature request, a plan, a port of existing code), raise it with the user **before** writing that code, not after the first call fails on the engine:
+Your canister code cannot create the console proxy: the engine's **owner** deploys it, and the app only receives its canister id as configuration. So as soon as a task needs any target in the list above (a feature request, a plan, a port of existing code), get that id **before** writing the code, not after the first call fails on the engine. Look it up first, and ask the user only when the lookup cannot answer:
 
-1. Say the app needs the engine's proxy canister, and why, in one sentence.
-2. Ask whether the engine already has one:
-   - **It does**: ask for its canister id (engine → **Integrations** → **Proxy canisters**). If there are several and the app signs or derives keys, ask which one the app is to use: every derived key follows that choice (see "Threshold keys through the proxy"). Never pick one for them.
-   - **It does not**: ask the owner to deploy one: engine → **Integrations** → **Proxy canisters** → **Deploy a proxy**, then confirm. There is no card and no amount to choose: the proxy is paid for out of the engine's balance and tops itself up from it when it runs low. Then ask for the id it shows.
+1. **Look it up.** The engine registry canister (`q6cfj-fyaaa-aaaar-qb77q-cai` on mainnet, declared in `https://opencloud.org/.well-known/ic-architecture`) keeps every engine's console proxies. Its `listEngineProxyIds` query names the ones the engine's canisters can call to **anyone on the engine** (owner, admin or developer), signed as the principal they use on the console: the CLI identity linked against the console origin (`deploy-to-cloud-engine` Step 1), or the ICP MCP connector after `open_app` on the console origin, passing the `derivation_origin` it returned. A principal derived for another origin, such as the connector's principal at the engine (`deploy-to-cloud-engine` M3), is not on the engine and gets `Unauthorized`. Both queries are free:
+
+   ```bash
+   # The engines you are on, each with its engine_id
+   icp canister call q6cfj-fyaaa-aaaar-qb77q-cai listMyEngines '()' -n ic --query
+   icp canister call q6cfj-fyaaa-aaaar-qb77q-cai listEngineProxyIds '("<engine-id>")' -n ic --query
+   ```
+
+   Take the engine id the user named (it is in the console URL, `/console/engines/<engine-id>/…`), else the one `listMyEngines` lists. With several, `getEngineViews '(vec { "<id>"; … })'` gives each one's `subnet_id`, to match the engine's subnet. Then read the `listEngineProxyIds` answer:
+   - **`ok` with one record `{ proxy_id = "…"; canister_id = principal "…" }`**: use that `canister_id`, and tell the user which id you took.
+   - **`ok` with several**: if the app signs or derives keys, ask which one the app is to use: every derived key follows that choice (see "Threshold keys through the proxy"). Never pick one for them. For other targets any of them relays the same calls: take one and name it.
+   - **`ok = vec {}`**: no proxy is installed yet, but one may still be deploying, and a second deploy takes another 3T cycles from the engine's balance. Signed as the owner, query `listProxies` with the same argument: a `Creating` or `Created` proxy is a deploy under way, so query again shortly. Signed as anyone else, ask whether a deploy is under way and wait for it. Only when none is: step 2, "It does not".
+   - **`err = variant { Unauthorized }`** or **`NotFound`**: you are not signed as someone on the engine, or the id is wrong. Go to step 2.
+   - **An error that the canister has no query method `listEngineProxyIds`**: the registry predates it. Its `listProxies` query, same argument, answers the engine's **owner** only (anyone else `Unauthorized`, then step 2): use a proxy whose `state` is `Ready = record { canister_id = principal "…" }`, as above. `Creating` or `Created` is a deploy still under way: query again shortly.
+2. **Ask the user** when the lookup cannot answer, saying in one sentence why the app needs the engine's proxy canister:
+   - **The engine has one**: ask for its canister id (engine → **Integrations** → **Proxy canisters**). If there are several and the app signs or derives keys, ask which one, as above.
+   - **It does not**, and no deploy is under way (step 1): ask the owner to deploy one: engine → **Integrations** → **Proxy canisters** → **Deploy a proxy**, then confirm. There is no card and no amount to choose: the proxy is paid for out of the engine's balance and tops itself up from it when it runs low. Then look it up again, or ask for the id it shows. The button calls the registry's `createProxy` as the owner, so an agent signed as the owner can make that call too (`deploy-to-cloud-engine` Step 5), but it spends the engine's balance: only when the owner tells you to.
 
    For example: "This app signs through your engine's proxy canister. If the engine has one, send me its id (engine → Integrations → Proxy canisters). If not, the engine owner can deploy one there with Deploy a proxy: it is paid from the engine's balance, no card. Then send me its id."
 3. Keep working meanwhile: read the id from a canister environment variable (`PROXY_CANISTER_ID`, see `deploy-to-cloud-engine`), never a literal in source. The id is needed to deploy, not to write the code.
-4. When the id arrives, check it is a console proxy. This query is free and needs no project:
+4. When the user sends an id, check it is a console proxy (an id from the lookup already is one). This query is free and needs no project:
 
    ```bash
    icp canister call <proxy-id> get_allowed_subnet '()' -n ic --query
@@ -140,7 +153,7 @@ Two different canisters can play the role, and they are **not** interchangeable:
 
 | | **Console proxy** (the engine's) | **Self-deployed proxy** (`icp new … --subfolder proxy`) |
 |---|---|---|
-| Deployed by | The engine's **owner**, from the console | You, with `icp` |
+| Deployed by | The engine's **owner**, from the console (or the registry's `createProxy`, signed as the owner) | You, with `icp` |
 | Who may call it | Every canister on the engine's **subnet** (checked with the NNS registry), plus its controller | **Controllers only** |
 | Your engine canisters can call it | Yes, with no extra setup | Only if you add each of them as a controller |
 | What it relays for them | Only the targets listed above | Anything |
@@ -149,7 +162,7 @@ Two different canisters can play the role, and they are **not** interchangeable:
 
 For engine canisters, **use the console proxy**. A self-deployed proxy is the right tool for calls *you* make from the CLI (`icp canister call --proxy`, `icp deploy --proxy`), and the console proxy cannot serve that purpose, because it rejects ingress calls from any principal that is not one of its controllers, which your CLI identity is not.
 
-Deploying and funding either one is not a canister-code task. It is covered in the **`deploy-to-cloud-engine`** skill; from here you need only the resulting **proxy canister id**. Take it from the user or from the app's configuration, never hardcode a guess, and read the derivation warning below before assuming one proxy id can be swapped for another.
+Deploying and funding either one is not a canister-code task. It is covered in the **`deploy-to-cloud-engine`** skill; from here you need only the resulting **proxy canister id**. Look it up with `listEngineProxyIds`, or take it from the user or from the app's configuration; never hardcode a guess, and read the derivation warning below before assuming one proxy id can be swapped for another.
 
 ### Call through the proxy from your canister
 
@@ -424,7 +437,7 @@ The operator checks only that the caller is on the engine, so **your** canister 
 13. **Deleting or swapping the proxy of a signing app.** The management canister derives keys from *its* caller (the proxy), so the proxy's canister id is part of every address the app owns. Deleting a proxy (the console sends its cycles back to the engine's balance) or repointing the app at another one silently produces different addresses and leaves any Bitcoin or Ethereum funds at the old ones permanently unspendable. A signing app's proxy id is permanent infrastructure, not a fungible resource.
 14. **Reading `CallFailed` as "it did not happen".** The proxy relays with a bounded-wait call, so a downstream `SYS_UNKNOWN` arrives as `ProxyError::CallFailed` with that reject code in `reason`. The target may have run and the cycles may be gone. Retrying a signature is harmless; retrying a stateful call on this basis is not: treat it as an unknown outcome (see `multi-canister`).
 15. **Calling the console proxy from the CLI.** `icp canister call --proxy <console-proxy-id>` fails: the console proxy admits only the canisters on the engine's subnet and its own controller (the platform canister that created it), and an ingress call from your CLI identity is neither (it is rejected by `inspect_message` before it reaches replicated state). For CLI-side proxying, deploy your own proxy (`icp new … --subfolder proxy`) which authorizes controllers, i.e. you.
-16. **Writing proxy-dependent code without asking for the proxy.** Signing, vetKD, XRC, Bitcoin API or EVM/SOL RPC code can be written and even deployed with no proxy behind it, and then fails on its first call: a placeholder or guessed id gets `UnauthorizedUser` or reaches nothing, and an id copied from another engine or project signs with someone else's keys. You cannot create the console proxy yourself: there is no `icp` command for it, and only the engine's owner can deploy one, from the console. Ask as soon as the need is known ("Before writing the code" in Rule 4), read the id from configuration, and never substitute a self-deployed proxy for the engine's.
+16. **Writing proxy-dependent code without the proxy's id.** Signing, vetKD, XRC, Bitcoin API or EVM/SOL RPC code can be written and even deployed with no proxy behind it, and then fails on its first call: a placeholder or guessed id gets `UnauthorizedUser` or reaches nothing, and an id copied from another engine or project signs with someone else's keys. You cannot create the console proxy on your own: there is no `icp` subcommand for it, and only the engine's owner deploys one (or tells you to, with `createProxy`). Look the id up, or ask, as soon as the need is known ("Before writing the code" in Rule 4), read the id from configuration, and never substitute a self-deployed proxy for the engine's.
 17. **Relaying to a target the console proxy does not serve.** A console proxy relays for the engine's canisters only the management canister's threshold-key, `http_request` and `bitcoin_*` methods and the XRC, EVM RPC, SOL RPC, Bitcoin and Dogecoin canisters. Anything else, a third-party canister that charges cycles included, comes back as `CallFailed` (`a proxy funded by its engine relays only to …`), whatever its balance. Do not top it up or retry: route such a call through a self-deployed proxy that has the calling canister as a controller, or drop the dependency.
 18. **A provider key in the canister.** On an engine, inference goes through the operator's `inference_request` (Rule 5). Drop the key and the outcall to the provider.
 19. **A completion with no bound.** `Internal("… Canister http request timed out")` from `inference_request` is the 30 second outcall deadline. Set `max_tokens` first, then measure; a working `GET /models` does not explain it.
