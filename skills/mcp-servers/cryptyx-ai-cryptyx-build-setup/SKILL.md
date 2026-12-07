@@ -1,6 +1,6 @@
 ---
 name: cryptyx-build-setup
-description: Go all the way down the CRYPTYX stack - from one reading to a multi-factor, multi-horizon combination of your own, tested on the asset's history with the full analytics (episodes, hit rate, Sharpe, drawdowns, base rate). Use when the user wants to test or build their own idea ("what happened when BTC funding was this negative?", "test trend efficiency above 1.5 sigma with negative funding"), not to read today's state.
+description: Go all the way down the CRYPTYX stack - from one reading to a multi-factor, multi-horizon combination of your own, tested on the asset's history with the full analytics (episodes, hit rate, Sharpe, drawdowns, base rate). Use when the user wants to test or build their own idea ("test BTC funding at this level against its prior instances", "test trend efficiency above 1.5 sigma with negative funding"), not to read today's state.
 ---
 
 # CRYPTYX: build and test your own idea
@@ -13,8 +13,8 @@ CRYPTYX is modular. Each layer is built from the one below, and the user can ent
 
 | Layer | What it is | Example |
 | --- | --- | --- |
-| **Readings** | Hundreds of metrics across eight factor families: trend, trend efficiency, volatility, flows, futures positioning, order book, options and correlation. Each is scored daily as a z-score against the asset's own trailing year and ranked against the market. | 60-day trend efficiency at +1.8σ |
-| **Horizons** | The same factor measured over several windows, from days to a year. Tactical readings (7–14 days) and structural readings (60–180 days) answer different questions; keep them separate and never blend them. | Volatility over 7 days vs over 90 days |
+| **Readings** | Hundreds of metrics across eight factor families: trend, trend efficiency, volatility, flows, futures positioning, liquidity, options and correlation. Each is scored daily as a z-score against the asset's own trailing year and ranked against the market. | 60-day trend efficiency at +1.8σ |
+| **Horizons** | The same factor measured over 8 windows. Suggested buckets: tactical up to 30 days, structural 90 days to a year. They are a starting point: build on any of the 8 horizons, from 1 to 365 days. Keep horizons separate and never blend them. | Volatility over 7 days vs over 90 days |
 | **Conditions** | A threshold on a reading, or the gap between two readings (for example a short window against a long one). | Funding below −1σ |
 | **Combinations** | Two to four conditions across different factor families holding at once. Most of the engine's depth is here: one reading alone is often noise. | Trend efficiency high AND funding negative |
 
@@ -25,10 +25,10 @@ Bring this structure out when it helps the user see where their idea sits and wh
 | Step | Tool | Use |
 | --- | --- | --- |
 | Find readings that matter for the asset | `get_featured_metrics` *(Pro)* with `asset` | Ranked by how well each reading has related to later returns (IC). A lead to test, not a result. |
-| Or start from today | A reading from the asset study (`get_coin_study`); `scan_metric_universe` *(Pro)* for where a reading is extreme across assets | Use the `metric_id` from the response. Never guess one. |
+| Or start from today | A reading from the asset study (`get_coin_study`); `scan_metric_universe` *(Pro)* for where a reading is a statistical outlier across assets | Use the `metric_id` from the response. Never guess one. |
 | Test one reading | `analyze_metric` *(Pro)*: `asset`, `metric_id`, `operator` (`gt`, `lt`, `gte`, `lte`, `abs_gt`), `threshold` in σ | Every horizon from 1 day to 365 days. |
 | Combine factors | `analyze_metrics_composite` *(Pro)*: `asset`, `conditions[]` (2–4) | Prefer conditions from different factor families. Compare with each condition alone. |
-| Every prior instance of a move | `get_episode_study` *(free, 3 a day)*: a preset, or your own z-score conditions on Pro | What followed each episode at 7, 30 and 90 days, with the t-stat and a random-entry test. |
+| Every prior instance of a move | `get_episode_study` *(free, 3 a day)*: a preset, or your own z-score conditions on Pro | Forward returns of each prior instance at 7, 30 and 90 days, with the t-stat and a random-entry test. |
 
 ## Report the full analytics
 
@@ -58,8 +58,8 @@ Each threshold, reading or horizon tried is another draw. Try enough and one wil
 
 ## Register
 
-- Plain labels in prose; metric codes only on request, in `code` after the label.
+- Name readings by their `label` or `_display`, verbatim; never show a raw metric, signal or preset ID in prose.
 - Never call a result "proven", "reliable" or an "edge". It is a historical result on one asset.
-- The user built the idea: "your condition was followed by…", not "CRYPTYX found…".
+- The user built the idea: "your condition's forward returns were…", not "CRYPTYX found…".
 - History is history, not a forecast. No advice to buy, sell, add or trim.
 - Send asset symbols only, never balances or account identifiers.
