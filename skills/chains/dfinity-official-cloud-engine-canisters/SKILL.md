@@ -162,7 +162,9 @@ Two different canisters can play the role, and they are **not** interchangeable:
 
 For engine canisters, **use the console proxy**. A self-deployed proxy is the right tool for calls *you* make from the CLI (`icp canister call --proxy`, `icp deploy --proxy`), and the console proxy cannot serve that purpose, because it rejects ingress calls from any principal that is not one of its controllers, which your CLI identity is not.
 
-Deploying and funding either one is not a canister-code task. It is covered in the **`deploy-to-cloud-engine`** skill; from here you need only the resulting **proxy canister id**. Look it up with `listEngineProxyIds`, or take it from the user or from the app's configuration; never hardcode a guess, and read the derivation warning below before assuming one proxy id can be swapped for another.
+**A third thing is also called "proxy", and it is not one of these two.** The **engine-operator** canister has a `proxy` *method*: a relay for management calls (`create_canister`, `install_code`, …) used to put canisters onto the engine at deploy time. It relays nothing for your running code, and it is not a canister you deploy or fund. Neither is it what either proxy above is for. The console proxy does reach the management canister, but only for the chain-key and outcall methods listed under "What a console proxy relays" — `create_canister` and `install_code` are not among them. A self-deployed proxy does relay those for its controllers, as `icp deploy --proxy` uses it, but it serves calls *you* make; it is not the route canisters take onto an engine. The name is shared; nothing else is. See `deploy-to-cloud-engine`.
+
+Deploying and funding either proxy canister is not a canister-code task. It is covered in the **`deploy-to-cloud-engine`** skill; from here you need only the resulting **proxy canister id**. Look it up with `listEngineProxyIds`, or take it from the user or from the app's configuration; never hardcode a guess, and read the derivation warning below before assuming one proxy id can be swapped for another.
 
 ### Call through the proxy from your canister
 

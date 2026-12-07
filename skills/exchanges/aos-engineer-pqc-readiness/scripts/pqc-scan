@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""pqc-scan: the pqc-readiness scanner under a stable command name for CI and agents.
+
+It takes the same flags as crypto_inventory.py. A CI job runs `pqc-scan --gate`, which exits 2
+only for fix-now (P1) findings that are new since the merge base with the default branch.
+"""
+import sys
+from pathlib import Path
+
+# An installed copy of the skill should not grow a __pycache__ next to this file.
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import crypto_inventory  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(crypto_inventory.main())

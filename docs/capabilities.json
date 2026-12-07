@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T12:32:30.085468+00:00",
+  "generated_at": "2026-12-07T18:35:27.402444+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -105060,6 +105060,68 @@
       },
       "hosted_operators": []
     },
+    "exchanges/aos-engineer-pqc-readiness": {
+      "name": "pqc-readiness",
+      "execution_model": "unknown",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "exchanges/apify-crypto-skill": {
       "name": "crypto-skill",
       "execution_model": "unknown",
@@ -168046,6 +168108,68 @@
     },
     "mcp-servers/vike-io-vike-candles": {
       "name": "vike-candles",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "high",
+          "source": "declared"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "high",
+          "source": "declared"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "high",
+          "source": "declared"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "high",
+          "source": "declared"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
+    "mcp-servers/vike-io-vike-cex-trade-flow": {
+      "name": "vike-cex-trade-flow",
       "execution_model": "read_only",
       "capabilities": {
         "auto_invocable": {
@@ -256781,6 +256905,68 @@
       },
       "hosted_operators": []
     },
+    "trading/bankrbot-official-hashlock-markets": {
+      "name": "hashlock-markets",
+      "execution_model": "local_executor",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "trading/bankrbot-official-hermesone": {
       "name": "hermesone",
       "execution_model": "unknown",
@@ -276846,31 +277032,31 @@
     }
   },
   "summary": {
-    "discovered": 4450,
-    "processed": 4450,
+    "discovered": 4453,
+    "processed": 4453,
     "skipped_no_skill_md": 0,
     "execution_models": {
-      "read_only": 3141,
+      "read_only": 3142,
       "router_orchestrator": 201,
-      "unknown": 515,
+      "unknown": 516,
       "analysis_only": 274,
       "unsigned_tx_builder": 132,
-      "local_executor": 114,
+      "local_executor": 115,
       "installer_bootstrap": 54,
       "custodial_executor": 19
     },
     "capability_counts": {
       "auto_invocable": 3,
-      "can_execute_shell": 1660,
-      "can_install_code": 755,
-      "can_write_files": 316,
-      "can_browse_web": 409,
-      "can_spawn_subagents": 353,
-      "can_move_funds": 338,
-      "requires_private_key": 615,
+      "can_execute_shell": 1663,
+      "can_install_code": 757,
+      "can_write_files": 317,
+      "can_browse_web": 410,
+      "can_spawn_subagents": 354,
+      "can_move_funds": 339,
+      "requires_private_key": 617,
       "requires_hosted_operator": 412,
       "uses_remote_install_script": 55,
-      "mutable_remote_runtime": 755
+      "mutable_remote_runtime": 757
     }
   }
 }

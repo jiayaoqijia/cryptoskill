@@ -234,6 +234,7 @@ When you need exact endpoint metadata, load these instead of walking the docs pa
 | Full docs text | `https://docs.elfa.ai/llms-full.txt` | Only when deeper page context is needed |
 | OpenAPI spec | bundled at `references/swagger.json` | Exact schemas, params, and defaults. Ignore the per-operation cost lines on `/v3`; see [API v3 endpoints](#api-v3-endpoints) for what it costs. `/v3/monitors` is not in it: Step 2f has its fields |
 | Latest skill | `https://raw.githubusercontent.com/elfa-ai/skills/main/skills/elfa-ai/SKILL.md` | Re-fetch this skill when you cannot install it |
+| Enterprise docs | `GET https://api.elfa.ai/v2/docs/enterprise` with `x-elfa-api-key`, or the MCP server's `enterprise_docs` tool (5.2.0+) | On an Enterprise plan, the docs for the enterprise endpoints your key can call, which the manifest and the spec do not list. Free. An empty list means the key has none |
 
 The manifest URL is **stable** — earlier releases served a rotating
 `assets/files/endpoints.manifest-*.json` path; use the `/agent/` path above.

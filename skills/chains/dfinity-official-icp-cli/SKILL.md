@@ -353,7 +353,7 @@ icp deploy --mode reinstall   # Clear all state (dangerous)
 
 ### Bundling a project into an `.icp` package (experimental)
 
-`icp project bundle` packages a project into a self-contained deployable archive (icp-cli >= 0.3.0). **This is an experimental feature, intentionally hidden from help output** — `icp --help` and `icp project --help` do not list it, but the command exists and works. Do not conclude it doesn't exist because help omits it, and do not suggest it proactively — use it only when the user explicitly asks to bundle an app or produce an `.icp` package.
+`icp project bundle` packages a project into a self-contained deployable archive (icp-cli >= 0.3.0). **This is an experimental feature, intentionally hidden from help output** — `icp --help` and `icp project --help` do not list it, but the command exists and works. Do not conclude it doesn't exist because help omits it, and do not suggest it proactively — use it only when the user explicitly asks to bundle an app or produce an `.icp` package, or when you are preparing a bundle for the ICP MCP `icp_deploy` tool, which takes one (see `deploy-to-cloud-engine`).
 
 ```bash
 icp project bundle --output my-app.icp      # gzipped tar; --output accepts any path
@@ -477,7 +477,7 @@ Full reference: [icp-cli environment variables](https://cli.internetcomputer.org
 
 Two specialized skills cover `icp identity link web`. Load the right one for the task — both document the stdin "Press Enter" block, the browser sign-in step, and their flag-specific pitfalls:
 
-- `deploy-to-cloud-engine` — link the CLI to a cloud engine console with `--app <console-domain>`, then deploy to the engine's subnet. It also covers deploying to an engine without the CLI, through the ICP MCP connector, which is the route for a sandboxed chat where this link cannot complete
+- `deploy-to-cloud-engine` — link the CLI to a cloud engine console with `--app <console-domain>`, then deploy to the engine's subnet. It also covers the two routes that need no linked CLI identity at all. The first is the ICP MCP connector's **`icp_deploy`** tool, which deploys a whole bundle to a cloud engine in one ordinary call — the project's IC-network environment as `environment` (`ic` in a default project) with the engine's subnet id as `subnet` — creating the canisters free on the engine's operator; **prefer it whenever the tool is in your tool list and the project bundles**, in a sandbox and in a local session alike, and keep the CLI for `icp project bundle`. A canister with a `script` sync step cannot be bundled, so such a project deploys from the CLI instead. The second, for a connector without that tool, installs each wasm through the engine-operator's `proxy`, which is the route for a sandboxed chat where this link cannot complete
 - `agent-web-identity` — obtain a delegation for an app-specific principal with `--app <domain>`, then make canister calls as the user
 
 ### Funding an identity for mainnet

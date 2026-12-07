@@ -183,7 +183,7 @@ RULES: List[Rule] = [
          r"\b(?:rc4|arc4|arcfour)\b|\bEVP_rc4\b",
          "Replace with AES-256-GCM or ChaCha20-Poly1305.", ("code", "config"), I),
     Rule("ecb-mode", "critical", "symmetric", "ECB mode (or Java 'AES' default = ECB)",
-         r"(?:\bMODE_ECB\b|/ECB/|\bCipherMode\.ECB\b|\baes-\d{3}-ecb\b|\bEVP_aes_\d+_ecb\b|"
+         r"(?:\bMODE_ECB\b|\bmodes\.ECB\(|/ECB/|\bCipherMode\.ECB\b|\baes-\d{3}-ecb\b|\bEVP_aes_\d+_ecb\b|"
          r"\bNewECB\w*|Cipher\.getInstance\(\s*\"AES\"\s*\))",
          "Use an AEAD mode: AES-256-GCM (or GCM-SIV) / ChaCha20-Poly1305.", ("code", "config"), I),
     Rule("ssh-dss", "critical", "signature", "ssh-dss (DSA) SSH keys/algorithms",
@@ -318,7 +318,7 @@ RULES: List[Rule] = [
     # ---------------- low ----------------
     Rule("cbc-unauthenticated", "low", "symmetric",
          "CBC mode (no built-in integrity; padding-oracle risk unless MAC'd)",
-         r"(?:\baes-\d{3}-cbc\b|/CBC/|\bMODE_CBC\b|\bCipherMode\.CBC\b|\bEVP_aes_\d+_cbc\b|NewCBC(?:En|De)crypter)",
+         r"(?:\baes-\d{3}-cbc\b|/CBC/|\bMODE_CBC\b|\bmodes\.CBC\(|\bCipherMode\.CBC\b|\bEVP_aes_\d+_cbc\b|NewCBC(?:En|De)crypter)",
          "Not a quantum issue. Use an AEAD (AES-256-GCM / ChaCha20-Poly1305) for new data; keep a "
          "decrypt-only path for old records.", ("code", "config"), I, suppress_if=CIPHER_LINE),
     Rule("aes-128", "low", "symmetric", "AES-128 (fine today; AES-256 for new/long-lived data, CNSA 2.0)",
@@ -557,8 +557,9 @@ def classify(name: str) -> Optional[str]:
     lower = name.lower()
     if lower in SKIP_FILES or SKIP_FILE_RE.search(lower):
         return None
-    if ENV_FILE_RE.match(name) and not ENV_SAFE_RE.search(name):
-        return "envfile"
+    if ENV_FILE_RE.match(name):
+        # .env.example / .env.sample etc. are committed templates (no real values): scan as config.
+        return "config" if ENV_SAFE_RE.search(name) else "envfile"
     if lower in PRIVATE_KEY_NAMES:
         return "keyfile"
     _, ext = os.path.splitext(lower)
@@ -894,6 +895,16 @@ def render_text(findings: List[Finding], stats: Dict[str, int], max_per_rule: in
     return "\n".join(lines) + "\n"
 
 
+def _positive_int(value: str) -> int:
+    try:
+        n = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("must be an integer")
+    if n < 1:
+        raise argparse.ArgumentTypeError("must be >= 1")
+    return n
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     p = argparse.ArgumentParser(description="Read-only inventory of quantum-vulnerable and legacy cryptography.")
     p.add_argument("path", nargs="?", default=".", help="project root (default: .)")
@@ -903,7 +914,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--include-docs", action="store_true", help="also scan .md/.rst/.txt docs")
     p.add_argument("--fail-on", choices=["critical", "high", "medium", "low", "never"], default="never",
                    help="exit 1 if any finding at or above this severity (default: never)")
-    p.add_argument("--max-per-rule", type=int, default=40, help="rows per rule in markdown/text output")
+    p.add_argument("--max-per-rule", type=_positive_int, default=40,
+                   help="rows per rule in markdown/text output (>= 1)")
     p.add_argument("--ignore-file", help="path to ignore file (default: <root>/.pqcignore)")
     p.add_argument("--version", action="version", version=__version__)
     args = p.parse_args(argv)

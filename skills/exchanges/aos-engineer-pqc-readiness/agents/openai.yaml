@@ -1,0 +1,4 @@
+interface:
+  display_name: "PQC Readiness"
+  short_description: "Post-quantum crypto inventory, migration plan, and CI gate"
+  default_prompt: "Use $pqc-readiness to inventory where this repo uses cryptography and report what the NSA post-quantum advisory requires"
