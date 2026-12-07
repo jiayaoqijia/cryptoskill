@@ -1,0 +1,9 @@
+interface:
+  display_name: "Q-AUDIT"
+  short_description: "Evidence-led post-quantum readiness review"
+  icon_small: "../../assets/q-audit-logo.png"
+  icon_large: "../../assets/q-audit-logo.png"
+  brand_color: "#a51d2d"
+  default_prompt: "Use $q-audit to assess this repository and owner-scoped local, on-premises, or provider evidence for post-quantum readiness; produce a bounded, evidence-backed migration and test plan."
+policy:
+  allow_implicit_invocation: true

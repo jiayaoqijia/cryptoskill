@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T18:28:16.242381+00:00",
+  "generated_at": "2026-12-07T00:48:31.310895+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -74898,6 +74898,68 @@
     },
     "dev-tools/motiv-toolbox": {
       "name": "motiv-toolbox",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
+    "dev-tools/nighttracesec-q-audit": {
+      "name": "q-audit",
       "execution_model": "read_only",
       "capabilities": {
         "auto_invocable": {
@@ -276784,11 +276846,11 @@
     }
   },
   "summary": {
-    "discovered": 4449,
-    "processed": 4449,
+    "discovered": 4450,
+    "processed": 4450,
     "skipped_no_skill_md": 0,
     "execution_models": {
-      "read_only": 3140,
+      "read_only": 3141,
       "router_orchestrator": 201,
       "unknown": 515,
       "analysis_only": 274,
