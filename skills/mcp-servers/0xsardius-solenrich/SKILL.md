@@ -33,15 +33,17 @@ so a briefing costs the same as JSON and never hallucinates.
    `GET /openapi.json`, `GET /llms.txt`, `GET /.well-known/x402`. Read `resources/endpoints.md` in
    this skill for the decision table with prices.
 2. **Choose the payment path.**
-   - Agent has a Solana wallet with USDC → x402 from code. Read `resources/x402.md`, then use
-     `examples/x402/pay-per-request.ts`. Base USDC works the same way with the EVM scheme.
-   - Agent has a terminal → `pay curl` from the Solana Foundation `pay` CLI handles the 402 challenge
-     and returns the body. Install: `npm i -g @solana/pay`.
-   - Agent uses MCP → `https://api.solenrich.com/mcp` accepts x402 payments directly (unpaid tool calls
-     return HTTP 402 + `Payment-Required`, so `@x402/fetch` clients auto-pay; MCP-native clients can pass
-     `params._meta["x402/payment"]` and `params._meta["solenrich/format"]`). For Claude Desktop, Claude Code,
-     or Cursor, run the local stdio server (`bun run mcp`) with `SOLANA_PRIVATE_KEY` (or `EVM_PRIVATE_KEY`)
-     and `SOLENRICH_MAX_USD_PER_HOUR` spend caps.
+   - TypeScript / Node agent → `npm install solenrich` for the typed SDK (pre-sign `SpendGuard`, default-on
+     TTL dedup cache, 1× fresh-blockhash retry, and Ed25519 provenance receipt verification against
+     `GET /.well-known/signing-key.json`). Base USDC works with optional `@x402/evm` + `viem`.
+   - Agent uses MCP → run zero-clone Paid MCP via `npx -y solenrich mcp` with `SOLANA_PRIVATE_KEY` (or
+     `EVM_PRIVATE_KEY`) and `SOLENRICH_MAX_USD_PER_HOUR` spend caps, or connect x402-capable clients
+     directly to `https://api.solenrich.com/mcp` (supports HTTP 402 + `Payment-Required`,
+     `params._meta["x402/payment"]`, and `params._meta["solenrich/format"]`).
+   - High-volume loops or live position monitoring → send `X-Payment-Protocol: mpp-session` (see
+     `GET /mpp/sessions`) to open a reusable Solana MPP session channel, or stream `POST /streams/position-watch`
+     (metered Position Guard SSE for 1–10 held mints).
+   - Agent has a terminal → `npx -y solenrich check <mint>` or `pay curl` (`npm i -g @solana/pay`).
    - No wallet at all → `POST /demo/enrich` is free (10 calls per hour, one token or wallet) and
      `stonk-pairs` is free.
 3. **Call the endpoint.** Every paid route is `POST /entrypoints/{key}/invoke` with a JSON body. A flat
