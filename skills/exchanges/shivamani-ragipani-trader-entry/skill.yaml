@@ -1,0 +1,8 @@
+name: trader-entry
+description: Entry signals with closes-only discipline, funding-crowding veto and a pre-trade checklist.
+entrypoint: entry.py
+runtime: python3
+dependencies: []  # standard library only
+data: Binance public REST (no key for public data)
+default_mode: paper/testnet
+disclaimer: Educational tool, not financial advice.

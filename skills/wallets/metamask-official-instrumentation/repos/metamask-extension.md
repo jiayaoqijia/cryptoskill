@@ -14,6 +14,11 @@ parent: instrumentation
 | Event enum | `shared/constants/metametrics.ts` → `MetaMetricsEventName` |
 | Sentry setup + sample rate | `app/scripts/lib/setupSentry.js` → `getTracesSampleRate()` |
 | Sentry `user.id` (set to the MetaMetrics `analyticsId`) | `app/scripts/lib/sentry-metametrics.ts` → `metaMetricsIntegration()` |
+| Expected-error Segment tracking | `AnalyticsController.trackErrorAsAnalytics(error, { source, volumeControls? }, properties?)` from `@metamask/analytics-controller`. Background: see the `setOnSetFailed` wiring in `app/scripts/background.ts`. UI: `useAnalytics().trackErrorAsAnalytics` (`ui/hooks/useAnalytics.ts`) |
+| Expected-error event payload | `Error Occurred` with `source` and `error_message` (the error's message, whitespace collapsed, capped at 500 characters, no stack). Not sent for opted-out users |
+| Expected-error volume limits | `volumeControls.samplingRate` from 0 to 1 (default 1, every call sent). The same `source` and message are deduped for 10 s. At most 50 events per controller instance, shared by all sources (`sessionCap` can only be lowered) |
+| Expected-error markers and classifiers | `shared/constants/errors.ts` (`FILE_ERROR_NO_SPACE`, `StorageWriteErrorType`, `isFileErrorNoSpaceError`, `getStorageWriteErrorType`) |
+| Sentry skip for expected errors (example) | `shared/lib/stores/persistence-manager.ts`: `#captureWriteFailure` returns early for no-space errors (no Sentry report, no recovery latch), while `#notifySetFailed` still calls `onSetFailed` |
 | Segment tracking plan | `Consensys/segment-schema` → `tracking-plans/metamask-extension.yaml`, which lists event libraries. Event definitions live in `libraries/events/<library>/` |
 
 ## Cross-Process Context (UI → Background)

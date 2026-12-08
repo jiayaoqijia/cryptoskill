@@ -1,0 +1,8 @@
+name: trader-smartmoney
+description: Optional on-chain smart-money signals (BSC/Solana) with hard quality filters and spot liquidity cross-check. Discovery only, never a buy call.
+entrypoint: smartmoney.py
+runtime: python3
+dependencies: []  # standard library only
+data: Binance Web3 public smart-money feed + spot tickers (no key)
+default_mode: paper/testnet
+disclaimer: Educational tool, not financial advice.

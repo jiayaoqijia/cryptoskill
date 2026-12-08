@@ -8,7 +8,7 @@ description: >-
   to investigate on-chain activity, or is building something that consumes crypto data —
   even if they don't say "surf" explicitly.
 metadata:
-  version: "0.0.10"
+  version: "0.0.12"
 tools:
   - bash
 ---
@@ -86,7 +86,6 @@ to see the actual surface and `surf <cmd> --help` for exact params.
 | Wallet balance, transfers, PnL, labels | `surf wallet-*` |
 | Token holders, raw DEX trades, unlock schedules | `surf token-*` |
 | Exact token ticker to contract address candidates | `surf search-token` |
-| DEX token OHLCV candles by contract address, DEX-native prices | `surf dex-*` |
 | DeFi TVL, protocol metrics | `surf project-*` |
 | Polymarket / Kalshi odds, markets, volume | `surf polymarket-*`, `surf kalshi-*` |
 | Hyperliquid traders, positions, account value, fills | `surf hyperliquid-*` |
@@ -172,7 +171,6 @@ A partial map of common domains — **not every command follows these prefixes, 
 | DeFi positions (Aave, Compound, etc.) | `wallet` |
 | Token holders, raw DEX trades, unlocks | `token` |
 | Exact token ticker to contract address candidates | `search-token` |
-| DEX token OHLCV candles by contract address, DEX-native token prices | `dex` |
 | Project info, DeFi TVL, protocol metrics | `project` |
 | Order books, candlesticks, funding rates | `exchange` |
 | Hyperliquid perp/spot positions, account value, trader leaderboard, fills | `hyperliquid` |
@@ -220,17 +218,17 @@ Things `--help` won't tell you:
 - **Enum values are always lowercase.** `--indicator rsi`, NOT `RSI`. Check `--help` for exact enum values — the CLI validates strictly.
 - **Never use `-q` for search.** `-q` is a global flag (not the `--q` search parameter). Always use `--q` (double dash).
 - **Chains require canonical long-form names.** `eth` → `ethereum`, `sol` → `solana`, `matic` → `polygon`, `avax` → `avalanche`, `arb` → `arbitrum`, `op` → `optimism`, `ftm` → `fantom`, `bnb` → `bsc`.
-- **DEX token price candles use `dex-token-price`.** For OHLCV bars by token contract address, use `surf dex-token-price --chain <chain> --address <contract> --interval <interval> --time-range <range>`. If the user provides only an exact ticker, resolve ranked `(chain, address)` candidates with `search-token` first; never rank those candidates by `volume_usd`, which always returns `0`. Do not use `token-dex-trades` for candles; it returns raw swaps. Do not use `market-price` when the user gives a contract address or asks for DEX-native coverage. If `dex-token-price` is not present after `surf sync`, say the current synced API spec does not expose that command instead of silently substituting a different endpoint.
-- **POST endpoints (`onchain-sql`, `onchain-structured-query`) take JSON on stdin.** Pipe JSON: `echo '{"sql":"SELECT ..."}' | surf onchain-sql`. Add `--prefer respond-async` when the query is too heavy for the 30s sync budget. See "On-Chain SQL" section below for required steps before writing queries.
+- **DEX candles by contract address are unavailable.** Tell the user when their request requires DEX-pool-weighted OHLCV. Raw swaps and listed-asset market prices measure different things.
+- **On-chain SQL jobs and structured queries take JSON on stdin.** For raw SQL, follow the [job workflow](#submitting-and-reading-a-sql-job).
 - **`market-onchain-indicator` uses `--metric`, not `--indicator`.** The flag is `--metric nupl`, not `--indicator nupl`. Also, metrics like `mvrv`, `sopr`, `nupl`, `puell-multiple` only support `--symbol BTC` — other symbols return empty data.
 - **`hyperliquid-fills`: for full trade history or PnL reconstruction, use `--order asc --from <start-date>` and follow `meta.next_cursor`.** The ascending walk returns every fill in the window with no result cap — keep passing the returned `meta.next_cursor` back as `--cursor` (only `--symbol`/`--limit` may accompany it) until `next_cursor` comes back empty. With `--symbol`, a page can be short or even empty while the cursor still advances — keep walking; `meta.empty_reason` explains. The default newest-first mode reaches only a recent window (roughly the last 2000 fills): right for "latest trades" views, silently incomplete for accounting — never sum PnL from it on an active wallet.
 - **`search-fund` and `search-fundraising` answer different questions.** Use `search-fund` for VC or fund profiles and portfolios. Use `search-fundraising` for project fundraising events, investments, raises, ICOs, token sales, and chronological fundraising timelines.
 - **`news-feed --project X` is a tag filter, not a topic search.** It only returns articles that the indexer tagged against that specific `project_id`. Articles about an event often get tagged to a different project (or none) and get silently filtered out. For fundraising deals (e.g. "Bybit-led funding round"), use **`search-fundraising`** first. For other queries centered on an **event, incident, exchange action, regulator move, or person** (e.g. "CHIP listed on Coinbase", "North Korea DeFi attacks", "Matt Hougan interview"), use **`search-news --q "<keywords>"`**. Use `search-news` instead of `search-fundraising` when the user specifically wants broader article coverage rather than the normalized fundraising timeline. Reserve `news-feed --project` for queries about a **named crypto project** ("Uniswap latest news"). If `news-feed --project` returns empty, fall back to the appropriate search command before concluding no coverage exists.
-- **Ignore `--rsh-*` internal flags in `--help` output.** Only the command-specific flags matter.
+- **Ignore `--rsh-*` internal flags in `--help` output.** Only the command-specific flags matter. The one exception is `--rsh-raw` on SQL result downloads, which keeps the server's JSON unchanged (see below).
 
 ### On-Chain SQL
 
-Before writing any `onchain-sql` query, **always consult the data catalog first**:
+Before writing raw SQL, **always consult the data catalog first**:
 
 ```bash
 surf catalog search "dex trades"       # Find relevant tables
@@ -241,38 +239,45 @@ surf catalog practices                 # ClickHouse query rules + entity linking
 Essential rules (even if you skip the catalog):
 
 - **Always `agent.` prefix** — `agent.ethereum_dex_trades`, NOT `ethereum_dex_trades`
-- **Read-only** — only `SELECT` / `WITH`; 30s timeout; 10K row limit; 5B row scan limit
+- **Job limits.** Use a read-only `SELECT` or `WITH`. Jobs can execute for up to 5 minutes. Their default scan limits are 10 million rows and 1 GiB, whichever is reached first. Omit `max_rows` for 1,000 result rows or set it to 1–10,000. If a job fails with `SCAN_LIMIT_EXCEEDED`, keep the requested coverage and try a more selective ordering-key predicate consistent with the question. Use a fresh key for revised SQL. A fresh submission with the same owner, SQL and `max_rows` can receive `429 ASYNC_SQL_CIRCUIT_OPEN` during the cooldown (five minutes by default).
 - **Always filter on `block_date`** — it's the partition key. Queries on large tables (`*_transfers`, `*_dex_trades`, `*_traces`, `*_event_logs`, `*_transactions`) are rejected unless they include a `block_date` lower bound (`>=`, `>`, `=`, `BETWEEN`, or `IN`). Upper-bound-only (`<`/`<=`), `IS NOT NULL`, or a bare `block_date` mention don't count.
-- **Max 365-day window on large tables** — a `block_date` window wider than 365 days is rejected up front: `queries on large tables (…) are limited to a 365-day block_date window — narrow the range (e.g. block_date >= today() - 30)`. For longer history, run several ≤365-day queries and merge the results yourself.
+- **Max 365-day window on large tables** — a `block_date` window wider than 365 days is rejected up front: `queries on large tables (…) are limited to a 365-day block_date window — narrow the range (e.g. block_date >= today() - 30)`. This is only the hard upper bound: on these tables the job scan limit (10 million rows / 1 GiB) is usually reached long before 365 days. Start with a window of days or weeks, aggregate in SQL, and widen only after a job succeeds. For longer history, split the full range into disjoint windows only when you can combine the results correctly. Summing daily distinct-wallet counts, for example, counts returning wallets more than once.
 - **JOINs and UNIONs: every large table needs its OWN `block_date` filter** — a filter on one table never covers another. Qualify each one (`a.block_date >= today() - 30 AND b.block_date >= today() - 30`); the same applies independently to each UNION branch and each subquery. The rejection reads: `large tables (…) each require their OWN block_date lower-bound filter`.
 
 #### Estimating a query before running it
 
-`surf onchain-sql-preflight` runs `EXPLAIN ESTIMATE` without executing the query. It returns `estimate.{rows,bytes,parts,marks,by_table}`, the enforced `budget`, and machine-readable `warnings[]`. It costs the same 4 credits as a SQL call, so use it selectively — when a query keeps bouncing off `SYNC_QUERY_REQUIRES_ASYNC`, not before every query.
+Use `surf onchain-sql-preflight` to inspect the estimated scan and pruning warnings before submitting an expensive query. Preflight costs 4 credits, so use it selectively. On HTTP 200, inspect `data.warnings` and `data.accepted`. The planner sets `accepted` to false whenever a warning has `severity: error`. Both `accepted` and `data.budget` describe the retired synchronous path. The async worker enforces its own limits on execution.
+
+- For `ESTIMATE_UNAVAILABLE`, retry preflight later. If the estimate remains unavailable, you can submit the original SQL as a job under the worker’s scan limits.
+- For `SCAN_BUDGET_EXCEEDED` or pruning errors, use the warning’s `recommended_action` to reduce the scan while preserving the requested dates and aggregation. If answering a shorter time range is the only practical option, ask the user before changing it.
+
+#### Submitting and reading a SQL job
+
+Use a Surf API key or first-party user login for the full job lifecycle. A third-party OAuth access token can submit a billed job but currently receives HTTP 403 on polling and download. With only that token, stop before submission. The example needs bash (for `<<<`) and `jq`. The submission is captured so the job ID can be extracted, so on failure the snippet prints the CLI's error envelope to stderr instead of losing it.
 
 ```bash
-echo '{"sql":"SELECT ..."}' | surf onchain-sql-preflight
+request_key=$(uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid)
+job_id=$(
+  submission=$(surf onchain-sql-job-create --idempotency-key "$request_key" --json <<< '{"sql":"SELECT 42 AS answer","max_rows":1}') || {
+    submit_status=$?
+    printf '%s\n' "$submission" >&2
+    exit "$submit_status"
+  }
+  jq -er '.data.job_id | strings | select(length > 0)' <<< "$submission"
+) && surf onchain-sql-job-get "$job_id" --json
 ```
 
-Read `data.accepted`, not the HTTP status: a rejected plan still returns `200` with `accepted: false` and warnings whose `severity` is `error`. Each warning carries a `recommended_action` that preserves the query semantics.
-
-#### Long queries: use the async job API
-
-The synchronous call has a hard 30s budget. Submit a durable job instead when the query joins tables, scans more than one table, wraps an address column in `lower()`, combines `from`/`to` predicates with OR, or repeats role UNIONs — the API rejects those from the sync path with `SYNC_QUERY_REQUIRES_ASYNC`. Do the same when you expect the scan to run past ~25s, or when sync returns `QUERY_TIMEOUT` (408) or `SQL_SYNC_COOLDOWN` (429).
+HTTP 202 confirms acceptance. Keep the job ID and repeat `surf onchain-sql-job-get "$job_id" --json` while `data.status` is `queued` or `running`, waiting about 5 seconds between checks. Polling costs no credits and uses no user or tenant RPM quota. The shared IP limit still applies. On HTTP 429, wait for the `Retry-After` interval before polling again. A job runs for at most 5 minutes once it leaves the queue. For long jobs, tell the user the progress from `data.progress_percent` when present. On `failed` or `canceled`, stop and report the state and any `data.error`. On `succeeded`, download the rows:
 
 ```bash
-echo '{"sql":"SELECT ..."}' | surf onchain-sql-job-create
-surf onchain-sql-job-get <job_id>              # poll until terminal
-surf onchain-sql-job-results <job_id> --format json
+surf onchain-sql-job-results "$job_id" --format json --rsh-raw
 ```
 
-Or stay in one call and ask inline:
+Use `--rsh-raw` to keep large integers exact in the JSON returned by the server. Surf CLI 1.0.11 can round values above 2^53 when it reformats JSON.
 
-```bash
-echo '{"sql":"SELECT ..."}' | surf onchain-sql --prefer respond-async
-```
+Use a new idempotency key for each fresh execution. Reuse that key and the same body if submission needs a retry. Without a key, repeating equivalent SQL with the same `max_rows` can return the earlier job for up to 24 hours, even for a query using `now()`. Submission is the billed operation. Polling and downloading the retained result are free.
 
-Creating the job is the billed step (same price as a sync SQL call); polling and result download are free. Results are retained for 24 hours. `HTTP 202` means accepted, not finished — keep polling `onchain-sql-job-get` until the status is terminal, then fetch `onchain-sql-job-results`.
+The retired `POST /onchain/sql` and `POST /onchain/legacy-query` return HTTP 410. Migrate scripts that use either route or the old `surf onchain-sql` command to this workflow. The jobs endpoint takes the same `sql` field and needs no `Prefer` header.
 
 #### Robinhood Chain
 
@@ -304,15 +309,17 @@ Important semantics:
 - `robinhood_prices_hour` covers supported tokens only; it is not a complete token-price universe.
 - Token metadata is a current snapshot. Use `robinhood_dataset_coverage` for audited historical bounds, not event-row minima.
 
-Example:
+Use the following SQL in the [job workflow](#submitting-and-reading-a-sql-job) and read the completed result before querying a fact view.
 
-```bash
-echo '{"sql":"SELECT dataset, coverage_state, complete_through_block, raw_live_tip, internal_gaps, semantic_coverage FROM agent.robinhood_dataset_coverage ORDER BY dataset"}' | surf onchain-sql
+```sql
+SELECT dataset, coverage_state, complete_through_block, raw_live_tip, internal_gaps, semantic_coverage
+FROM agent.robinhood_dataset_coverage
+ORDER BY dataset
 ```
 
 ### Troubleshooting
 
-- **SQL codes mean "use async", not "give up".** `SYNC_QUERY_REQUIRES_ASYNC` (422), `QUERY_TIMEOUT` (408), `SQL_SYNC_COOLDOWN` (429), `SQL_QUERY_IN_FLIGHT` (429), `SYNC_PREFLIGHT_UNAVAILABLE` (503), and `ADMISSION_UNAVAILABLE` (503) are all recoverable by resubmitting the same JSON as a durable job — see [Long queries](#long-queries-use-the-async-job-api).
+- **Job admission errors.** If submission returns 429 without a job ID, follow the response’s `recommended_action` and retry delay. For a queue-full response, reuse the same idempotency key and body after the delay. Once you have a job ID, poll it.
 - **Unknown command / unknown flag / enum validation error** — all three mean you're guessing from a mental model that doesn't match the actual surface. Don't retry with another guess; go look. Run `surf list-operations` to find the right command, then `surf <command> --help` for the exact flag names, types, casing, and allowed enum values. Copy from `--help` verbatim — flag shapes vary per endpoint, so never reuse a name from another command.
 - **Empty results**: Check `--help` for required params and valid enum values.
 - **Exit code 4**: API or transport error. The JSON error envelope is always on stdout (regardless of output format), with `error.code` and `error.message`. Check `error.code` — see Authentication section below.
@@ -333,9 +340,11 @@ Examples:
 
 NEVER ask about API keys or auth status before executing. Always attempt the user's request first.
 
+SQL jobs have no anonymous tier. Without a credential, submission returns `UNAUTHORIZED` before anything is billed, so trying first is safe. The one exception: if the only credential available is a third-party OAuth access token, do not submit (see [the job workflow](#submitting-and-reading-a-sql-job)).
+
 ### On every request
 
-1. Execute the `surf` command directly.
+1. Execute the `surf` command directly (for SQL jobs, mind the OAuth exception above).
 
 2. On success (exit code 0): return data to user. Do NOT show remaining credits on every call.
 
@@ -343,7 +352,8 @@ NEVER ask about API keys or auth status before executing. Always attempt the use
 
    | `error.code` | `error.message` contains | Scenario | Action |
    |---|---|---|---|
-   | `UNAUTHORIZED` | `invalid API key` | Bad or missing key | Show no-key message (below) |
+   | `UNAUTHORIZED` | `this endpoint requires authentication` | SQL job submitted without credentials | Stop and guide the user to configure a Surf API key locally or sign in with a first-party account. |
+   | `UNAUTHORIZED` | `invalid API key` | Invalid key | For SQL jobs, stop and request a supported credential. For endpoints that allow anonymous access, use the no-key guidance below. |
    | `FREE_QUOTA_EXHAUSTED` | — | No API key, 30/day anonymous quota used up | Show free-quota-exhausted message (below) |
    | `PAID_BALANCE_ZERO` | — | API key is valid but account balance is 0 | Show top-up message (below) |
    | `RATE_LIMITED` | — | RPM exceeded | Briefly inform the user you're retrying, wait a few seconds, then retry once |
@@ -358,7 +368,7 @@ NEVER ask about API keys or auth status before executing. Always attempt the use
 >
 > In the meantime, you can try a few queries on us (30 free credits/day).
 
-Then execute the command without `SURF_API_KEY` and return data. Only show this message once per session — do not repeat on subsequent calls.
+Only retry without `SURF_API_KEY` on endpoints that allow anonymous access. Only show this message once per session — do not repeat on subsequent calls.
 
 **Free daily credits exhausted (`FREE_QUOTA_EXHAUSTED`):**
 
@@ -406,16 +416,15 @@ Auth:      Authorization: Bearer $SURF_API_KEY
 
 ```
 market-price              →  GET /market/price
-dex-token-price           →  GET /dex/token/price
 exchange-funding-history  →  GET /exchange/funding-history
-onchain-sql               →  POST /onchain/sql
+onchain-sql-preflight     →  POST /onchain/sql/preflight
 onchain-sql-job-create    →  POST /onchain/sql/jobs
 onchain-sql-job-get       →  GET /onchain/sql/jobs/{job_id}
 onchain-sql-job-results   →  GET /onchain/sql/jobs/{job_id}/results
 onchain-sql-job-cancel    →  DELETE /onchain/sql/jobs/{job_id}
 ```
 
-Known domain prefixes: `market`, `wallet`, `token`, `dex`, `project`, `fund`, `onchain`, `news`, `exchange`, `search`, `web`, `kalshi`, `polymarket`, `prediction-market`.
+Known domain prefixes: `market`, `wallet`, `token`, `project`, `fund`, `onchain`, `news`, `exchange`, `search`, `web`, `kalshi`, `polymarket`, `prediction-market`.
 
 ### Response Envelope
 

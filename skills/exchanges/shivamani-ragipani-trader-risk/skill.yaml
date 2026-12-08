@@ -1,0 +1,8 @@
+name: trader-risk
+description: Position sizing: quantity = risk budget / stop distance. 1% default risk, 1.5R gate, liquidation-distance check, exchangeInfo precision.
+entrypoint: risk.py
+runtime: python3
+dependencies: []  # standard library only
+data: Binance public REST (no key for public data)
+default_mode: paper/testnet
+disclaimer: Educational tool, not financial advice.

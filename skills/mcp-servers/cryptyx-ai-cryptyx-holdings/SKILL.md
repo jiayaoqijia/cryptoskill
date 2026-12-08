@@ -1,6 +1,6 @@
 ---
 name: cryptyx-holdings
-description: The asset study for the assets a user holds or watches - where each asset stands on its shorter and longer horizons against its own history, the historical outcomes of prior instances of similar readings, and what changed since last time. Use for "how do my assets look", "is SOL stretched", "has this happened before" questions.
+description: The asset study for the assets a user holds or watches - where each asset stands on its shorter and longer horizons, the historical outcomes of prior instances of similar readings, and what changed since last time. Use for "how do my assets look", "identify whether any of SOL's readings is a statistical outlier", "has this happened before" questions.
 ---
 
 # CRYPTYX: the asset study on your holdings
@@ -11,9 +11,9 @@ Follow the [CRYPTYX router](../cryptyx/SKILL.md).
 
 `get_coin_study` for one asset *(free, daily limit)* returns:
 
-- **tactical** (7-14 days) and **structural** (60-180 days) lenses. Each has a `state` (for example stretched, neutral, washed out) and `readings`. Every reading has its z-score against the asset's own history, a tag that follows from the z-score (Very low to Very high), and where it sits against the market (`pctl_market`). Readings marked `positioning` are funding or open-interest readings.
+- **tactical** (7-14 days) and **structural** (60-180 days) lenses. Each has a `state` (for example stretched, neutral, washed out) and `readings`. Every reading has its z-score (σ: z-score on a trailing 365-day window, per asset), a tag that follows from the z-score (Beyond −2σ to Beyond +2σ), and where it sits against the market (`pctl_market`). Readings marked `positioning` are funding or open-interest readings.
 - **Historical outcomes** (`what_followed`) on each reading at least ±1σ from normal: the asset's prior instances at least as far from normal, with forward returns at 7, 30 and 90 days against the asset's base rate. With few prior instances, they are listed one by one (`recent`) instead of averaged; say how many there were.
-- **standing** and **risk**: where today's return sits in the asset's own history, volatility and drawdowns.
+- **standing** and **risk**: where today's return ranks among all prior returns on record, volatility and drawdowns.
 - **history.label**: how much history the read covers. Quote it verbatim.
 - `fit_line`: one line on how the two lenses fit.
 

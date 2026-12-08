@@ -1,0 +1,8 @@
+name: trader-broker
+description: Binance API integration: HMAC-signed requests, testnet by default, mainnet only behind typed CONFIRM, spot OCO and futures reduce-only SL/TP.
+entrypoint: broker.py
+runtime: python3
+dependencies: []  # standard library only
+data: Binance public REST (no key for public data)
+default_mode: paper/testnet
+disclaimer: Educational tool, not financial advice.

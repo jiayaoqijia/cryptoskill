@@ -9,7 +9,7 @@ description: CRYPTYX — Digital Asset Intelligence. Institutional-grade quant i
 
 Institutional-grade quant intelligence for digital assets. Scan the market on hundreds of metrics, study every prior instance of a move, and build and backtest the strategies your agent runs.
 
-The engine: hundreds of metrics across 8 factor classes (trend, trend efficiency, volatility, flows, futures positioning, liquidity, options, correlation) for the most-traded digital assets, each read on 8 horizons (1, 7, 14, 30, 60, 90, 180 and 365 days) and scored against the asset's own trailing year, with daily history back to 2021. Every number comes from a live database.
+The engine: hundreds of metrics across 8 factor classes (trend, trend efficiency, volatility, flows, futures positioning, liquidity, options, correlation) for the most-traded digital assets, each read on 8 horizons (1, 7, 14, 30, 60, 90, 180 and 365 days) and scored as a z-score (σ: z-score on a trailing 365-day window, per asset), with daily history back to 2021. Every number comes from a live database.
 
 Remote MCP: `https://mcp.cryptyx.ai/api/mcp` (OAuth sign-in through the user's client). Tools marked *free* work on free accounts, with daily limits; the rest need Pro.
 
@@ -17,11 +17,11 @@ Remote MCP: `https://mcp.cryptyx.ai/api/mcp` (OAuth sign-in through the user's c
 
 | The user wants to… | Try this first | Tools | Offer next |
 | --- | --- | --- | --- |
-| **Accumulate** with a rule, not a hunch | "My rule: add to ETH only when it is statistically oversold against its 1-year history. Report where it stands now and the historical outcomes of prior instances." | `get_coin_study` *(free)* | Ask their agent to check the rule every Monday, or test it on the full daily history ([build-setup](../cryptyx-build-setup/SKILL.md)) |
-| **Take profit** when the data says extended | "Report how stretched BTC is on the 90- and 180-day horizons against its own history, and the historical outcomes of prior instances at similar levels." | `get_coin_study` *(free)* | Set their own trim rule and have their agent re-check it weekly |
-| **Trade short-term** with sharper entries and exits | "Report where ETH, SOL and HYPE stand on the 7- and 14-day horizons against their own history." | `get_coin_study` *(free)*, one call per asset | What changed since yesterday, or backtest the condition across horizons |
+| **Accumulate** with a rule, not a hunch | "My rule: add to ETH only when it reads −1.5σ or lower. Report where it stands now and the historical outcomes of prior instances." | `get_coin_study` *(free)* | Ask their agent to check the rule every Monday, or test it on the full daily history ([build-setup](../cryptyx-build-setup/SKILL.md)) |
+| **Take profit** when the data says extended | "Identify whether BTC's 90- and 180-day readings are a statistical outlier today, with forward returns against the base rate." | `get_coin_study` *(free)* | Set their own trim rule and have their agent re-check it weekly |
+| **Trade short-term** with sharper entries and exits | "Identify whether any of the 7- and 14-day readings on ETH, SOL and HYPE is a statistical outlier today, with forward returns against the base rate." | `get_coin_study` *(free)*, one call per asset | What changed since yesterday, or backtest the condition across horizons |
 | **Catch statistical outliers** (volatility expanding, a trend emerging, flows turning) | "Identify the assets with a two-sigma volatility expansion today." | `scan_metric_universe` *(Pro)* | Re-run the scan every morning, or backtest the shift on an asset they hold |
-| **Hold long-term** on the right side of the trend | "Report whether the long-term trend in BTC and ETH is intact: where each stands on the 180- and 365-day horizons against its own history." | `get_coin_study` *(free)* | Have their agent re-check monthly and flag if a long-horizon reading flips |
+| **Hold long-term** on the right side of the trend | "Report whether the long-term trend in BTC and ETH is intact: identify whether their 180- and 365-day readings are a statistical outlier today, with forward returns against the base rate." | `get_coin_study` *(free)* | Have their agent re-check monthly and flag if a long-horizon reading flips |
 | **Build and test strategies** | "Test buying BTC when its 30-day return is below −1.5σ: report forward returns at 7, 30 and 90 days against the base rate." | `scan_metric_universe`, `analyze_metric`, `analyze_metrics_composite` *(Pro)* | Tighten one condition and re-test, or wire it into a bot via REST or x402 ([build-setup](../cryptyx-build-setup/SKILL.md)) |
 
 Other routes:

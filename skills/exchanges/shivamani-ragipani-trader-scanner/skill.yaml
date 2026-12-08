@@ -1,0 +1,8 @@
+name: trader-scanner
+description: Crypto scanner for Binance USDT pairs: liquidity-filtered breakouts, EMA alignment, volume expansion, ranked watchlist with trigger levels.
+entrypoint: scan.py
+runtime: python3
+dependencies: []  # standard library only
+data: Binance public REST (no key for public data)
+default_mode: paper/testnet
+disclaimer: Educational tool, not financial advice.

@@ -1,0 +1,8 @@
+name: trader-analyst
+description: Multi-timeframe technical analysis on Binance klines: EMA 20/50/200, RSI, MACD, ATR, VWAP, market structure, bias with numbers.
+entrypoint: analyst.py
+runtime: python3
+dependencies: []  # standard library only
+data: Binance public REST (no key for public data)
+default_mode: paper/testnet
+disclaimer: Educational tool, not financial advice.

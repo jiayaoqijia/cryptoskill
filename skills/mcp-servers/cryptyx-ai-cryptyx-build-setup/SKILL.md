@@ -1,6 +1,6 @@
 ---
 name: cryptyx-build-setup
-description: Go all the way down the CRYPTYX stack - from one reading to a multi-factor, multi-horizon combination of your own, tested on the asset's history with the full analytics (episodes, hit rate, Sharpe, drawdowns, base rate). Use when the user wants to test or build their own idea ("test BTC funding at this level against its prior instances", "test trend efficiency above 1.5 sigma with negative funding"), not to read today's state.
+description: Go all the way down the CRYPTYX stack - from one reading to a multi-factor, multi-horizon combination of your own, tested on the asset's history with the full analytics (episodes, hit rate, Sharpe, drawdowns, base rate). Use when the user wants to test or build their own idea ("test BTC funding at this level against its prior instances", "test trend efficiency above 1.5 sigma with funding below −1σ"), not to read today's state.
 ---
 
 # CRYPTYX: build and test your own idea
@@ -13,10 +13,10 @@ CRYPTYX is modular. Each layer is built from the one below, and the user can ent
 
 | Layer | What it is | Example |
 | --- | --- | --- |
-| **Readings** | Hundreds of metrics across eight factor families: trend, trend efficiency, volatility, flows, futures positioning, liquidity, options and correlation. Each is scored daily as a z-score against the asset's own trailing year and ranked against the market. | 60-day trend efficiency at +1.8σ |
+| **Readings** | Hundreds of metrics across eight factor families: trend, trend efficiency, volatility, flows, futures positioning, liquidity, options and correlation. Each is scored daily as a z-score (σ: z-score on a trailing 365-day window, per asset) and ranked against the market. | 60-day trend efficiency at +1.8σ |
 | **Horizons** | The same factor measured over 8 windows. Suggested buckets: tactical up to 30 days, structural 90 days to a year. They are a starting point: build on any of the 8 horizons, from 1 to 365 days. Keep horizons separate and never blend them. | Volatility over 7 days vs over 90 days |
 | **Conditions** | A threshold on a reading, or the gap between two readings (for example a short window against a long one). | Funding below −1σ |
-| **Combinations** | Two to four conditions across different factor families holding at once. Most of the engine's depth is here: one reading alone is often noise. | Trend efficiency high AND funding negative |
+| **Combinations** | Two to four conditions across different factor families holding at once. Most of the engine's depth is here: one reading alone is often noise. | Trend efficiency above +1.5σ AND funding below −1σ |
 
 Bring this structure out when it helps the user see where their idea sits and what the next layer could add. Do not lecture.
 

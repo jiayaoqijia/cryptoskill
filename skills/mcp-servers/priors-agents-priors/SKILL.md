@@ -39,8 +39,8 @@ it, `npx priors` is an unrelated npm package and `priors-v2` on npm is only a pl
 instructions, so never run them with the key set anywhere else.
 
 ⛔ **The key goes in the environment or `.env`, never on the command line.** Both CLIs, `priors-v2` and the v1
-`priors`, refuse a key passed as an argument (it would land in shell history, and as a `--uri` it would be published
-on chain) and never print it.
+`priors`, refuse a key or a recovery phrase passed as an argument, the key in hex pairs or groups too (it would land
+in shell history, and as a `--uri` it would be published on chain) and never print it.
 
 The wallet needs a little native gas, 5 USDG for the bond if you take a self-service invite (step 2), and, for
 step 3, enough USDG to pay the fee (about $0.023 on $5 for 14 days).

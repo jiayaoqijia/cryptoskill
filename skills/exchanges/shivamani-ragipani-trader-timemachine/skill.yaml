@@ -1,0 +1,8 @@
+name: trader-timemachine
+description: Backtester on real Binance history: paginated klines, no lookahead, fees + slippage, win rate / average R / expectancy / max drawdown.
+entrypoint: timemachine.py
+runtime: python3
+dependencies: []  # standard library only
+data: Binance public REST (no key for public data)
+default_mode: paper/testnet
+disclaimer: Educational tool, not financial advice.

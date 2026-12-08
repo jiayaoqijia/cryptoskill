@@ -1,0 +1,8 @@
+name: trader-exit
+description: Exit planning before entry: TP1/TP2, breakeven move, trailing stop, time exit, invalidation.
+entrypoint: exit.py
+runtime: python3
+dependencies: []  # standard library only
+data: Binance public REST (no key for public data)
+default_mode: paper/testnet
+disclaimer: Educational tool, not financial advice.

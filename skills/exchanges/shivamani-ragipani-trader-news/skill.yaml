@@ -1,0 +1,8 @@
+name: trader-news
+description: Crypto market context: Fear & Greed, BTC dominance, funding extremes, macro-event and listing/delisting rules.
+entrypoint: news.py
+runtime: python3
+dependencies: []  # standard library only
+data: Binance public REST (no key for public data)
+default_mode: paper/testnet
+disclaimer: Educational tool, not financial advice.

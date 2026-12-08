@@ -1,0 +1,8 @@
+name: trader-budget
+description: Account budget, daily/weekly drawdown caps and the trade journal.
+entrypoint: budget.py
+runtime: python3
+dependencies: []  # standard library only
+data: Binance public REST (no key for public data)
+default_mode: paper/testnet
+disclaimer: Educational tool, not financial advice.
