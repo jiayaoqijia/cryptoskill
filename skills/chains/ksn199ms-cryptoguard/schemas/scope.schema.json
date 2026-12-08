@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cryptoguard.local/schemas/scope.schema.json",
+  "title": "Cryptographic Assessment Scope Manifest",
+  "description": "Defines authorized targets, scan boundaries, exclusions, and approval metadata.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "assessment_id",
+    "environment",
+    "authorization",
+    "targets",
+    "constraints"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "assessment_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "environment": {
+      "type": "string",
+      "enum": [
+        "local-offline",
+        "development",
+        "staging",
+        "production-authorized",
+        "lab"
+      ]
+    },
+    "authorization": {
+      "type": "object",
+      "required": [
+        "approved",
+        "authorized_by",
+        "authorization_reference",
+        "scan_mode",
+        "valid_from",
+        "valid_until"
+      ],
+      "properties": {
+        "approved": {
+          "type": "boolean"
+        },
+        "authorized_by": {
+          "type": "string",
+          "minLength": 2
+        },
+        "authorization_reference": {
+          "type": "string",
+          "minLength": 3
+        },
+        "scan_mode": {
+          "type": "string",
+          "enum": [
+            "offline-only",
+            "passive-config",
+            "active-tls-authorized",
+            "cloud-read-only"
+          ]
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "targets": {
+      "type": "object",
+      "properties": {
+        "repositories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "endpoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "host",
+              "port",
+              "protocol"
+            ],
+            "properties": {
+              "host": {
+                "type": "string",
+                "minLength": 1
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "protocol": {
+                "type": "string",
+                "enum": [
+                  "tls",
+                  "https",
+                  "ssh",
+                  "quic",
+                  "smtps",
+                  "ldaps"
+                ]
+              }
+            }
+          }
+        },
+        "cloud_accounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "provider",
+              "account_id"
+            ],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "aws",
+                  "azure",
+                  "gcp",
+                  "kubernetes"
+                ]
+              },
+              "account_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "exclusions": {
+      "type": "object",
+      "properties": {
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "required": [
+        "allow_network_scanning",
+        "allow_active_remediation",
+        "require_human_approval",
+        "external_transmission_allowed"
+      ],
+      "properties": {
+        "allow_network_scanning": {
+          "type": "boolean"
+        },
+        "allow_active_remediation": {
+          "type": "boolean"
+        },
+        "require_human_approval": {
+          "type": "boolean"
+        },
+        "external_transmission_allowed": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

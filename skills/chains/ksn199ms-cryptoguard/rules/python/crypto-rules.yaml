@@ -1,0 +1,76 @@
+rules:
+  - id: cses.python.ecb-mode
+    languages: [python]
+    severity: ERROR
+    message: "AES ECB mode leaks plaintext block patterns and provides no authentication."
+    pattern-either:
+      - pattern: AES.new(..., AES.MODE_ECB)
+      - pattern: AES.new(..., AES.MODE_ECB, ...)
+      - pattern: modes.ECB()
+    metadata:
+      short_title: "Insecure ECB Cipher Mode (Python)"
+      classification: misconfiguration
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-327"
+      algorithm: "AES-ECB"
+      recommended_fix: "Migrate to AES-256-GCM (cryptography.hazmat.primitives.ciphers.aead.AESGCM) with unique 96-bit CSPRNG nonces."
+      safer_example: "AESGCM(key).encrypt(os.urandom(12), plaintext, aad)"
+
+  - id: cses.python.weak-hash-md5-sha1
+    languages: [python]
+    severity: WARNING
+    message: "MD5 or SHA-1 digest used; verify whether context is security-sensitive (passwords, signatures, integrity)."
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+      - pattern: hashlib.new("md5", ...)
+      - pattern: hashlib.new("sha1", ...)
+    metadata:
+      short_title: "Legacy MD5/SHA-1 Hash Call (Python)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: medium
+      cwe: "CWE-328"
+      algorithm: "MD5/SHA-1"
+      recommended_fix: "Use SHA-256/SHA-384 for integrity, HMAC-SHA256 for MACs, or Argon2id for passwords."
+      safer_example: "hashlib.sha256(data).hexdigest()"
+
+  - id: cses.python.insecure-random
+    languages: [python]
+    severity: WARNING
+    message: "Non-cryptographic PRNG (random module) detected; unsafe for keys, tokens, nonces, or salts."
+    pattern-either:
+      - pattern: random.randint(...)
+      - pattern: random.choice(...)
+      - pattern: random.randbytes(...)
+      - pattern: random.getrandbits(...)
+    metadata:
+      short_title: "Non-Cryptographic PRNG Usage (Python)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: low
+      cwe: "CWE-338"
+      algorithm: "Mersenne Twister PRNG"
+      recommended_fix: "Use secrets.token_bytes(), secrets.token_urlsafe(), or os.urandom() for security values."
+      safer_example: "secrets.token_bytes(32)"
+
+  - id: cses.python.tls-verify-disabled
+    languages: [python]
+    severity: ERROR
+    message: "TLS certificate verification is disabled, enabling MitM impersonation."
+    pattern-either:
+      - pattern: requests.$METHOD(..., verify=False)
+      - pattern: requests.$METHOD(..., verify=False, ...)
+      - pattern: ssl._create_unverified_context(...)
+      - pattern: httpx.Client(..., verify=False)
+      - pattern: httpx.Client(..., verify=False, ...)
+    metadata:
+      short_title: "TLS Certificate Verification Disabled (Python)"
+      classification: verified_vulnerability
+      crypto_severity: critical
+      confidence: high
+      cwe: "CWE-295"
+      algorithm: "TLS X.509 Validation"
+      recommended_fix: "Remove verify=False; supply an explicit trusted CA bundle path if using private CAs."
+      safer_example: "requests.get(url, verify='/etc/ssl/certs/ca-bundle.crt', timeout=10)"

@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-08T00:00:00Z",
+  "assessment_id": "crypto-audit-example-001",
+  "coverage_limitations": [
+    "Template placeholder; replace with actual observed scope, excluded paths, and unsupported languages."
+  ],
+  "components": [
+    {
+      "component_id": "comp-001",
+      "component_name": "Example AEAD Cipher",
+      "algorithm": "AES-256-GCM",
+      "cryptographic_purpose": "authenticated-encryption",
+      "implementation_library": "cryptography",
+      "library_version": "44.0.0",
+      "programming_language": "python",
+      "source_file": "src/crypto_service.py",
+      "location": {
+        "line": 24,
+        "column": 12,
+        "symbol": "encrypt_payload"
+      },
+      "configuration": {
+        "nonce_source": "os.urandom(12)"
+      },
+      "parameters": {
+        "key_size_bits": 256,
+        "mode": "gcm"
+      },
+      "associated_asset": "customer-session-payload",
+      "evidence": {
+        "snippet_redacted": "AESGCM(key).encrypt(nonce, plaintext, aad)",
+        "matched_pattern": "python.cryptography.aesgcm"
+      },
+      "discovery_method": "manual-review",
+      "confidence": "high",
+      "assessment_status": "compliant",
+      "timestamp": "2026-12-08T00:00:00Z"
+    }
+  ]
+}

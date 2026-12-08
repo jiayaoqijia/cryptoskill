@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cryptoguard.local/schemas/risk-register.schema.json",
+  "title": "Prioritized Cryptographic Risk Register Schema",
+  "description": "Explainable multi-dimensional risk register derived from validated cryptographic findings.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "assessment_id",
+    "summary_counts",
+    "prioritized_risks"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "assessment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary_counts": {
+      "type": "object",
+      "required": [
+        "total",
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "informational",
+        "needs_investigation"
+      ],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "critical": { "type": "integer", "minimum": 0 },
+        "high": { "type": "integer", "minimum": 0 },
+        "medium": { "type": "integer", "minimum": 0 },
+        "low": { "type": "integer", "minimum": 0 },
+        "informational": { "type": "integer", "minimum": 0 },
+        "needs_investigation": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "prioritized_risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "priority_rank",
+          "finding_id",
+          "title",
+          "severity",
+          "business_priority",
+          "quantum_exposure",
+          "confidence",
+          "remediation_complexity",
+          "verification_status",
+          "rationale",
+          "recommended_action"
+        ],
+        "properties": {
+          "priority_rank": { "type": "integer", "minimum": 1 },
+          "finding_id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low", "informational", "needs_investigation"]
+          },
+          "business_priority": {
+            "type": "string",
+            "enum": ["p0_immediate", "p1_urgent", "p2_planned", "p3_monitor", "informational"]
+          },
+          "quantum_exposure": {
+            "type": "string",
+            "enum": ["high_hndl", "medium_signature_migration", "low_symmetric_halving", "none", "unknown"]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["high", "medium", "low"]
+          },
+          "remediation_complexity": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "architectural"]
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": ["verified", "suspected", "needs_investigation", "resolved", "not_tested"]
+          },
+          "rationale": { "type": "string", "minLength": 5 },
+          "recommended_action": { "type": "string", "minLength": 3 }
+        }
+      }
+    }
+  }
+}

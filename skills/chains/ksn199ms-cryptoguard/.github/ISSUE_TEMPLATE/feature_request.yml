@@ -1,0 +1,20 @@
+name: Feature or Rule Request
+description: Propose a new workflow, language rule, tool adapter, or standards update
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Enhancement
+      description: Explain the use case, supported standards (NIST/IETF/OWASP/CycloneDX), and license compatibility.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Contributor Checklist
+      options:
+        - label: Proposed additions are Apache-2.0 compatible (no proprietary rulesets)
+          required: true
+        - label: Includes synthetic positive and negative test fixtures
+          required: false

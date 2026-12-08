@@ -1,0 +1,45 @@
+rules:
+  - id: cses.php.ecb-mode
+    languages: [php]
+    severity: ERROR
+    message: "openssl_encrypt/decrypt configured with ECB mode."
+    pattern-regex: '(?i)openssl_(?:encrypt|decrypt)\s*\([^,]+,\s*[''"]aes-(?:128|192|256)-ecb[''"]'
+    metadata:
+      short_title: "Insecure AES-ECB Mode (PHP)"
+      classification: misconfiguration
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-327"
+      algorithm: "AES-ECB"
+      recommended_fix: "Use sodium_crypto_aead_xchacha20poly1305_ietf_encrypt() or aes-256-gcm with random_bytes(12) and tag."
+      safer_example: "sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($msg, $aad, $nonce, $key);"
+
+  - id: cses.php.tls-verify-disabled
+    languages: [php]
+    severity: ERROR
+    message: "cURL TLS peer verification disabled via CURLOPT_SSL_VERIFYPEER => false."
+    pattern-regex: 'CURLOPT_SSL_VERIFYPEER\s*(?:=>|,)\s*(?:false|0)'
+    metadata:
+      short_title: "cURL TLS Verification Disabled (PHP)"
+      classification: verified_vulnerability
+      crypto_severity: critical
+      confidence: high
+      cwe: "CWE-295"
+      algorithm: "TLS X.509 Validation"
+      recommended_fix: "Keep CURLOPT_SSL_VERIFYPEER enabled (true) and CURLOPT_SSL_VERIFYHOST set to 2."
+      safer_example: "curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);"
+
+  - id: cses.php.weak-hash-or-rand
+    languages: [php]
+    severity: WARNING
+    message: "Legacy md5()/sha1() or predictable rand()/mt_rand() call; verify security context."
+    pattern-regex: '\b(?:md5|sha1|mt_rand|rand)\s*\('
+    metadata:
+      short_title: "Legacy Hash or PRNG (PHP)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: low
+      cwe: "CWE-328"
+      algorithm: "MD5/SHA-1/PRNG"
+      recommended_fix: "Use password_hash(..., PASSWORD_ARGON2ID), hash('sha256', ...), and random_bytes()."
+      safer_example: "password_hash($password, PASSWORD_ARGON2ID);"

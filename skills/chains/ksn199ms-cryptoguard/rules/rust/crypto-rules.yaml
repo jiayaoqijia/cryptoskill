@@ -1,0 +1,47 @@
+rules:
+  - id: cses.rust.tls-accept-invalid-certs
+    languages: [rust]
+    severity: ERROR
+    message: "TLS client configured to accept invalid certificates."
+    pattern-regex: 'danger_accept_invalid_certs\s*\(\s*true\s*\)'
+    metadata:
+      short_title: "TLS Verification Disabled (Rust)"
+      classification: verified_vulnerability
+      crypto_severity: critical
+      confidence: high
+      cwe: "CWE-295"
+      algorithm: "TLS X.509 Validation"
+      recommended_fix: "Remove danger_accept_invalid_certs(true); add trusted root certificates via add_root_certificate()."
+      safer_example: "Client::builder().use_rustls_tls().build()"
+
+  - id: cses.rust.weak-hash-md5-sha1
+    languages: [rust]
+    severity: WARNING
+    message: "MD5 or SHA-1 digest used; verify security boundary."
+    pattern-either:
+      - pattern: Md5::new()
+      - pattern: Sha1::new()
+    metadata:
+      short_title: "Legacy MD5/SHA-1 Digest (Rust)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: medium
+      cwe: "CWE-328"
+      algorithm: "MD5/SHA-1"
+      recommended_fix: "Use sha2::Sha256 / Sha512 or sha3::Sha3_256."
+      safer_example: "use sha2::{Sha256, Digest};"
+
+  - id: cses.rust.ecb-or-des-crate
+    languages: [rust]
+    severity: ERROR
+    message: "ECB mode or legacy DES cipher usage detected."
+    pattern-regex: '\b(?:ecb::Encryptor|ecb::Decryptor|des::Des|des::TdesEde3)\b'
+    metadata:
+      short_title: "Insecure ECB or DES Cipher (Rust)"
+      classification: misconfiguration
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-327"
+      algorithm: "ECB/DES"
+      recommended_fix: "Use aes_gcm::Aes256Gcm or chacha20poly1305::ChaCha20Poly1305 with OsRng."
+      safer_example: "Aes256Gcm::new(&key)"

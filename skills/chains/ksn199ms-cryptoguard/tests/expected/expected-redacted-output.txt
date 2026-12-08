@@ -1,0 +1,9 @@
+# Synthetic test input containing mock secret formats for redaction tests only.
+[REDACTED_PRIVATE_KEY_BLOCK]
+aws_key = [REDACTED_TOKEN]
+jwt_sample = [REDACTED_JWT]
+Authorization: Bearer [REDACTED_CREDENTIAL]
+api_key = "[REDACTED]"
+password = "[REDACTED]"
+algorithm = "AES-256-GCM"
+key_size_bits = 256

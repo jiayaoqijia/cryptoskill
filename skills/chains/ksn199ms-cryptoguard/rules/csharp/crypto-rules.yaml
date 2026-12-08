@@ -1,0 +1,45 @@
+rules:
+  - id: cses.csharp.ecb-or-des
+    languages: [csharp]
+    severity: ERROR
+    message: "ECB mode or legacy DES/TripleDES detected in .NET cryptography usage."
+    pattern-regex: '\b(?:CipherMode\.ECB|DES\.Create|TripleDES\.Create|RC2\.Create)\b'
+    metadata:
+      short_title: "Insecure ECB or Legacy Cipher (.NET / C#)"
+      classification: misconfiguration
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-327"
+      algorithm: "AES-ECB/DES/3DES"
+      recommended_fix: "Use System.Security.Cryptography.AesGcm or ChaCha20Poly1305 with RandomNumberGenerator.Fill()."
+      safer_example: "using var aes = new AesGcm(key, AesGcm.TagByteSizes.MaxSize);"
+
+  - id: cses.csharp.weak-hash
+    languages: [csharp]
+    severity: WARNING
+    message: "MD5 or SHA1 hash provider created; verify security sensitivity."
+    pattern-regex: '\b(?:MD5\.Create|SHA1\.Create|MD5CryptoServiceProvider|SHA1CryptoServiceProvider)\b'
+    metadata:
+      short_title: "Legacy MD5/SHA1 Provider (.NET / C#)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: medium
+      cwe: "CWE-328"
+      algorithm: "MD5/SHA1"
+      recommended_fix: "Use SHA256.HashData() / SHA384.HashData(), HMACSHA256, or Rfc2898DeriveBytes with SHA256+."
+      safer_example: "SHA256.HashData(payload);"
+
+  - id: cses.csharp.cert-validation-bypass
+    languages: [csharp]
+    severity: ERROR
+    message: "TLS certificate validation callback unconditionally accepts certificates."
+    pattern-regex: 'ServerCertificateCustomValidationCallback\s*=\s*[^;]*=>\s*true'
+    metadata:
+      short_title: "TLS Validation Callback Bypass (C#)"
+      classification: verified_vulnerability
+      crypto_severity: critical
+      confidence: high
+      cwe: "CWE-295"
+      algorithm: "TLS X.509 Validation"
+      recommended_fix: "Remove unconditional bypass; validate SslPolicyErrors == SslPolicyErrors.None."
+      safer_example: "handler.ServerCertificateCustomValidationCallback = (req, cert, chain, errors) => errors == SslPolicyErrors.None;"

@@ -1,0 +1,45 @@
+rules:
+  - id: cses.ruby.ecb-cipher
+    languages: [ruby]
+    severity: ERROR
+    message: "OpenSSL::Cipher configured in insecure ECB mode."
+    pattern-regex: '(?i)OpenSSL::Cipher\.new\s*\(\s*[''"]aes-(?:128|192|256)-ecb[''"]\s*\)'
+    metadata:
+      short_title: "Insecure AES-ECB Cipher (Ruby)"
+      classification: misconfiguration
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-327"
+      algorithm: "AES-ECB"
+      recommended_fix: "Use OpenSSL::Cipher.new('aes-256-gcm') with random 12-byte IV, auth_data, and auth_tag."
+      safer_example: "cipher = OpenSSL::Cipher.new('aes-256-gcm')"
+
+  - id: cses.ruby.tls-verify-none
+    languages: [ruby]
+    severity: ERROR
+    message: "TLS verification disabled via OpenSSL::SSL::VERIFY_NONE."
+    pattern-regex: 'OpenSSL::SSL::VERIFY_NONE'
+    metadata:
+      short_title: "TLS Verification Disabled (Ruby)"
+      classification: verified_vulnerability
+      crypto_severity: critical
+      confidence: high
+      cwe: "CWE-295"
+      algorithm: "TLS X.509 Validation"
+      recommended_fix: "Use OpenSSL::SSL::VERIFY_PEER with system or explicit CA certificates."
+      safer_example: "http.verify_mode = OpenSSL::SSL::VERIFY_PEER"
+
+  - id: cses.ruby.weak-digest-or-rand
+    languages: [ruby]
+    severity: WARNING
+    message: "Digest::MD5/SHA1 or Random.rand detected; confirm security sensitivity."
+    pattern-regex: '(?:Digest::(?:MD5|SHA1)|Random\.rand)'
+    metadata:
+      short_title: "Legacy Digest or PRNG (Ruby)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: low
+      cwe: "CWE-328"
+      algorithm: "MD5/SHA1/PRNG"
+      recommended_fix: "Use Digest::SHA256, OpenSSL::HMAC, Argon2, and SecureRandom."
+      safer_example: "SecureRandom.random_bytes(32)"

@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-08T15:04:33Z",
+  "assessment_id": "sample-checkout-api-001",
+  "summary_counts": {
+    "total": 2,
+    "critical": 1,
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "informational": 0,
+    "needs_investigation": 0
+  },
+  "prioritized_risks": [
+    {
+      "priority_rank": 1,
+      "finding_id": "CRYPTO-SEMGREP-002",
+      "title": "TLS Certificate Verification Disabled (Python)",
+      "severity": "critical",
+      "business_priority": "p0_immediate",
+      "quantum_exposure": "none",
+      "confidence": "high",
+      "remediation_complexity": "medium",
+      "verification_status": "needs_investigation",
+      "rationale": "Detected statically by Semgrep rule cses.python.tls-verify-disabled; requires context review to confirm reachability.",
+      "recommended_action": "Remove verify=False and trust explicit CA bundle if internal."
+    },
+    {
+      "priority_rank": 2,
+      "finding_id": "CRYPTO-SEMGREP-001",
+      "title": "Insecure ECB Cipher Mode (Python)",
+      "severity": "high",
+      "business_priority": "p1_urgent",
+      "quantum_exposure": "none",
+      "confidence": "high",
+      "remediation_complexity": "medium",
+      "verification_status": "needs_investigation",
+      "rationale": "Detected statically by Semgrep rule cses.python.ecb-mode; requires context review to confirm reachability.",
+      "recommended_action": "Migrate to AES-256-GCM (AESGCM) with unique 96-bit CSPRNG nonces."
+    }
+  ]
+}

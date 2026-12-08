@@ -1,0 +1,311 @@
+# Security pipeline example for the security-pqc-hardening skill.
+# Copy to .github/workflows/security.yml in your project and adapt.
+#
+# BEFORE USING (rule XC-SUP-06):
+#   * Replace every `uses: owner/action@vX` with a full 40-char commit SHA (keep the tag as a comment),
+#     e.g. `uses: actions/checkout@<sha> # v4`. Tools like `pinact` or Renovate's `helpers:pinGitHubActionDigests` do this.
+#   * Pin container images by digest (image@sha256:...).
+#   * Check each tool's current docs for flags; versions below were current at writing time and may move.
+#   * Make the jobs you rely on REQUIRED status checks on the default branch (VER-GATE-01).
+#
+# Optional repository variables (Settings -> Secrets and variables -> Actions -> Variables):
+#   STAGING_URL   e.g. https://staging.example.com        (enables ZAP baseline; never point active scans at prod)
+#   PUBLIC_HOSTS  e.g. "example.com api.example.com"       (enables testssl.sh + hybrid-PQ TLS check)
+#   SSH_HOSTS     e.g. "bastion.example.com"               (enables ssh-audit + PQ KEX check)
+
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"   # daily: new CVEs, cert/TLS drift, PQ negotiation drift
+  workflow_dispatch:
+
+permissions:
+  contents: read           # least privilege by default; jobs elevate only what they need
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------- secrets (XC-SEC-01/04, VER-SECRET-01)
+  secrets:
+    name: Secret scanning (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4            # pin to SHA
+        with:
+          fetch-depth: 0                     # full history
+          persist-credentials: false
+      - name: gitleaks (full history)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.3 \
+            detect --source /repo --redact --verbose --exit-code 1
+
+  # ---------------------------------------------------------------- crypto inventory (VER-CRYPTO-01, PQC-MON-03)
+  pqc-scan:
+    name: Crypto inventory scan (pqc_scan.py)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4            # pin to SHA
+        with:
+          persist-credentials: false
+      - name: Scan for quantum-vulnerable / broken crypto and PQ-blocking config
+        # Copy scripts/pqc_scan.py from the skill into tools/ (stdlib only, read-only).
+        # Accepted exceptions: .pqcignore at the repo root, one `path`, `glob` or `path:line` per line, each with `# reason`.
+        run: |
+          python3 tools/pqc_scan.py . --format markdown --fail-on high | tee pqc-scan.md
+          echo "## Crypto inventory" >> "$GITHUB_STEP_SUMMARY"; cat pqc-scan.md >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------- SAST (VER-SAST-01/02)
+  semgrep:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write                 # upload SARIF
+    steps:
+      - uses: actions/checkout@v4            # pin to SHA
+        with: { persist-credentials: false }
+      - name: Semgrep scan
+        run: |
+          CONFIGS="--config p/default --config p/owasp-top-ten --config p/secrets"
+          if [ -d .semgrep ]; then CONFIGS="$CONFIGS --config /src/.semgrep"; fi
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:latest \
+            semgrep scan $CONFIGS --metrics=off --error --sarif --output /src/semgrep.sarif   # pin image by digest
+      - uses: github/codeql-action/upload-sarif@v3   # pin to SHA
+        if: always()
+        with: { sarif_file: semgrep.sarif, category: semgrep }
+
+  codeql:
+    name: SAST (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep only the languages present in the repo:
+        # javascript-typescript, python, go, java-kotlin, csharp, ruby, swift, actions
+        language: [javascript-typescript, python, actions]
+    steps:
+      - uses: actions/checkout@v4            # pin to SHA
+        with: { persist-credentials: false }
+      - uses: github/codeql-action/init@v3   # pin to SHA
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-extended
+      - uses: github/codeql-action/autobuild@v3   # pin to SHA
+      - uses: github/codeql-action/analyze@v3     # pin to SHA
+        with: { category: "/language:${{ matrix.language }}" }
+
+  # ---------------------------------------------------------------- SCA (XC-SUP-02, VER-SCA-01)
+  sca:
+    name: Dependency scanning (OSV + ecosystem)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4            # pin to SHA
+        with: { persist-credentials: false }
+      - name: OSV-Scanner (all lockfiles)
+        run: |
+          docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:latest \
+            scan source --recursive /src
+      - name: npm audit
+        if: hashFiles('**/package-lock.json') != ''
+        run: npm audit --omit=dev --audit-level=high
+      - name: pip-audit
+        if: hashFiles('**/requirements*.txt', '**/poetry.lock', '**/uv.lock') != ''
+        run: |
+          pipx run pip-audit --strict $( [ -f requirements.txt ] && echo "-r requirements.txt" )
+      - name: govulncheck
+        if: hashFiles('**/go.mod') != ''
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          govulncheck ./...
+      - name: composer audit
+        if: hashFiles('**/composer.lock') != ''
+        run: composer audit --locked
+      - name: dotnet vulnerable packages
+        if: hashFiles('**/*.csproj') != ''
+        run: dotnet list package --vulnerable --include-transitive
+
+  # ---------------------------------------------------------------- containers / IaC (SRV-CTR-05, SRV-CLOUD-07, VER-CTR-01, VER-IAC-01)
+  trivy:
+    name: Trivy (fs, config, image)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4            # pin to SHA
+        with: { persist-credentials: false }
+      - name: Trivy filesystem (vulns + secrets + misconfig)
+        uses: aquasecurity/trivy-action@0.33.1   # pin to SHA
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Build image (if Dockerfile)
+        if: hashFiles('Dockerfile') != ''
+        run: docker build -t local/app:${{ github.sha }} .
+      - name: Trivy image
+        if: hashFiles('Dockerfile') != ''
+        uses: aquasecurity/trivy-action@0.33.1   # pin to SHA
+        with:
+          image-ref: local/app:${{ github.sha }}
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+  checkov:
+    name: IaC (Checkov)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4            # pin to SHA
+        with: { persist-credentials: false }
+      # hashFiles() is only available at step level (after checkout), not in a job-level `if`.
+      - uses: bridgecrewio/checkov-action@v12   # pin to SHA
+        if: hashFiles('**/*.tf', '**/*.yaml', '**/*.yml', '**/Dockerfile', '**/*.bicep', '**/Chart.yaml') != ''
+        with:
+          directory: .
+          quiet: true
+          soft_fail: false
+
+  # ---------------------------------------------------------------- mobile (VER-MOB-01) — source-level; run full MobSF on release binaries
+  mobile:
+    name: Mobile static (mobsfscan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4            # pin to SHA
+        with: { persist-credentials: false }
+      - name: mobsfscan
+        if: hashFiles('**/AndroidManifest.xml', '**/Info.plist', '**/pubspec.yaml') != ''
+        run: pipx run mobsfscan . --exit-warning
+
+  # ---------------------------------------------------------------- SBOM (XC-SUP-03, VER-SBOM-01)
+  sbom:
+    name: SBOM (CycloneDX via Syft)
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    steps:
+      - uses: actions/checkout@v4            # pin to SHA
+        with: { persist-credentials: false }
+      - uses: anchore/sbom-action@v0         # pin to SHA
+        with:
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          upload-artifact: true
+
+  # ---------------------------------------------------------------- DAST (VER-DAST-01) — staging only
+  zap-baseline:
+    name: DAST (OWASP ZAP baseline, staging)
+    runs-on: ubuntu-latest
+    if: ${{ vars.STAGING_URL != '' && github.event_name != 'pull_request' }}
+    steps:
+      - uses: zaproxy/action-baseline@v0.14.0   # pin to SHA
+        with:
+          target: ${{ vars.STAGING_URL }}
+          allow_issue_writing: false
+          fail_action: true
+
+  # ---------------------------------------------------------------- TLS + hybrid PQ (SRV-TLS-*, PQC-TLS-01/05, VER-TLS-01)
+  exposure:
+    name: External exposure checks (VER-EXT-01)
+    runs-on: ubuntu-latest
+    if: ${{ vars.PUBLIC_HOSTS != '' && github.event_name != 'pull_request' }}
+    env:
+      HOSTS: ${{ vars.PUBLIC_HOSTS }}       # space-separated public hostnames
+      ORIGIN_IP: ${{ vars.ORIGIN_IP }}      # optional: origin IP behind a CDN (must refuse direct requests)
+      DNS_DOMAIN: ${{ vars.DNS_DOMAIN }}    # optional: apex domain for CAA / DNSSEC / SPF / DMARC checks
+    steps:
+      - name: Sensitive paths, scanner paths, docs and metrics must not be served
+        run: |
+          fail=0
+          for h in $HOSTS; do
+            for p in /.env /.git/config /wp-login.php /phpmyadmin/ /docs /swagger /openapi.json /metrics /assets/does-not-exist.js.map; do
+              code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "https://$h$p" || echo 000)
+              case "$code" in 401|403|404|405|410|000) echo "OK   $h$p -> $code" ;; *) echo "FAIL $h$p -> $code"; fail=1 ;; esac
+            done
+            # unknown Host must get no content (SRV-PROXY-08)
+            code=$(curl -sk -o /dev/null -w "%{http_code}" --max-time 15 -H "Host: invalid.example" "https://$h/" || echo 000)
+            case "$code" in 000|400|403|421|444) echo "OK   $h unknown Host -> $code" ;; *) echo "WARN $h unknown Host -> $code (CDN-fronted hosts may answer here; test ORIGIN_IP instead)" ;; esac
+            # security headers present (FE-HDR-01 / SRV-TLS-03)
+            hdrs=$(curl -sI --max-time 15 "https://$h/" | tr -d '\r' | tr 'A-Z' 'a-z')
+            for hd in strict-transport-security x-content-type-options content-security-policy referrer-policy; do
+              echo "$hdrs" | grep -q "^$hd:" && echo "OK   $h header $hd" || { echo "FAIL $h missing $hd"; fail=1; }
+            done
+            # TRACE disabled (SRV-PROXY-09)
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 -X TRACE "https://$h/" || echo 000)
+            [ "$code" = "200" ] && { echo "FAIL $h TRACE allowed"; fail=1; } || echo "OK   $h TRACE -> $code"
+          done
+          if [ -n "$ORIGIN_IP" ]; then
+            code=$(curl -sk -o /dev/null -w "%{http_code}" --max-time 15 "https://$ORIGIN_IP/" || echo 000)
+            case "$code" in 000|403|421|444) echo "OK   origin direct -> $code" ;; *) echo "FAIL origin reachable directly -> $code (SRV-WAF-02)"; fail=1 ;; esac
+          fi
+          exit $fail
+      - name: Open ports (IPv4) must match the allow-list
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nmap >/dev/null
+          for h in $HOSTS ${ORIGIN_IP}; do nmap -Pn --top-ports 1000 --open "$h"; done
+          # Review: only intended ports (usually 80/443) may be open. Run `nmap -6` from an IPv6-capable runner too.
+      - name: DNS checks (CAA, DNSSEC, SPF, DMARC)
+        if: ${{ vars.DNS_DOMAIN != '' }}
+        run: |
+          sudo apt-get install -y -qq dnsutils >/dev/null
+          fail=0
+          dig +short CAA "$DNS_DOMAIN" | grep -q issue || { echo "FAIL no CAA record"; fail=1; }
+          dig +dnssec +short A "$DNS_DOMAIN" | grep -q "^A " && echo "OK   DNSSEC RRSIG present" || echo "WARN no RRSIG (SRV-DNS-02 is SHOULD)"
+          dig +short TXT "$DNS_DOMAIN" | grep -q "v=spf1" || { echo "FAIL no SPF record"; fail=1; }
+          dig +short TXT "_dmarc.$DNS_DOMAIN" | grep -qE "p=(quarantine|reject)" || { echo "FAIL DMARC missing or p=none"; fail=1; }
+          exit $fail
+
+  tls-pq:
+    name: TLS posture + hybrid PQ negotiation
+    runs-on: ubuntu-latest
+    if: ${{ vars.PUBLIC_HOSTS != '' && github.event_name != 'pull_request' }}
+    steps:
+      - name: Hybrid PQ key exchange (X25519MLKEM768) must negotiate
+        run: |
+          # Debian 13 (trixie) ships OpenSSL 3.5, which supports X25519MLKEM768 as a client.
+          docker run --rm -e HOSTS="${{ vars.PUBLIC_HOSTS }}" debian:trixie-slim sh -euc '
+            apt-get update -qq && apt-get install -y -qq openssl ca-certificates >/dev/null
+            openssl version
+            fail=0
+            for h in $HOSTS; do
+              out=$(openssl s_client -connect "$h:443" -servername "$h" -groups X25519MLKEM768 -brief </dev/null 2>&1 || true)
+              if echo "$out" | grep -q "Negotiated TLS1.3 group: X25519MLKEM768"; then
+                echo "OK   $h  X25519MLKEM768"
+              else
+                echo "FAIL $h  hybrid PQ group not negotiated"; echo "$out" | tail -n 5; fail=1
+              fi
+              # classical fallback must still work
+              openssl s_client -connect "$h:443" -servername "$h" -groups X25519 -brief </dev/null >/dev/null 2>&1 \
+                && echo "OK   $h  X25519 fallback" || { echo "FAIL $h  classical fallback broken"; fail=1; }
+            done
+            exit $fail'
+      - name: testssl.sh
+        run: |
+          for h in ${{ vars.PUBLIC_HOSTS }}; do
+            docker run --rm drwetter/testssl.sh:3.2 --quiet --severity HIGH --protocols --server-defaults --vulnerable "$h" || exit 1
+          done
+
+  ssh-pq:
+    name: SSH posture + PQ KEX
+    runs-on: ubuntu-latest
+    if: ${{ vars.SSH_HOSTS != '' && github.event_name != 'pull_request' }}
+    steps:
+      - name: ssh-audit
+        run: |
+          pipx install ssh-audit
+          for h in ${{ vars.SSH_HOSTS }}; do
+            ssh-audit "$h" | tee "ssh-audit-$h.txt"
+            grep -Eq "mlkem768x25519-sha256|sntrup761x25519-sha512" "ssh-audit-$h.txt" \
+              || { echo "FAIL $h: no post-quantum KEX offered (PQC-SSH-01)"; exit 1; }
+          done

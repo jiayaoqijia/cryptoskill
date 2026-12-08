@@ -1,0 +1,3 @@
+priority_rank,finding_id,title,severity,business_priority,quantum_exposure,confidence,remediation_complexity,verification_status,rationale,recommended_action
+1,CRYPTO-SEMGREP-002,TLS Certificate Verification Disabled (Python),critical,p0_immediate,none,high,medium,needs_investigation,Detected statically by Semgrep rule cses.python.tls-verify-disabled; requires context review to confirm reachability.,Remove verify=False and trust explicit CA bundle if internal.
+2,CRYPTO-SEMGREP-001,Insecure ECB Cipher Mode (Python),high,p1_urgent,none,high,medium,needs_investigation,Detected statically by Semgrep rule cses.python.ecb-mode; requires context review to confirm reachability.,Migrate to AES-256-GCM (AESGCM) with unique 96-bit CSPRNG nonces.

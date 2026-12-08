@@ -1,0 +1,45 @@
+{
+  "version": "1.99.0-synthetic",
+  "results": [
+    {
+      "check_id": "cses.python.ecb-mode",
+      "path": "examples/sample-vulnerable-code/vulnerable_app.py",
+      "start": { "line": 12, "col": 14 },
+      "extra": {
+        "severity": "ERROR",
+        "message": "AES ECB mode leaks plaintext block patterns and provides no authentication.",
+        "lines": "    cipher = AES.new(SYNTHETIC_AES_KEY, AES.MODE_ECB)",
+        "metadata": {
+          "short_title": "Insecure ECB Cipher Mode (Python)",
+          "classification": "misconfiguration",
+          "crypto_severity": "high",
+          "confidence": "HIGH",
+          "cwe": "CWE-327",
+          "algorithm": "AES-ECB",
+          "recommended_fix": "Migrate to AES-256-GCM (AESGCM) with unique 96-bit CSPRNG nonces.",
+          "safer_example": "AESGCM(key).encrypt(secrets.token_bytes(12), plaintext, aad)"
+        }
+      }
+    },
+    {
+      "check_id": "cses.python.tls-verify-disabled",
+      "path": "examples/sample-vulnerable-code/vulnerable_app.py",
+      "start": { "line": 25, "col": 12 },
+      "extra": {
+        "severity": "ERROR",
+        "message": "TLS certificate verification is disabled via verify=False.",
+        "lines": "    return requests.get(url, verify=False, timeout=5)",
+        "metadata": {
+          "short_title": "TLS Certificate Verification Disabled (Python)",
+          "classification": "verified_vulnerability",
+          "crypto_severity": "critical",
+          "confidence": "HIGH",
+          "cwe": "CWE-295",
+          "algorithm": "TLS X.509 Validation",
+          "recommended_fix": "Remove verify=False and trust explicit CA bundle if internal.",
+          "safer_example": "requests.get(url, verify='/etc/ssl/certs/ca-bundle.crt', timeout=5)"
+        }
+      }
+    }
+  ]
+}

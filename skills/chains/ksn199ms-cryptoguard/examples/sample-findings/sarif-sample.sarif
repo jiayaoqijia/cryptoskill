@@ -1,0 +1,45 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Semgrep-CE-Synthetic",
+          "semanticVersion": "1.100.0-synthetic",
+          "rules": [
+            {
+              "id": "cses.go.tls-insecure-skip-verify",
+              "shortDescription": { "text": "TLS Certificate Verification Disabled (Go)" },
+              "help": { "text": "Remove InsecureSkipVerify: true from tls.Config." },
+              "properties": { "tags": ["CWE-295"] }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "cses.go.tls-insecure-skip-verify",
+          "level": "error",
+          "message": { "text": "TLS InsecureSkipVerify: true disables certificate and hostname validation." },
+          "properties": {
+            "classification": "verified_vulnerability",
+            "confidence": "high",
+            "algorithm": "TLS X.509 Validation"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "examples/sample-vulnerable-code/vulnerable_tls.go" },
+                "region": {
+                  "startLine": 15,
+                  "snippet": { "text": "InsecureSkipVerify: true," }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

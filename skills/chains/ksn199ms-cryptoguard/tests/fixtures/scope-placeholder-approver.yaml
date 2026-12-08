@@ -1,0 +1,22 @@
+schema_version: "1.0.0"
+assessment_id: "fixture-placeholder-001"
+environment: "local-offline"
+
+authorization:
+  approved: true
+  authorized_by: "REPLACE_WITH_APPROVER"
+  authorization_reference: "TBD"
+  scan_mode: "offline-only"
+  valid_from: "2026-01-01T00:00:00Z"
+  valid_until: "2026-12-31T23:59:59Z"
+
+targets:
+  repositories: ["."]
+  endpoints: []
+  cloud_accounts: []
+
+constraints:
+  allow_network_scanning: false
+  allow_active_remediation: false
+  require_human_approval: true
+  external_transmission_allowed: false

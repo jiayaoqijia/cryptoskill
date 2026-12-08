@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cryptoguard.local/schemas/cbom.schema.json",
+  "$comment": "Structural subset aligned with CycloneDX 1.6 CBOM cryptoProperties. Validate against official http://cyclonedx.org/schema/bom-1.6.schema.json before claiming full CycloneDX conformance.",
+  "title": "CycloneDX-Aligned CBOM Export Schema",
+  "type": "object",
+  "required": [
+    "bomFormat",
+    "specVersion",
+    "version",
+    "components"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "bomFormat": {
+      "type": "string",
+      "enum": ["CycloneDX"]
+    },
+    "specVersion": {
+      "type": "string",
+      "enum": ["1.6", "1.7"]
+    },
+    "serialNumber": {
+      "type": "string",
+      "pattern": "^urn:uuid:[0-9a-fA-F-]{36}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "tools": { "type": "object" },
+        "properties": { "type": "array" }
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "name", "cryptoProperties"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["cryptographic-asset", "library", "application"]
+          },
+          "bom-ref": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "version": { "type": "string" },
+          "cryptoProperties": {
+            "type": "object",
+            "required": ["assetType"],
+            "properties": {
+              "assetType": {
+                "type": "string",
+                "enum": ["algorithm", "certificate", "protocol", "related-crypto-material"]
+              },
+              "algorithmProperties": { "type": "object" },
+              "certificateProperties": { "type": "object" },
+              "protocolProperties": { "type": "object" },
+              "relatedCryptoMaterialProperties": { "type": "object" },
+              "oid": { "type": "string" }
+            }
+          },
+          "evidence": { "type": "object" },
+          "properties": { "type": "array" }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": { "type": "string" },
+          "dependsOn": { "type": "array", "items": { "type": "string" } },
+          "provides": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

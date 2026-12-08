@@ -1,0 +1,67 @@
+rules:
+  - id: cses.java.aes-default-or-ecb
+    languages: [java]
+    severity: ERROR
+    message: "Cipher.getInstance(\"AES\") defaults to insecure ECB mode in SunJCE, or explicit ECB mode is used."
+    pattern-either:
+      - pattern: Cipher.getInstance("AES")
+      - pattern: Cipher.getInstance("AES/ECB/...")
+    metadata:
+      short_title: "Implicit or Explicit AES-ECB Mode (Java)"
+      classification: misconfiguration
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-327"
+      algorithm: "AES-ECB"
+      recommended_fix: "Specify AES/GCM/NoPadding with a 12-byte SecureRandom IV and 128-bit GCMParameterSpec tag."
+      safer_example: "Cipher.getInstance(\"AES/GCM/NoPadding\")"
+
+  - id: cses.java.legacy-des-rc4
+    languages: [java]
+    severity: ERROR
+    message: "Obsolete symmetric cipher (DES, 3DES, or RC4) detected."
+    pattern-either:
+      - pattern: Cipher.getInstance("DES")
+      - pattern: Cipher.getInstance("DESede")
+      - pattern: Cipher.getInstance("RC4")
+    metadata:
+      short_title: "Obsolete DES/3DES/RC4 Cipher (Java)"
+      classification: verified_vulnerability
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-327"
+      algorithm: "DES/3DES/RC4"
+      recommended_fix: "Migrate to AES/GCM/NoPadding with 256-bit keys."
+      safer_example: "Cipher.getInstance(\"AES/GCM/NoPadding\")"
+
+  - id: cses.java.weak-hash-md5-sha1
+    languages: [java]
+    severity: WARNING
+    message: "MD5 or SHA-1 MessageDigest call; verify context."
+    pattern-either:
+      - pattern: MessageDigest.getInstance("MD5")
+      - pattern: MessageDigest.getInstance("SHA-1")
+    metadata:
+      short_title: "Legacy MD5/SHA-1 Digest (Java)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: medium
+      cwe: "CWE-328"
+      algorithm: "MD5/SHA-1"
+      recommended_fix: "Use SHA-256 or SHA-384 via MessageDigest.getInstance(\"SHA-256\")."
+      safer_example: "MessageDigest.getInstance(\"SHA-256\")"
+
+  - id: cses.java.insecure-random
+    languages: [java]
+    severity: WARNING
+    message: "java.util.Random is predictable and unsafe for cryptographic use."
+    pattern: new java.util.Random(...)
+    metadata:
+      short_title: "Non-Cryptographic Random (Java)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: low
+      cwe: "CWE-338"
+      algorithm: "PRNG"
+      recommended_fix: "Use java.security.SecureRandom for keys, nonces, salts, and tokens."
+      safer_example: "new SecureRandom()"

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>report-sample-checkout-api-001</title>
+<style>body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#111}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{border:1px solid #ccc;padding:.5rem;text-align:left}th{background:#f3f4f6}.meta{color:#444}</style>
+</head>
+<body>
+<h1>Cryptographic Security Assessment Report</h1>
+<p class="meta">Report ID: <code>report-sample-checkout-api-001</code> | Generated: <code>2026-12-08T15:04:33Z</code></p>
+<h2>Executive Summary</h2><p>Assessment sample-checkout-api-001 recorded 2 cryptographic finding(s): 1 critical, 1 high, 0 medium, 0 low, and 0 needing investigation. 0 finding(s) are verified and 2 remain suspected/unconfirmed patterns.</p>
+<p><strong>Counts:</strong> Critical=1, High=1, Medium=0, Low=0, Needs Investigation=0</p>
+<h2>Prioritized Risk Register</h2>
+<table><thead><tr><th>Rank</th><th>ID</th><th>Title</th><th>Severity</th><th>Status</th><th>Quantum</th><th>Recommended Action</th></tr></thead><tbody><tr><td>1</td><td>CRYPTO-SEMGREP-002</td><td>TLS Certificate Verification Disabled (Python)</td><td>critical</td><td>needs_investigation</td><td>none</td><td>Remove verify=False and trust explicit CA bundle if internal.</td></tr><tr><td>2</td><td>CRYPTO-SEMGREP-001</td><td>Insecure ECB Cipher Mode (Python)</td><td>high</td><td>needs_investigation</td><td>none</td><td>Migrate to AES-256-GCM (AESGCM) with unique 96-bit CSPRNG nonces.</td></tr></tbody></table>
+<h2>PQC Readiness</h2><p>Partial hybrid/PQC support detected; full organizational quantum-safety requires upgrading remaining key establishment, certificates, signatures, and dependencies.</p>
+<h2>Coverage Limitations</h2><ul><li>Static local repository inspection only; live TLS endpoints NOT TESTED without active network authorization.</li><li>No Kotlin or Swift files present; Python, Go, and NGINX configs inspected.</li><li>Offline assessment only; live TLS handshakes and remote endpoints were NOT TESTED.</li></ul>
+</body>
+</html>

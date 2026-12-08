@@ -1,0 +1,28 @@
+schema_version: "1.0.0"
+assessment_id: "fixture-offline-001"
+environment: "local-offline"
+
+authorization:
+  approved: true
+  authorized_by: "Jane Doe, Security Lead"
+  authorization_reference: "SEC-AUTH-2026-001"
+  scan_mode: "offline-only"
+  valid_from: "2026-01-01T00:00:00Z"
+  valid_until: "2026-12-31T23:59:59Z"
+
+targets:
+  repositories:
+    - "examples/sample-vulnerable-code"
+  endpoints: []
+  cloud_accounts: []
+
+exclusions:
+  paths: ["node_modules/**"]
+  hosts: []
+  checks: []
+
+constraints:
+  allow_network_scanning: false
+  allow_active_remediation: false
+  require_human_approval: true
+  external_transmission_allowed: false

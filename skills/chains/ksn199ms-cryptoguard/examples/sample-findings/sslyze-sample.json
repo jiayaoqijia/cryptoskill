@@ -1,0 +1,44 @@
+{
+  "sslyze_version": "6.0.0-synthetic",
+  "server_scan_results": [
+    {
+      "server_location": { "hostname": "legacy.example.test", "port": 443 },
+      "scan_result": {
+        "ssl_2_0_cipher_suites": { "result": { "accepted_cipher_suites": [] } },
+        "ssl_3_0_cipher_suites": { "result": { "accepted_cipher_suites": [] } },
+        "tls_1_0_cipher_suites": {
+          "result": {
+            "accepted_cipher_suites": [
+              { "cipher_suite": { "name": "TLS_RSA_WITH_AES_128_CBC_SHA" } }
+            ]
+          }
+        },
+        "tls_1_1_cipher_suites": { "result": { "accepted_cipher_suites": [] } },
+        "tls_1_2_cipher_suites": {
+          "result": {
+            "accepted_cipher_suites": [
+              { "cipher_suite": { "name": "TLS_RSA_WITH_AES_256_CBC_SHA" } },
+              { "cipher_suite": { "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256" } }
+            ]
+          }
+        },
+        "tls_1_3_cipher_suites": { "result": { "accepted_cipher_suites": [] } },
+        "certificate_info": {
+          "result": {
+            "certificate_deployments": [
+              {
+                "path_validation_results": [
+                  {
+                    "trust_store": { "name": "Mozilla" },
+                    "was_validation_successful": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "heartbleed": { "result": { "is_vulnerable_to_heartbleed": false } }
+      }
+    }
+  ]
+}

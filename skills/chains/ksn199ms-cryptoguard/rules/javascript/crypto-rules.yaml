@@ -1,0 +1,60 @@
+rules:
+  - id: cses.javascript.deprecated-createcipher
+    languages: [javascript]
+    severity: ERROR
+    message: "Deprecated crypto.createCipher() uses weak MD5 key derivation and no IV/authentication."
+    pattern: crypto.createCipher(...)
+    metadata:
+      short_title: "Deprecated crypto.createCipher (JavaScript)"
+      classification: verified_vulnerability
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-327"
+      algorithm: "Legacy EVP_BytesToKey Cipher"
+      recommended_fix: "Use crypto.createCipheriv('aes-256-gcm', key, randomIv) with HKDF/scrypt key derivation."
+      safer_example: "const cipher = crypto.createCipheriv('aes-256-gcm', key, crypto.randomBytes(12));"
+
+  - id: cses.javascript.ecb-cipher
+    languages: [javascript]
+    severity: ERROR
+    message: "ECB mode cipher configured; leaks plaintext structure."
+    pattern-regex: '(?i)createCipher(?:iv)?\(\s*[''"]aes-(?:128|192|256)-ecb[''"]'
+    metadata:
+      short_title: "Insecure ECB Cipher Mode (JavaScript)"
+      classification: misconfiguration
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-327"
+      algorithm: "AES-ECB"
+      recommended_fix: "Use aes-256-gcm or chacha20-poly1305 with unique 12-byte random IVs."
+      safer_example: "crypto.createCipheriv('aes-256-gcm', key, crypto.randomBytes(12))"
+
+  - id: cses.javascript.math-random
+    languages: [javascript]
+    severity: WARNING
+    message: "Math.random() is not cryptographically secure; verify it is not used for tokens, keys, or nonces."
+    pattern: Math.random()
+    metadata:
+      short_title: "Non-Cryptographic Math.random() (JavaScript)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: low
+      cwe: "CWE-338"
+      algorithm: "PRNG"
+      recommended_fix: "Use crypto.randomBytes() or crypto.getRandomValues() for security-sensitive randomness."
+      safer_example: "crypto.randomBytes(32)"
+
+  - id: cses.javascript.tls-reject-unauthorized-false
+    languages: [javascript]
+    severity: ERROR
+    message: "TLS certificate validation disabled via rejectUnauthorized: false."
+    pattern-regex: 'rejectUnauthorized\s*:\s*false'
+    metadata:
+      short_title: "TLS Verification Disabled (JavaScript)"
+      classification: verified_vulnerability
+      crypto_severity: critical
+      confidence: high
+      cwe: "CWE-295"
+      algorithm: "TLS X.509 Validation"
+      recommended_fix: "Set rejectUnauthorized: true and configure trusted CA certificates via ca option."
+      safer_example: "https.request({ hostname, port: 443, rejectUnauthorized: true })"

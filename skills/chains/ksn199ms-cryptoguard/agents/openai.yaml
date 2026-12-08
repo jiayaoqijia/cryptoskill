@@ -1,0 +1,7 @@
+interface:
+  display_name: "CryptoGuard"
+  short_description: "Discover, assess, remediate, and verify cryptographic security and PQC readiness."
+  default_prompt: "Use $cryptoguard to discover cryptographic assets, assess security and post-quantum readiness, generate a CBOM, and recommend verified remediations within an authorized scope."
+
+policy:
+  allow_implicit_invocation: true

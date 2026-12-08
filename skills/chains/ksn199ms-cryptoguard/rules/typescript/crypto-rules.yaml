@@ -1,0 +1,47 @@
+rules:
+  - id: cses.typescript.deprecated-createcipher
+    languages: [typescript]
+    severity: ERROR
+    message: "Deprecated crypto.createCipher() uses weak MD5 key derivation and omits authentication."
+    pattern: crypto.createCipher(...)
+    metadata:
+      short_title: "Deprecated crypto.createCipher (TypeScript)"
+      classification: verified_vulnerability
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-327"
+      algorithm: "Legacy Cipher"
+      recommended_fix: "Use crypto.createCipheriv('aes-256-gcm', key, crypto.randomBytes(12))."
+      safer_example: "const cipher = crypto.createCipheriv('aes-256-gcm', key, crypto.randomBytes(12));"
+
+  - id: cses.typescript.weak-hash
+    languages: [typescript]
+    severity: WARNING
+    message: "MD5 or SHA-1 hash invoked; confirm whether used on security-sensitive inputs."
+    pattern-either:
+      - pattern: crypto.createHash("md5")
+      - pattern: crypto.createHash("sha1")
+    metadata:
+      short_title: "Legacy MD5/SHA-1 Hash (TypeScript)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: medium
+      cwe: "CWE-328"
+      algorithm: "MD5/SHA-1"
+      recommended_fix: "Use sha256/sha384 for digests, hmac-sha256 for MACs, or argon2 for passwords."
+      safer_example: "crypto.createHash('sha256').update(data).digest('hex')"
+
+  - id: cses.typescript.tls-reject-unauthorized-false
+    languages: [typescript]
+    severity: ERROR
+    message: "TLS certificate verification disabled via rejectUnauthorized: false."
+    pattern-regex: 'rejectUnauthorized\s*:\s*false'
+    metadata:
+      short_title: "TLS Verification Disabled (TypeScript)"
+      classification: verified_vulnerability
+      crypto_severity: critical
+      confidence: high
+      cwe: "CWE-295"
+      algorithm: "TLS X.509 Validation"
+      recommended_fix: "Remove rejectUnauthorized: false and trust only explicit CAs."
+      safer_example: "new https.Agent({ rejectUnauthorized: true })"

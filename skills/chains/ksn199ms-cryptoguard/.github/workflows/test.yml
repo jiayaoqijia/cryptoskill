@@ -1,0 +1,38 @@
+name: Skill Validation & Test Suite
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Validate Skill Structure, Frontmatter, Schemas, and Links
+        run: python scripts/validate_skill.py --root .
+
+      - name: Run Unit and Fixture Test Suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Check Generated Reports and Sample Inventories for Secret Leakage
+        run: |
+          python scripts/redact_sensitive_output.py --check --input examples/sample-inventory/sample-inventory.json
+          python scripts/redact_sensitive_output.py --check --input examples/sample-inventory/sample-cbom.json
+          python scripts/redact_sensitive_output.py --check --input examples/sample-findings/normalized-findings.json
+          python scripts/redact_sensitive_output.py --check --input examples/sample-reports/sample-security-report.md

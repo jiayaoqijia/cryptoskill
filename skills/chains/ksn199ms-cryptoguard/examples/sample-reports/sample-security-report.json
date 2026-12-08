@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "report-sample-checkout-api-001",
+  "generated_at": "2026-12-08T15:04:33Z",
+  "audience": "combined",
+  "executive_summary": "Assessment sample-checkout-api-001 recorded 2 cryptographic finding(s): 1 critical, 1 high, 0 medium, 0 low, and 0 needing investigation. 0 finding(s) are verified and 2 remain suspected/unconfirmed patterns.",
+  "assessment_scope": {
+    "schema_version": "1.0.0",
+    "assessment_id": "fixture-offline-001",
+    "environment": "local-offline",
+    "authorization": {
+      "approved": true,
+      "authorized_by": "Jane Doe, Security Lead",
+      "authorization_reference": "SEC-AUTH-2026-001",
+      "scan_mode": "offline-only",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2026-12-31T23:59:59Z"
+    },
+    "targets": {
+      "repositories": [
+        "examples/sample-vulnerable-code"
+      ],
+      "endpoints": [],
+      "cloud_accounts": []
+    },
+    "exclusions": {
+      "paths": [
+        "node_modules/**"
+      ],
+      "hosts": [],
+      "checks": []
+    },
+    "constraints": {
+      "allow_network_scanning": false,
+      "allow_active_remediation": false,
+      "require_human_approval": true,
+      "external_transmission_allowed": false
+    }
+  },
+  "methodology": [
+    "Scope & authorization verification",
+    "Cryptographic asset discovery and inventory modeling",
+    "Contextual code/TLS/PKI security analysis",
+    "Multi-axis risk scoring without fabricated CVSS values",
+    "Post-quantum cryptography (PQC) six-domain readiness review"
+  ],
+  "tools_and_versions": {
+    "semgrep": "1.99.0-synthetic"
+  },
+  "cryptographic_inventory_summary": {
+    "total_components": 4,
+    "cbom_validation_note": "Structured internal inventory; verify against official CycloneDX bom-1.6.schema.json before claiming formal CycloneDX conformance."
+  },
+  "security_findings": [
+    {
+      "finding_id": "CRYPTO-SEMGREP-001",
+      "title": "Insecure ECB Cipher Mode (Python)",
+      "classification": "misconfiguration",
+      "verification_status": "needs_investigation",
+      "file": "examples/sample-vulnerable-code/vulnerable_app.py",
+      "line": 12,
+      "symbol": "",
+      "detected_implementation": "cses.python.ecb-mode",
+      "algorithm": "AES-ECB",
+      "why_it_matters": "AES ECB mode leaks plaintext block patterns and provides no authentication.",
+      "evidence": "cipher = AES.new(SYNTHETIC_AES_KEY, AES.MODE_ECB)",
+      "severity": "high",
+      "business_priority": "p1_urgent",
+      "quantum_exposure": "none",
+      "confidence": "high",
+      "remediation_complexity": "medium",
+      "assessment_rationale": "Detected statically by Semgrep rule cses.python.ecb-mode; requires context review to confirm reachability.",
+      "cwe_ids": [
+        "CWE-327"
+      ],
+      "standards_references": [],
+      "recommended_fix": "Migrate to AES-256-GCM (AESGCM) with unique 96-bit CSPRNG nonces.",
+      "safer_example": "AESGCM(key).encrypt(secrets.token_bytes(12), plaintext, aad)",
+      "verification_method": "Re-run rule scan and unit/integration crypto tests after remediation.",
+      "source_tool": "semgrep-ce",
+      "rule_id": "cses.python.ecb-mode",
+      "timestamp": "2026-12-08T15:04:32Z"
+    },
+    {
+      "finding_id": "CRYPTO-SEMGREP-002",
+      "title": "TLS Certificate Verification Disabled (Python)",
+      "classification": "verified_vulnerability",
+      "verification_status": "needs_investigation",
+      "file": "examples/sample-vulnerable-code/vulnerable_app.py",
+      "line": 25,
+      "symbol": "",
+      "detected_implementation": "cses.python.tls-verify-disabled",
+      "algorithm": "TLS X.509 Validation",
+      "why_it_matters": "TLS certificate verification is disabled via verify=False.",
+      "evidence": "return requests.get(url, verify=False, timeout=5)",
+      "severity": "critical",
+      "business_priority": "p0_immediate",
+      "quantum_exposure": "none",
+      "confidence": "high",
+      "remediation_complexity": "medium",
+      "assessment_rationale": "Detected statically by Semgrep rule cses.python.tls-verify-disabled; requires context review to confirm reachability.",
+      "cwe_ids": [
+        "CWE-295"
+      ],
+      "standards_references": [],
+      "recommended_fix": "Remove verify=False and trust explicit CA bundle if internal.",
+      "safer_example": "requests.get(url, verify='/etc/ssl/certs/ca-bundle.crt', timeout=5)",
+      "verification_method": "Re-run rule scan and unit/integration crypto tests after remediation.",
+      "source_tool": "semgrep-ce",
+      "rule_id": "cses.python.tls-verify-disabled",
+      "timestamp": "2026-12-08T15:04:32Z"
+    }
+  ],
+  "risk_prioritization": {
+    "schema_version": "1.0.0",
+    "generated_at": "2026-12-08T15:04:33Z",
+    "assessment_id": "sample-checkout-api-001",
+    "summary_counts": {
+      "total": 2,
+      "critical": 1,
+      "high": 1,
+      "medium": 0,
+      "low": 0,
+      "informational": 0,
+      "needs_investigation": 0
+    },
+    "prioritized_risks": [
+      {
+        "priority_rank": 1,
+        "finding_id": "CRYPTO-SEMGREP-002",
+        "title": "TLS Certificate Verification Disabled (Python)",
+        "severity": "critical",
+        "business_priority": "p0_immediate",
+        "quantum_exposure": "none",
+        "confidence": "high",
+        "remediation_complexity": "medium",
+        "verification_status": "needs_investigation",
+        "rationale": "Detected statically by Semgrep rule cses.python.tls-verify-disabled; requires context review to confirm reachability.",
+        "recommended_action": "Remove verify=False and trust explicit CA bundle if internal."
+      },
+      {
+        "priority_rank": 2,
+        "finding_id": "CRYPTO-SEMGREP-001",
+        "title": "Insecure ECB Cipher Mode (Python)",
+        "severity": "high",
+        "business_priority": "p1_urgent",
+        "quantum_exposure": "none",
+        "confidence": "high",
+        "remediation_complexity": "medium",
+        "verification_status": "needs_investigation",
+        "rationale": "Detected statically by Semgrep rule cses.python.ecb-mode; requires context review to confirm reachability.",
+        "recommended_action": "Migrate to AES-256-GCM (AESGCM) with unique 96-bit CSPRNG nonces."
+      }
+    ]
+  },
+  "pqc_readiness_assessment": {
+    "key_establishment_exposed": [],
+    "digital_signatures_exposed": [],
+    "pqc_or_hybrid_detected": [
+      "Go ML-KEM-768 Key Encapsulation",
+      "Edge Ingress TLS Protocol Profile"
+    ],
+    "high_hndl_finding_ids": [],
+    "overall_statement": "Partial hybrid/PQC support detected; full organizational quantum-safety requires upgrading remaining key establishment, certificates, signatures, and dependencies."
+  },
+  "remediation_recommendations": [
+    {
+      "finding_id": "CRYPTO-SEMGREP-002",
+      "priority_rank": 1,
+      "recommended_action": "Remove verify=False and trust explicit CA bundle if internal.",
+      "complexity": "medium"
+    },
+    {
+      "finding_id": "CRYPTO-SEMGREP-001",
+      "priority_rank": 2,
+      "recommended_action": "Migrate to AES-256-GCM (AESGCM) with unique 96-bit CSPRNG nonces.",
+      "complexity": "medium"
+    }
+  ],
+  "verification_results": [
+    {
+      "check_id": "CRYPTO-SEMGREP-001",
+      "command": "Re-run rule scan and unit/integration crypto tests after remediation.",
+      "status": "NOT TESTED",
+      "notes": "No post-remediation verification artifact supplied."
+    },
+    {
+      "check_id": "CRYPTO-SEMGREP-002",
+      "command": "Re-run rule scan and unit/integration crypto tests after remediation.",
+      "status": "NOT TESTED",
+      "notes": "No post-remediation verification artifact supplied."
+    }
+  ],
+  "coverage_limitations": [
+    "Static local repository inspection only; live TLS endpoints NOT TESTED without active network authorization.",
+    "No Kotlin or Swift files present; Python, Go, and NGINX configs inspected.",
+    "Offline assessment only; live TLS handshakes and remote endpoints were NOT TESTED."
+  ],
+  "residual_risks": [
+    "Suspected static findings require contextual reachability confirmation.",
+    "Classical asymmetric primitives remain vulnerable to future CRQC capabilities until migrated per NIST IR 8547."
+  ],
+  "references": [
+    "NIST FIPS 203 (ML-KEM, Aug 2024)",
+    "NIST FIPS 204 (ML-DSA, Aug 2024)",
+    "NIST FIPS 205 (SLH-DSA, Aug 2024)",
+    "NIST SP 800-227 & NIST IR 8547",
+    "IETF RFC 8446, RFC 8996, RFC 9325, RFC 9954, RFC 10024"
+  ]
+}

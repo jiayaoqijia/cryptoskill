@@ -1,0 +1,50 @@
+rules:
+  - id: cses.c.openssl-ecb-or-des
+    languages: [c]
+    severity: ERROR
+    message: "OpenSSL ECB mode or legacy DES/RC4 cipher detected."
+    pattern-either:
+      - pattern: EVP_aes_128_ecb()
+      - pattern: EVP_aes_256_ecb()
+      - pattern: EVP_des_cbc()
+      - pattern: EVP_des_ede3_cbc()
+      - pattern: EVP_rc4()
+    metadata:
+      short_title: "Insecure OpenSSL ECB or Legacy Cipher (C)"
+      classification: misconfiguration
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-327"
+      algorithm: "AES-ECB/DES/RC4"
+      recommended_fix: "Use EVP_aes_256_gcm() or EVP_chacha20_poly1305() with RAND_bytes() 96-bit IVs and explicit GCM tag verification."
+      safer_example: "EVP_EncryptInit_ex(ctx, EVP_aes_256_gcm(), NULL, key, iv);"
+
+  - id: cses.c.openssl-verify-none
+    languages: [c]
+    severity: ERROR
+    message: "OpenSSL peer certificate verification disabled via SSL_VERIFY_NONE."
+    pattern-regex: 'SSL_(?:CTX_)?set_verify\s*\([^;]*SSL_VERIFY_NONE'
+    metadata:
+      short_title: "OpenSSL Verification Disabled (C)"
+      classification: verified_vulnerability
+      crypto_severity: critical
+      confidence: high
+      cwe: "CWE-295"
+      algorithm: "TLS X.509 Validation"
+      recommended_fix: "Use SSL_VERIFY_PEER and verify hostname via SSL_set1_host()."
+      safer_example: "SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL);"
+
+  - id: cses.c.insecure-rand
+    languages: [c]
+    severity: WARNING
+    message: "Standard C rand() is predictable and unsuitable for cryptographic randomness."
+    pattern: rand()
+    metadata:
+      short_title: "Non-Cryptographic rand() Call (C)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: low
+      cwe: "CWE-338"
+      algorithm: "PRNG"
+      recommended_fix: "Use RAND_bytes() (OpenSSL), randombytes_buf() (libsodium), or getrandom()."
+      safer_example: "RAND_bytes(buf, sizeof(buf));"

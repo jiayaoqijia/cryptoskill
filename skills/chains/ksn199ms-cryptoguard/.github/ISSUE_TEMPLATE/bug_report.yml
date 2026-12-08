@@ -1,0 +1,22 @@
+name: Bug Report
+description: Report a defect in skill instructions, scripts, schemas, rules, or standards references
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem Description
+      description: Describe the bug clearly. Do NOT paste real private keys, credentials, or proprietary source code.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction Steps (Using Synthetic Data Only)
+    validations:
+      required: true
+  - type: input
+    id: python_version
+    attributes:
+      label: Python / Runtime Version
+      placeholder: "e.g., Python 3.12"

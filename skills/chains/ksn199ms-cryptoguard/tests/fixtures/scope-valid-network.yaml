@@ -1,0 +1,30 @@
+schema_version: "1.0.0"
+assessment_id: "fixture-network-001"
+environment: "staging"
+
+authorization:
+  approved: true
+  authorized_by: "Alex Smith, Principal Security Architect"
+  authorization_reference: "CHG-2026-4412"
+  scan_mode: "active-tls-authorized"
+  valid_from: "2026-01-01T00:00:00Z"
+  valid_until: "2026-12-31T23:59:59Z"
+
+targets:
+  repositories: []
+  endpoints:
+    - host: "staging-api.example.test"
+      port: 443
+      protocol: "https"
+  cloud_accounts: []
+
+exclusions:
+  paths: []
+  hosts: ["prod-core.example.test"]
+  checks: []
+
+constraints:
+  allow_network_scanning: true
+  allow_active_remediation: false
+  require_human_approval: true
+  external_transmission_allowed: false

@@ -124,7 +124,7 @@ https://app.dfm.finance/account); `app_wallet_fund` is refused in key-only mode 
 | "Close my empty token accounts" | `close_empty_accounts {destination?}` | signature; closes empty accounts of an agent-owned app wallet and returns the rent | `app_wallet_withdraw` moves the SOL on |
 | "Report a bug" | `report_bug {title, description}` | confirmation | — |
 
-`transfer_admin` and new `accept_admin_transfer` acceptances are **not available yet in this MCP**: they
+`transfer_admin` and new `accept_admin_transfer` acceptances are **not available yet, in the app or in this MCP**: they
 refuse and transfer nothing. Rebalancing is manual: there are no auto-rebalance tools in this MCP.
 
 A rebalance can stop part-way: the result has `partialRebalance` (swaps done of total, the mint that stopped,

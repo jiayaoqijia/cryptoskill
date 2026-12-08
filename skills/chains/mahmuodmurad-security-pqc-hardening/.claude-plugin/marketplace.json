@@ -1,0 +1,15 @@
+{
+  "name": "security-pqc-hardening",
+  "description": "Security hardening and post-quantum cryptography skill for Claude Code.",
+  "owner": { "name": "MahmuodMurad", "url": "https://github.com/MahmuodMurad" },
+  "plugins": [
+    {
+      "name": "security-pqc-hardening",
+      "source": "./",
+      "description": "Audit and harden every layer of an app against 443 checkable rules, then add hybrid post-quantum cryptography.",
+      "version": "1.2.0",
+      "category": "security",
+      "keywords": ["security", "post-quantum", "pqc", "owasp", "hardening"]
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cryptoguard.local/schemas/finding.schema.json",
+  "title": "Canonical Cryptographic Security Finding Schema",
+  "description": "Normalized evidence-backed finding representation across static rules, TLS scanners, and manual reviews.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "assessment_id",
+    "findings"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "assessment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tool_versions": {
+      "type": "object"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "finding_id",
+          "title",
+          "classification",
+          "verification_status",
+          "file",
+          "line",
+          "detected_implementation",
+          "why_it_matters",
+          "evidence",
+          "severity",
+          "business_priority",
+          "quantum_exposure",
+          "confidence",
+          "remediation_complexity",
+          "assessment_rationale",
+          "recommended_fix",
+          "safer_example",
+          "verification_method",
+          "source_tool",
+          "timestamp"
+        ],
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "verified_vulnerability",
+              "misconfiguration",
+              "deprecation",
+              "suspected_pattern",
+              "quantum_exposure",
+              "informational"
+            ]
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "suspected",
+              "needs_investigation",
+              "resolved",
+              "not_tested"
+            ]
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "detected_implementation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "algorithm": {
+            "type": "string"
+          },
+          "why_it_matters": {
+            "type": "string",
+            "minLength": 5
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "informational",
+              "needs_investigation"
+            ]
+          },
+          "business_priority": {
+            "type": "string",
+            "enum": [
+              "p0_immediate",
+              "p1_urgent",
+              "p2_planned",
+              "p3_monitor",
+              "informational"
+            ]
+          },
+          "quantum_exposure": {
+            "type": "string",
+            "enum": [
+              "high_hndl",
+              "medium_signature_migration",
+              "low_symmetric_halving",
+              "none",
+              "unknown"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "remediation_complexity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "architectural"
+            ]
+          },
+          "assessment_rationale": {
+            "type": "string",
+            "minLength": 5
+          },
+          "cwe_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "standards_references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommended_fix": {
+            "type": "string",
+            "minLength": 3
+          },
+          "safer_example": {
+            "type": "string",
+            "minLength": 3
+          },
+          "verification_method": {
+            "type": "string",
+            "minLength": 3
+          },
+          "source_tool": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rule_id": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

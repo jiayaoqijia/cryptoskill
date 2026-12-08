@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cryptoguard.local/schemas/inventory.schema.json",
+  "title": "Canonical Cryptographic Inventory Schema",
+  "description": "Internal canonical data model for discovered cryptographic assets across code, dependencies, certificates, and protocols.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "assessment_id",
+    "components"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "assessment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "coverage_limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "component_id",
+          "component_name",
+          "algorithm",
+          "cryptographic_purpose",
+          "implementation_library",
+          "library_version",
+          "programming_language",
+          "source_file",
+          "location",
+          "configuration",
+          "parameters",
+          "associated_asset",
+          "evidence",
+          "discovery_method",
+          "confidence",
+          "assessment_status",
+          "timestamp"
+        ],
+        "properties": {
+          "component_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "component_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "algorithm": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cryptographic_purpose": {
+            "type": "string",
+            "enum": [
+              "encryption",
+              "authenticated-encryption",
+              "hashing",
+              "digital-signature",
+              "key-exchange",
+              "key-encapsulation",
+              "key-derivation",
+              "random-generation",
+              "message-authentication",
+              "certificate",
+              "transport-protocol",
+              "key-material",
+              "unknown"
+            ]
+          },
+          "implementation_library": {
+            "type": "string",
+            "minLength": 1
+          },
+          "library_version": {
+            "type": "string"
+          },
+          "programming_language": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "line": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "column": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "endpoint": {
+                "type": "string"
+              }
+            }
+          },
+          "configuration": {
+            "type": "object"
+          },
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key_size_bits": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "curve": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string"
+              },
+              "padding": {
+                "type": "string"
+              },
+              "hash_algorithm": {
+                "type": "string"
+              },
+              "parameter_set": {
+                "type": "string"
+              },
+              "protocol_version": {
+                "type": "string"
+              },
+              "cipher_suite": {
+                "type": "string"
+              }
+            }
+          },
+          "associated_asset": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "object",
+            "required": [
+              "snippet_redacted",
+              "matched_pattern"
+            ],
+            "properties": {
+              "snippet_redacted": {
+                "type": "string"
+              },
+              "matched_pattern": {
+                "type": "string"
+              },
+              "tool_output_ref": {
+                "type": "string"
+              }
+            }
+          },
+          "discovery_method": {
+            "type": "string",
+            "enum": [
+              "manual-review",
+              "semgrep-ce",
+              "sslyze",
+              "openssl",
+              "testssl",
+              "cbomkit-theia",
+              "sonar-cryptography",
+              "dependency-manifest",
+              "osv-scanner",
+              "syft",
+              "prowler",
+              "fixture-test"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "assessment_status": {
+            "type": "string",
+            "enum": [
+              "assessed",
+              "needs_investigation",
+              "compliant",
+              "weak",
+              "deprecated",
+              "quantum_vulnerable",
+              "not_assessed"
+            ]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

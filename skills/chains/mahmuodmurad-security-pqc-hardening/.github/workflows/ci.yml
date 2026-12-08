@@ -1,0 +1,52 @@
+# CI for this skill repository (not for your project: see examples/github-actions-security.yml for that).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.9", "3.13"]
+        exclude:
+          - os: ubuntu-latest       # newer Ubuntu runner images don't ship Python 3.9; still covered on macOS/Windows
+            python: "3.9"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests (scanner + repository integrity)
+        run: python -m unittest discover -s tests -v
+      - name: Master checklist, layer files and coverage matrix are in sync
+        run: python scripts/build_checklist.py --check
+      - name: The skill's own crypto scan
+        run: python scripts/pqc_scan.py . --format text --fail-on high
+
+  shell:
+    name: Shell scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Syntax
+        run: bash -n scripts/check_pq_tls.sh
+      - name: ShellCheck
+        run: shellcheck scripts/check_pq_tls.sh

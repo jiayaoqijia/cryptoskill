@@ -1,0 +1,52 @@
+rules:
+  - id: cses.go.tls-insecure-skip-verify
+    languages: [go]
+    severity: ERROR
+    message: "TLS InsecureSkipVerify: true disables certificate and hostname validation."
+    pattern-regex: 'InsecureSkipVerify\s*:\s*true'
+    metadata:
+      short_title: "TLS Certificate Verification Disabled (Go)"
+      classification: verified_vulnerability
+      crypto_severity: critical
+      confidence: high
+      cwe: "CWE-295"
+      algorithm: "TLS X.509 Validation"
+      recommended_fix: "Remove InsecureSkipVerify: true and set RootCAs if trusting internal CAs."
+      safer_example: "&tls.Config{MinVersion: tls.VersionTLS13}"
+
+  - id: cses.go.tls-deprecated-minversion
+    languages: [go]
+    severity: ERROR
+    message: "Deprecated TLS 1.0 or TLS 1.1 MinVersion configured."
+    pattern-either:
+      - pattern: "MinVersion: tls.VersionTLS10"
+      - pattern: "MinVersion: tls.VersionTLS11"
+    metadata:
+      short_title: "Deprecated TLS MinVersion (Go)"
+      classification: deprecation
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-326"
+      algorithm: "TLS 1.0/1.1"
+      recommended_fix: "Set MinVersion to tls.VersionTLS12 or tls.VersionTLS13."
+      safer_example: "&tls.Config{MinVersion: tls.VersionTLS13}"
+
+  - id: cses.go.weak-crypto-imports
+    languages: [go]
+    severity: WARNING
+    message: "Legacy hash or cipher package (crypto/md5, crypto/sha1, crypto/des, crypto/rc4) imported."
+    pattern-either:
+      - pattern: md5.Sum(...)
+      - pattern: md5.New()
+      - pattern: sha1.Sum(...)
+      - pattern: des.NewCipher(...)
+      - pattern: rc4.NewCipher(...)
+    metadata:
+      short_title: "Legacy Hash or Cipher Package (Go)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: medium
+      cwe: "CWE-327"
+      algorithm: "MD5/SHA-1/DES/RC4"
+      recommended_fix: "Use crypto/sha256, crypto/aes + cipher.NewGCM, or golang.org/x/crypto/chacha20poly1305."
+      safer_example: "cipher.NewGCM(block)"

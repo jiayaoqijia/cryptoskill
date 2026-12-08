@@ -1,0 +1,327 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:39be9622-045c-5263-b0b6-98029e7e2370",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-08T15:16:26Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "cryptoguard",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "cses:assessment_id",
+        "value": "sample-checkout-api-001"
+      },
+      {
+        "name": "cbom:validation_status",
+        "value": "locally-structured-not-yet-validated-against-official-cyclonedx-schema"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-inv-001",
+      "name": "Legacy Session Cipher (AES-ECB)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "parameterSetIdentifier": "128",
+          "mode": "ecb",
+          "classicalSecurityLevel": 128
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "examples/sample-vulnerable-code/vulnerable_app.py:12",
+            "additionalContext": "AES.new([REDACTED], AES.MODE_ECB)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cses:algorithm",
+          "value": "AES-128-ECB"
+        },
+        {
+          "name": "cses:purpose",
+          "value": "encryption"
+        },
+        {
+          "name": "cses:language",
+          "value": "python"
+        },
+        {
+          "name": "cses:associated_asset",
+          "value": "checkout-session-token"
+        },
+        {
+          "name": "cses:discovery_method",
+          "value": "semgrep-ce"
+        },
+        {
+          "name": "cses:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cses:assessment_status",
+          "value": "weak"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib-001",
+      "name": "pycryptodome",
+      "version": "3.20.0",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "other"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-inv-002",
+      "name": "Encrypted Record Envelope (AES-256-GCM)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 1,
+          "parameterSetIdentifier": "256",
+          "mode": "gcm",
+          "classicalSecurityLevel": 256
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "examples/sample-secure-code/secure_app.py:24",
+            "additionalContext": "AESGCM(key).encrypt(nonce, plaintext, associated_data)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cses:algorithm",
+          "value": "AES-256-GCM"
+        },
+        {
+          "name": "cses:purpose",
+          "value": "authenticated-encryption"
+        },
+        {
+          "name": "cses:language",
+          "value": "python"
+        },
+        {
+          "name": "cses:associated_asset",
+          "value": "payment-audit-payload"
+        },
+        {
+          "name": "cses:discovery_method",
+          "value": "manual-review"
+        },
+        {
+          "name": "cses:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cses:assessment_status",
+          "value": "compliant"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib-002",
+      "name": "cryptography",
+      "version": "44.0.0",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "other"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-inv-003",
+      "name": "Go ML-KEM-768 Key Encapsulation",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "algorithmFamily": "ML",
+          "cryptoFunctions": [
+            "encapsulate",
+            "decapsulate"
+          ],
+          "nistQuantumSecurityLevel": 3,
+          "parameterSetIdentifier": "ML-KEM-768"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "examples/sample-secure-code/secure_pqc_tls.go:22",
+            "additionalContext": "mlkem.GenerateKey768()"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cses:algorithm",
+          "value": "ML-KEM-768"
+        },
+        {
+          "name": "cses:purpose",
+          "value": "key-encapsulation"
+        },
+        {
+          "name": "cses:language",
+          "value": "go"
+        },
+        {
+          "name": "cses:associated_asset",
+          "value": "pqc-key-exchange-prototype"
+        },
+        {
+          "name": "cses:discovery_method",
+          "value": "manual-review"
+        },
+        {
+          "name": "cses:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cses:assessment_status",
+          "value": "compliant"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib-003",
+      "name": "stdlib crypto/mlkem",
+      "version": "go1.24",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "other"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-inv-004",
+      "name": "Edge Ingress TLS Protocol Profile",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "examples/sample-secure-code/nginx-secure-pqc-tls.conf:7",
+            "additionalContext": "ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cses:algorithm",
+          "value": "TLS 1.3 + X25519MLKEM768"
+        },
+        {
+          "name": "cses:purpose",
+          "value": "transport-protocol"
+        },
+        {
+          "name": "cses:language",
+          "value": "nginx"
+        },
+        {
+          "name": "cses:associated_asset",
+          "value": "api.example.test:443"
+        },
+        {
+          "name": "cses:discovery_method",
+          "value": "manual-review"
+        },
+        {
+          "name": "cses:confidence",
+          "value": "medium"
+        },
+        {
+          "name": "cses:assessment_status",
+          "value": "needs_investigation"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib-004",
+      "name": "nginx-openssl",
+      "version": "3.5.0",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "other"
+        }
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "lib-002",
+      "provides": [
+        "crypto-inv-002"
+      ]
+    },
+    {
+      "ref": "lib-004",
+      "provides": [
+        "crypto-inv-004"
+      ]
+    },
+    {
+      "ref": "lib-001",
+      "provides": [
+        "crypto-inv-001"
+      ]
+    },
+    {
+      "ref": "lib-003",
+      "provides": [
+        "crypto-inv-003"
+      ]
+    }
+  ]
+}

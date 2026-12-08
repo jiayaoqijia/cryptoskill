@@ -1,0 +1,188 @@
+{
+  "dataset_name": "cses-synthetic-rule-benchmark-v1",
+  "description": "Labeled synthetic evaluation dataset covering 11 languages and TLS configs with positive vulnerable samples and negative secure/benign controls.",
+  "cases": [
+    {
+      "id": "py-ecb-pos",
+      "language": "python",
+      "expected_vulnerable": true,
+      "pattern_family": "ecb",
+      "code": "cipher = AES.new(key, AES.MODE_ECB)"
+    },
+    {
+      "id": "py-gcm-neg",
+      "language": "python",
+      "expected_vulnerable": false,
+      "pattern_family": "aead",
+      "code": "ciphertext = AESGCM(key).encrypt(nonce, plaintext, aad)"
+    },
+    {
+      "id": "py-verify-false-pos",
+      "language": "python",
+      "expected_vulnerable": true,
+      "pattern_family": "tls_verify",
+      "code": "requests.get(url, verify=False, timeout=5)"
+    },
+    {
+      "id": "py-verify-ca-neg",
+      "language": "python",
+      "expected_vulnerable": false,
+      "pattern_family": "tls_verify",
+      "code": "requests.get(url, verify='/etc/ssl/certs/ca.crt', timeout=5)"
+    },
+    {
+      "id": "js-createcipher-pos",
+      "language": "javascript",
+      "expected_vulnerable": true,
+      "pattern_family": "deprecated_cipher",
+      "code": "const c = crypto.createCipher('aes-256-cbc', secret);"
+    },
+    {
+      "id": "js-gcm-neg",
+      "language": "javascript",
+      "expected_vulnerable": false,
+      "pattern_family": "aead",
+      "code": "const c = crypto.createCipheriv('aes-256-gcm', key32, crypto.randomBytes(12));"
+    },
+    {
+      "id": "ts-reject-unauth-pos",
+      "language": "typescript",
+      "expected_vulnerable": true,
+      "pattern_family": "tls_verify",
+      "code": "const agent = new https.Agent({ rejectUnauthorized: false });"
+    },
+    {
+      "id": "ts-sha256-neg",
+      "language": "typescript",
+      "expected_vulnerable": false,
+      "pattern_family": "hash",
+      "code": "crypto.createHash('sha256').update(data).digest('hex');"
+    },
+    {
+      "id": "java-aes-default-pos",
+      "language": "java",
+      "expected_vulnerable": true,
+      "pattern_family": "ecb",
+      "code": "Cipher cipher = Cipher.getInstance(\"AES\");"
+    },
+    {
+      "id": "java-aes-gcm-neg",
+      "language": "java",
+      "expected_vulnerable": false,
+      "pattern_family": "aead",
+      "code": "Cipher cipher = Cipher.getInstance(\"AES/GCM/NoPadding\");"
+    },
+    {
+      "id": "go-skip-verify-pos",
+      "language": "go",
+      "expected_vulnerable": true,
+      "pattern_family": "tls_verify",
+      "code": "TLSClientConfig: &tls.Config{InsecureSkipVerify: true}"
+    },
+    {
+      "id": "go-tls13-neg",
+      "language": "go",
+      "expected_vulnerable": false,
+      "pattern_family": "tls_version",
+      "code": "TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS13}"
+    },
+    {
+      "id": "rust-invalid-certs-pos",
+      "language": "rust",
+      "expected_vulnerable": true,
+      "pattern_family": "tls_verify",
+      "code": "Client::builder().danger_accept_invalid_certs(true)"
+    },
+    {
+      "id": "rust-sha256-neg",
+      "language": "rust",
+      "expected_vulnerable": false,
+      "pattern_family": "hash",
+      "code": "let mut hasher = Sha256::new();"
+    },
+    {
+      "id": "c-ecb-pos",
+      "language": "c",
+      "expected_vulnerable": true,
+      "pattern_family": "ecb",
+      "code": "EVP_EncryptInit_ex(ctx, EVP_aes_128_ecb(), NULL, key, NULL);"
+    },
+    {
+      "id": "c-gcm-neg",
+      "language": "c",
+      "expected_vulnerable": false,
+      "pattern_family": "aead",
+      "code": "EVP_EncryptInit_ex(ctx, EVP_aes_256_gcm(), NULL, key, iv);"
+    },
+    {
+      "id": "cpp-verify-none-pos",
+      "language": "cpp",
+      "expected_vulnerable": true,
+      "pattern_family": "tls_verify",
+      "code": "SSL_CTX_set_verify(ctx, SSL_VERIFY_NONE, nullptr);"
+    },
+    {
+      "id": "cpp-verify-peer-neg",
+      "language": "cpp",
+      "expected_vulnerable": false,
+      "pattern_family": "tls_verify",
+      "code": "SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, nullptr);"
+    },
+    {
+      "id": "cs-ecb-pos",
+      "language": "csharp",
+      "expected_vulnerable": true,
+      "pattern_family": "ecb",
+      "code": "aes.Mode = CipherMode.ECB;"
+    },
+    {
+      "id": "cs-aesgcm-neg",
+      "language": "csharp",
+      "expected_vulnerable": false,
+      "pattern_family": "aead",
+      "code": "using var aes = new AesGcm(key, AesGcm.TagByteSizes.MaxSize);"
+    },
+    {
+      "id": "php-curl-noverify-pos",
+      "language": "php",
+      "expected_vulnerable": true,
+      "pattern_family": "tls_verify",
+      "code": "curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);"
+    },
+    {
+      "id": "php-argon2id-neg",
+      "language": "php",
+      "expected_vulnerable": false,
+      "pattern_family": "kdf",
+      "code": "$hash = password_hash($password, PASSWORD_ARGON2ID);"
+    },
+    {
+      "id": "rb-ecb-pos",
+      "language": "ruby",
+      "expected_vulnerable": true,
+      "pattern_family": "ecb",
+      "code": "cipher = OpenSSL::Cipher.new('aes-128-ecb')"
+    },
+    {
+      "id": "rb-gcm-neg",
+      "language": "ruby",
+      "expected_vulnerable": false,
+      "pattern_family": "aead",
+      "code": "cipher = OpenSSL::Cipher.new('aes-256-gcm')"
+    },
+    {
+      "id": "nginx-tls10-pos",
+      "language": "generic",
+      "expected_vulnerable": true,
+      "pattern_family": "tls_version",
+      "code": "ssl_protocols TLSv1.0 TLSv1.1 TLSv1.2;"
+    },
+    {
+      "id": "nginx-tls13-neg",
+      "language": "generic",
+      "expected_vulnerable": false,
+      "pattern_family": "tls_version",
+      "code": "ssl_protocols TLSv1.2 TLSv1.3;"
+    }
+  ]
+}
