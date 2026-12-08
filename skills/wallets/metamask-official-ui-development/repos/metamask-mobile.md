@@ -38,18 +38,20 @@ Mobile.
 - Use `const tw = useTailwind();`. Never `import tw from 'twrnc'`.
 - `Box` is the default for layout. Using it makes code easier to move between
   Mobile and Extension. Use the MMDS `Text` component for text.
-- Either `Box` utility props or `className` is fine. The utility props exist
-  only on `Box`, they only apply Tailwind class names, and they are easier to
-  share across platforms. Read which props exist from `Box`'s installed types.
-  When a style has no utility prop (radius, for example), use a class such as
-  `className="rounded-xl"`. `twClassName` is deprecated and will be removed in
-  `@metamask/design-system-react-native` 1.0.0; every MMDS component accepts
-  `className`, so do not use `twClassName` in new code.
+- Style components with Tailwind class names through `className`. Do not
+  introduce new `Box` utility-prop usage: we are moving away from utility props
+  to plain Tailwind classes to lower component maintenance overhead. When
+  touching code that already uses utility props, prefer converting them to
+  `className` in the same edit. When a style has no utility prop (radius, for
+  example), use a class such as `className="rounded-xl"`. `twClassName` is
+  deprecated and will be removed in `@metamask/design-system-react-native`
+  1.0.0; every MMDS component accepts `className`, so do not use `twClassName`
+  in new code.
 - Outside Tailwind, read a semantic token in JS from the installed `@metamask/design-tokens` package, through the app theme. How Mobile reads one is in the README at `https://github.com/MetaMask/metamask-design-system/blob/@metamask/design-tokens@<installed version>/packages/design-tokens/README.md` (version from `node_modules/@metamask/design-tokens/package.json`).
 - No `StyleSheet.create()` and no new `.styles.ts` files. Inline style objects
   only for truly dynamic values.
 - When you change a component that uses `useStyles` with a `*.styles.ts`
-  file, move its styles to `Box` utility props or `className`, then delete
+  file, move its styles to Tailwind classes (`className`), then delete
   the styles file and the `useStyles` call.
 - Pressed state: the design-system base button takes a function in
   `className` that receives the pressed flag. Its `style` prop is a plain

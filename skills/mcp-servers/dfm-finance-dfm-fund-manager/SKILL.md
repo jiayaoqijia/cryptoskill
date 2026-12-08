@@ -110,7 +110,7 @@ https://app.dfm.finance/account); `app_wallet_fund` is refused in key-only mode 
 | "Put 20 USDC in fund V" | `deposit {vault, usdcAmount:"20000000"}` | `status` (often `pending`) | `zap_status {vault}` until settled |
 | "Exit fund V" | `redeem {vault, shares}` | `status` | `zap_status {vault}` |
 | "Is my deposit done?" | `zap_status {vault}` | per-leg progress / failures | `zap_v2_update_envelope` or `zap_v2_cancel` if stuck |
-| "Rebalance V" / "check drift" | `get_vault` → `rebalance_to_targets {vault}` | signatures per leg | `get_vault` to confirm |
+| "Rebalance V" / "check drift" | `get_vault` → `rebalance_to_targets {vault}` | signatures per leg, or `partialRebalance` | `get_vault` to confirm; on `partialRebalance` see below |
 | "Change V's basket" | `update_vault_assets` (explicit human ask only) | new targets | `rebalance_to_targets` |
 | "Swap 5 USDC to JUP" | `swap_quote` → `swap {inputMint, outputMint, amountRaw}` | signature, or "approve it in the app" | — |
 | "Withdraw my USDC" | `app_wallet_withdraw` · `withdraw_asset` | signature | — |
@@ -126,6 +126,14 @@ https://app.dfm.finance/account); `app_wallet_fund` is refused in key-only mode 
 
 `transfer_admin` and new `accept_admin_transfer` acceptances are **not available yet in this MCP**: they
 refuse and transfer nothing. Rebalancing is manual: there are no auto-rebalance tools in this MCP.
+
+A rebalance can stop part-way: the result has `partialRebalance` (swaps done of total, the mint that stopped,
+`reason`, the slippage used) and a `nextStep`. The landed swaps are real; deposits stay blocked until the fund
+converges. Finish by re-running `rebalance_to_targets {vault}`, which re-plans only what is left. A slippage stop
+(`reason: "slippage"`, or error `SLIPPAGE_EXCEEDED`, HTTP 409: nothing was swapped) may be retried at the same
+slippage; raising `slippageBps` needs your human's explicit yes (the MCP cannot check it: it is your rule), one step at a time (0.25 → 0.5 → 1 → 2 → 3%, the
+maximum for a rebalance). A cooldown (`RebalanceTooFrequent`) is not slippage: wait and re-run. Never set a token
+to 0% for a price move.
 
 ## Errors
 
