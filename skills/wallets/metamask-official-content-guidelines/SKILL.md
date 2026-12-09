@@ -10,6 +10,9 @@ description: >-
   the same standards in stories, constants, and README examples.
   Also use when changing an existing user-facing string, including a
   one-word typo or spelling fix in `en.json` or `messages.json`.
+  Also use before writing, suggesting, or reviewing any MetaMask
+  user-facing copy, however small, including copy suggested in chat
+  or in a PR review.
 maturity: stable
 base: true
 ---
@@ -17,6 +20,8 @@ base: true
 # Content guidelines
 
 This file is the agent-readable implementation of approved MetaMask content guidance. Agents use it day to day. Mobile and extension overlays add file paths and client examples. They do not replace these rules.
+
+Before you write, suggest, or review any MetaMask user-facing copy, however small (locale strings, UI and Figma text, copy suggestions in chat or Slack, PR reviews), read this skill and the matching repo overlay first (Workflow step 4). Do not recommend copy from memory. If you cannot read them, say that your recommendations are unchecked.
 
 Approved sources: the [MetaMask Content Design Style Guide](https://app.notion.com/p/43cbae51680544b28d5287683089cc9b) and Design Brain. If those sources disagree with this file, flag it to the content owner. Do not invent a rule.
 
@@ -87,6 +92,7 @@ Do not apologize in a routine error. Do not use "sorry" or "unfortunately" there
 | sorry, unfortunately | State what happened, then the action |
 | click here | Name the control. "Tap to…" is allowed on mobile only |
 | fiat | The currency name (USD, EUR). "Local currency" only for the setting that picks one |
+| cashback, cash back for an mUSD payout | mUSD back. See [Glossary](#glossary) |
 | gas, gas fee, transaction fee in a default flow | network fee. See [Fees](#fees). Leadership confirmed this |
 | dApp, DAPP, ÐApps | site in consumer UI. A technical audience may say "dapp" |
 | native currency | network currency |
@@ -150,6 +156,8 @@ Sentence case for titles, buttons, menus, settings labels, section headers, tags
 "Predict" is only a verb. "Predictions" is the product. "predictions" is the generic noun. "Perps" is the product. "perps" is the generic noun.
 
 "Rewards" is the product. "rewards" is the generic noun. Keep three meanings apart: Rewards (the product), points, and redeemed rewards. Do not describe network rewards with yield, ROI, or securities analogies.
+
+This is the MetaMask Card benefit, not a Rewards payout. When the payout is in mUSD, say "mUSD back", for example "Get 3% mUSD back". Never "cashback" or "cash back" for that payout. The benefit is paid in mUSD, not cash. "Cash back" is correct when the payout is in local currency. "back" stays lowercase, including in titles and labels ("mUSD back", not "mUSD Back").
 
 On the first mention in a page or flow, write "MetaMask Snaps". After that, "Snaps" is fine. "Snaps" is the platform. "A Snap" is one installed instance. Do not write "snap" for the platform.
 
@@ -381,7 +389,7 @@ An empty state is a moment, not a dead end. When someone hasn't started yet, giv
 1. **First-time empty (nothing yet).** Write it with warmth and a bit of optimism, tied to the feature. Add a button with a verb.
 2. **Search or filter with no results.** Keep it plain and helpful. Say what didn't match and what to try next.
 3. **Couldn't load.** That's an error, not an empty state, so follow the error rules.
-4. **Keep it true.** Encouragement is good, but don't promise returns, profit, or that funds are safe. For MetaMask Money, never promise "Withdraw anytime" or similar. Use the access wording in the [glossary](#glossary).
+4. **Keep it true.** Encouragement is good, but don't promise returns, profit, or that funds are safe. For MetaMask Money, never promise access to funds, such as "Withdraw anytime" or "withdraw at any time". "Anytime" is fine when it isn't about withdrawing or accessing funds ("Reconnect MetaMask Money anytime", "You can move it to MetaMask Money anytime"). Use the access wording in the [glossary](#glossary).
 5. **Don't** sound sad or apologetic ("Nothing to see yet"), blame the person ("You don't have any…"), use emoji, or copy the same line across features.
 
 ```
@@ -684,10 +692,12 @@ Write "Gwei", not "GWEI". It still belongs only in the advanced editor, per [Fee
 | Reset wallet | Reset wallet | delete wallet, erase | |
 | Add funds | Add funds | Deposit, except an activity-list type | |
 | Smart account | smart account | smart contract account, Smart Account | |
-| MetaMask Money | MetaMask Money | Money account, Money Account | The product name. For access to the balance, use "No lockups", "Direct access", and "No notice periods or penalties". Never "Withdraw anytime" or "withdraw at any time" |
+| MetaMask Money | MetaMask Money | Money account, Money Account | The product name. For access to the balance, use "No lockups", "Direct access", and "No notice periods or penalties". Never promise withdrawals or access to funds with "Withdraw anytime", "withdraw at any time", or similar. "Anytime" is fine for other actions |
+| MetaMask Money earnings | earn and APY language. "Earn up to X% APY on MetaMask Money", "Earned with the member rate" | interest, "interest earned", "extra interest" | MetaMask Money copy only. "Open interest" on Perps is a market metric and stays. Show the live rate with its rate qualifier in the same block. Legal requirement |
 | Lockup | lockup, lockups | lock-up, lock-ups | One word. Example: "No lockups" |
 | Snaps | MetaMask Snaps, then Snaps | snap for the platform | First mention in a page or flow is "MetaMask Snaps". "A Snap" is one instance |
 | Perps, Predictions, Rewards | Product form, or lower for the generic noun | Predict as a noun. Yield, ROI, or securities analogies for network rewards | Rewards (the product), points, and redeemed rewards are three meanings |
+| mUSD back | mUSD back | cashback, Cashback, cash back for an mUSD payout | The MetaMask Card benefit, not a Rewards payout. It is paid in mUSD, not cash. "Cash back" stays correct when the payout is in local currency. Example: "Get 3% mUSD back" |
 | Settings | Settings | settings, when it names the screen | Sub-screens stay sentence case |
 | Terms of Use, Privacy Policy | Those titles | T&C, Terms and Conditions | MetaMask's own documents |
 | Pix key | Pix key | PIX key, pix key | |
@@ -752,6 +762,8 @@ Before you finish a user-facing string:
 - Button and link come from the tables. No Sign, Proceed, Submit, Accept, Retry, OK, or "Learn more." Social buttons may say "Sign in with Apple" or "Sign in with Google".
 - "Reject" is not a new button. Do not replace an existing "Reject" on a signature or permission request until someone confirms Cancel ("nothing changes") fits that decline. That check is not done.
 - Wallet, account, network fee, and spending cap match the glossary. No "fiat". No "allowance", including on Tron. "coin" only on a Perps market screen. The editor title is "Advanced network fee".
+- MetaMask Money copy never says "interest". Describe earnings with earn and APY language. "Open interest" on Perps is a market metric and stays. Legal requirement.
+- MetaMask Card cash back paid in mUSD says "mUSD back". Never "cashback" or "cash back" for that payout. "Cash back" is correct when the payout is in local currency.
 - "Paid by MetaMask" only when MetaMask covers a fee the user would otherwise pay. Never for a $0 or waived MetaMask fee.
 - An error is a state plus an action. "Try again" only when a retry can work. "Something went wrong" is only a title with a specific body.
 - No "please", "sorry", or "unfortunately" in a routine error. No "successfully". An exclamation point only for a really exciting moment, never in an error or an alert.

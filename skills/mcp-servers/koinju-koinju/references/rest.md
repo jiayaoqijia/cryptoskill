@@ -60,6 +60,9 @@ For a one-shot summary across all three market classes, pipe each into `jq 'leng
 | `/ohlcv` | Candles. Full available history, with the plan's item limit. |
 | `/trade` | Trades. Tier-aware. |
 | `/funding-rate` | Perpetual funding history. |
+| `/mark-price` | Mark price of the futures, one row each minute, with `raw`. Professional and Enterprise. |
+| `/index-price` | Index price of the perpetuals, one row each minute, with `raw`. Professional and Enterprise. |
+| `/open-interest` | Open interest of the futures, one row each 5 minutes, with `raw`. Professional and Enterprise. |
 | `/volatility-index` | DVOL series for BTC, ETH. |
 | `/stats` | Aggregate stats. |
 
@@ -108,7 +111,7 @@ The discovery examples above are curated. The block below is a complete endpoint
 
 <!-- AUTOGEN START: endpoints -->
 
-_Generated from `api/market-data.yaml` — 13 endpoints. Run `koinju skill build-rest` to refresh._
+_Generated from `api/market-data.yaml` — 16 endpoints. Run `koinju skill build-rest` to refresh._
 
 #### `GET /funding-rate`
 _Get funding rates for a perpetual market_
@@ -134,6 +137,38 @@ Parameters:
 | `exchange` | query | yes | string (one of: binance, bybit, okx, deribit) | Exchange to filter by — one of `binance`, `bybit`, `okx`, `deribit`. For cross-exchange queries, use the SQL API. |
 | `start_datetime` | query | yes | string | Window start. Accepts any format parseable by `parseDateTime64BestEffort` — e.g. a plain date (`2026-05-01`, treated as midnight UTC) or a full ISO 8601 timestamp (`2026-05-01T12:00:00Z`). |
 | `end_datetime` | query | yes | string | Window end. Same format as `start_datetime`. Returned rows satisfy `start_datetime <= timestamp < end_datetime`. |
+
+#### `GET /index-price`
+_Get the index price of a perpetual over a window_
+The index prices of one perpetual in one window. The answer holds 1,000 rows at most. To read more rows, call again with the time of the last row plus 1 second as start_datetime.
+Auth: **`x-api-key` required**.
+
+Parameters:
+
+| Name | In | Required | Type | Description |
+|---|---|---|---|---|
+| `exchange` | query | yes | string (one of: bybit-coinm-future, bybit-usdm-future) | The exchange of the market. |
+| `market` | query | yes | string | The symbol of the exchange for the market, for example BTCUSDT. |
+| `start_datetime` | query | yes | string | The start of the window. A time in ISO 8601. A time with no zone is in UTC. |
+| `end_datetime` | query | yes | string | The end of the window. The window does not hold this time. A time in ISO 8601. A time with no zone is in UTC. |
+
+Returns: `array of IndexPriceRow`.
+
+#### `GET /mark-price`
+_Get the mark price of a market over a window_
+The mark prices of one market in one window.  The answer holds 1,000 rows at most. To read more rows, call again with the time of the last row plus 1 second as start_datetime.
+Auth: **`x-api-key` required**.
+
+Parameters:
+
+| Name | In | Required | Type | Description |
+|---|---|---|---|---|
+| `exchange` | query | yes | string (one of: bybit-coinm-future, bybit-usdm-future) | The exchange of the market. |
+| `market` | query | yes | string | The symbol of the exchange for the market, for example BTCUSDT. |
+| `start_datetime` | query | yes | string | The start of the window. A time in ISO 8601. A time with no zone is in UTC. |
+| `end_datetime` | query | yes | string | The end of the window. A time in ISO 8601. A time with no zone is in UTC. |
+
+Returns: `array of MarkPriceRow`.
 
 #### `GET /market/future`
 _Get Future Markets_
@@ -190,6 +225,22 @@ Parameters:
 | `candle_duration_in_minutes` | query | yes | integer | The time interval for the candles in minutes. The value can be any amount of minutes: - 1: 1 minute - 5: 5 minutes - 60: 1 hour - 1440: 1 day |
 | `start_datetime` | query | yes | string | The start time for the OHLCV data. Accepts any format parseable by `parseDateTime64BestEffort` — e.g. a plain date (`2024-06-01`, treated as midnight UTC) or a full ISO 8601 timestamp (`2024-06-01T12:00:00Z`). |
 | `end_datetime` | query | yes | string | The end time for the OHLCV data. Accepts any format parseable by `parseDateTime64BestEffort` — e.g. a plain date (`2024-06-08`, treated as midnight UTC) or a full ISO 8601 timestamp (`2024-06-08T12:00:00Z`). |
+
+#### `GET /open-interest`
+_Get the open interest of a market over a window_
+The open interest of one market in one window. Each row is one open interest mark, one mark every five minutes. The answer holds 1,000 rows at most. To read more rows, call again with the time of the last row plus 1 second as start_datetime.
+Auth: **`x-api-key` required**.
+
+Parameters:
+
+| Name | In | Required | Type | Description |
+|---|---|---|---|---|
+| `exchange` | query | yes | string (one of: bybit-coinm-future, bybit-usdm-future) | The exchange of the market. |
+| `market` | query | yes | string | The symbol of the exchange for the market, for example BTCUSDT. |
+| `start_datetime` | query | yes | string | The start of the window. A time in ISO 8601. A time with no zone is in UTC. |
+| `end_datetime` | query | yes | string | The end of the window. A time in ISO 8601. A time with no zone is in UTC. |
+
+Returns: `array of OpenInterestRow`.
 
 #### `GET /option/chain`
 _Get Option Chain Snapshot_

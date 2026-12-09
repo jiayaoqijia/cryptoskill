@@ -41,6 +41,7 @@ Most "test the API" sessions need only this. Read the Workflow below for nuance.
    - tick trades → `api.trade`
    - funding rates (perpetual) → `api.funding_rate` (time column is `timestamp`, not `funding_timestamp`)
    - order book, depth, slippage or market impact at a time → `api.order_book` and `api.order_book_impact` (parameterized, Professional and Enterprise)
+   - mark price, index price or open interest of futures → `public_data.mark_price`, `public_data.index_price` and `public_data.open_interest` (Professional and Enterprise). Read them with `FINAL`, and filter on `exchange`, `market` and `timestamp`.
    - option chain / Greeks / IV / smile / DVOL → all via `api.option_chains` (**plural** — there's no `api.option_smile` or `api.volatility_index`)
    - exchange or market coverage → `api.market_spot` / `_future` / `_option` (or REST `/market/*`)
 

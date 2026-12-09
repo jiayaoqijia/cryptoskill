@@ -181,6 +181,24 @@ FROM api.order_book_impact(exchange = 'binance-usdm-future', market = 'BTCUSDT',
                            at = '2026-11-05 15:30:00', side = 'buy', quantity = 10);
 ```
 
+## `public_data.mark_price`, `public_data.index_price` and `public_data.open_interest` — futures series
+
+These three tables are included in Professional and Enterprise. A client reads them directly: they have no view in `api`. On a Free or Developer account, ClickHouse refuses the read with `ACCESS_DENIED`.
+
+- The column `exchange` holds the exchange ID, today `bybit-usdm-future` (linear) and `bybit-coinm-future` (inverse). The column `market` holds the symbol of the exchange, for example `BTCUSDT` or `BTCUSD`, not a Koinju name.
+- The mark price and the index price have one row for each minute. The time of a row is the end of its minute, and the value is the close of the candle. The index price covers the perpetuals only. On Bybit, a dated future uses the index of the perpetual of its pair.
+- The open interest has one row on each mark of 5 minutes. Its unit depends on the exchange. On Bybit, it is the base coin for a linear contract and USD for an inverse contract.
+- `raw` holds the row of the exchange as JSON text. On Bybit, a candle is a list of 5 strings: the start in ms, the open, the high, the low and the close. An open interest row is an object with `openInterest`, `singleOpenInterest` and `timestamp`.
+- Read with `FINAL`, and filter on `exchange`, `market` and `timestamp`. A read without `FINAL` can give a row two times, until a merge. The filter keeps `FINAL` to the selected granules.
+
+```sql
+SELECT timestamp, price, JSONExtractString(raw, 2) AS open
+FROM public_data.mark_price FINAL
+WHERE exchange = 'bybit-usdm-future' AND market = 'BTCUSDT'
+  AND timestamp >= '2026-12-08 20:00:00' AND timestamp < '2026-12-08 20:10:00'
+ORDER BY timestamp;
+```
+
 ## `api.option_chains` — option Greeks & IV (note: plural)
 
 Table name is `option_chains` (plural). _Full column list in the Live schema reference appendix below._ Notable columns:

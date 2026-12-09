@@ -7,7 +7,7 @@ description: CRYPTYX — Digital Asset Intelligence. Institutional-grade quant i
 
 **Signal or noise, measured before your agent trades.**
 
-Institutional-grade quant intelligence for digital assets. Scan the market on hundreds of metrics, study every prior instance of a move, and build and backtest the strategies your agent runs.
+Institutional-grade quant intelligence for digital assets. Scan the market on hundreds of metrics, study every prior instance of a move, and test the rules your agent runs on years of history.
 
 The engine: hundreds of metrics across 8 factor classes (trend, trend efficiency, volatility, flows, futures positioning, liquidity, options, correlation) for the most-traded digital assets, each read on 8 horizons (1, 7, 14, 30, 60, 90, 180 and 365 days) and scored as a z-score (σ: z-score on a trailing 365-day window, per asset), with daily history back to 2021. Every number comes from a live database.
 
