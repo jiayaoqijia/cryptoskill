@@ -2501,33 +2501,6 @@
       ]
     },
     {
-      "id": "legacy-local-formatters",
-      "title": "Legacy Local Formatters",
-      "file": "references/terminal.md",
-      "areas": {
-        "paths": {
-          "terminal": [
-            "src/features/perpetuals/**",
-            "src/app/order/**",
-            "src/server/perps/**",
-            "electron/services/mm-perps-*",
-            "electron/services/hyperliquid-*"
-          ]
-        }
-      },
-      "status": "active",
-      "class": "blocking",
-      "clients": [
-        "terminal"
-      ],
-      "rules": [
-        {
-          "label": "Legacy Local Formatters",
-          "why": "pre-0073"
-        }
-      ]
-    },
-    {
       "id": "forced-testnet",
       "title": "Forced Testnet",
       "file": "references/terminal.md",

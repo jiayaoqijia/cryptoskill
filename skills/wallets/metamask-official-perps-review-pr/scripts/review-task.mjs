@@ -8,17 +8,19 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const skillDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const skillFile = path.join(skillDir, 'SKILL.md');
+const preflightScript = path.join(skillDir, 'scripts/preflight-diff-checks.mjs');
 const checklistId = path.basename(skillDir).replace(/^mms-/, '');
 const [command, ...rest] = process.argv.slice(2);
 const fail = message => { console.error(`review-task: ${message}`); process.exit(1); };
-const git = (...args) => {
+const gitRaw = (...args) => {
   const result = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28 });
-  return result.status === 0 ? result.stdout.trim() : undefined;
+  return result.status === 0 ? result.stdout : undefined;
 };
+const git = (...args) => gitRaw(...args)?.trim();
 const commit = ref => git('rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const run = (file, args) => spawnSync(file, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -33,11 +35,12 @@ const revision = () => createHash('sha256')
 
 // A file's change in the PR, without line numbers, so a merge from the default branch is not a change.
 function contribution(forkPoint, head) {
-  const patch = git('diff', '--no-color', '--no-ext-diff', '--no-renames', forkPoint, head) ?? fail(`cannot diff ${forkPoint}..${head}`);
-  return new Map(patch.split(/^(?=diff --git )/m).filter(Boolean).map(text => {
+  const patch = gitRaw('diff', '--no-color', '--no-ext-diff', '--no-renames', forkPoint, head) ?? fail(`cannot diff ${forkPoint}..${head}`);
+  const files = new Map(patch.trim().split(/^(?=diff --git )/m).filter(Boolean).map(text => {
     const name = text.match(/^diff --git a\/(.*) b\/\1$/m)?.[1] ?? text.split('\n', 1)[0];
     return [name, text.replace(/^index .*\n/m, '').replace(/^@@ .*$/gm, '@@')];
   }));
+  return { patch, files };
 }
 
 function resolveTarget(target, prOption) {
@@ -89,7 +92,7 @@ function coldReason(previous, head, force) {
   return `the r${previous.round} commits are unavailable in git`;
 }
 
-function start() {
+async function start() {
   let force = false;
   let prOption;
   let roundOption;
@@ -158,21 +161,46 @@ function start() {
   fs.mkdirSync(path.join(dir, 'inputs'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'artifacts'), { recursive: true });
   if (priorReviewPath) fs.copyFileSync(priorReviewPath, path.join(dir, 'inputs/prior-review.json'));
-  const now = contribution(review.forkPoint, review.head);
+  const { patch: fullPatch, files: now } = contribution(review.forkPoint, review.head);
+  let preflightDiff = fullPatch;
+  let preflightScope = 'full';
+  let preflightBase = review.forkPoint;
   if (isWarm) {
-    const before = contribution(previous.forkPoint, previous.head);
+    const { files: before } = contribution(previous.forkPoint, previous.head);
     record.changedFiles = [...new Set([...before.keys(), ...now.keys()])].filter(file => before.get(file) !== now.get(file)).sort();
-    let diff = '';
+    const fileDiff = record.changedFiles.length
+      ? (gitRaw('diff', '--no-color', '--no-ext-diff', '--no-renames', previous.head, review.head, '--', ...record.changedFiles) ?? '')
+      : '';
+    let diff = fileDiff.trim();
     if (rebased) {
       const rangeDiff = git('range-diff', '--no-color', `${previous.forkPoint}..${previous.head}`, `${review.forkPoint}..${review.head}`);
-      const fileDiff = record.changedFiles.length
-        ? (git('diff', '--no-color', '--no-ext-diff', previous.head, review.head, '--', ...record.changedFiles) ?? '')
-        : '';
-      diff = [rangeDiff, fileDiff].filter(Boolean).join('\n\n');
-    } else if (record.changedFiles.length) {
-      diff = git('diff', '--no-color', '--no-ext-diff', previous.head, review.head, '--', ...record.changedFiles) ?? '';
+      diff = [rangeDiff, diff].filter(Boolean).join('\n\n');
     }
     fs.writeFileSync(path.join(dir, 'inputs/since-last.diff'), `${diff}\n`);
+    preflightDiff = fileDiff;
+    preflightScope = 'since-last';
+    preflightBase = previous.head;
+  }
+  if (fs.existsSync(preflightScript)) {
+    const { parseUnifiedDiff, scanUnifiedDiff } = await import(pathToFileURL(preflightScript).href);
+    // In warm rounds, intersect with the PR's own forkPoint..head additions so lines merged or
+    // rebased from the default branch into a PR-modified file are never flagged as PR regressions.
+    const allowedCoords = isWarm
+      ? new Set(parseUnifiedDiff(fullPatch).addedLines.map(entry => `${entry.file}:${entry.line}`))
+      : undefined;
+    const preflight = scanUnifiedDiff(preflightDiff, {
+      scope: preflightScope,
+      base: preflightBase,
+      head: review.head,
+      ...(allowedCoords ? { allowedCoords } : {}),
+    });
+    fs.writeFileSync(path.join(dir, 'inputs/preflight-findings.json'), `${JSON.stringify(preflight, null, 2)}\n`);
+    record.preflight = {
+      file: 'inputs/preflight-findings.json',
+      scope: preflightScope,
+      scannedFiles: preflight.scannedFiles,
+      ...preflight.summary,
+    };
   }
   record.files = [...now.keys()].sort();
   materialize(dir, record);
@@ -219,6 +247,13 @@ function materialize(dir, record) {
   fs.writeFileSync(path.join(dir, 'CHECKLIST.md'), rows);
 }
 
+function formatPreflightSummary(dir, pf) {
+  const filePath = `${dir}/${pf.file}`;
+  if (!pf.total) return `preflight: ${filePath} (0 findings across ${pf.scannedFiles} files; mechanical checks clear)`;
+  const rules = Object.entries(pf.byRule ?? {}).map(([rule, count]) => `${rule}=${count}`).join(', ');
+  return `preflight: ${filePath} (${pf.total} findings: ${pf.blocking} blocking, ${pf.advisory} advisory, ${pf.advisoryVerify} advisory-verify${rules ? `; ${rules}` : ''}) — inspect first instead of grepping the diff`;
+}
+
 function report(dir, record, verb) {
   const self = path.relative(root, fileURLToPath(import.meta.url));
   console.log([
@@ -226,6 +261,7 @@ function report(dir, record, verb) {
     `folder: ${dir}`,
     `review: git diff ${record.forkPoint} ${record.head} (${record.forkPointKind}, ${record.files.length} files)`,
     ...(record.mode === 'warm' ? [`since ${record.previous}: ${record.changedFiles.length} files, ${dir}/inputs/since-last.diff`] : []),
+    ...(record.preflight ? [formatPreflightSummary(dir, record.preflight)] : []),
     ...(record.previous ? [`earlier round: ${path.join(path.dirname(dir), record.previous)}/artifacts`] : []),
     ...(record.priorReview ? [`prior review: ${dir}/${record.priorReview}`] : []),
     convergenceGuidance(record.round),
@@ -274,6 +310,6 @@ function finish() {
   console.log(`Finished r${record.round}: ${verdict}. Nothing was posted.`);
 }
 
-if (command === 'start') start();
+if (command === 'start') await start();
 else if (command === 'finish') finish();
 else fail('use start or finish');

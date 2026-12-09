@@ -1,7 +1,7 @@
 ---
 maturity: experimental
 name: sentry-mcp-queries
-description: Query Sentry via MCP — error triage, tag distribution, volume estimation, replay retrieval
+description: Query Sentry via MCP — error triage, tag distribution, volume estimation, replay retrieval. Use when investigating a production error before attributing a root cause, checking the MV3 vs MV2 error split, estimating event or span volume, comparing error rates across releases, or retrieving a session replay or profile.
 ---
 
 # Sentry MCP Queries
@@ -48,7 +48,8 @@ Segment event volume is invisible from Sentry, but a correlated `http.client` sp
 2. `mcp__sentry__search_events` aggregate mode, filter `span.op:http.client` + endpoint
 3. Read the `count()` aggregate. Span datasets already extrapolate it by each span's sample weight (see *Longer-Range (30D+) Queries and Percentile Fidelity*), so it is the volume estimate.
 4. Do not multiply it by `1 / tracesSampleRate`. That extrapolates twice, and the weight Sentry applies can differ from the configured rate (a per-name sampler rate, a remote override, a trace continued as sampled).
-5. Treat as an **upper bound** — the endpoint may have callers beyond the event path. Sample population = MetaMetrics-opted-in users only (Sentry opt-in is tied to MetaMetrics).
+5. Note what pushes the count **above** event volume: the endpoint may have callers beyond the event path. Sample population = users whose AnalyticsController state has both `consentDecisionMade` and `optedIn` true, and the extension drops every event, transactions included, for anyone else before sending.
+6. Check that the calling path always runs inside an active span. The SDK records an `http.client` span only when a span is active at request start, so requests outside one leave nothing and the count undercounts (`knowledge/auto-instrumentation.md`). The two errors point opposite ways, so the count is neither bound until the call site is read.
 
 ## Workflow: Release Comparison
 
@@ -93,7 +94,7 @@ Widening the window past ~30 days to gain sample size trades it back for **fidel
 **For p75+ analysis** (any tail percentile — p75/p90/p95/p99), sample size *and* quality both matter:
 
 - **Size** — percentiles are computed over stored events. p50 stabilizes in the low hundreds; p75 needs more; p95/p99 need thousands of stored spans. Below that, a handful of outliers move the number — don't report a tail percentile you can't back with stored count.
-- **Quality** — rollout-window spans (first-launch, cold cache, state migration) skew the tail high. A superseded patch release's spans are disproportionately these, so its p75+ reads worse than its steady state would. In the extension project, 84.8% of `span.op:pageload` transactions were measured as not user-visible page loads, and the service worker's `pageload` adopts every request made before `finalTimeout` as a child. Scope a pageload percentile by transaction name.
+- **Quality** — rollout-window spans (first-launch, cold cache, state migration) skew the tail high. A superseded patch release's spans are disproportionately these, so its p75+ reads worse than its steady state would. In the extension project, 84.8% of `span.op:pageload` transactions were measured as not user-visible page loads, and the service worker's `pageload` adopts only requests made while it is the active span, outside any traced operation, while requests inside an operation root (`Background RPC:`, `Background Poll`, boot roots such as `Geolocation Fetch`) belong to that root. Scope a pageload percentile by transaction name.
 
 **Resolving the size-vs-fidelity tension:** when a single release lacks the sample to support p75+, **collapse the patch chain** — aggregate `release:X.Y.*` across the minor line, or compare against the last *widely-adopted* patch — rather than extending the window into aged, downsampled, sample-rate-drifted territory. Reach for sample size *across adjacent stable patches inside the retention-safe window*, not by going further back in time. Use a longer (90d) window as the **primary, comparable-across-releases** source for p75/p95 and a 30d window only as **secondary context** — 30d over-weights the users still lingering on old versions and inflates baselines. A 90d query has returned `meta.dataScanned: partial` from the events API, meaning Sentry scanned only part of the window, and the `mcp__sentry__search_events` output does not show that field.
 
@@ -104,7 +105,7 @@ For attributing a confirmed p75/p95 movement to specific code changes, see the `
 1. `mcp__sentry__search_issue_events` — find an event ID with replay/profile
 2. `mcp__sentry__get_replay_details` / `mcp__sentry__get_profile_details` for that event ID
 
-The extension's `setupSentry.js` configures no profiling integration or `profilesSampleRate`, and browser profiling needs a `Document-Policy` response header that an MV3 extension cannot set, so the extension has no profiles to retrieve.
+The extension's `setupSentry.ts` configures no profiling integration or `profilesSampleRate`, and browser profiling needs a `Document-Policy` response header that an MV3 extension cannot set, so the extension has no profiles to retrieve.
 
 ## Tag Filters
 

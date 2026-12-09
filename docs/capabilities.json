@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T06:41:27.605239+00:00",
+  "generated_at": "2026-12-09T12:36:42.806667+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -277292,7 +277292,7 @@
           "source": "unknown"
         },
         "can_execute_shell": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -277322,7 +277322,7 @@
           "source": "extracted"
         },
         "requires_private_key": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -280636,7 +280636,7 @@
     },
     "wallets/metamask-official-perps-review-pr": {
       "name": "perps-review-pr",
-      "execution_model": "read_only",
+      "execution_model": "unknown",
       "capabilities": {
         "auto_invocable": {
           "value": false,
@@ -280654,7 +280654,7 @@
           "source": "extracted"
         },
         "can_write_files": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -282742,6 +282742,68 @@
       },
       "hosted_operators": []
     },
+    "wallets/metamask-official-sentry-spans": {
+      "name": "sentry-spans",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "wallets/metamask-official-smart-accounts-kit": {
       "name": "smart-accounts-kit",
       "execution_model": "router_orchestrator",
@@ -284611,13 +284673,13 @@
     }
   },
   "summary": {
-    "discovered": 4574,
-    "processed": 4574,
+    "discovered": 4575,
+    "processed": 4575,
     "skipped_no_skill_md": 0,
     "execution_models": {
       "read_only": 3207,
       "router_orchestrator": 217,
-      "unknown": 524,
+      "unknown": 525,
       "analysis_only": 294,
       "unsigned_tx_builder": 132,
       "local_executor": 121,
@@ -284626,13 +284688,13 @@
     },
     "capability_counts": {
       "auto_invocable": 3,
-      "can_execute_shell": 1766,
+      "can_execute_shell": 1768,
       "can_install_code": 787,
-      "can_write_files": 332,
+      "can_write_files": 333,
       "can_browse_web": 428,
       "can_spawn_subagents": 375,
       "can_move_funds": 356,
-      "requires_private_key": 642,
+      "requires_private_key": 643,
       "requires_hosted_operator": 449,
       "uses_remote_install_script": 59,
       "mutable_remote_runtime": 787

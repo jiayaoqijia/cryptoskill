@@ -6,7 +6,10 @@ description: >-
   add information. Write every immutable object, array and config `as const
   satisfies`, keep literal arguments literal with a type parameter,
   type built keys with template literal types and build them `as const`, and
-  widen on purpose only at a boundary where inference is unsound.
+  widen on purpose only at a boundary where inference is unsound. Use when
+  writing or reviewing a type annotation, a `satisfies` clause or an
+  `as const`, a lookup table that maps one set of names to another, string keys
+  built from known parts, or a type change proposed in review.
 maturity: experimental
 ---
 

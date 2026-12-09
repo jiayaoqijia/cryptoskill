@@ -111,7 +111,7 @@ The last one is the important one: `&&` between two brace groups is a **trace-le
 - **Span and trace ids are base64**, not hex. Decode before comparing them to anything from a header or from Sentry: `Buffer.from(id,"base64").toString("hex")`.
 - **`kind` is a string** (`SPAN_KIND_SERVER`, `SPAN_KIND_CLIENT`, `SPAN_KIND_INTERNAL`), not the numeric enum. Filtering on `sp.kind === 2` silently matches nothing.
 - **Search results drop leading zeros from trace ids.** A 31-character id is a 32-character id with a leading zero; zero-pad before using it anywhere else, or the lookup fails for a reason that looks like absence.
-- **`rootServiceName: "<root span not yet received>"`** means the trace's root is not in Tempo. For client-originated requests that is the normal case — the root is a client span living in Sentry — and it is the marker for finding them.
+- **`rootServiceName: "<root span not yet received>"`** means the trace's root is not in Tempo. For extension requests that is the normal case: the root is a client span, and it is in Sentry only when the client sampled the trace (`sentry-sampled=true` in the request's `baggage`). Otherwise it was never sent anywhere. The marker finds these backend traces either way.
 - Resource attributes carry deployment context (`service.name`, kubernetes pod/namespace/cluster, region); span attributes carry the request (`http.*`, `net.*`, `db.*`).
 
 ## Deep links for sharing

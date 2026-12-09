@@ -153,7 +153,7 @@ function baseBody(inline) {
     ...(inline ? ['The checks for the repository under review follow the shared checks.', ''] : [
       'Start the review from the repository root with a PR, a branch or a commit range. A host that runs the review starts it the same way:', '',
       '```sh', `node .agents/skills/mms-${skillName}/scripts/review-task.mjs start <PR | branch | base..head>`, '```', '',
-      'It prints the round folder, the diff to review, the checklist and the commands to use. Every `artifacts/` and `inputs/` path below is inside that folder, which git ignores. Work one row at a time: check it, fill its section of `artifacts/review-ledger.md` (the outcome, then the evidence for each rule), mark it, then open the next row. Never mark several rows together. The finish command refuses a row with no outcome or no evidence.', '',
+      'It prints the round folder, the diff to review, the checklist and the commands to use. When `inputs/preflight-findings.json` is generated, read it first instead of manually grepping the diff for mechanical anti-patterns; confirm blocking hits in context and adjudicate `advisory-verify` hits (when absent, inspect the diff manually). Every `artifacts/` and `inputs/` path below is inside that folder, which git ignores. Work one row at a time: check it, fill its section of `artifacts/review-ledger.md` (the outcome, then the evidence for each rule), mark it, then open the next row. Never mark several rows together. The finish command refuses a row with no outcome or no evidence.', '',
       'In a warm round (including after a rebase onto the base branch, where `inputs/since-last.diff` carries the range-diff), read `inputs/since-last.diff` and every earlier finding first. Check again each row those changes touch, each row with an earlier FINDING or NOT_CHECKED, and the Setup and Verdict rows. For any other row, repeat its earlier outcome and add "unchanged since" with that round. Report earlier findings as resolved or still open. **Round 2+ Scope Lock**: check only prior findings and concrete regressions in `inputs/since-last.diff`; do not re-audit untouched lines to invent new speculative blockers. **Round 3+ Convergence Gate**: `finish` refuses `REQUEST_CHANGES` without at least one concrete blocking (`must_fix`/`major`/`blocker`) finding; advisory-only feedback (`suggestion`/`nitpick`/`minor`/`nit`) must use `COMMENT` or `APPROVE`.', '']),
     ...(!inline && !inSkill ? ['For maintaining or adapting this skill to another team, see references/maintaining.md. That guide is not part of a routine review.', ''] : []),
     '## Setup', '',
@@ -167,7 +167,10 @@ function baseBody(inline) {
     row('Check the tests cover the change', 'Prevents: Changed behavior that no test would catch.', 'Inspect tests for meaningful coverage of changed behavior, failures and regressions. Record which tests were inspected versus executed; static inspection cannot establish runtime success.'),
     row('Check permissions, data, dependencies and wiring', 'Prevents: Leaked secrets, unapproved dependencies, missing flags or copy.', 'Inspect permissions, secrets/user-data handling, dependency changes and product wiring such as flags, localization and telemetry.'),
     // Shared base-review rule, applied whatever the domain.
-    row('Remove noise', 'Prevents: Comments, dead code and padding that hide the real change.', 'Signal over noise: comments say why in a line or two and never restate the code; no ticket keys, PR numbers or tool mentions in source; no leftover TODOs, debug logs, commented-out code or unused helpers; no catch that swallows, no abstraction with one caller, no padded tests or PR text. Prefer deleting to rewording.'), '',
+    row('Remove noise', 'Prevents: Comments, dead code and padding that hide the real change.',
+      inline
+        ? 'Signal over noise: comments say why in a line or two and never restate the code; no ticket keys, PR numbers or tool mentions in source; no leftover TODOs, debug logs, commented-out code or unused helpers; no catch that swallows, no abstraction with one caller, no padded tests or PR text. Prefer deleting to rewording.'
+        : 'Signal over noise: start from `inputs/preflight-findings.json` when generated (otherwise inspect the diff manually) for ticket keys, PR numbers, leftover TODOs and debug `console.log`; also catch restating comments, tool mentions, commented-out code, unused helpers, swallowing catches, single-caller abstractions and padded tests or PR text. Prefer deleting to rewording.'), '',
     `## ${name} criteria`, '',
     'Check applicability against the frozen diff and its affected callers. Open each applicable family and examine every rule in it; a family checkbox is complete only when its individual outcomes are recorded.', '',
     ...rows('shared', perps.filter(({ slug }) => everyClient(slug) || (inline && inClient(slug, options.client))), inline),
@@ -242,7 +245,7 @@ const criteriaFiles = Object.entries({ shared: perps, mobile, extension, core, t
     list.filter(({ body }) => body).map(({ title, slug, body }) => `<a id="${slug}"></a>\n\n## ${title}\n\n${body.replace(/^[-*] /gm, '- [ ] ')}\n`).join('\n'),
 ]);
 
-// The machine-readable rule pack (ADR-0073 Amendment 1, Farmslot review rule packs): one
+// The machine-readable review rule pack: one
 // entry per criterion family, keyed by the anchor its checklist row links. A family from a
 // client file is carried only by that client's overlay, so it names that client; shared
 // families reach every client. Areas start as each client's owned paths, and every rule

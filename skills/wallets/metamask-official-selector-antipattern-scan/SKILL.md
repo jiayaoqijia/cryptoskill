@@ -1,7 +1,7 @@
 ---
 maturity: experimental
 name: selector-antipattern-scan
-description: Review and diagnose Redux selector antipatterns that cause render cascades, pre-merge and post-merge
+description: Review and diagnose Redux selector antipatterns that cause render cascades, pre-merge and post-merge. Use on any change, written or reviewed, that touches a `selectors/` directory, adds a `useSelector` call, or adds or modifies a `createSelector` / `createDeepEqualSelector` definition, whatever the task is about and not only on a performance PR. After merge, use when re-renders are out of proportion to the state change, grow with user data, or happen while idle.
 ---
 
 # Selector Anti-Pattern Review
@@ -12,6 +12,7 @@ Both `metamask-extension` and `metamask-mobile` share the same React + Redux arc
 
 ## When To Use
 
+- **Writing.** Adding or changing a selector, a `useSelector` call, or a `createSelector` / `createDeepEqualSelector` definition, whatever the task is about
 - **Pre-merge.** Reviewing a PR that touches a `selectors/` directory, adds a `useSelector` call, or modifies a `createSelector` / `createDeepEqualSelector` definition
 - **Post-merge.** Re-renders are disproportionate to state change size, performance degrades non-linearly with user data size, or components re-render during idle
 - **Triage.** A WDYR counter jumps 5+ times per action, or a React render counter shows unexpected re-renders

@@ -1,7 +1,7 @@
 ---
 maturity: experimental
 name: performance-attribution
-description: Attribute release-over-release p75/p95 performance movements to specific code changes via black-box diff analysis
+description: Attribute release-over-release p75/p95 performance movements to specific code changes via black-box diff analysis. Use when explaining a confirmed p75/p95 change across releases, building a per-release attribution catalog, auditing whether a performance initiative moved a metric, or attributing movement that spans the app and `@metamask/*` package bumps.
 ---
 
 # Performance Attribution
@@ -11,7 +11,7 @@ Pair a **measured** percentile movement (from Sentry Trace Explorer) with **blac
 ## When To Use
 
 - Explaining a confirmed p75/p95 latency change across releases
-- Building a per-release attribution catalogue (change → confidence → metric)
+- Building a per-release attribution catalog (change → confidence → metric)
 - Auditing whether a "performance initiative" actually moved a metric
 - Attributing movement that spans the app repo **and** `@metamask/*` core-package bumps
 
@@ -28,6 +28,7 @@ Attribution is only as good as the metric. Lock these down before touching code:
 - **Percentile.** p75 = typical user (more stable signal). p95 = slowest 5% — *assumed* large-wallet/power users, but **not cohort-verified** (also slow hardware / poor network). Prioritize p95 when the optimization targets data size (memoization, virtualization) that disproportionately helps the tail; trust p75 as the more reliable number.
 - **Time window.** Use the **longer (90d) window as primary** — it includes traffic from when older releases were actively used, so the population is representative and comparable across releases. A 30d window over-weights residual users still lingering on old versions → inflated baselines and bigger-looking deltas between *different* populations. Report 90d; cite 30d only as context.
 - **Version selection.** Per minor line, anchor on the **highest-sample patch**, never the `.0`. `.0` releases have 10–100× fewer samples and are rollout-biased. See `sentry-mcp-queries` → *Filtering Unreliable Releases* and *Longer-Range (30D+) Queries and Percentile Fidelity*.
+- **Population.** A release is not a fixed set of users, so a production comparison between releases measures code plus which users were on each release. Release `13.46.1` reported `Load Scripts` p50 on Windows Chrome of 936 and 972 ms in the weeks of 31 August and 7 September, 1,726 to 2,233 ms in the weeks of 21 September to 26 October, and 444 to 493 ms in the weeks of 9 to 23 November 2026, with no change to its code. Users who stay on an old release are a selected group, so an old-versus-new comparison over the same days does not isolate code either. Treat a production release-over-release delta as unconfirmed until paired runs of both releases on one machine show that code moved it.
 
 ## Step 2 — Black-Box Code Analysis
 
@@ -43,7 +44,7 @@ Hot-path categories — a change here can move a render metric:
 | Components | Virtualization & render patterns |
 | Dependencies | Version bumps change runtime behavior |
 
-Pattern catalogue — what to grep for:
+Pattern catalog — what to grep for:
 
 | Pattern | Signal | Confidence |
 |---|---|---|
@@ -87,4 +88,4 @@ App-repo diffs miss work shipped as `@metamask/*` version bumps — it surfaces 
 - **p95 cohort is assumed, not verified** — no power-user segmentation
 - **Window choice changes the baseline** — always state which window a number came from
 
-For more precise attribution: per-optimization feature flags / A-B tests, CI synthetic benchmarks, and verified user-cohort segmentation. Threshold remote feature flags assign each user to a fixed group by hashing a per-user id (the canonical profile ID, or the MetaMetrics ID before a profile exists), so a threshold flag gives a stable A/B split.
+For more precise attribution: per-optimization feature flags / A-B tests, CI synthetic benchmarks, and verified user-cohort segmentation. Threshold remote feature flags assign each user to a fixed group by hashing a per-user id (the canonical profile ID; before a profile exists, Extension hashes the AnalyticsController `analyticsId` instead and Mobile assigns no group), so a threshold flag gives a stable A/B split.

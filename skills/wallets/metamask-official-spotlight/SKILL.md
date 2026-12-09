@@ -16,7 +16,7 @@ Spotlight is a local sidecar that receives the same envelopes the app sends to S
 
 ## Do Not Use When
 
-- Writing or reviewing span and event instrumentation itself — use `instrumentation` (and `sentry-quota` for span volume).
+- Writing or reviewing span instrumentation itself — use `sentry-spans` (and `sentry-quota` for span volume). Segment events are the `analytics` skill.
 - Querying production or staging data — use `sentry-mcp-queries` or `grafana-tempo-queries`.
 - The build is a release build. Spotlight only receives events from `__DEV__` builds.
 
