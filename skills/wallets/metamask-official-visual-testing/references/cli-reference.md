@@ -341,7 +341,7 @@ Two contexts: `e2e` (default — local Anvil, fixtures, seeding) and `prod` (no 
 
 ## Session Events
 
-Browser only. Console errors and network requests of every page, the service worker, the offscreen document and snaps iframes, recorded from `mm launch` on. See [logs-and-network.md](logs-and-network.md) for the per-flow recipe and the record shapes.
+Console errors and network requests of every page, the service worker, the offscreen document and snaps iframes, recorded from `mm launch` on. See [logs-and-network.md](logs-and-network.md) for the per-flow recipe and the record shapes.
 
 | Command | Description |
 |---|---|

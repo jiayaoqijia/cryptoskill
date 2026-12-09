@@ -100,6 +100,13 @@ Use fresh output after navigation. Accessibility refs (`e1`, `e2`, ...) are ephe
 
 On a real-funds wallet, tap by a unique `--testid` when there is one. Take refs from the latest response, and check the result's `target` and the next screen.
 
+**`warnings`: the tree is partial.** When the device read had a problem, `describe-screen`, `accessibility-snapshot` and observations have a top-level `warnings` array (no `warnings` key otherwise). Each entry is a code with its details, then what to do. Both codes come from iOS:
+
+- `ax-tree-fallback(from=axbridge,to=ax,…)`: the full read failed (a very deep screen, such as the iOS wallet home) and a flat read served the tree. Labelled controls usually remain, but containers and screen markers are often missing: on the iOS wallet home, `wallet-screen` is not in the tree and `mm wait-for --testid wallet-screen` times out on the right screen. Confirm the screen with a control that is present (wallet home: `account-picker`).
+- `ax-tree-truncated(…)`: the read stopped at the device's size limit, so elements at the bottom of the tree can be missing.
+
+With either code, an element you can see can be missing from `a11y` and `testIds`, and a `--testid` or ref for it fails. Do not conclude that it is not on screen: find it with `mm screenshot` and tap it with `mm tap-coordinates <x> <y>` (same units as `bounds`).
+
 **Observation efficiency:** mutating actions (`click`, `type`, ...) and `run-steps` return a compact diff of what changed. Reads, discovery commands and `mm cdp` return no observation. Use the global `--observe <none|diff|full>` flag to change the observation of one call:
 
 ```bash
@@ -121,7 +128,7 @@ Read `error.code` and `error.retryable` (never the message text). Exit codes: 1 
 
 ### 3. Interact
 
-Two targeting methods work on both iOS and Android: **test IDs** and **accessibility refs**. Use one per command; prefer a stable test ID, fall back to a fresh a11y ref from `describe-screen`. A test ID is matched against the element's identifier — `resource-id` on Android, the accessibility identifier (`AXUniqueId`) on iOS. A match on the exact identifier wins over a case-insensitive substring match.
+Two targeting methods work on both iOS and Android: **test IDs** and **accessibility refs**. Use one per command; prefer a stable test ID, fall back to a fresh a11y ref from `describe-screen`. A test ID is matched against the element's identifier — the whole `resource-id` on Android, the accessibility identifier (`AXUniqueId`) on iOS — exactly and case-sensitively. A ref matches its node's whole test ID, label or text the same way. When that element is not on the screen, the command fails (`MM_WAIT_TIMEOUT`, `MM_CLICK_FAILED`, …) and never acts on another element whose ID or label contains the value.
 
 ```bash
 mm click --testid unlock-submit
@@ -266,6 +273,17 @@ mm cdp Runtime.evaluate '{"expression":"JSON.stringify(globalThis.__DEV__)"}'
 
 The session keeps one Hermes connection open and reuses it. The first call connects, so it can take a bit longer; later calls reuse the open connection. `mm hermes-targets` shows `sessionMetroPort`, `connected: true` and the pinned device after the first call. A per-call `--metro-port` or `--app-id` overrides the session values for that call only (one-shot connection). A failure names the port it tried: `[HERMES_CONNECTION_FAILED] Hermes CDP connection failed: fetch failed (Metro port 8099)` (`MM_CDP_FAILED`, exit 1).
 
+**Console errors: `mm logs`.** A Metro-attached session records the app's Hermes console from `mm launch` on: `console.error` and uncaught JS errors by default, with the browser's output shape and `target.kind: "hermes"`. Bookmark a flow with `mm events mark` and read what it logged with `mm logs --cursor <n>`:
+
+```bash
+mm events mark                              # {"cursor":<n>,"summary":{…}}
+# ...run the flow...
+mm logs --cursor <n>                        # {"records":[{"target":{"kind":"hermes",…},"level":"error","text":"…"}],"cursor":…,"hasMore":false,…}
+mm logs configure --levels error,warning    # also record console.warn from now on
+```
+
+An uncaught error has `"uncaught": true` (and `"fatal": true` when React Native reported it as fatal). Recording continues across JS reloads. `summary.captureErrors` grows when the Hermes connection was lost, so records can be missing. `mm cdp Runtime.disable` is refused with `MM_CDP_BLOCKED`, because it would stop the recording. Native crashes and native logs are not recorded (use `mm device-logs`). `mm network` is browser only: for requests, use the fetch interceptor in [references/runtime-monitoring.md](references/runtime-monitoring.md).
+
 Prefer controller methods over raw Redux mutation when inspecting or changing runtime state. Runtime modifications affect the current installed app state; restore any state changed during testing.
 
 ## Batching
@@ -276,7 +294,7 @@ Use `run-steps` only for known deterministic sequences:
 mm run-steps '{"steps":[
   {"tool":"type","args":{"testId":"login-password-input","text":"<password>"}},
   {"tool":"click","args":{"testId":"log-in-button"}},
-  {"tool":"wait_for","args":{"testId":"wallet-screen","timeoutMs":15000}}
+  {"tool":"wait_for","args":{"testId":"account-picker","timeoutMs":15000}}
 ]}'
 ```
 
@@ -293,20 +311,20 @@ Pattern: discover with `mm describe-screen` → batch known steps with `mm run-s
 - **Only `--testid` and a11y refs target elements.** `--selector` throws (`CSS selectors are not supported on mobile`) and `--within` throws (`Scoped element search (within) is not supported on mobile`) at the driver on both iOS and Android, even though the shared CLI parses both flags. Do not use them.
 - **A non-integer numeric flag fails before anything runs.** `click --testid x --timeout abc` exits 2 with `MM_INVALID_INPUT` (`--timeout expects an integer, got "abc"`) when a daemon runs, and 3 (`MM_DAEMON_NOT_RUNNING`) when none does. An unknown command, or a bad `launch` value such as `--platform foo`, exits 2 before any daemon starts.
 - **The `--testid` flag is lowercase.** `--testId` is not recognized as a flag; the value is treated as a positional target and silently hits the wrong element (usually timing out).
-- **Element matching is exact first, then a case-insensitive substring.** `@metamask/device-mcp` looks for an element whose identifier `equals` the value somewhere in the tree before it falls back to a substring match (iOS: the accessibility identifier, `AXUniqueId`; Android: `resource-id`), so `--testid account-picker` resolves to `account-picker`, not `account-picker-avatar`. When no exact match exists the substring fallback still applies: `--testid Confirm` can match `Confirm Transaction`. Prefer exact, unique test IDs. If the screen after a tap is not the expected one, check `list-testids` for longer IDs that contain your value, and use `mm tap-coordinates` at the center of the element's `bounds` from `describe-screen` (Android: pixels).
+- **`--testid` and refs match the whole identifier, case-sensitively.** `--testid account-pick` or `--testid ACCOUNT-PICKER` does not find `account-picker`, and on Android the value is the whole `resource-id` as `list-testids` prints it (`io.metamask:id/action_bar_root`, not `action_bar_root`). Copy test IDs from `list-testids` or `describe-screen`. A wait or click on an ID that is not on the screen fails after its timeout; it never falls back to a longer ID that contains it.
 - **`mm type` clears first** on both platforms, so there is no need to clear the field manually (`mm type <field> ""` clears it, see [Interact](#3-interact)). There is no trailing-newline submit trick; to submit, tap the on-screen keyboard action button (a fresh a11y ref) or the form's submit control.
 - No `mm build`; build/install separately.
-- Browser-only commands are gated off mobile sessions and fail with `MM_TOOL_NOT_SUPPORTED_ON_PLATFORM` (exit 6): `navigate` (so also `navigate-home` and `navigate-settings`), `reload`, `inspect`, `hover` / `unhover`, `set-viewport` / `reset-viewport`, the tab commands, `wait-for-notification`, `clipboard`, `mock-network`, `events` / `logs` / `network` and `build`. Navigate through visible UI elements; use `mm device-clipboard` for the device clipboard.
+- Browser-only commands are gated off mobile sessions and fail with `MM_TOOL_NOT_SUPPORTED_ON_PLATFORM` (exit 6): `navigate` (so also `navigate-home` and `navigate-settings`), `reload`, `inspect`, `hover` / `unhover`, `set-viewport` / `reset-viewport`, the tab commands, `wait-for-notification`, `clipboard`, `mock-network`, `network` and `build`. Navigate through visible UI elements; use `mm device-clipboard` for the device clipboard. `mm events` and `mm logs` work on mobile (see [Metro and Runtime Inspection](#metro-and-runtime-inspection)).
 - `mm cdp` requires Metro and a session launched with `--metro-port` (or `MM_METRO_PORT`); it then reuses that port (see [Metro and Runtime Inspection](#metro-and-runtime-inspection)).
 - One Metro process per worktree is recommended.
 - Mutating commands return compact diff observations; request a full `describe-screen` whenever refs or state are uncertain.
 - **After a call with `--observe none`, refs are not refreshed.** Target by `--testid`, or run `describe-screen` before you use refs again: a stale ref can tap a different element.
 - **Output is one line of JSON** when stdout is not a terminal. Parse it as JSON. A success has no `ok` field; a failure is `{"ok":false,"error":{"code","message","hint"?,"retryable"}}` with a class exit code. Add `--pretty` (or set `MM_PRETTY=1`) only when a human reads the output.
-- **Observations carry no app state**, and `mm get-state` on mobile only reports whether the app is loaded (`source: "stub"`). Identify the screen from `describe-screen` test IDs: `login-password-input` = unlock; wallet home = `wallet-screen` on Android, `account-picker` on iOS (the iOS tree can have no `wallet-screen`, so `wait-for --testid wallet-screen` can time out after a good unlock). Read wallet state (account, network, balance) from the screen or through `mm cdp`. The `launch` result's `state` can also carry `isUnlocked` and a generic `prerequisites` list written for the extension; do not rely on either.
+- **Observations carry no app state**, and `mm get-state` on mobile only reports whether the app is loaded (`source: "stub"`). Identify the screen from `describe-screen` test IDs: `login-password-input` = unlock; wallet home = `account-picker` on both platforms (the iOS wallet home tree comes with `ax-tree-fallback` and has no `wallet-screen`, so `wait-for --testid wallet-screen` times out there after a good unlock; see [`warnings`](#2-observe-before-acting)). Read wallet state (account, network, balance) from the screen or through `mm cdp`. The `launch` result's `state` can also carry `isUnlocked` and a generic `prerequisites` list written for the extension; do not rely on either.
 - **Dev builds: the Expo dev "Tools" button can cover a target.** A Metro-attached dev build can show a floating "Tools" button over the app. Not every setup shows it, and it can be dragged anywhere on the screen, so where it sits depends on the setup. It is not in `testIds` or `a11y`. A click on a target under it is refused with `MM_TARGET_OBSCURED`, and the message names the button (`… by android.view.View around android.widget.ImageView label="Tools"`). A `tap-coordinates` near the target can still hit the button and open the Expo dev menu (Reload / Go home / …). To clear the target, drag the button away with `mm device-swipe` from the button's position (take it from a screenshot), then click again. If the dev menu opens, close it with `mm click <ref>` of the unnamed button around its close (X) icon (it taps at the button's `bounds`), or `mm tap-coordinates` at its center: the `Close` ref is itself refused as covered by that button. Never tap **Reload** or **Go home** on a real-funds wallet.
 - **A navigation can finish after the observation.** See [Slow first screens](#slow-first-screens-android): confirm with `mm wait-for --testid <id on the new screen>`, and do not tap again.
 - **iOS: the tab bar items are not in the tree.** On the iPhone 17 Pro, `describe-screen` lists only the `Tab Bar` group (y 791–874 points), not `tab-bar-item-*`, so `click --testid tab-bar-item-Trending` fails with `MM_CLICK_FAILED` after 15 s. Tap the tab with `mm tap-coordinates` from a screenshot of the tab bar (Home, Explore, Money, Social, then the `+` Actions button: never tap `+` on a real-funds wallet). Android lists `tab-bar-item-Wallet`, `tab-bar-item-Trending`, `tab-bar-item-Money` and `tab-bar-item-Social`.
-- **iOS wallet home actions are in the tree.** `@metamask/device-mcp` supplements the iOS `axbridge` snapshot with the identified elements the `ax` API reports, so `wallet-buy-button`, `wallet-swap-button`, `wallet-send-button` and `wallet-receive-button` appear in `list-testids` and `describe-screen` (verified on iPhone 17 Pro). Clicking them was not verified: if a click fails or times out, fall back to `mm tap-coordinates <x> <y>` (points) using the element's `bounds` or the `mm screenshot` image.
+- **iOS wallet home actions are in the tree.** `wallet-buy-button`, `wallet-swap-button`, `wallet-send-button` and `wallet-receive-button` appear in `list-testids` and `describe-screen` (verified on iPhone 17 Pro), also in the `ax-tree-fallback` tree. Clicking them was not verified: if a click fails or times out, fall back to `mm tap-coordinates <x> <y>` (points) using the element's `bounds` or the `mm screenshot` image.
 - **A test ID present in one snapshot can disappear later.** Sections that render conditionally are unmounted from the tree, not just moved off screen. On the iOS wallet home `homepage-section-title-nfts` and `homepage-section-title-defi` were in the first `describe-screen` (`visible: false`) and gone after scrolling, while `homepage-more-section` below them appeared. On `MM_TARGET_NOT_FOUND` after scrolling, re-check with `describe-screen` that the target still exists before retrying; `homepage-section-title-tokens` is a target that was verified.
 - **Timed-out calls are cancelled, and the outcome is structured.** On `MM_CLICK_TIMEOUT`, `MM_TYPE_TIMEOUT`, `MM_QUEUE_TIMEOUT` (the daemon stopped the request) or `MM_REQUEST_TIMEOUT` (the CLI stopped waiting), all exit 5, an action that already started can still have happened, so run `describe-screen` before you retry. The CLI, the daemon queue and the action share one timeout budget, so the CLI never gives up before the daemon answers. An observation that takes longer than 8 s does not fail the call: the result has `observations: {"timedOut": true}`; run `describe-screen` before you use refs.
 - Run `mm` as `node_modules/.bin/mm` from the repository root; see [Prerequisites](#prerequisites).
@@ -337,7 +355,7 @@ Load these on demand — not required for standard visual testing:
 - **[references/cli-reference.md](references/cli-reference.md)** — full command tables, syntax rules, targeting details, and commands not available on mobile.
 - **[references/error-recovery.md](references/error-recovery.md)** — error codes, common failures, and troubleshooting.
 - **[references/state-manipulation.md](references/state-manipulation.md)** — read/write runtime state and call controller methods via `mm cdp` (Hermes runtime).
-- **[references/runtime-monitoring.md](references/runtime-monitoring.md)** — capture network requests and console logs via Hermes runtime interceptors. Load when testing flows that involve API calls or debugging silent failures.
+- **[references/runtime-monitoring.md](references/runtime-monitoring.md)** — capture network requests via a Hermes runtime interceptor, and read console errors with `mm logs`. Load when testing flows that involve API calls or debugging silent failures.
 
 ## References and Attribution
 

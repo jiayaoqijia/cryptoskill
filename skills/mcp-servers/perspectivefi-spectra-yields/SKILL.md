@@ -24,7 +24,7 @@ Spectra splits interest-bearing tokens into a **Principal Token (PT)**, which tr
 - APYs are **percent** (4.8 = 4.8%). Say which kind: *fixed* (PT held to maturity), *variable* (LP, vault, underlying), *implied* (market-priced).
 - A fixed rate is only fixed if the PT is **held to maturity**; selling early realises the market price.
 - Always include the app link from the result so the user can verify, and the timestamp.
-- Liquidity counts the AMM pool and the funded part of open limit orders (on Stellar, the order book only); TVL counts assets deposited in the market. A limit order adds to liquidity, not TVL: its funds stay in the maker's wallet until it fills.
+- Liquidity counts the AMM pool and the notional of open limit orders, the PT or YT they can still trade at each order's rate (on Stellar, the order book only); TVL counts assets deposited in the market. A limit order adds to liquidity, not TVL: its funds stay in the maker's wallet until it fills.
 - Surface flags in plain words: `low_liquidity` → price impact on size; `near_maturity` → little time left; `apy_outlier` → data looks wrong, do not recommend; `expired` → redeem, do not buy.
 - Mention the main risks briefly (smart contract, underlying protocol, liquidity, curator for MetaVaults). Never call returns guaranteed; this is information, not financial advice.
 - Tokenized-equity markets are not offered to persons in the US, UK, Canada, Australia or Singapore; the tools hide them.

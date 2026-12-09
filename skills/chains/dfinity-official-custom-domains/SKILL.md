@@ -1,6 +1,6 @@
 ---
 name: custom-domains
-description: "Register and manage custom domains for IC canisters via the HTTP gateway custom domain service. Covers DNS record configuration (CNAME, TXT, ACME challenge), the .well-known/ic-domains file, domain registration/validation/update/deletion via the REST API, TLS certificate provisioning, and HttpAgent host configuration. Use when the user wants to serve a canister under a custom domain, configure DNS for IC, register a domain with boundary nodes, troubleshoot custom domain issues (including a cloud engine console warning that the engine can't write /.well-known/ic-domains), or update/remove a custom domain. Do NOT use for general frontend hosting or asset/static-site canister configuration without custom domains — use static-site instead."
+description: "Register and manage custom domains for IC canisters via the HTTP gateway custom domain service. Covers DNS record configuration (CNAME, TXT, ACME challenge), the .well-known/ic-domains file, domain registration/validation/update/deletion via the REST API, TLS certificate provisioning, and HttpAgent host configuration. Use when the user wants to serve a canister under a custom domain, configure DNS for IC, register a domain with boundary nodes, troubleshoot custom domain issues (including a cloud engine console warning that the engine can't write /.well-known/ic-domains), or update/remove a custom domain. On a cloud engine (OpenCloud) the engine's config sets an app's domain files and sign-in: follow deploy-to-cloud-engine's references/engine-config.md for that part. Do NOT use for general frontend hosting or asset/static-site canister configuration without custom domains — use static-site instead."
 license: Apache-2.0
 compatibility: "curl, DNS registrar access, deployed canister"
 metadata:
@@ -22,7 +22,7 @@ Custom domains work at the boundary node level — they map a domain to any cani
 
 - A registered domain from any registrar (e.g., Namecheap, GoDaddy, Cloudflare)
 - Access to edit DNS records for that domain
-- A deployed canister that serves `/.well-known/ic-domains` over HTTP (asset canisters, Juno satellites, or any canister implementing `http_request`). On a cloud engine (OpenCloud) the engine adds the domain to that file, and the frontend canister must run certified-assets 0.4.3 or newer (`@dfinity/static-site@v0.4.3` or later; `v1.0.0` is current): see pitfall 10
+- A deployed canister that serves `/.well-known/ic-domains` over HTTP (asset canisters, Juno satellites, or any canister implementing `http_request`). On a cloud engine (OpenCloud) the frontend canister writes that file itself from the engine's config, which needs certified-assets v1.1.0-beta.2 or later: see pitfall 10
 - `curl` for the registration API calls
 - `jq` (optional, for formatting JSON responses)
 
@@ -46,9 +46,9 @@ Custom domains work at the boundary node level — they map a domain to any cani
 
 9. **Adding a custom domain to an app that already has users.** II principals are per-origin, so the new domain hands every returning user a brand-new account. Pin a derivation origin — the canister address, which a custom domain can never displace — and list the domain in `.well-known/ii-alternative-origins` **before** the domain goes live. A domain that has already collected sign-ins cannot be repointed without orphaning those accounts. See the `user-sign-in` skill.
 
-10. **Dropping a file the app ships on a cloud engine, or a frontend older than certified-assets 0.4.3 there.** On a cloud engine (OpenCloud), the engine adds each domain the app holds to its frontend canister's `/.well-known/ic-domains` (the HTTP gateway checks the domain against it) and `/.well-known/ii-alternative-origins` (Internet Identity reads it). It writes them with certified-assets' `upload_asset`, which arrived in 0.4.3. It keeps every entry the app ships in those files and removes only its own, so an app that ships them keeps shipping them. Above all, a canister other apps sign in through must keep shipping its `ii-alternative-origins` with each app's canister address: that entry is its consent, and the engine never writes it. Taking the file out of the build "so the engine owns it" breaks sign-in for every app that derives from it. Add domains through the engine (Step 2): a domain listed only in the app's own files is one the engine does not know, so it is in no sign-in list the engine keeps. On a canister older than 0.4.3, `getCanisterRegistry` reports `domain_files.status` `unsupported`, the console warns `The engine can't write this app's /.well-known/ic-domains and /.well-known/ii-alternative-origins: its canister doesn't run certified-assets 0.4.3 or newer, or has no code yet`, and the domain does not work. Fix: pin `@dfinity/static-site@v0.4.3` or newer and run `icp deploy -e ic`. If the sync then stops with `assets canister version mismatch`, run `icp canister install <frontend> --mode upgrade -e ic` (v0.4.x to v0.4.3 or v1.0.0 is non breaking, so the state stays), then `icp deploy -e ic` again. Never `--mode reinstall` for that bump; from v0.3.x the bump is breaking (see the `static-site` skill, pitfall 11). Then call the engine-operator's `refreshCanister` for the canister (Step 2): an unsupported canister is otherwise checked again only after an hour.
+10. **Shipping the domain files on a cloud engine, or a frontend that can't take the engine's config.** On a cloud engine (OpenCloud), the engine-operator calls `on_config_update` on every canister of the app with the app's config, and again after every change. A frontend on certified-assets v1.1.0-beta.2 or later writes its own `/.well-known/ic-domains` (the HTTP gateway checks the domain against it), `/.well-known/ii-derivation-origin` and `/.well-known/ii-alternative-origins` (Internet Identity reads them) from that config. Do not ship any of the three in the build: a shipped copy replaces what the canister wrote. List them in `_preserve` instead (Step 2). Add domains through the engine (Step 2), never by editing these files: a domain only in the app's own files is one the engine does not know. A frontend on an older certified-assets has no `on_config_update` and shows `config.status` `unsupported` in `getCanisterRegistry`. For an app in no suite the engine then falls back to writing `ic-domains` and `ii-alternative-origins` itself with `upload_asset`, which needs 0.4.3 or newer: on an older canister it writes nothing, `domain_files.status` reads `unsupported`, the console warns `The engine can't write this app's /.well-known/ic-domains and /.well-known/ii-alternative-origins: its canister doesn't run certified-assets 0.4.3 or newer, or has no code yet`, and the domain does not work. In a suite with a sign-in app there is no fallback: the domain does not work. Fix in both cases: move the frontend to the certified-assets v1.1.0-beta.2 recipe and run `icp deploy -e ic` (an upgrade from v0.4.x or v1.0.0, which keeps the canister's files), then call `refreshCanister` for it (Step 2). The recipe, its `sha256` and the rest are in the `deploy-to-cloud-engine` skill, `references/engine-config.md`.
 
-11. **A suite's app on a cloud engine whose sign-in canister the engine has not linked.** When an app passes another canister's address as `derivationOrigin` (a suite whose apps all sign in through one primary canister), Internet Identity reads only that canister's `ii-alternative-origins`. The engine adds the app's domains there once it links the app to that canister: through the app's own `/.well-known/ii-derivation-origin`, or else through the one canister it tracks whose list names the app. It tracks a canister that has a domain, or that the owner or an admin marked with `setSignInCanister`. Otherwise the domain lands only in the app's own list, which Internet Identity never reads for that app, and sign-in on the domain is refused. Fix: serve `ii-derivation-origin` from the same build value as `derivationOrigin`, or mark the sign-in canister once (Step 2), then check that the app's `login.state` in `getCanisterRegistry` reads `confirmed`.
+11. **Setting up a suite's sign-in by hand on a cloud engine.** When the apps of a suite sign in through one canister (each passes that canister's address as `derivationOrigin`), do not ship that canister's `ii-alternative-origins` and do not mark it with `setSignInCanister`. Record the apps with `setApp` and write the suite with `setSuite` and its `sign_in_app`: the engine then sends every canister of the suite the suite's config, the sign-in canister writes every app's address and every domain of the suite into its own `ii-alternative-origins`, and every app's canister writes the sign-in canister's address into its `ii-derivation-origin`. Do not combine the two setups. Steps, limits and checks: the `deploy-to-cloud-engine` skill, `references/engine-config.md`, "Suites".
 
 ## Implementation
 
@@ -88,32 +88,27 @@ www.example.com
 icp canister call <engine-operator-id> addCanisterDomain '(record { canister_id = opt principal "<frontend-canister-id>"; domain = opt "app.example.com" })' -n ic
 ```
 
-The engine then adds the domain to the frontend canister's `/.well-known/ic-domains` and `/.well-known/ii-alternative-origins`, with no redeploy, and, when the app ships `/.well-known/ii-auth-callbacks`, each callback path the app declares on its canister address on the domain too. This needs `@dfinity/static-site@v0.4.3` or newer (pitfall 10). It keeps what the app ships in these files and removes only its own entries. `getCanisterRegistry` on the operator lists each canister's domains and `domain_files.status` (`synced` once written).
+The engine then sends the new config to every canister of the app, or of its suite (`on_config_update`), and the frontend writes the domain into its own `/.well-known/ic-domains`, with no redeploy. Where the domain goes in `/.well-known/ii-alternative-origins` depends on the app:
 
-A deploy replaces these files with the ones the build ships, which drops the engine's entries until its next pass (within 10 minutes). After deploying an app that has domains, or a canister other apps sign in through, ask for the pass at once (any engine member, once a minute per canister):
+- **An app in no suite:** the frontend lists its own domains in its own `ii-alternative-origins`.
+- **An app in a suite with a sign-in app:** only the sign-in canister lists domains, every domain of the suite. Every other canister of the suite writes an empty `ii-alternative-origins` on purpose. An empty list there is not a failed update: do not ship, upload or edit the file to fill it. This needs certified-assets v1.1.0-beta.2 or later (pitfall 10). `getCanisterRegistry` on the operator lists each canister's domains and its `config.status` (`applied` once the canister took the latest config).
+
+Ship none of the three files the canister writes, and keep them across deploys with a `_preserve` file at the root of `dir` (with Vite, in `public/`):
+
+```text
+# Written by the canister from the engine's config.
+/.well-known/ic-domains
+/.well-known/ii-derivation-origin
+/.well-known/ii-alternative-origins
+```
+
+Without `_preserve`, a deploy deletes them until the engine sends the config again. Ask for it at once (any engine member, once a minute per canister):
 
 ```bash
 icp canister call <engine-operator-id> refreshCanister '(record { canister_id = opt principal "<frontend-canister-id>" })' -n ic
 ```
 
-An app that ships neither file can list both in a `_preserve` file at the root of `dir`, so a deploy leaves the engine's copies in place:
-
-```text
-# Written by the engine with upload_asset; this build doesn't ship them.
-/.well-known/ic-domains
-/.well-known/ii-alternative-origins
-```
-
-**A suite whose apps sign in through one canister** (each app passes that canister's address as `derivationOrigin`, see the `user-sign-in` skill): the engine also adds each app's domains to that canister's `ii-alternative-origins`, where Internet Identity reads them. It does so while that canister's own shipped list names the app's canister address, `https://<app-canister-id>.icp.net`. The engine never writes that entry: it is the suite's consent. The engine also has to know the link (pitfall 11), in one of two ways:
-
-1. Each app serves `/.well-known/ii-derivation-origin` with that canister's address, built from the same value as its `derivationOrigin`.
-2. The owner or an admin marks that canister once, which needs no change to the apps' builds:
-
-```bash
-icp canister call <engine-operator-id> setSignInCanister '(record { canister_id = opt principal "<sign-in-canister-id>"; enabled = opt true })' -n ic
-```
-
-Then add each app's domain as above, and read the app's `login` in `getCanisterRegistry`: `confirmed` means the domain is in that canister's list; `notListed` means that list lacks the app's canister address, so add it there, redeploy that canister, and call `refreshCanister` on it.
+**A suite whose apps sign in through one canister** (each app passes that canister's address as `derivationOrigin`): write the suite with `setSuite` and its `sign_in_app`, and add each app's domain as above. The engine sends every canister of the suite every domain of the suite, and the sign-in canister lists them in its own `ii-alternative-origins` (pitfall 11). The `deploy-to-cloud-engine` skill, `references/engine-config.md`, has the steps and `getSuiteConfigs`, which shows each canister's state.
 
 You still add the three DNS records (Step 1) and register the domain: the console's **Check** button registers it with the HTTP gateway, or run Steps 4–6.
 
@@ -151,7 +146,7 @@ If validation fails, common errors and fixes:
 | Missing DNS TXT record | Add the `_canister-id` TXT record with your canister ID |
 | Invalid DNS TXT record | Ensure the TXT value is a valid canister ID |
 | More than one DNS TXT record | Remove duplicate `_canister-id` TXT records, keep one |
-| Failed to retrieve known domains | Ensure `.well-known/ic-domains` is deployed and served by the canister. On a cloud engine, check the console's domain page for a warning that the engine can't write the file (pitfall 10) |
+| Failed to retrieve known domains | Ensure `.well-known/ic-domains` is deployed and served by the canister. On a cloud engine, check that the frontend's `config.status` in `getCanisterRegistry` reads `applied`, and the console's domain page for a warning that the engine can't write the file (pitfall 10) |
 | Domain missing from list | Add the domain to the `ic-domains` file and redeploy. On a cloud engine, add it in the console instead (Step 2) |
 
 ### Step 5: Register

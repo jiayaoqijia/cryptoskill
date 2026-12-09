@@ -13,6 +13,7 @@ Command reference for the prod-only MetaMask Mobile consumer. The generic core C
 - [Discovery](#discovery)
 - [Batching](#batching)
 - [Hermes CDP](#hermes-cdp)
+- [Session Events](#session-events)
 - [Device Selection](#device-selection)
 - [Not Available on Mobile](#not-available-on-mobile)
 
@@ -58,7 +59,7 @@ Use exactly one targeting method per command: a positional accessibility referen
 
 - **Supported:** `--testid <id>` and positional a11y refs (`e1`, `e2`, ...).
 - **Not supported:** `--selector <css>` throws `CSS selectors are not supported on mobile`. `--within <scope>` throws `Scoped element search (within) is not supported on mobile`. The parser accepts both flags, but the mobile driver rejects them at runtime.
-- **A test ID match is exact first, then a substring.** `--testid` resolves to an element whose identifier `equals` the value somewhere in the tree before it falls back to a case-insensitive substring match, so `--testid account-picker` returns `account-picker`, not `account-picker-avatar`. When no exact match exists the substring fallback still applies: `--testid Confirm` can match `Confirm Transaction`. Prefer exact, unique test IDs; there is no `--within` scoping fallback on mobile.
+- **A test ID or ref matches the whole identifier, case-sensitively.** `--testid` matches the iOS accessibility identifier or the whole Android `resource-id` (`io.metamask:id/action_bar_root`); a ref matches its node's whole test ID, label or text. A prefix (`--testid account-pick`) or another case (`ACCOUNT-PICKER`) finds nothing, and the command fails after its timeout instead of acting on a longer ID that contains the value. There is no `--within` scoping fallback on mobile.
 - **`--testid` is lowercase.** `--testId` is not recognized as a flag and its value is treated as a positional target.
 
 ## Global Options
@@ -77,7 +78,7 @@ These flags work with every command and can appear anywhere in the command line.
 | `diff` | Only what changed since the previous observation |
 | `full` | The whole compacted screen (`a11y` + `testIds`). Becomes the new diff baseline |
 
-Observations contain `testIds` and `a11y` only, no app state. The mobile a11y tree is flat: layout-only nodes, the status bar, the navigation bar and the Expo dev-launcher "Tools" button are filtered out (the button is still drawn, and can cover a target). The Android soft keyboard is not: while it is open, its `com.google.android.inputmethod.latin:id/*` IDs appear.
+Observations contain `testIds`, `a11y` and, when the device read had a problem, `warnings`; no app state. `describe-screen` and `accessibility-snapshot` carry the same top-level `warnings` (`ax-tree-fallback(…)` or `ax-tree-truncated(…)` on iOS, each followed by what to do): the tree is partial, see [`warnings`](../repos/metamask-mobile.md#2-observe-before-acting). The mobile a11y tree is flat: layout-only nodes, the status bar, the navigation bar and the Expo dev-launcher "Tools" button are filtered out (the button is still drawn, and can cover a target). The Android soft keyboard is not: while it is open, its `com.google.android.inputmethod.latin:id/*` IDs appear.
 
 A mobile ref of a node with a test ID, label or text that no other node shares is resolved again at action time by that identity. Two kinds of ref only work with `mm click`: refs of nodes with no test ID, label or text, and refs marked `"ambiguous": true` (another node has the same test ID, or the same label or text and type). `mm click` taps the listed element at its `bounds`, and the result's `target` ends in ` (bounds)`. If the element is no longer at those bounds, the click fails with `MM_TARGET_NOT_FOUND` and taps nothing: run `describe-screen` again. `type`, `wait-for`, `get-text`, `scroll-to-element` and `long-press` refuse such a ref with `MM_TARGET_NOT_FOUND` (exit 4) and send nothing to the device; the `hint` says what to use instead (a unique `--testid`, `mm click <ref>`, or `mm tap-coordinates <x> <y>`).
 
@@ -239,7 +240,7 @@ Failures carry no observations: `MM_TARGET_NOT_VISIBLE` (found, still outside th
 | `mm screenshot [--name <name>]` | Capture the current device screen. The returned `path` is a file in device-mcp's temporary directory (`…/T/device-mcp-XXXX/screenshot-<hex>.png`): on mobile `--name` is not reflected in the path, and `MM_ARTIFACTS_DIR` does not move it |
 | `mm accessibility-snapshot` | Return a trimmed accessibility tree (the shared `--root <selector>` flag is ignored on mobile; the full tree is always returned) |
 | `mm list-testids [--limit <n>]` | List the test IDs in the tree (`items`); `visible: false` means in the tree but off screen |
-| `mm get-state` | Return a partial app-state snapshot: `isLoaded`, `extensionId` (the bundle ID / package) and `source: "stub"`. There is no `currentScreen`, and wallet fields (unlock, account, network, balance) are omitted, not guessed. Identify the screen from `describe-screen` test IDs (for example `login-password-input` = unlock, `wallet-screen` = wallet home) |
+| `mm get-state` | Return a partial app-state snapshot: `isLoaded`, `extensionId` (the bundle ID / package) and `source: "stub"`. There is no `currentScreen`, and wallet fields (unlock, account, network, balance) are omitted, not guessed. Identify the screen from `describe-screen` test IDs (for example `login-password-input` = unlock, `account-picker` = wallet home) |
 | `mm get-context` | Report the static prod environment and available mobile capabilities |
 
 `visible` follows the tap rule on both platforms: `true` only when the element's frame overlaps the screen with a positive area. Android gives off-screen rows a zero height, so they are `visible: false`. Call `scroll-to-element` before you tap one.
@@ -318,6 +319,19 @@ MM_METRO_PORT=8081 mm launch
 
 On Node 20, add `NODE_OPTIONS="--experimental-websocket"` when launching. `mm cdp` returns no observation by default. After runtime mutation, add `--observe full` or run `mm describe-screen` to resynchronize observations.
 
+## Session Events
+
+A Metro-attached dev build session records the app's Hermes console from `mm launch` on. `mm network` is browser only (`MM_TOOL_NOT_SUPPORTED_ON_PLATFORM`).
+
+| Command | Description |
+| --- | --- |
+| `mm events mark` | `{ cursor, summary }`: the current cursor. Take it at the start of a flow |
+| `mm events clear [--kind console]` | Empty the buffer; the cursor keeps counting |
+| `mm logs [--cursor <n> \| --since <iso\|epoch-ms>] [--limit <n>] [--grep <regex>]` | Console records since the cursor, oldest first: `{ records, cursor, hasMore, gap, summary }`. Read again with the returned `cursor` while `hasMore` |
+| `mm logs configure --levels <error,warning,info,log,debug>` | Levels recorded from now on, for this session (default `error`; `warn` is accepted as `warning`) |
+
+A record is `{ seq, t, target: { kind: "hermes", id, url: "" }, level, text, location? }`. Uncaught JS errors have `"uncaught": true`, and `"fatal": true` when React Native reported them as fatal (the app's handler can still recover). `text` is cut at 2000 characters; URLs, JWTs, `Bearer` values and sensitive property names in objects are redacted, other secrets in free text are not. `gap: true` means records after the cursor were dropped, or the cursor is from an earlier session. Recording continues across JS reloads; `summary.captureErrors` counts lost Hermes connections, during which records can be missing. `mm cdp Runtime.disable` is refused with `MM_CDP_BLOCKED` (exit 2). Native crashes and native logs are not recorded: use `mm device-logs`.
+
 ## Device Selection
 
 iOS Simulator:
@@ -360,7 +374,7 @@ These commands are gated off mobile sessions and fail cleanly with `MM_TOOL_NOT_
 | `mm wait-for-notification` | Browser notification-page command |
 | `mm clipboard` | Browser command; use `mm device-clipboard` for the device clipboard |
 | `mm mock-network` | Browser-only network interception |
-| `mm events` / `logs` / `network` | Browser-only session event buffer; on mobile use the Hermes interceptors in [runtime-monitoring.md](runtime-monitoring.md) |
+| `mm network` | Browser-only request log; on mobile use the fetch interceptor in [runtime-monitoring.md](runtime-monitoring.md) |
 | `mm build` | No mobile build capability; build and install separately |
 
 ### E2E-context only (not applicable to prod-only mobile)

@@ -111,10 +111,10 @@ On mobile the screenshot is written to device-mcp's own temporary directory (`â€
 | --- | --- | --- |
 | `MM_HERMES_NOT_AVAILABLE` | 6 | `hermes-targets` was run on a session with no mobile driver, or Metro is not attached. Launch with `--metro-port <port>` (or `MM_METRO_PORT`) set and retry. |
 | `MM_HERMES_FAILED` | 6 | Hermes target discovery failed. Verify Metro is running, the app is a development build, and one device/one Metro process per worktree. |
-| `MM_CDP_BLOCKED` | 2 | The requested `cdp` method is blocked as destructive. Use a safe inspection method instead. |
+| `MM_CDP_BLOCKED` | 2 | The requested `cdp` method is blocked as destructive, or (`Runtime.disable`) would stop what `mm logs` records. Use a safe inspection method instead. |
 | `MM_CDP_FAILED` | 1 | `cdp` execution failed or timed out. The message names the port it used: `[HERMES_CONNECTION_FAILED] â€¦ fetch failed (Metro port 8081)` means Metro is not on that port. Launch with `--metro-port <port>` (cdp then reuses it), or pass `--metro-port` on the call. On Node 20 confirm `--experimental-websocket` was set at launch; inspect Metro and `.mm-daemon.log`. |
 | `MM_DEVICE_ACTION_FAILED` | 6 | A device action failed. Android `dismiss-keyboard` ends here when the keyboard is still shown after ESCAPE and BACK. Run `describe-screen`. |
-| `MM_TOOL_NOT_SUPPORTED_ON_PLATFORM` | 6 | The command is browser-only on this mobile session (`inspect`, `hover` / `unhover`, `set-viewport` / `reset-viewport`, `reload`, `navigate`, the tab commands, `clipboard`, `mock-network`, `events` / `logs` / `network`, `build`), or a mobile-only command ran without a mobile driver. The message names the tool and platform, for example `Tool "inspect" is not supported on ios platform`. Use visible mobile UI interactions instead. |
+| `MM_TOOL_NOT_SUPPORTED_ON_PLATFORM` | 6 | The command is browser-only on this mobile session (`inspect`, `hover` / `unhover`, `set-viewport` / `reset-viewport`, `reload`, `navigate`, the tab commands, `clipboard`, `mock-network`, `network`, `build`), or a mobile-only command ran without a mobile driver. The message names the tool and platform, for example `Tool "inspect" is not supported on ios platform`. Use visible mobile UI interactions instead. |
 
 ## Common Failures and Solutions
 
@@ -135,7 +135,8 @@ On mobile the screenshot is written to device-mcp's own temporary directory (`â€
 | `MM_TARGET_NOT_VISIBLE` from `scroll-to-element` (exit 4) | The element is in the tree but never came into the viewport | `describe-screen`, check its `bounds`, try the other `--direction`, raise `--maxAttempts`, or tap the center of `bounds` with `mm tap-coordinates` |
 | `MM_TARGET_NOT_FOUND` from `scroll-to-element` (exit 4) | The element left the tree (conditionally rendered section) or the ID is wrong | `describe-screen` to confirm it still exists; re-open the screen that renders it |
 | `MM_TARGET_OBSCURED` (exit 4) | The keyboard, a sheet or an overlay covers the tap point; nothing was tapped | `mm click â€¦ --dismiss-keyboard`, or close the overlay first. In a dev build, the cover can be the Expo "Tools" button; see the overlay's Gotchas |
-| The tap opened another screen than expected | A `--testid` with no exact match matched a longer test ID by substring, or a stale ref | Go back without acting on the new screen; check `list-testids` and tap by a unique `--testid` |
+| The tap opened another screen than expected | A stale ref (taken before the last observation, or after `--observe none`) | Go back without acting on the new screen; run `describe-screen` and tap by a unique `--testid` |
+| `wait-for` / `click` on a test ID times out, but the element is on screen | The value is not the whole, case-sensitive ID (Android: the whole `resource-id`), or the response has `warnings` (the tree is partial) | Copy the ID from `list-testids`. With `warnings`, confirm the screen with a control that is present, and tap a missing element with `mm tap-coordinates` from `mm screenshot` |
 | `observations: {"timedOut": true}` | The observation took longer than 8 s; the action itself succeeded | `mm describe-screen` before you use refs |
 | `MM_TOOL_NOT_SUPPORTED_ON_PLATFORM` (exit 6) | A browser-only command on a mobile session | Use visible mobile UI interactions; see [cli-reference.md](cli-reference.md#browser-only) |
 | Interaction timeout | Animation, overlay, or stale target | Re-`describe-screen`, target by a unique test ID or fresh a11y ref (no `--within` on mobile), and increase `--timeout` only when appropriate |
