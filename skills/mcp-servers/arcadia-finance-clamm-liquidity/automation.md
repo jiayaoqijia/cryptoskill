@@ -15,7 +15,7 @@ Automations are configured as **intents**: you describe the outcome you want and
 
 Pass the LP position's `position_id` and the backend fetches the protocol, staked flag, pool tokens and reward tokens for you. Only supply `protocol` / `token0` / `token1` by hand when you have no position id. `claim_merkl` needs no position context at all.
 
-## The five intents
+## The six intents
 
 | Intent          | What it does                                                                   | Needs position context |
 | --------------- | ------------------------------------------------------------------------------ | ---------------------- |
@@ -24,6 +24,7 @@ Pass the LP position's `position_id` and the backend fetches the protocol, stake
 | `add_to_lp`     | Fold idle pool-token balances (deposits, rebalance leftovers) back into the LP | yes                    |
 | `rebalance`     | Reposition the LP: out-of-range, take-profit, or POL strategy                  | yes                    |
 | `claim_merkl`   | Auto-claim Merkl incentive rewards                                             | no                     |
+| `auto_stake`    | Switch between staked (gauge reward) and unstaked (fees), whichever pays more  | yes                    |
 
 Every intent takes `enabled` (default true) and an optional `position_id`.
 

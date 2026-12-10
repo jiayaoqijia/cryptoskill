@@ -8,6 +8,7 @@ Use `mm cdp` to read and write wallet state mid-session when fixtures and preset
 - [LavaMoat Scuttling](#lavamoat-scuttling)
 - [Production Builds](#production-builds)
 - [Five Operations](#five-operations)
+- [Resetting One-Time Screens](#resetting-one-time-screens)
 - [Verify State After Mutation](#verify-state-after-mutation)
 - [Troubleshooting](#troubleshooting)
 - [When to Use CDP](#when-to-use-cdp)
@@ -331,6 +332,27 @@ Then `mm describe-screen` and `mm screenshot` to verify the component updated.
 | Feature needs live streaming data but no preset provides it | Data comes from external service via WebSocket/polling | Disconnect source + push mock data via fiber |
 | Component shows loading skeleton despite state being set | The in-memory channel's `isInitialLoading` is still true | Push data via `pushData()` — it marks the channel as loaded |
 
+## Resetting One-Time Screens
+
+A one-time screen (splash, intro, tooltip, or popover) stops showing once its seen flag is saved in a background controller. It often also sets an in-memory UI flag in Redux or React state when dismissed. A Redux write alone (`UPDATE_METAMASK_STATE`) is not a reset: it does not update the background controller, it does not clear separate in-memory UI flags, and the next background patch can overwrite it.
+
+### When the controller exposes a reset action
+
+1. Find the persisted seen flag and the controller action that can set it back (for example a boolean setter in `ui/store/actions.ts` or on `AppStateController`).
+2. Call that controller action through the UI messenger (see [Change background state instead](#change-background-state-instead)) to set the flag back (for example `false`). This updates and persists background state on both production and test builds.
+3. Run `mm navigate-home` to load a fresh extension page. This clears in-memory UI copies (Redux UI slices, React state, open dialogs) while keeping the updated controller state.
+4. Read the flag back with `stateHooks.getCleanAppState()` and `stateHooks.getPersistedState()` (see [Verify State After Mutation](#verify-state-after-mutation)) to confirm the reset took effect.
+5. Open the screen through its real UI entry point, never by dispatching the action that shows it (that skips the gate under test). When testing dismissal, save it as seen through the UI rather than calling the controller setter, then verify it does not reappear, including after `mm navigate-home`.
+
+### When no controller action can set the flag back
+
+Some controllers expose only a one-way setter (for example a method that always writes `true` with no boolean argument). Check in source when the screen saves itself as seen:
+
+- **Saved when the user closes it:** Check each entry point without closing the screen, leaving each check with `mm navigate-home`. Close the screen in one case only, from the entry point whose follow-up behavior matters most (for example one that resumes an interrupted action).
+- **Saved as soon as it shows:** Verify the screen from one entry point, and use the other entry points to verify that the screen does not reappear.
+
+If the screen was already consumed earlier in the session and no reset action exists, do not fake it by dispatching its show action.
+
 ## Verify State After Mutation
 
 ```bash
@@ -350,6 +372,7 @@ mm cdp Runtime.evaluate '{"expression":"stateHooks.getPersistedState().then(func
 | Operation 3 returns `"app root not rendered"` | The page has no `#app-content` child yet | Wait for the UI to render, then run it again |
 | Injected Redux data disappears after a few seconds or after an action | A background state update replaced the value you changed | Re-apply the data from a `store.subscribe` listener (below) |
 | Injected data and listeners are gone after `mm navigate-home` or `mm navigate-settings`, or on another extension page | Each extension page (home, sidepanel, popup) has its own Redux store. `mm navigate-*` calls `page.goto`, a full page load that drops injected data and listeners | Route inside the page with `window.location.hash = "#/..."` from `Runtime.evaluate`. Or inject again after the navigation, on the page you will screenshot |
+| One-time screen does not reappear after writing Redux state | The persisted seen flag in the background or an in-memory UI flag is still set | Reset the background flag through the UI messenger, then run `mm navigate-home` (see [Resetting One-Time Screens](#resetting-one-time-screens)) |
 
 ### Keep injected Redux data across background updates
 

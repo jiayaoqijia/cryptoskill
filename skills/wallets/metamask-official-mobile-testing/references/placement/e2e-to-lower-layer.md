@@ -1,6 +1,6 @@
 # E2E → lower layer sub-pass
 
-Run whenever you write or fix tests for a feature, and as a placement sub-pass. Existing Appium specs in the touched feature that fail the E2E gate in installed `knowledge/testing-layers.md` (source [`../../../../knowledge/testing-layers.md`](../../../../knowledge/testing-layers.md)) move down in the **same change**. Do not ask the engineer; record decisions on the PR checklist.
+Run whenever you write or fix tests for a feature, and as a placement sub-pass. Existing Appium specs in the touched feature that fail the E2E gate in installed `knowledge/testing-layers.md` (source [`knowledge/testing-layers.md`](knowledge/testing-layers.md)) move down in the **same change**. Do not ask the engineer; record decisions on the PR checklist.
 
 **Scope:** Appium scenarios whose screen, testID, page object, or flow belongs to the files already in scope for the task. Do not sweep unrelated specs.
 

@@ -148,6 +148,7 @@ Target collateral ratio ≥ 1.5 at entry (health factor about 0.5 or higher). Ne
 | `compound_fees` + `claim_merkl`   | Yes        | Merkl rewards are claimed separately from trading fees.                                                                     |
 | `compound_fees` + `claim_rewards` | Per token  | Valid only as a partition: each yielding token must go to exactly one of the two, and every yielding token must be covered. |
 | `add_to_lp` + anything            | Yes        | Independent fold. Only constraint: a folded token cannot be a convert `buy_token`.                                          |
+| `auto_stake` + yield handling     | Required   | Each switch claims the pending yield, so `auto_stake` needs `compound_fees` or `claim_rewards`.                             |
 
 ---
 
