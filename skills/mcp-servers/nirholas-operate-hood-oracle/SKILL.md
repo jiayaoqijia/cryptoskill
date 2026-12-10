@@ -23,7 +23,7 @@ Then register the stdio MCP server (it forwards `OPERATOR_TOKEN` as the bearer t
 claude mcp add hood-oracle \
   -e HOOD_ORACLE_URL=http://localhost:8080 \
   -e OPERATOR_TOKEN=<operator token> \
-  -- npm run --prefix /path/to/hood-oracle mcp
+  -- npm run --silent --prefix /path/to/hood-oracle mcp
 ```
 
 The engine also serves Streamable HTTP MCP at `POST /mcp` with `Authorization: Bearer <OPERATOR_TOKEN>`.

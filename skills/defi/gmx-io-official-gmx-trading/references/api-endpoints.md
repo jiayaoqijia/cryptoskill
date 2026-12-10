@@ -1,6 +1,6 @@
 # GMX API endpoints
 
-Prefer `GmxApiSdk` from `@gmx-io/sdk/v2` for typed requests and bigint parsing. This mapping was checked against package 2.2.1 on 2026-10-13 and updated for 2.9.1 on 2026-11-25. See the [API integration guide](https://docs.gmx.io/docs/api/integration-guide/) and [SDK v2](https://docs.gmx.io/docs/sdk/v2/) for current behavior.
+Prefer `GmxApiSdk` from `@gmx-io/sdk/v2` for typed requests and bigint parsing. The routes below apply to `@gmx-io/sdk@3.2.1`. See the [API integration guide](https://docs.gmx.io/docs/api/integration-guide/) and [SDK v2](https://docs.gmx.io/docs/sdk/v2/) for current behavior.
 
 ## Hosts and transport
 
@@ -10,7 +10,7 @@ Prefer `GmxApiSdk` from `@gmx-io/sdk/v2` for typed requests and bigint parsing. 
 | Avalanche (43114) | `https://avalanche.gmxapi.io` | `https://avalanche.gmxapi.ai` |
 | MegaETH (4326) | `https://megaeth.gmxapi.io` | `https://megaeth.gmxapi.ai` |
 
-`apiUrl` takes an **unversioned host**. SDK methods append `/v1/...` (or `/v2/...` for order transactions, subaccounts, GMX Account cross-chain funding and JIT); supplying `/v1` in `apiUrl` duplicates the path. The two peer deployments are independent. Through 2.9.1 the packaged fallback arrays are empty; explicit configuration is required to enable peer failover:
+`apiUrl` takes an **unversioned host**. SDK methods append `/v1/...` (or `/v2/...` for order transactions, subaccounts, GMX Account cross-chain funding and JIT); supplying `/v1` in `apiUrl` duplicates the path. The two peer deployments are independent. In 3.2.1 the packaged fallback arrays are empty; explicit configuration is required to enable peer failover:
 
 ```typescript
 import { GmxApiSdk, HttpClientWithFallback } from "@gmx-io/sdk/v2";
@@ -57,7 +57,7 @@ Paths below include their version prefix. GET parameters are query parameters; `
 | `fetchStakingPower(params)` | GET `/v1/staking/power` | `address` |
 | `fetchJitLiquidityInfo({ apiVersion: "v2" })` | GET `/v2/jit/liquidity_info` | JIT map; explicitly pass `v2` |
 
-Through 2.9.1 the JIT method defaults to `apiVersion: "v1"`, which returns HTTP 500 on every host, so `fetchJitLiquidityInfo()` throws unless you pass `{ apiVersion: "v2" }`. For trade sizing prefer `getTradingCapacity()`.
+In 3.2.1 the JIT method defaults to `apiVersion: "v1"`, whose single list of GLV shift parameters per market the SDK applies to both sides; `v2` has separate long and short parameters, which differ on some markets. Pass `{ apiVersion: "v2" }`. For trade sizing prefer `getTradingCapacity()`.
 
 `period` is typed as `"1d" | "7d" | "30d" | "90d" | "180d" | "1y" | "total"`, but accepted values differ by route. Prefer `7d` or `30d`:
 

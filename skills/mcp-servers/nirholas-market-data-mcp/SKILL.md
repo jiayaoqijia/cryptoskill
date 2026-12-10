@@ -1,13 +1,23 @@
 ---
 name: market-data-mcp
-description: Run the crypto-market-data MCP server from a clone to fetch live prices, OHLC candles, trending coins, DeFi protocol TVL, chain TVL, yields and stablecoin supply from CoinGecko and DeFiLlama. Use when asked for current crypto market numbers.
+description: Run the crypto-market-data MCP server (npm @nirholas/crypto-market-data-mcp) to fetch live prices, OHLC candles, trending coins, DeFi protocol TVL, chain TVL, yields and stablecoin supply from CoinGecko and DeFiLlama. Use when asked for current crypto market numbers.
 ---
 
 # Crypto market data MCP server
 
-The repo contains a stdio MCP server in `mcp-server/` backed by the public CoinGecko and DeFiLlama APIs. No API key is needed. It is not published under this repo's name on npm (the npm name `crypto-market-data-mcp` belongs to an unrelated publisher), so build it from the clone and never run `npx crypto-market-data-mcp`.
+The repo contains a stdio MCP server in `mcp-server/` backed by the public CoinGecko and DeFiLlama APIs. No API key is needed. It is published on npm as `@nirholas/crypto-market-data-mcp`. The unscoped npm name `crypto-market-data-mcp` belongs to an unrelated publisher, so never run `npx crypto-market-data-mcp`.
 
 ## Install and run
+
+Register it with Claude Code:
+
+```bash
+claude mcp add crypto-market-data -- npx -y @nirholas/crypto-market-data-mcp
+```
+
+Other MCP clients use `"command": "npx", "args": ["-y", "@nirholas/crypto-market-data-mcp"]`. Node.js 18 or newer is required for the built-in `fetch`.
+
+To run from a clone instead:
 
 ```bash
 git clone https://github.com/nirholas/crypto-market-data
@@ -15,14 +25,6 @@ cd crypto-market-data/mcp-server
 npm install
 npm run build        # compiles src/index.ts to dist/index.js
 npm start            # node dist/index.js, speaks MCP on stdio
-```
-
-Node.js 18 or newer is required for the built-in `fetch`. For development without a build, `npm run dev` runs `tsx src/index.ts`.
-
-Register it with Claude Code from the clone:
-
-```bash
-claude mcp add crypto-market-data -- node /path/to/crypto-market-data/mcp-server/dist/index.js
 ```
 
 ## Tools
@@ -35,10 +37,10 @@ claude mcp add crypto-market-data -- node /path/to/crypto-market-data/mcp-server
 | `get_ohlcv` | `id` (required), `days` (1, 7, 14, 30, 90, 180 or 365) | CoinGecko |
 | `get_trending` | none | CoinGecko |
 | `search_coins` | `query` (required) | CoinGecko |
-| `get_defi_protocols` | none | DeFiLlama |
+| `get_defi_protocols` | none (top 50 by TVL, centralized exchanges excluded) | DeFiLlama |
 | `get_protocol_tvl` | `protocol` (required, slug such as `aave`) | DeFiLlama |
 | `get_chains_tvl` | none | DeFiLlama |
-| `get_defi_yields` | none | DeFiLlama |
+| `get_defi_yields` | none (top 50 pools by TVL, with APY) | DeFiLlama yields |
 | `get_stablecoins` | none | DeFiLlama stablecoins |
 
 ## Worked example
