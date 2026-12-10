@@ -136,6 +136,10 @@ Because `UID` has neither `copy` nor `drop`, objects (structs with `key`) can on
 - Create UIDs with `object::new(ctx)` (or `derived_object::claim` for deterministic IDs). The `id: UID` field must be first.
 - Once `store` is added to a type, custom transfer rules are permanently disabled.
 - Once an object is shared, it cannot be converted back to address-owned.
+- Objects can be transferred to another object exactly the way they are transferred to an address: pass the parent object's ID as an address (for example `object::id_address(&parent)`) as the recipient; the parent later claims the object with `Receiving<T>`.
+- Derived object addresses are deterministic, so assets can be sent to a derived address *before* the derived object itself has been created.
+- For a soulbound object, declare it with `has key` only (no `store`) and simply do not expose any transfer function in the module — with no transfer entrypoint, nothing can move it. Adding `store` would let any module call `public_transfer` and break soulboundness.
+- Destroying an object means unpacking the struct: call `object::delete(id)` on the `UID` and dispose of every other field too — dropped if it has `drop`, otherwise unpacked, destroyed (for example with `destroy_empty`), transferred, or stored.
 - Always remove all dynamic fields before deleting a parent object — orphaned fields become permanently inaccessible.
 - Accessing a nonexistent dynamic field (via `borrow`, `borrow_mut`, or `remove`) aborts the transaction. Use `exists` to check first.
 - Wrapping and unwrapping can happen within the same transaction — a PTB can wrap an object and later unwrap it atomically.

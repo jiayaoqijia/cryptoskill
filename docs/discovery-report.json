@@ -1,6 +1,13 @@
 {
   "candidates": [
     {
+      "org": "ace-counts",
+      "repo": "countroom-mcp",
+      "category": "mcp-servers",
+      "prefix": "ace-counts-",
+      "official": false
+    },
+    {
       "org": "Logitale",
       "repo": "toreador-mcp-server",
       "category": "mcp-servers",
@@ -29,10 +36,10 @@
       "official": false
     },
     {
-      "org": "Sperax",
-      "repo": "sperax-crypto-mcp",
-      "category": "mcp-servers",
-      "prefix": "sperax-",
+      "org": "Senpi-ai",
+      "repo": "senpi-skills",
+      "category": "exchanges",
+      "prefix": "senpi-ai-",
       "official": false
     },
     {
@@ -50,13 +57,6 @@
       "official": false
     },
     {
-      "org": "Senpi-ai",
-      "repo": "senpi-skills",
-      "category": "exchanges",
-      "prefix": "senpi-ai-",
-      "official": false
-    },
-    {
       "org": "koinju",
       "repo": "agent-skill",
       "category": "mcp-servers",
@@ -64,31 +64,10 @@
       "official": false
     },
     {
-      "org": "nirholas",
-      "repo": "universal-crypto-mcp",
+      "org": "FeraTerra",
+      "repo": "feraterra-mcp",
       "category": "mcp-servers",
-      "prefix": "nirholas-",
-      "official": false
-    },
-    {
-      "org": "hristovdimitri2-hub",
-      "repo": "kristo-intelligence-6",
-      "category": "mcp-servers",
-      "prefix": "hristovdimitri2-hub-",
-      "official": false
-    },
-    {
-      "org": "warpdexproject",
-      "repo": "warpdex-mcp",
-      "category": "mcp-servers",
-      "prefix": "warpdexproject-",
-      "official": false
-    },
-    {
-      "org": "qhuanwrites",
-      "repo": "strata-mcp",
-      "category": "mcp-servers",
-      "prefix": "qhuanwrites-",
+      "prefix": "feraterra-",
       "official": false
     },
     {
@@ -96,6 +75,27 @@
       "repo": "aero-vote-radar",
       "category": "mcp-servers",
       "prefix": "araxis33-",
+      "official": false
+    },
+    {
+      "org": "ij8055563-wq",
+      "repo": "Autocat-mec",
+      "category": "mcp-servers",
+      "prefix": "ij8055563-wq-",
+      "official": false
+    },
+    {
+      "org": "dextermos-dev",
+      "repo": "genesis-bounty-hunter",
+      "category": "mcp-servers",
+      "prefix": "dextermos-dev-",
+      "official": false
+    },
+    {
+      "org": "blazephoenixxyz-crypto",
+      "repo": "blazephoenix-mcp",
+      "category": "mcp-servers",
+      "prefix": "blazephoenixxyz-crypto-",
       "official": false
     },
     {
@@ -170,15 +170,15 @@
     },
     {
       "org": "MystenLabs",
-      "repo": "walrus-memory",
-      "category": "ai-crypto",
+      "repo": "skills",
+      "category": "chains",
       "prefix": "mystenlabs-",
       "official": true
     },
     {
       "org": "MystenLabs",
-      "repo": "skills",
-      "category": "chains",
+      "repo": "walrus-memory",
+      "category": "ai-crypto",
       "prefix": "mystenlabs-",
       "official": true
     },
@@ -206,19 +206,19 @@
   ],
   "queries": [
     {
-      "query": "crypto MCP server official language:TypeScript pushed:>2026-12-02",
+      "query": "crypto MCP server official language:TypeScript pushed:>2026-12-03",
       "status": "checked"
     },
     {
-      "query": "blockchain skills agent official language:TypeScript pushed:>2026-12-02",
+      "query": "blockchain skills agent official language:TypeScript pushed:>2026-12-03",
       "status": "checked"
     },
     {
-      "query": "crypto agent skills language:Python pushed:>2026-12-02",
+      "query": "crypto agent skills language:Python pushed:>2026-12-03",
       "status": "checked"
     },
     {
-      "query": "DeFi MCP server pushed:>2026-12-02",
+      "query": "DeFi MCP server pushed:>2026-12-03",
       "status": "checked"
     },
     {

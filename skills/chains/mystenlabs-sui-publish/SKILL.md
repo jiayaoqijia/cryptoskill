@@ -49,6 +49,8 @@ This deploys the package to the active network and returns:
 - An **UpgradeCap** object (sent to your address, controls future upgrades)
 - Object IDs for anything created during `init` functions
 
+**Key point:** The `UpgradeCap` is sent to the transaction sender (by default the active address; for a multisig publish, the multisig address) — it is not held by the package. Any object IDs created by `init` functions show up in the transaction effects under **Created Objects**, alongside the `UpgradeCap`. When `sui client publish` executes the transaction itself, it records the package address in `Published.toml` for the active environment, so you can look it up later instead of digging through the publish output again. A publish serialized with `--serialize-unsigned-transaction` and submitted with `sui client execute-signed-tx` does not update `Published.toml`.
+
 ### Test publishing (ephemeral networks)
 
 Use `sui client test-publish` to publish a package on the active network without recording it in `Published.toml`; the addresses go to an ephemeral `Pub.<env>.toml` file instead:
@@ -190,6 +192,8 @@ sui client publish --serialize-unsigned-transaction
 ```
 
 This outputs base64 transaction bytes instead of executing. Collect signatures, combine them for a multisig, then submit with `sui client execute-signed-tx`.
+
+`--serialize-unsigned-transaction` is a flag on `sui client` transaction commands generally, not just `publish`. The same flag works with `sui client upgrade` and `sui client call`, so multisig-controlled upgrades and admin calls follow the identical flow: serialize → collect signatures from each signer → combine → `sui client execute-signed-tx`.
 
 ## Local network (localnet)
 

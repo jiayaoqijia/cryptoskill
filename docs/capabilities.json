@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T18:30:24.473979+00:00",
+  "generated_at": "2026-12-10T00:52:34.630381+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -157334,7 +157334,7 @@
     },
     "mcp-servers/feraterra-feraterra-trading": {
       "name": "feraterra-trading",
-      "execution_model": "local_executor",
+      "execution_model": "unknown",
       "capabilities": {
         "auto_invocable": {
           "value": null,
@@ -157342,7 +157342,7 @@
           "source": "unknown"
         },
         "can_execute_shell": {
-          "value": true,
+          "value": false,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -157367,12 +157367,12 @@
           "source": "extracted"
         },
         "can_move_funds": {
-          "value": true,
+          "value": false,
           "confidence": "medium",
           "source": "extracted"
         },
         "requires_private_key": {
-          "value": true,
+          "value": false,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -280634,6 +280634,68 @@
       },
       "hosted_operators": []
     },
+    "wallets/metamask-official-perps-manual-cpu-profile-audit": {
+      "name": "perps-manual-cpu-profile-audit",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "wallets/metamask-official-perps-review-pr": {
       "name": "perps-review-pr",
       "execution_model": "unknown",
@@ -284673,16 +284735,16 @@
     }
   },
   "summary": {
-    "discovered": 4575,
-    "processed": 4575,
+    "discovered": 4576,
+    "processed": 4576,
     "skipped_no_skill_md": 0,
     "execution_models": {
-      "read_only": 3207,
+      "read_only": 3208,
       "router_orchestrator": 217,
-      "unknown": 525,
+      "unknown": 526,
       "analysis_only": 294,
       "unsigned_tx_builder": 132,
-      "local_executor": 121,
+      "local_executor": 120,
       "installer_bootstrap": 57,
       "custodial_executor": 22
     },
@@ -284693,8 +284755,8 @@
       "can_write_files": 333,
       "can_browse_web": 428,
       "can_spawn_subagents": 375,
-      "can_move_funds": 356,
-      "requires_private_key": 643,
+      "can_move_funds": 355,
+      "requires_private_key": 642,
       "requires_hosted_operator": 449,
       "uses_remote_install_script": 59,
       "mutable_remote_runtime": 787
