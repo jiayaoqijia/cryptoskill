@@ -9,6 +9,11 @@ Research tokens with price data, market metrics, trending rankings, candlestick 
 
 > **Auth required:** All token discovery endpoints (except `/v1/token_details`) return 403 "Access denied: Invalid client" without a Bearer token. Always call `loginWithApiKey()` first.
 
+> **Chains with live discovery:** Solana, Ethereum, Base, BSC, Arbitrum, Optimism and Robinhood
+> Chain. The indexers for Sonic, Fraxtal, Nibiru and Berachain are retired and Sui is not served,
+> so trending, OHLCV and price data for those chains are empty or stale. Do not read an empty
+> board there as "nothing is moving".
+
 ## When to Use
 
 - Looking up token price, market cap, volume, liquidity, and socials

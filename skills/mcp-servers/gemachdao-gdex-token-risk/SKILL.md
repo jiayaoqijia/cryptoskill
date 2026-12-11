@@ -8,6 +8,10 @@ description: GDEX token screen on 12 chains — price, liquidity, volume plus ho
 The GDEX trending board for each chain, with market context and GDEX's back-end security
 assessment. One JSON object per token.
 
+> **Live boards:** Solana, Ethereum, Base, BSC, Arbitrum, Optimism and Robinhood Chain. The script
+> still accepts all 12 GDEX chain ids, but discovery is retired for Sonic, Fraxtal, Nibiru and
+> Berachain and Sui is not served, so those return empty or stale boards.
+
 ## Run it
 
 ```bash

@@ -43,7 +43,7 @@ const done = await skill.waitForTrade({ requestId });
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `chain` | `string \| ChainId` | Yes | Buys: 1, 10, 56, 146, 252, 4663, 8453, 42161, Solana `622112261` (`'solana'`). Sui, Nibiru and Berachain are sell-only (retired for trading). |
+| `chain` | `string \| ChainId` | Yes | Buys: 1, 10, 56, 146, 252, 4663, 8453, 42161, Solana `622112261` (`'solana'`). Sui, Nibiru and Berachain are sell-only (retired for trading). Sonic `146` and Fraxtal `252` still route through the API but are hidden on gdex.pro and have no discovery or price feed. |
 | `tokenAddress` | `string` | Yes | Token to buy |
 | `amount` | `string` | Yes | Decimal native amount; never rounded (more decimals than the chain has is an error) |
 | `walletAddress`, `sessionPrivateKey`, `apiKey` | `string` | Yes | Managed session (or `accountRef` in MCP) |

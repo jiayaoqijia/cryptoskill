@@ -5,7 +5,8 @@ description: Unified USDC wallet — one USDC balance across chains, buy with US
 
 # GDEX: Unified USDC Wallet
 
-A GDEX user's USDC on Ethereum, Optimism, BSC, Sonic, Base, Arbitrum and Solana works as **one balance**.
+A GDEX user's USDC on Ethereum, Optimism, BSC, Base, Arbitrum and Solana works as **one balance**.
+Sonic USDC is still readable and tradable on Sonic, but it is no longer pooled: see the note under Supported Chains.
 Buy any token with USDC (or the chain's native token) on any of those chains; if the target chain is short,
 GDEX bridges USDC in from the user's other chains automatically (`autoBridge`), never spending more than
 the source budget the user signed. Sells settle back to USDC.
@@ -48,6 +49,11 @@ is already in the estimate. Pass `autoBridge: false` or `gasTopUp: false` only w
 | Base | 8453 | 6 | 18 |
 | Arbitrum | 42161 | 6 | 18 |
 | Solana | 622112261 | 6 | 9 |
+
+> **Sonic (146) is not part of the pooled balance any more.** The back-end excludes Sonic from
+> automatic funding: its USDC is never bridged to pay for a trade on another chain, it is not an
+> Add-funds or card destination, and gdex.pro hides the chain. A USDC buy or sell on Sonic itself
+> still goes through the API. Buys on Sui, Nibiru and Berachain fail with `CHAIN_RETIRED`.
 
 Robinhood Chain (4663, uses USDG) and Fraxtal (252) have **no USDC**. All amounts are **raw integer
 strings** (`'5000000'` = 5 USDC on a 6-decimal chain); decimals are rejected, not rounded.

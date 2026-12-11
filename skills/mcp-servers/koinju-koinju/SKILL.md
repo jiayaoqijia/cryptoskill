@@ -49,7 +49,7 @@ Most "test the API" sessions need only this. Read the Workflow below for nuance.
 
 2. **Choose interface.**
    - **Public REST `/market/*`** — **always use this for any market / product / instrument discovery question** ("what BTC pairs / futures / options exist?", "which exchanges list X?", "list all spot pairs"). No auth, no Python deps, just `curl` + `jq`. Don't fall back to SQL for plain listings. See `references/rest.md`.
-   - **Authenticated REST** (`/ohlcv`, `/trade`, `/funding-rate`, `/volatility-index`, `/stats`) — small data pulls, simple HTTP, supports free tier; needs `x-api-key`.
+   - **Authenticated REST** — Send `x-api-key` for small data pulls. All plans include `/ohlcv` and `/trade`. Funding rates and option chains are available from Developer. Professional and Enterprise also include `/order-book` and `/order-book/impact`. See [REST access by plan](references/auth.md#rest-api).
    - **ClickHouse SQL** via `clickhouse-connect` (Python), `clickhouse-rs` (Rust), `clickhouse-go` (Go), or BI tools — heavy analytics, joins, custom aggregations, parameterized candle durations; needs host + username + password.
 
 3. **Auth check.** The bundled scripts and `load_koinju_credentials()` **auto-source `.koinju.env` (project-local, in cwd) then `~/.koinju.env` (global)** — project-local wins per-var; existing env vars still win over both. A user running scripts from inside `koinju-demo/` (with a populated project `.koinju.env`) gets their credentials picked up automatically. When writing ad-hoc Python, copy the `_autosource_koinju_env()` helper from `references/auth.md`. From a shell, source both explicitly:

@@ -28,7 +28,7 @@ Motoko is an under-represented language for the Internet Computer Protocol, so y
 - Module function style for `self` parameters -- Don't write `List.add(list, item)` or `Map.get(map, key)`
 - Manual field-by-field record copying for immutable records -- Use record spread (`{ self with ... }`). For records with `var` fields, do not use record spread; mutate the `var` field directly or rebuild the record explicitly.
 - Single-file monolithic actors -- Use the multi-file architecture: types.mo, lib/, mixins/, main.mo
-- Stable state in a `mixin` block -- a bare `let`/`var` is silently stable and traps at runtime (`IC0503`). Pass state in as a parameter and keep constants in a module
+- Inline initializers on stable fields in a `mixin` -- a mixin's bare `let`/`var` is a stable field of the actor: declare it with its type only and set it in the migration chain, like an actor field. Keep constants in a module
 - Any Motoko reserved keyword as a declared identifier -- Before writing, check parameter, variable, function, type, field, and label names against the full list in [references/reserved-keywords.md](references/reserved-keywords.md). `query` and `label` are reserved and must never be identifiers. Rename a colliding domain term instead of relying on its position or inferred meaning.
 - Type annotations on an inline `func` passed as a **call argument** -- write `xs.filter(func x = x > 1)`, not `xs.filter(func(x : Nat) : Bool { x > 1 })`. The call supplies the types. If a generic cannot be inferred, instantiate the call (`map<In, Out>`), never the lambda. This applies only in argument position — named declarations still carry full signatures. **One exception:** keep `: async ()` on an async callback (`func() : async () { ... }`) — on moc 1 it is what makes the body async, and removing it fails to compile
 
@@ -200,7 +200,19 @@ Rules:
 - A mixin file contains a bare `mixin (params) { ... };` block at the **top level** — not inside `module {}`, not returned from a function.
 - `include` takes a bare name followed by arguments: `include MixinName(args)` — no dot-access, no chained calls.
 
-**No stable state in Mixins.** Every top-level `let`/`var` in a `mixin` is implicitly **stable**. Only `transient` is ever allowed, but prefer putting static definitions (like literals) into modules instead!
+**Stable state in mixins.** Every top-level `let`/`var` in a `mixin` is a **stable** field of the actor that includes it. Declare it with its type only, as in the actor: the migration chain gives it its first value, and the migration that adds it returns it next to the actor's own fields. Its name must not clash with a field of the actor or of another mixin. Keep a field here when only this mixin uses it; state that the actor or another mixin also uses is declared once in the actor and passed in (below). `transient` fields keep their initializers; put static definitions (like literals) into modules.
+
+```motoko
+// mixins/Bookings.mo
+mixin (users : Map.Map<Principal, Types.User>) {
+  // `users` is shared, so main.mo declares it and passes it in.
+  // Only this mixin uses these fields. No initializers: the migration that
+  // adds them returns their first values (see migrating-motoko-actors).
+  let bookings : Map.Map<Nat, Types.Booking>;
+  var nextBookingId : Nat;
+  ...
+};
+```
 
 **Sharing state between mixins — pass it as a parameter.** To share state between two or more mixins, declare that state once as an actor field and pass that same binding to each `include`. Every mixin that gets it reads and writes the same value. A mixin can take several parameters, so it can receive shared state plus its own private state.
 
@@ -303,7 +315,7 @@ Type instantiation on `empty()` follows the usual rule — needed only when the 
 backend/
 ├── types.mo         # Central schema, state definitions
 ├── lib/             # Domain logic (stateless modules with self pattern)
-├── mixins/          # Service layer (stateless, state injected via parameters)
+├── mixins/          # Service layer (shared state passed in; a mixin's own state declared in it)
 ├── types/           # Type definitions for mixins and lib modules
 ├── migrations/      # Mops-managed migration chain. See migrating-motoko-actors.
 │                    #   Each file is YYYYMMDD_HHMMSS.mo (a UTC timestamp, not a feature name); applied files are FROZEN.

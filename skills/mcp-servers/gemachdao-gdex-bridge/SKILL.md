@@ -57,7 +57,7 @@ const estimate = await skill.estimateBridge({
 
 ```typescript
 interface BridgeEstimate {
-  tool: string;              // "ChangeNow"
+  tool: string;              // "ChangeNow", or "LI.FI" for Robinhood Chain routes
   fromChainId: number;
   fromAmount: string;        // input amount (raw units)
   toChainId: number;
@@ -71,6 +71,7 @@ interface BridgeEstimate {
 | Code | Meaning |
 |------|---------|
 | 101 | Missing params / same chain / unsupported chain |
+| `CHAIN_RETIRED` | Destination chain is retired (Sui, Nibiru, Berachain): sell or withdraw only |
 | 106 | ChangeNow API error |
 | 107 | Unsupported chain (e.g., Fraxtal 252) or catch-all |
 
@@ -184,11 +185,14 @@ Controlled by backend `config.bridgeSupportedChainIds`. Known supported:
 | Sonic | `146` |
 | Base | `8453` |
 | Arbitrum | `42161` |
-| Berachain | `80094` |
-
-> Robinhood Chain (`4663`) is tradeable but **not bridgeable** — fund it externally.
+| Robinhood Chain | `4663` (routed through LI.FI, not ChangeNow) |
+| Berachain | `80094` (source only) |
 | Solana | `622112261` |
-| Sui | `1313131213` |
+| Sui | `1313131213` (source only) |
+
+> **Retired destinations.** Bridging **into** Sui, Berachain or Nibiru is refused with
+> `{ code: 'CHAIN_RETIRED' }` (HTTP 400). Sui and Berachain still work as a **source**, so funds can
+> leave. Nibiru (`6900`) is not bridgeable in either direction: move funds out with a transfer.
 
 > **Fraxtal (252) is explicitly blocked** by the backend and will return error code 107.
 
@@ -198,7 +202,7 @@ Controlled by backend `config.bridgeSupportedChainIds`. Known supported:
 - **Amounts in raw units** — use wei for EVM (1 ETH = `"1000000000000000000"`), lamports for Solana (1 SOL = `"1000000000"`).
 - **Minimum bridge amount** — each chain has a `minBridge` config (default 1 in native decimals). Below this triggers error 105.
 - **Nonce required** — each `requestBridge` call uses a unique nonce verified server-side. The SDK generates this automatically.
-- **ChangeNow provider** — all bridges currently go through ChangeNow (StarGate code exists but is disabled).
+- **Providers** — bridges go through ChangeNow, except any route touching Robinhood Chain (`4663`), which goes through LI.FI and reports `tool: "LI.FI"` (StarGate code exists but is disabled).
 
 ## Autonomous Agent Notes (Live-Tested)
 

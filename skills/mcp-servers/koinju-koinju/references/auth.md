@@ -131,6 +131,7 @@ print(client.query("SELECT min(timestamp), max(timestamp) FROM api.trade").resul
 | `/market/*` (spot, future, option listings) | none | 10 req/s | 10 req/s | 10 req/s | 10 req/s |
 | `/ohlcv`, `/trade` | `x-api-key` | 100/day | 1,000/day | 1,000/day | Custom |
 | `/funding-rate`, `/option/chain`, `/option/smile`, `/option/matrix` | `x-api-key` | Not included | Within the daily REST allowance | Within the daily REST allowance | Custom |
+| `/order-book`, `/order-book/impact` | `x-api-key` | Not included | Not included | 1 req/s per endpoint within the daily REST allowance | Custom |
 
 Send the API key in the `x-api-key` header. Record-list endpoints return up to 100 items per call on Free and Developer, and 1,000 on Professional. OHLCV and trades include full available history on all plans. SQL has separate daily result allowances and per-query time limits, with no query-count quota. See [Pricing](https://docs.koinju.io/pricing).
 

@@ -7,6 +7,11 @@ description: Limit buy, limit sell, update/delete, and list limit orders via man
 
 Create limit buy/sell orders that trigger when a token reaches your target price. Uses the same managed-custody encryption flow as spot trades (ABI-encoded → signed → AES-encrypted `computedData`).
 
+> **Chains.** Limit buys are refused on Sui, Nibiru and Berachain (retired: sell and withdraw
+> only), and an already-open limit buy there is skipped, not filled. On Sonic (146) and Fraxtal
+> (252) the price feed is stopped, so new limit, take-profit and stop-loss triggers never fire:
+> use a market order on those two chains. Cancelling works everywhere.
+
 ## Critical: Endpoint Structure
 
 Limit orders use **separate endpoints for buy vs sell** (NOT a single create endpoint):

@@ -1,11 +1,11 @@
 ---
 name: crypto-swap-no-kyc-mcp
-description: Swap crypto with no KYC and no account, between any of 647 coins and tokens on 69 networks, through zcash swap (https://zcashswap.app). Use it when someone wants to swap, exchange, convert or bridge crypto across coins or chains, such as BTC to ETH, USDT on Tron to SOL, ETH to XMR, USDC on Base to USDT on Ethereum, or any coin to and from Zcash (ZEC). Covers finding the right coin and network, minimums, quotes, creating the swap, handing over the deposit details and following the swap until the payout lands.
+description: Swap crypto with no KYC and no account, between any of 647 coins and tokens on 69 networks, through Zcash Swap (https://zcashswap.app). Use it when someone wants to swap, exchange, convert or bridge crypto across coins or chains, such as BTC to ETH, USDT on Tron to SOL, ETH to XMR, USDC on Base to USDT on Ethereum, or any coin to and from Zcash (ZEC). Covers finding the right coin and network, minimums, quotes, creating the swap, handing over the deposit details and following the swap until the payout lands.
 ---
 
 # Crypto Swap No KYC: MCP Server and Agent Skill
 
-zcash swap (https://zcashswap.app) swaps 647 coins and tokens across 69 networks, with no sign-up, no email and no KYC. Any pair works: BTC to ETH, USDT on Tron to SOL, ETH to XMR, the same token from one chain to another, and every coin to and from Zcash (ZEC), where the site began. Each swap gets a one-time deposit address, and once the coins arrive there, the other coin is paid to the person's own address, usually within minutes.
+Zcash Swap (https://zcashswap.app) swaps 647 coins and tokens across 69 networks, with no sign-up, no email and no KYC. Any pair works: BTC to ETH, USDT on Tron to SOL, ETH to XMR, the same token from one chain to another, and every coin to and from Zcash (ZEC), where the site began. Each swap gets a one-time deposit address, and once the coins arrive there, the other coin is paid to the person's own address, usually within minutes.
 
 You can run a swap from start to end yourself, through the MCP server or with plain HTTPS calls.
 

@@ -134,9 +134,9 @@ Ask of every actor and mixin field: *if this is lost on upgrade, is the app stil
 
 `var` parameters pass by value, so the mixin mutates a copy and the actor's field never changes. Wrap it in a record and pass the record. Also flag a fresh record literal at the `include` site (`include Api({ var n = state.n })`) — each mixin then gets its own copy. See `writing-motoko`.
 
-### S4. Stable state inside a `mixin` block — **Blocker**
+### S4. A mixin's stable field that no migration sets — **Blocker**
 
-Every bare `let`/`var` at the top of a `mixin` is implicitly stable and traps at runtime with `IC0503`. State comes in as a parameter; constants go in a module; only `transient` is allowed inline.
+A bare `let`/`var` at the top of a `mixin` is a stable field of the actor. It is declared with its type only, and the migration chain gives it its first value, as for a field in `main.mo`. When no migration supplies it, `mops check` reports `M0254`: an error where the project passes `-E=M0254`, as the build template does, and otherwise only a warning, after which the canister traps on deploy with `IC0503`. Constants go in a module; `transient` fields keep their initializers.
 
 ### S5. Migration hygiene — **Blocker**
 
@@ -158,7 +158,7 @@ Layers, with dependencies pointing one way only: `main.mo` → `mixins/` → `li
 | ------------- | ----------------------------------------------------------------------------- | -------------------------------- |
 | `types.mo`    | Type declarations; small pure helpers on those types                          | State, endpoints, business rules |
 | `lib/*.mo`    | Domain logic as stateless modules, state as parameters                        | Public endpoints, actor fields   |
-| `mixins/*.mo` | Public endpoints: authorize, delegate, map to a view                          | Domain logic, stable state       |
+| `mixins/*.mo` | Public endpoints: authorize, delegate, map to a view; state only it uses      | Domain logic, shared state       |
 | `main.mo`     | State declarations and `include`s                                             | **Any public method**, any logic |
 | `migrations/` | Applied (frozen) history plus at most one pending module, one module per file | Project imports                  |
 

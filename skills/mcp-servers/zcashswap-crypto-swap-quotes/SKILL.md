@@ -1,11 +1,11 @@
 ---
 name: crypto-swap-quotes
-description: Read live crypto conversion rates from zcash swap. Use it when someone asks what an amount of one coin converts to in another, what a coin is worth in USDT or USDC right now, how a rate compares between networks, or what the smallest amount for a pair is. Covers 600+ coins and tokens on 60+ networks. Read-only, with no orders and no transactions.
+description: Read live crypto conversion rates from Zcash Swap. Use it when someone asks what an amount of one coin converts to in another, what a coin is worth in USDT or USDC right now, how a rate compares between networks, or what the smallest amount for a pair is. Covers 600+ coins and tokens on 60+ networks. Read-only, with no orders and no transactions.
 ---
 
 # Crypto Swap Quotes
 
-This skill answers questions about crypto conversion rates with live data from zcash swap, through the plugin's `crypto-swap-quotes` connector.
+This skill answers questions about crypto conversion rates with live data from Zcash Swap, through the plugin's `crypto-swap-quotes` connector.
 
 ## Tools
 
@@ -31,7 +31,7 @@ This skill answers questions about crypto conversion rates with live data from z
 ## Rules
 
 1. Present every quote as an estimate at the time it was read. Rates float, so read a new one when the person comes back to the question.
-2. Name the source. This is the rate of one service, zcash swap, and it can differ from a market index or another exchange.
+2. Name the source. This is the rate of one service, Zcash Swap, and it can differ from a market index or another exchange.
 3. Stay with reading. This plugin cannot place an order, build a transaction or move funds. If someone asks for that, say it is outside what the plugin does.
 4. Never ask for a wallet address, a seed phrase or a private key. No tool here takes one.
 5. Report rates without advising anyone to buy, sell or hold.

@@ -43,7 +43,7 @@ Both directions are findings. Constants are the third case: a bare `let X = ...`
 
 Where two mixins need the same state, declare it once and pass the same binding to both.
 
-A bare `let`/`var` at the top of a `mixin` is implicitly stable and traps at runtime with `IC0503`. It passes compilation and fails on the deployed canister, so it is always a blocker.
+A bare `let`/`var` at the top of a `mixin` is a stable field of the actor. Declared with its type only and set by the migration chain, it is fine. When no migration sets it, `mops check` reports `M0254`, an error only where the project passes `-E=M0254`; elsewhere the deployed canister traps with `IC0503`. So that is always a blocker.
 
 ## Migration hygiene
 
@@ -52,7 +52,7 @@ A bare `let`/`var` at the top of a `mixin` is implicitly stable and traps at run
 | An import other than `mo:core/...`                             | Blocker | The chain replays forever; a project type that later changes breaks it. Caught by `caffeineai-lints`. |
 | More than one pending migration in a build                     | Blocker | `check-limit = 1`. Fold all of them into the latest pending file and delete the others. |
 | An edit to a migration that was already applied                | Blocker | Applied migrations are tracked by module name; the edit never runs.      |
-| A stable field in `main.mo` no migration supplies              | Blocker | Surfaces as M0254 / M0267 and breaks later upgrades.                     |
+| A stable field in `main.mo` or a mixin no migration supplies   | Blocker | Surfaces as M0254 / M0267 and breaks later upgrades.                     |
 | A feature-shaped filename (`AddPriority.mo`)                   | Warning | Invites a second file per change instead of editing the pending one. Use `YYYYMMDD_HHMMSS.mo`. |
 | An identity migration body                                     | Warning | The change was stable-compatible; delete the file.                      |
 | A magic constant in the body                                   | Warning | Derive defaults from the migration input or a domain default.            |
