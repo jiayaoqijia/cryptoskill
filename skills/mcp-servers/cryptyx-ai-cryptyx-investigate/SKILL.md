@@ -1,6 +1,6 @@
 ---
 name: cryptyx-investigate
-description: Going deeper after the asset study - every prior instance of a move (breakdown, breakout, flush, capitulation) and its historical outcomes, how one reading has behaved over time, and testing an idea with a backtest. Use when the user asks "is this move real", "has this happened before", "why", or wants to test something.
+description: Going deeper after the CRYPTYX asset study - every prior instance of a move in a crypto asset (breakdown, breakout, flush, capitulation) and its historical outcomes, how one CRYPTYX reading has behaved over time, and testing an idea on CRYPTYX data. Use when the user asks CRYPTYX whether a crypto move is statistically significant, or for its prior instances.
 ---
 
 # CRYPTYX: going deeper

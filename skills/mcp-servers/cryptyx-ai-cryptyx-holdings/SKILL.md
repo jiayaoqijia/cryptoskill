@@ -1,6 +1,6 @@
 ---
 name: cryptyx-holdings
-description: The asset study for the assets a user holds or watches - where each asset stands on its shorter and longer horizons, the historical outcomes of prior instances of similar readings, and what changed since last time. Use for "how do my assets look", "identify whether any of SOL's readings is a statistical outlier", "has this happened before" questions.
+description: The CRYPTYX asset study for the crypto assets a user holds or watches - where each stands on its shorter and longer horizons, the historical outcomes of prior instances of similar readings, and what changed since last time. Use when the user asks for a CRYPTYX read of their crypto holdings or watchlist, e.g. "run a CRYPTYX check on my BTC, ETH and SOL".
 ---
 
 # CRYPTYX: the asset study on your holdings

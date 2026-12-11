@@ -33,7 +33,7 @@ Add to your OpenClaw / Claude / Cursor MCP configuration:
   "mcpServers": {
     "timeblock-x402-intel": {
       "command": "npx",
-      "args": ["-y", "github:leyingwei03-ux/timeblock-x402-intel"],
+      "args": ["-y", "timeblock-x402-intel"],
       "env": {
         "X402_BASE_URL": "https://api.timeblock.network",
         "EVM_PRIVATE_KEY": "0xYOUR_DEDICATED_AGENT_BASE_KEY"

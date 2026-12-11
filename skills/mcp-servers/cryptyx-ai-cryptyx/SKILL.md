@@ -1,6 +1,6 @@
 ---
 name: cryptyx
-description: CRYPTYX — Digital Asset Intelligence. Institutional-grade quant intelligence for digital assets. Use when the user names an asset, mentions their holdings, asks whether a move is real or for the historical outcomes of similar moves, or wants to accumulate, take profit, trade short-term, catch statistical outliers, hold long-term, or build and test a strategy. Routes each question to the right part of the engine.
+description: CRYPTYX — Digital Asset Intelligence. Institutional-grade quant intelligence for digital assets. Use when the user asks for a CRYPTYX read of a crypto asset or their crypto holdings - whether a move is statistically significant, the historical outcomes of similar moves, or building and testing a rule on CRYPTYX data. Routes each question to the right part of the engine.
 ---
 
 # CRYPTYX
