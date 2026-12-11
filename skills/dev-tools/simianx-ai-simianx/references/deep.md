@@ -49,7 +49,8 @@ left out unless you ask with `include=`.
 
 Example of what the user reads during one run, in order: started → four analyst lines → two researcher lines →
 "Debate 1 opens …" → "Debate 1 closed …" → (2 and 3 the same) → the verdict with the full plan → the PDF link.
-Never collapse these into one message at the end; never wait to be asked.
+The user sees these only when you relay them, so send each one as it lands, without waiting to be asked, rather than
+one message at the end.
 
 ## Read the result
 

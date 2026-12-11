@@ -79,7 +79,8 @@ Email-only 2-step verification is already satisfied by the code.
 
 ### A full plan
 
-Free accounts hold one key. When there is no room, the code step answers 403 `too_many_keys` with `keys` (the
+Each plan holds a set number of active keys: free 5, starter 10, plus 20, pro 100, enterprise 200. When there is
+no room, the code step answers 403 `too_many_keys` with `keys` (the
 account's active keys), `limit`, a `ticket` and `actions`. Ask the user which key to replace, then:
 
 ```

@@ -30,8 +30,9 @@ perps-validate.sh verify   <client-dir>                 # version + new symbols 
 perps-validate.sh restore  <client-dir> [client-dir...] # pre-state-aware restore
 ```
 
-The script makes no assumption about the Node manager and resolves `yalc`
-robustly (see "yalc resolution" below). Everything else in this doc explains the
+The script makes no assumption about the Node manager (`asdf`/`nvm`/`fnm`/`volta`/`brew`/none),
+resolves `.nvmrc` entries including LTS aliases like `lts/*` cleanly (override with `NODE_BIN`),
+and resolves `yalc` robustly (see below). Everything else in this doc explains the
 *why* so you can adapt when a step deviates.
 
 ## Defaults
@@ -136,6 +137,22 @@ for repo in /path/to/core /path/to/client; do
 done
 ```
 
+### Node / `.nvmrc` resolution (LTS aliases)
+
+Core's `.nvmrc` uses `lts/*` (an alias rather than a literal semver). Shims
+such as `asdf` or naive version comparisons can trip on `lts/*`, while `nvm`
+and `fnm` resolve it to a concrete installed version. `perps-validate.sh`
+handles `.nvmrc` / `.node-version` automatically per checkout:
+
+- For aliases (`lts/*`, `lts/<codename>`, etc.), it queries `nvm` (in an
+  isolated subshell) or `fnm` for a concrete executable, and otherwise keeps a
+  working `node` on `PATH` without failing on the alias.
+- For concrete versions (`24.22.1`, `v26.13.1`, `22`), it activates a matching
+  installed Node if `PATH` is on a different version.
+- If `PATH` holds a broken shim, it falls back to a real working `node` binary.
+- Override anytime with `NODE_BIN=/abs/path/to/node`, or inspect with
+  `perps-validate.sh resolve-node <dir>`.
+
 ### Building the package — expect a full monorepo build
 
 The perps-controller package **cannot build standalone in a fresh Core checkout.**
@@ -146,38 +163,56 @@ built from source file` for every dependency package whose `dist/` is missing
 profile-sync-controller, remote-feature-flag-controller, messenger, …). This is
 the normal state of a fresh checkout, **not** a perps-controller bug.
 
-The supported fix is a full monorepo build first:
+The supported fix is a full monorepo build first, followed by the workspace
+package build so JS output is emitted (root `yarn build` in Core builds
+referenced types only):
 
 ```bash
 cd /path/to/core
-nice -n 10 yarn build          # builds all referenced dists in dependency order
+nice -n 10 yarn build                                 # builds all referenced dists/types in dependency order
+yarn workspace @metamask/perps-controller build       # emits JS (dist/index.js) + types (dist/index.d.ts)
 ```
 
 This takes several minutes (40+ packages) but is clean and leaves the checkout
 buildable for later runs. Do **not** use `yarn workspaces foreach --from
 @metamask/perps-controller -R ...` — it can fail on the
 account-tree/multichain/perps/snap cycle and delete `dist/` on the way out.
-`perps-validate.sh build <core> --full` wraps `nice -n 10 yarn build`; the
-plain `build` form detects TS6305 and tells you to re-run with `--full`.
+`perps-validate.sh build <core> --full` runs `nice -n 10 yarn build` followed
+by `yarn workspace @metamask/perps-controller build`; the plain `build` form
+runs `yarn workspace @metamask/perps-controller build`, detects `TS6305`, and
+tells you to re-run with `--full`.
 
 ### Freshness gate
 
-`yalc publish` success is meaningful only when the **current** run produced a
-fresh `packages/perps-controller/dist`, and that dist carries the change. Verify
-before trusting it:
+`@metamask/perps-controller` is ESM-only (`"type": "module"`, exports point at
+`dist/index.js` and `dist/index.d.ts`). `yalc publish` success is meaningful
+only when the **current** run produced a fresh `packages/perps-controller/dist`
+with both JS and type output, and that dist carries the change. Verify before
+trusting it:
 
 ```bash
 D=/path/to/core/packages/perps-controller
 node -p "require('$D/package.json').version"        # expected bump
-ls "$D"/dist/index.cjs                               # dist exists
-grep -l "<new export symbol>" "$D"/dist/index.d.cts  # new surface present
+ls "$D"/dist/index.js "$D"/dist/index.d.ts          # ESM JS + types exist
+grep -l "<new export symbol>" "$D"/dist/index.d.ts  # new surface present
 ```
 
-### Publish + push (advancing an existing link)
+(`perps-validate.sh build` enforces `dist/index.js` + `dist/index.d.ts` for
+`"type": "module"` packages, and still accepts `dist/index.cjs` + types only on
+legacy non-ESM branches.)
+
+### Publish + push (advancing an existing link & major-version diff)
 
 A client may **already** be on a yalc link (e.g. mid-feature dev). In that case
 `yalc add` is wrong — use `yalc update` to advance the existing link in place.
 `perps-validate.sh push` picks the right one automatically.
+
+Both `perps-validate.sh push` and `perps-validate.sh verify` read and print the
+client's pinned `@metamask/perps-controller` version from `<client>/package.json`
+alongside the pushed version from `<core>/packages/perps-controller/package.json`,
+and emit a clear warning when the major versions differ (for example, client
+pinned `^26.2.0` vs pushed `28.0.0`). Treat major-mismatch type errors as
+expected major-jump API deltas rather than PR regressions.
 
 ```bash
 cd /path/to/core/packages/perps-controller && yalc publish --private --push
