@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T12:35:28.609808+00:00",
+  "generated_at": "2026-12-11T18:34:14.586728+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -155106,7 +155106,7 @@
     },
     "mcp-servers/dextermos-dev-genesis-x402-firewall": {
       "name": "genesis-x402-firewall",
-      "execution_model": "unknown",
+      "execution_model": "installer_bootstrap",
       "capabilities": {
         "auto_invocable": {
           "value": null,
@@ -155154,7 +155154,7 @@
           "source": "extracted"
         },
         "uses_remote_install_script": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -162050,6 +162050,68 @@
         },
         "mutable_remote_runtime": {
           "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
+    "mcp-servers/hristovdimitri2-hub-verify-x402-seller": {
+      "name": "verify-x402-seller",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
           "confidence": "medium",
           "source": "extracted"
         }
@@ -265232,6 +265294,68 @@
       },
       "hosted_operators": []
     },
+    "trading/bankrbot-official-giftedstock": {
+      "name": "giftedstock",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "trading/bankrbot-official-github-vesting": {
       "name": "github-vesting",
       "execution_model": "read_only",
@@ -286289,17 +286413,17 @@
     }
   },
   "summary": {
-    "discovered": 4601,
-    "processed": 4601,
+    "discovered": 4603,
+    "processed": 4603,
     "skipped_no_skill_md": 0,
     "execution_models": {
-      "read_only": 3226,
+      "read_only": 3228,
       "router_orchestrator": 218,
-      "unknown": 530,
+      "unknown": 529,
       "analysis_only": 296,
       "unsigned_tx_builder": 132,
       "local_executor": 120,
-      "installer_bootstrap": 57,
+      "installer_bootstrap": 58,
       "custodial_executor": 22
     },
     "capability_counts": {
@@ -286312,7 +286436,7 @@
       "can_move_funds": 355,
       "requires_private_key": 646,
       "requires_hosted_operator": 451,
-      "uses_remote_install_script": 59,
+      "uses_remote_install_script": 60,
       "mutable_remote_runtime": 792
     }
   }

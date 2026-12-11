@@ -2,7 +2,7 @@
 name: orbit-async-vaults
 description: Explain vaults that take deposits and pay out withdrawals through a queue. Load when the user asks about depositing into a vault, why a withdrawal is pending or takes time, request-then-collect redemptions, share price versus what the vault holds, or what a vault is really exposed to. Guidance only; execution stays in orbit-portfolio.
 metadata:
-  version: 0.1.14
+  version: 0.1.15-rc.1
   reviewed_against: 0.1.4
 ---
 
@@ -73,7 +73,7 @@ orbit-portfolio-construction and orbit-capital-efficiency. Orbit has no special 
 named vault; what the Safe can do comes from its installed, curator-signed packages.
 
 ## References
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.14/concepts/data-and-trust/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.15/concepts/data-and-trust/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
 - EIP-4626, the tokenized vault standard: https://eips.ethereum.org/EIPS/eip-4626
 - EIP-7540, asynchronous deposits and redemptions for vaults: https://eips.ethereum.org/EIPS/eip-7540
 - Makina documentation: https://docs.makina.finance
