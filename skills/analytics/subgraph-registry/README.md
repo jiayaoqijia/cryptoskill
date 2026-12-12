@@ -10,12 +10,12 @@ The bundled snapshot contains **15,452 classified subgraph records**. It is not 
 
 ## Start here: agents and MCP users
 
-Share the canonical [SKILL.md](SKILL.md) for the complete agent workflow.
+Share the canonical [SKILL.md](SKILL.md) for the complete agent workflow. Scanners that only look under `skills/` read the same bytes at [skills/subgraph-registry/SKILL.md](skills/subgraph-registry/SKILL.md); CI fails if the two copies differ. The published stdio launch for this release, with `THE_GRAPH_STUDIO_API_KEY` left as an env placeholder, is [mcp.json](mcp.json).
 
 1. **Connect a pinned, published release** (Node 20 is CI-tested):
 
    ```json
-   {"mcpServers":{"subgraph-registry":{"command":"npx","args":["-y","subgraph-registry-mcp@0.13.7"]}}}
+   {"mcpServers":{"subgraph-registry":{"command":"npx","args":["-y","subgraph-registry-mcp@0.13.8"]}}}
    ```
 
    Inspect `tools/list`: Node 0.13.7 exposes **10 tools without a key**, or **19
@@ -110,7 +110,8 @@ dry run. No runtime behaviour changed.
   newest-first/TVL ordering. A key with `validate_schema:true` still confirms
   fields live.
 - The scheduled registry update now also re-pins the literal npx package in
-  `src/index.js` and README, so the pinned config example matches the release.
+  `src/index.js`, README, `mcp.json`, and both `SKILL.md` copies, so the pinned
+  config example matches the release.
 
 ### What 0.13.2 adds
 
@@ -119,7 +120,7 @@ are pinned to exact versions, semantic search uses only the bundled model (never
 a download; if it is missing the tool answers with keyword search and says so),
 and a missing `registry.db` is an error unless
 `SUBGRAPH_REGISTRY_ALLOW_DB_DOWNLOAD=1` is set. Generated config examples use the
-literal pinned package `subgraph-registry-mcp@0.13.7`.
+literal pinned package `subgraph-registry-mcp@0.13.8`.
 
 **0.13.1** secured the optional HTTP/SSE transport. It binds
 `127.0.0.1` by default and refuses a non-loopback bind unless
@@ -321,13 +322,13 @@ Cursor (`~/.cursor/mcp.json` or `.cursor/mcp.json`; `${env:NAME}` resolves from
 the environment Cursor was started with):
 
 ```json
-{"mcpServers":{"subgraph-registry":{"command":"npx","args":["-y","subgraph-registry-mcp@0.13.7"],"env":{"THE_GRAPH_STUDIO_API_KEY":"${env:THE_GRAPH_STUDIO_API_KEY}"}}}}
+{"mcpServers":{"subgraph-registry":{"command":"npx","args":["-y","subgraph-registry-mcp@0.13.8"],"env":{"THE_GRAPH_STUDIO_API_KEY":"${env:THE_GRAPH_STUDIO_API_KEY}"}}}}
 ```
 
 Claude Code (`.mcp.json` supports `${VAR}` expansion):
 
 ```json
-{"mcpServers":{"subgraph-registry":{"command":"npx","args":["-y","subgraph-registry-mcp@0.13.7"],"env":{"THE_GRAPH_STUDIO_API_KEY":"${THE_GRAPH_STUDIO_API_KEY}"}}}}
+{"mcpServers":{"subgraph-registry":{"command":"npx","args":["-y","subgraph-registry-mcp@0.13.8"],"env":{"THE_GRAPH_STUDIO_API_KEY":"${THE_GRAPH_STUDIO_API_KEY}"}}}}
 ```
 
 Claude Desktop and other stdio hosts use the same `mcpServers` shape. Without
@@ -335,7 +336,7 @@ interpolation, the `env` value is plain text in that local file — use it only 
 a machine you control and keep the file out of version control:
 
 ```json
-{"mcpServers":{"subgraph-registry":{"command":"npx","args":["-y","subgraph-registry-mcp@0.13.7"],"env":{"THE_GRAPH_STUDIO_API_KEY":"<your Studio API key>"}}}}
+{"mcpServers":{"subgraph-registry":{"command":"npx","args":["-y","subgraph-registry-mcp@0.13.8"],"env":{"THE_GRAPH_STUDIO_API_KEY":"<your Studio API key>"}}}}
 ```
 
 Goal-specific planning requires 0.12.0 or later.
@@ -595,7 +596,7 @@ free discovery source instead of paying for a network-subgraph query. Run the
 registry's HTTP transport and point payql at it:
 
 ```bash
-npx -y subgraph-registry-mcp@0.13.7 --http-only          # serves :3848
+npx -y subgraph-registry-mcp@0.13.8 --http-only          # serves :3848
 PAYQL_REGISTRY_URL=http://127.0.0.1:3848/graphql npx -y payql@0.1.5
 ```
 
@@ -627,7 +628,7 @@ Every search/recommend hit carries the snapshot's `query_volume_30d`, so a
 separate registry counts call is usually unnecessary. It is historical demand,
 not current serving health; no live volume measurement is performed by discovery.
 
-> The shipped server is the Node implementation in [`src/index.js`](src/index.js); that's what `npx -y subgraph-registry-mcp@0.13.7` runs and what's published to npm. A Python equivalent in [`python/mcp_server.py`](python/mcp_server.py) is kept for local development against the same SQLite database — bug fixes and new tools should land in the Node version first.
+> The shipped server is the Node implementation in [`src/index.js`](src/index.js); that's what `npx -y subgraph-registry-mcp@0.13.8` runs and what's published to npm. A Python equivalent in [`python/mcp_server.py`](python/mcp_server.py) is kept for local development against the same SQLite database — bug fixes and new tools should land in the Node version first.
 
 **Ten keyless discovery/preparation tools** (inspect `tools/list` on your actual host; no automatic GraphQL execution or live schema introspection):
 - **search_subgraphs** — filter by domain, network, protocol type, entity, or keyword. Ranked by matched terms, reliability and real `query_volume_30d`.
@@ -654,7 +655,7 @@ Node 20 is CI-tested. Pin a reviewed release rather than floating to latest.
 Claude Code:
 
 ```bash
-claude mcp add subgraph-registry -- npx -y subgraph-registry-mcp@0.13.7
+claude mcp add subgraph-registry -- npx -y subgraph-registry-mcp@0.13.8
 ```
 
 A JSON MCP host configuration (keyless discovery):
@@ -664,7 +665,7 @@ A JSON MCP host configuration (keyless discovery):
   "mcpServers": {
     "subgraph-registry": {
       "command": "npx",
-      "args": ["-y", "subgraph-registry-mcp@0.13.7"]
+      "args": ["-y", "subgraph-registry-mcp@0.13.8"]
     }
   }
 }
@@ -673,7 +674,7 @@ A JSON MCP host configuration (keyless discovery):
 For a local HTTP/SSE client:
 
 ```bash
-npx -y subgraph-registry-mcp@0.13.7 --http-only
+npx -y subgraph-registry-mcp@0.13.8 --http-only
 # Listens on http://127.0.0.1:3848/sse (loopback only).
 ```
 
@@ -699,7 +700,7 @@ The default transport is stdio, with no listener. `--http`, `--http-only` or
 
 ```bash
 SUBGRAPH_REGISTRY_HTTP_TOKEN="$(openssl rand -hex 32)" MCP_HTTP_HOST=0.0.0.0 \
-  npx -y subgraph-registry-mcp@0.13.7 --http-only
+  npx -y subgraph-registry-mcp@0.13.8 --http-only
 curl -H "Authorization: Bearer $SUBGRAPH_REGISTRY_HTTP_TOKEN" http://<host>:3848/.well-known/openapi.json
 ```
 
@@ -723,7 +724,7 @@ Each manifest includes classification, parsed entities, contract addresses (from
 
 ```bash
 # Start the HTTP transport
-npx -y subgraph-registry-mcp@0.13.7 --http-only
+npx -y subgraph-registry-mcp@0.13.8 --http-only
 
 # Fetch the manifest for Uniswap V3 Mainnet
 curl http://localhost:3848/.well-known/subgraph/5zvR82QoaXYFyDEKLZ9t6v9adgnptxYpKpSbxtgVENFV.jsonld

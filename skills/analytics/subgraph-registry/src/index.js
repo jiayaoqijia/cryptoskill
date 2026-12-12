@@ -43,7 +43,7 @@ const __dirname = dirname(__filename);
 // Literal, exact-version npx spec used in generated config examples. Bumped
 // with package.json at release time; test/scanner-hygiene.test.mjs asserts the
 // two agree, so a stale pin fails CI instead of shipping.
-export const PINNED_NPX_PACKAGE = "subgraph-registry-mcp@0.13.7";
+export const PINNED_NPX_PACKAGE = "subgraph-registry-mcp@0.13.8";
 
 const PKG_VERSION = (() => {
   try {
@@ -56,7 +56,9 @@ const PKG_VERSION = (() => {
 })();
 
 const DATA_DIR = join(__dirname, "..", "data");
-const DB_PATH = join(DATA_DIR, "registry.db");
+// Reassigned only by setRegistryDbPathForTests. Production always opens the
+// shipped file, then ensureDb() rejects anything whose hash is not pinned.
+let DB_PATH = join(DATA_DIR, "registry.db");
 const OPENAPI_JSON_PATH = join(DATA_DIR, "openapi.json");
 // Bundled with the npm package so runtime semantic search has zero
 // network dependency. Same model fastembed uses at crawl time
@@ -83,7 +85,7 @@ const GITHUB_DB_URL =
 //   3. Paste the new hash here and bump package.json version
 //   4. Update SKILL.md "Verifying the registry" section
 const EXPECTED_DB_SHA256 =
-  "9e2f608003fc403f9143417f40300f4a5769275dcc8f1982f60473b05ff23dce";
+  "0b00795a3787434b4cfa73e3ad5cff7b33e9c0b53364729fd554b6ca78112578";
 // Skip-verification escape hatch (set to "1" only if you're rebuilding the DB
 // locally and know what you're doing — never set in agent-runtime defaults).
 const SKIP_VERIFY = process.env.SUBGRAPH_REGISTRY_SKIP_VERIFY === "1";
@@ -285,6 +287,15 @@ function normalizeNetwork(name) {
   return NETWORK_ALIASES[k] || k;
 }
 
+// True when search would not filter on this exact stored network value.
+// Used by the discovery audit so a probe row is not selected from `arbitrum`
+// or `xdai`, which normalize to different corpus ids.
+export function networkFilterRewrites(name) {
+  if (!name || typeof name !== "string") return false;
+  const k = name.trim().toLowerCase();
+  return k !== name || Object.prototype.hasOwnProperty.call(NETWORK_ALIASES, k);
+}
+
 // Networks the corpus actually contains, so a chain word in a goal can be told
 // apart from a protocol that happens to share a chain's name. Built once from
 // the DB rather than hardcoded, so a new chain in a re-crawl works immediately.
@@ -305,6 +316,19 @@ const KNOWN_NETWORKS = {
     return _knownNetworks.has(name);
   },
 };
+
+// Test hook: point discovery at a fixture database. A zero-allocation display
+// name in the shipped snapshot can gain an indexer between publishes, so tests
+// of the empty-result explanation must not hardcode a live row. Not read from
+// the environment — that would let a process skip the shipped-db hash check.
+export function setRegistryDbPathForTests(path) {
+  if (db) {
+    db.close();
+    db = null;
+  }
+  DB_PATH = path || join(DATA_DIR, "registry.db");
+  _knownNetworks = null;
+}
 
 // ── Testnets ───────────────────────────────────────────────
 // 723 of the 5,425 served, non-denied subgraphs (13.3%) are on testnets, and
