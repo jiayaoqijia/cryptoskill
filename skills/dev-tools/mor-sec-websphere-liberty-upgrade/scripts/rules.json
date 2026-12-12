@@ -1,0 +1,869 @@
+{
+ "generated": "2026-12-12",
+ "phases": {
+  "liberty": "Must change to run on Liberty at all (any Java)",
+  "java": "Must change to run on Java 17/21/25 (Semeru)",
+  "jakarta": "Must change before moving javax -> jakarta (Jakarta EE 10/11)"
+ },
+ "severities": {
+  "blocker": "No Liberty/JDK equivalent: needs redesign or a replacement library",
+  "change": "Known mechanical fix (often an OpenRewrite recipe)",
+  "review": "Works in some setups: a person must check"
+ },
+ "patterns": [
+  {
+   "id": "was-asynchbeans",
+   "phase": "liberty",
+   "severity": "blocker",
+   "glob": [
+    "*.java",
+    "*.xml",
+    "*.xmi"
+   ],
+   "regex": "\\b(com\\.ibm\\.websphere\\.asynchbeans|commonj\\.work|commonj\\.timers)\\b",
+   "message": "Asynchronous Beans / CommonJ WorkManager or Timer: not available on Liberty",
+   "fix": "Jakarta Concurrency ManagedExecutorService / ManagedScheduledExecutorService (concurrent-1.0 feature, concurrencyPolicy)"
+  },
+  {
+   "id": "was-scheduler",
+   "phase": "liberty",
+   "severity": "blocker",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\bcom\\.ibm\\.websphere\\.scheduler\\b",
+   "message": "WebSphere Scheduler API: not available on Liberty",
+   "fix": "Liberty persistentExecutor (persistent EJB timers or Jakarta Concurrency) or an external scheduler"
+  },
+  {
+   "id": "was-startupbean",
+   "phase": "liberty",
+   "severity": "blocker",
+   "glob": [
+    "*.java",
+    "ejb-jar.xml"
+   ],
+   "regex": "\\bcom\\.ibm\\.websphere\\.startupservice\\b",
+   "message": "WebSphere Startup Beans: not available on Liberty",
+   "fix": "@Singleton @Startup EJB, or a CDI observer of @Initialized(ApplicationScoped.class)"
+  },
+  {
+   "id": "was-batch",
+   "phase": "liberty",
+   "severity": "blocker",
+   "glob": [
+    "*.java",
+    "*.xml"
+   ],
+   "regex": "\\bcom\\.ibm\\.websphere\\.(batch|grid|longrun)\\b",
+   "message": "WAS Batch / Compute Grid: not available on Liberty",
+   "fix": "Jakarta Batch (batch-1.0 javax, batch-2.1 jakarta)"
+  },
+  {
+   "id": "was-sca-sdo",
+   "phase": "liberty",
+   "severity": "blocker",
+   "glob": [
+    "*.java",
+    "*.composite",
+    "*.xml"
+   ],
+   "regex": "\\b(com\\.ibm\\.websphere\\.sca|commonj\\.sdo|org\\.osoa\\.sca)\\b",
+   "message": "SCA / SDO: not available on Liberty",
+   "fix": "Rewrite as CDI/EJB plus JAX-WS or JAX-RS"
+  },
+  {
+   "id": "was-workarea-activitysession",
+   "phase": "liberty",
+   "severity": "blocker",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\bcom\\.ibm\\.websphere\\.(workarea|ActivitySession)\\b",
+   "message": "WorkArea / Activity Sessions: not available on Liberty",
+   "fix": "Pass context explicitly (method parameters, headers, MicroProfile Context Propagation)"
+  },
+  {
+   "id": "was-sib-api",
+   "phase": "liberty",
+   "severity": "review",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\bcom\\.ibm\\.websphere\\.sib\\b|\\bcom\\.ibm\\.ws\\.sib\\b",
+   "message": "Service Integration Bus API: Liberty's embedded messaging engine is single-server and not clusterable",
+   "fix": "Use standard JMS against wasJmsServer for one server, or IBM MQ (wmqJmsClient / wmqMessagingClient) for clusters"
+  },
+  {
+   "id": "was-internal-api",
+   "phase": "liberty",
+   "severity": "blocker",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\bcom\\.ibm\\.ws\\.(?!sib\\b)[a-z]",
+   "message": "WebSphere internal com.ibm.ws.* class: not an API, absent or different on Liberty",
+   "fix": "Replace with a standard API; ask what it was used for"
+  },
+  {
+   "id": "was-dynacache",
+   "phase": "liberty",
+   "severity": "review",
+   "glob": [
+    "*.java",
+    "*.xml"
+   ],
+   "regex": "\\bcom\\.ibm\\.websphere\\.cache\\b|cachespec\\.xml",
+   "message": "Dynacache: Liberty distributedMap/webCache exist but are local to each server",
+   "fix": "Enable distributedMap-1.0 / webCache-1.0; add a distributed cache (JCache) if replication across servers was relied on"
+  },
+  {
+   "id": "was-api-other",
+   "phase": "liberty",
+   "severity": "review",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\bcom\\.ibm\\.websphere\\.(?!asynchbeans|scheduler|startupservice|batch|grid|longrun|sca|workarea|ActivitySession|sib|cache)[a-zA-Z]",
+   "message": "WebSphere API: some exist on Liberty (e.g. security.auth.WSSubject), others do not",
+   "fix": "Check each class against Liberty's API docs; run OpenRewrite org.openrewrite.java.liberty.MigrateFromWebSphereToLiberty (fixes ServerName, WSPrincipal.getCredential, JNDI lookups)"
+  },
+  {
+   "id": "was-wsspi",
+   "phase": "liberty",
+   "severity": "review",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\bcom\\.ibm\\.wsspi\\.",
+   "message": "WebSphere SPI (custom TAI, registry, etc.): Liberty has its own SPI shapes and packaging (user feature)",
+   "fix": "Re-implement as a Liberty user feature, or replace with built-in config (trustAssociation, openidConnectClient, samlWebSso-2.0)"
+  },
+  {
+   "id": "was-topology-jndi",
+   "phase": "liberty",
+   "severity": "change",
+   "glob": [
+    "*.java",
+    "*.xml",
+    "*.properties"
+   ],
+   "regex": "[\"'](cell/|nodes/|cell/persistent/|cell/clusters/)",
+   "message": "Topology-based JNDI name (cell/, nodes/): Liberty has no cell namespace",
+   "fix": "Use java:comp/env references bound in server.xml, or corbaname::host:port#ejb/global/... for remote EJBs"
+  },
+  {
+   "id": "was-ejblocal",
+   "phase": "liberty",
+   "severity": "review",
+   "glob": [
+    "*.java",
+    "*.xml",
+    "*.properties"
+   ],
+   "regex": "ejblocal:",
+   "message": "ejblocal: lookup: only fully supported from Liberty 25.0.0.5",
+   "fix": "Target Liberty >= 25.0.0.5, or switch to java:global / @EJB injection"
+  },
+  {
+   "id": "ejb2-entity-bean",
+   "phase": "liberty",
+   "severity": "blocker",
+   "glob": [
+    "ejb-jar.xml"
+   ],
+   "regex": "<entity>|<entity\\s",
+   "message": "EJB 2.x CMP/BMP entity bean: not supported on Liberty",
+   "fix": "Rewrite as JPA entities (do it on tWAS first, in its own phase)"
+  },
+  {
+   "id": "ejb2-entity-java",
+   "phase": "liberty",
+   "severity": "blocker",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\bimplements\\s+[^{]*\\bEntityBean\\b",
+   "message": "EJB 2.x entity bean class",
+   "fix": "Rewrite as a JPA entity"
+  },
+  {
+   "id": "jaxrpc",
+   "phase": "liberty",
+   "severity": "blocker",
+   "glob": [
+    "*.java",
+    "webservices.xml",
+    "*mapping*.xml",
+    "*.wsdd"
+   ],
+   "regex": "\\bjavax\\.xml\\.rpc\\b|<jaxrpc-mapping-file>|\\borg\\.apache\\.axis\\.",
+   "message": "JAX-RPC (incl. Axis 1): not supported on Liberty",
+   "fix": "JAX-WS (jaxws-2.2 / xmlWS-4.0); IBM AMA Developer Tools has a JAX-RPC -> JAX-WS helper"
+  },
+  {
+   "id": "jaxr",
+   "phase": "liberty",
+   "severity": "blocker",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\bjavax\\.xml\\.registry\\b",
+   "message": "JAXR / UDDI: not supported on Liberty",
+   "fix": "Remove, or use the registry's REST API"
+  },
+  {
+   "id": "portlet",
+   "phase": "liberty",
+   "severity": "blocker",
+   "glob": [
+    "*.java",
+    "portlet.xml"
+   ],
+   "regex": "\\bjavax\\.portlet\\b|<portlet-app",
+   "message": "Portlet API: Liberty is not a portlet container",
+   "fix": "Stay on WebSphere Portal / HCL DX, or rewrite as servlets/JSF/REST"
+  },
+  {
+   "id": "apache-soap",
+   "phase": "liberty",
+   "severity": "blocker",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\borg\\.apache\\.soap\\b",
+   "message": "Apache SOAP 2.x: dead, not provided by Liberty",
+   "fix": "JAX-WS"
+  },
+  {
+   "id": "ibm-bindings",
+   "phase": "liberty",
+   "severity": "review",
+   "glob": [
+    "ibm-*-bnd.xmi",
+    "ibm-*-ext.xmi",
+    "ibm-*-bnd.xml",
+    "ibm-*-ext.xml"
+   ],
+   "regex": ".",
+   "once_per_file": true,
+   "message": "IBM binding/extension file: carry the JNDI bindings forward; auth aliases and resources move to server.xml",
+   "fix": "Check each binding resolves on Liberty; tWAS 'resolve EJB references automatically' has no equivalent, so add lookup/binding-name"
+  },
+  {
+   "id": "openjpa",
+   "phase": "liberty",
+   "severity": "change",
+   "glob": [
+    "*.java",
+    "persistence.xml"
+   ],
+   "regex": "\\borg\\.apache\\.openjpa\\b",
+   "message": "OpenJPA: tWAS default JPA provider; Liberty jpa-2.2+ uses EclipseLink",
+   "fix": "OpenRewrite org.openrewrite.java.migrate.javax.openJPAToEclipseLink, then test queries and fetch behaviour"
+  },
+  {
+   "id": "ibm-jsf-widgets",
+   "phase": "jakarta",
+   "severity": "blocker",
+   "glob": [
+    "*.jsp",
+    "*.jspx",
+    "*.xhtml",
+    "*.java"
+   ],
+   "regex": "www\\.ibm\\.com/jsf/|\\bcom\\.ibm\\.faces\\b|\\bcom\\.ibm\\.jsf\\b",
+   "message": "IBM JSF widget library: can run bundled on javaee-8.0 but blocks the jakarta step",
+   "fix": "Rewrite those pages on a maintained component library before phase 4"
+  },
+  {
+   "id": "struts1",
+   "phase": "jakarta",
+   "severity": "blocker",
+   "glob": [
+    "*.java",
+    "struts-config.xml"
+   ],
+   "regex": "\\borg\\.apache\\.struts\\.action\\b|<struts-config",
+   "message": "Struts 1: end-of-life; runs bundled on javaee-8.0 but blocks jakarta",
+   "fix": "Rewrite (Struts 7, Spring MVC, Jakarta Faces/REST) before phase 4"
+  },
+  {
+   "id": "security-manager",
+   "phase": "java",
+   "severity": "blocker",
+   "glob": [
+    "*.java",
+    "jvm.options",
+    "*.sh",
+    "*.bat",
+    "*.cmd",
+    "Dockerfile",
+    "server.env",
+    "*.properties",
+    "server.xml"
+   ],
+   "regex": "System\\.setSecurityManager|-Djava\\.security\\.manager",
+   "message": "Security Manager / Java 2 security: permanently disabled in JDK 24 (JEP 486); setSecurityManager throws, -Djava.security.manager fails startup",
+   "fix": "Remove; doPrivileged still runs but protects nothing. Replace policy-based isolation with process/container isolation"
+  },
+  {
+   "id": "do-privileged",
+   "phase": "java",
+   "severity": "review",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "AccessController\\.doPrivileged|System\\.getSecurityManager\\(\\)",
+   "message": "AccessController.doPrivileged / getSecurityManager(): still run on Java 24+, but protect nothing because the Security Manager is gone (JEP 486)",
+   "fix": "Usually harmless; simplify when convenient. Code that only works with a Security Manager installed needs a rethink"
+  },
+  {
+   "id": "was-policy",
+   "phase": "java",
+   "severity": "blocker",
+   "glob": [
+    "was.policy",
+    "*.policy"
+   ],
+   "regex": ".",
+   "once_per_file": true,
+   "message": "Java 2 security policy file: no effect from Java 24 (JEP 486)",
+   "fix": "Delete it; document what it protected"
+  },
+  {
+   "id": "ibm-security-providers",
+   "phase": "java",
+   "severity": "change",
+   "glob": [
+    "*.java",
+    "*.properties",
+    "*.xml",
+    "jvm.options",
+    "java.security"
+   ],
+   "regex": "\"(IBMJCE|IBMJSSE2?|IBMJCEPlus|IBMJCEFIPS|IBMJGSSProvider|IBMCertPath|IBMSASL|IBMPKCS11Impl|IBMXMLCrypto|IBMSecureRandom)\"|\\bcom\\.ibm\\.(jsse2|crypto\\.provider|security|misc)\\.",
+   "message": "IBM SDK 8 security provider or class: gone in Semeru 11+",
+   "fix": "IBMJSSE2->SunJSSE, IBMJCE->SunJCE/SunEC/SunRsaSign, IBMJCEPlus->OpenJCEPlus, IBMJGSS->SunJGSS, IBMPKCS11Impl->SunPKCS11; IBMXMLCrypto has none (use JSR 105). OpenRewrite IBMSemeru recipe helps"
+  },
+  {
+   "id": "ibm-x509",
+   "phase": "java",
+   "severity": "change",
+   "glob": [
+    "*.java",
+    "*.properties",
+    "*.xml"
+   ],
+   "regex": "\"(IbmX509|IbmPKIX|IBMX509)\"",
+   "message": "IBM KeyManager/TrustManager algorithm name: not in Semeru",
+   "fix": "Use KeyManagerFactory.getDefaultAlgorithm(), \"PKIX\" or \"SunX509\""
+  },
+  {
+   "id": "sun-base64",
+   "phase": "java",
+   "severity": "change",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\bsun\\.misc\\.BASE64(En|De)coder\\b",
+   "message": "sun.misc.BASE64Encoder/Decoder: removed in JDK 9",
+   "fix": "java.util.Base64"
+  },
+  {
+   "id": "jdk-internal",
+   "phase": "java",
+   "severity": "change",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\b(sun\\.(reflect|security|net|nio\\.ch|io|util)\\.|com\\.sun\\.(org\\.apache|xml\\.internal|image\\.codec|net\\.ssl\\.internal))",
+   "message": "JDK internal API: strongly encapsulated since JDK 16/17 (JEP 396/403)",
+   "fix": "Use the public replacement (jdeps --jdk-internals names it); --add-opens only as a stopgap"
+  },
+  {
+   "id": "unsafe",
+   "phase": "java",
+   "severity": "review",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\bsun\\.misc\\.Unsafe\\b",
+   "message": "sun.misc.Unsafe memory access: warns at runtime from JDK 24 (JEP 498), removal planned",
+   "fix": "VarHandle / MemorySegment (FFM API)"
+  },
+  {
+   "id": "jdk11-ee-removed",
+   "phase": "java",
+   "severity": "review",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\b(javax\\.xml\\.bind|javax\\.xml\\.ws|javax\\.jws|javax\\.activation|javax\\.xml\\.soap|org\\.omg\\.|javax\\.rmi)\\b",
+   "message": "Java EE/CORBA/RMI-IIOP module removed from the JDK in 11 (JEP 320); javax.rmi.PortableRemoteObject usually means EJB 2 remote homes",
+   "fix": "Inside Liberty the feature provides it (jaxb, jaxws). Code that runs outside the server (batch mains, tools, unit tests) needs explicit javax/jakarta artifacts"
+  },
+  {
+   "id": "nashorn",
+   "phase": "java",
+   "severity": "change",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "getEngineByName\\(\\s*\"(nashorn|javascript|JavaScript|js)\"|jdk\\.nashorn",
+   "message": "Nashorn JavaScript engine: removed in JDK 15 (JEP 372)",
+   "fix": "Add org.openjdk.nashorn:nashorn-core 15.x, or GraalJS"
+  },
+  {
+   "id": "urlclassloader-cast",
+   "phase": "java",
+   "severity": "change",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\(\\s*URLClassLoader\\s*\\)\\s*(ClassLoader\\.getSystemClassLoader|Thread\\.currentThread\\(\\)\\.getContextClassLoader)",
+   "message": "Cast of system/context class loader to URLClassLoader: fails on JDK 9+",
+   "fix": "Create your own URLClassLoader, or read java.class.path"
+  },
+  {
+   "id": "thread-stop",
+   "phase": "java",
+   "severity": "review",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\.(stop|suspend|resume)\\(\\s*\\)\\s*;",
+   "message": "Possible Thread.stop/suspend/resume: these throw UnsupportedOperationException on recent JDKs",
+   "fix": "Check the receiver is a Thread; use interrupt() and cooperative cancellation"
+  },
+  {
+   "id": "finalize",
+   "phase": "java",
+   "severity": "review",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "protected\\s+void\\s+finalize\\s*\\(",
+   "message": "finalize(): deprecated for removal (JEP 421)",
+   "fix": "java.lang.ref.Cleaner or try-with-resources"
+  },
+  {
+   "id": "rmi-activation-applet",
+   "phase": "java",
+   "severity": "change",
+   "glob": [
+    "*.java"
+   ],
+   "regex": "\\bjava\\.rmi\\.activation\\b|\\bjava\\.applet\\b",
+   "message": "RMI Activation (removed JDK 17) or Applet API (deprecated for removal)",
+   "fix": "Remove"
+  },
+  {
+   "id": "locale-compat",
+   "phase": "java",
+   "severity": "change",
+   "glob": [
+    "jvm.options",
+    "*.sh",
+    "*.bat",
+    "Dockerfile",
+    "server.env",
+    "*.properties"
+   ],
+   "regex": "java\\.locale\\.providers=.*COMPAT",
+   "message": "COMPAT locale data removed in JDK 23: the flag silently does nothing",
+   "fix": "Fix date/number formats that relied on JRE locale data (CLDR is the only source)"
+  },
+  {
+   "id": "removed-jvm-flags",
+   "phase": "java",
+   "severity": "change",
+   "glob": [
+    "jvm.options",
+    "*.sh",
+    "*.bat",
+    "*.cmd",
+    "Dockerfile",
+    "server.env",
+    "server.xml"
+   ],
+   "regex": "-Xbootclasspath/p|-Djava\\.endorsed\\.dirs|-Djava\\.ext\\.dirs|--illegal-access|-XX:(Max)?PermSize",
+   "message": "JVM option removed or ignored since JDK 9/17",
+   "fix": "Delete it; use --patch-module or the classpath for the old purpose"
+  },
+  {
+   "id": "hotspot-xx-flags",
+   "phase": "java",
+   "severity": "review",
+   "glob": [
+    "jvm.options",
+    "*.sh",
+    "*.bat",
+    "*.cmd",
+    "Dockerfile",
+    "server.env",
+    "*.yaml",
+    "*.yml",
+    "server.xml"
+   ],
+   "regex": "-XX:[+-]?(UseG1GC|UseParallelGC|UseConcMarkSweepGC|UseZGC|UseShenandoahGC|UseCompactObjectHeaders|AOTCache|MaxGCPauseMillis|G1[A-Za-z]+)",
+   "message": "HotSpot-only -XX flag: OpenJ9 (Semeru) silently ignores unrecognised -XX options",
+   "fix": "Translate (e.g. -Xgcpolicy:gencon or balanced); add -XX:-IgnoreUnrecognizedXXColonOptions in CI so unknown flags fail startup"
+  },
+  {
+   "id": "default-charset",
+   "phase": "java",
+   "severity": "review",
+   "glob": [
+    "jvm.options",
+    "*.sh",
+    "*.bat",
+    "Dockerfile",
+    "server.env",
+    "server.xml"
+   ],
+   "regex": "-Dfile\\.encoding=(?!UTF-?8)",
+   "message": "Non-UTF-8 file.encoding: default charset is UTF-8 from JDK 18 (JEP 400)",
+   "fix": "Keep the flag only if the data really is in that charset; prefer explicit charsets in code"
+  },
+  {
+   "id": "apm-agent",
+   "phase": "java",
+   "severity": "review",
+   "glob": [
+    "jvm.options",
+    "*.sh",
+    "*.bat",
+    "*.cmd",
+    "Dockerfile",
+    "server.env",
+    "server.xml",
+    "*.yaml",
+    "*.yml"
+   ],
+   "regex": "(?i)-javaagent:[^\\s\"]*(appdynamics|AppServerAgent|dynatrace|oneagent|newrelic|instana)",
+   "message": "APM agent: check its support for Semeru/OpenJ9 on the target Java. AppDynamics supports J9/Semeru only up to Java 21",
+   "fix": "See references/dependencies-and-apm.md: hold on Semeru 21, run a HotSpot JDK, or change APM; the user decides"
+  }
+ ],
+ "dependencies": [
+  {
+   "coord": "com\\.ibm\\.websphere\\.appserver:was_public",
+   "phase": "liberty",
+   "severity": "change",
+   "message": "tWAS public API jar (was_public): compiles against APIs Liberty may not have",
+   "fix": "Remove it, see which classes stop compiling, and replace them (Liberty's own API jars are under com.ibm.websphere.appserver.api)"
+  },
+  {
+   "coord": "org\\.springframework:spring-(core|context|web|webmvc|beans)",
+   "min": "7.0",
+   "phase": "java",
+   "severity": "change",
+   "message": "Spring 5.3 supports Java <= 21 (OSS support ended Aug 2024); Spring 7 / Boot 4 is the verified Java 25 line (Java 17 baseline, Jakarta EE 11). 6.x on Java 25 unverified",
+   "fix": "Below 6.0: plan Spring 7 together with the jakarta phase and hold on Java 21 until then"
+  },
+  {
+   "coord": "org\\.springframework\\.boot:spring-boot.*",
+   "min": "4.0",
+   "phase": "java",
+   "severity": "change",
+   "message": "Spring Boot 4 is the verified Java 25 line",
+   "fix": "Upgrade with OpenRewrite Spring Boot recipes in the jakarta phase"
+  },
+  {
+   "coord": "org\\.hibernate(\\.orm)?:hibernate-core",
+   "min": "7.1",
+   "phase": "java",
+   "severity": "change",
+   "message": "Java 25 first appears in Hibernate's matrix at 7.1 (7.x is Jakarta Persistence 3.2, Java 17+)",
+   "fix": "Hibernate 7.1+ with the jakarta phase; 5.x stays javax"
+  },
+  {
+   "coord": "org\\.apache\\.cxf:cxf-.*",
+   "min": "4.1",
+   "phase": "jakarta",
+   "severity": "change",
+   "message": "CXF 3.x is javax; 4.1 is Jakarta EE 10, 4.2 is EE 11",
+   "fix": "CXF 4.1/4.2 in the jakarta phase, or use Liberty's built-in JAX-WS"
+  },
+  {
+   "coord": "org\\.apache\\.axis2:axis2.*",
+   "min": "2.0.1",
+   "phase": "java",
+   "severity": "change",
+   "message": "Axis2 2.0.1 adds Java 21/25 support and needs Java 17",
+   "fix": "Upgrade, or move to Liberty JAX-WS"
+  },
+  {
+   "coord": "(axis|org\\.apache\\.axis):axis",
+   "phase": "liberty",
+   "severity": "blocker",
+   "message": "Axis 1 is JAX-RPC and dead",
+   "fix": "JAX-WS"
+  },
+  {
+   "coord": "struts:struts|org\\.apache\\.struts:struts-core",
+   "phase": "jakarta",
+   "severity": "blocker",
+   "message": "Struts 1 is end-of-life",
+   "fix": "Rewrite before the jakarta phase"
+  },
+  {
+   "coord": "org\\.apache\\.struts:struts2-core",
+   "min": "7.0",
+   "phase": "jakarta",
+   "severity": "change",
+   "message": "Struts 7 needs Java 17 + Servlet 6; xwork2 classes moved to org.apache.struts2 (2026 advisories point to 7.4.0+)",
+   "fix": "Struts 7.4+ in the jakarta phase"
+  },
+  {
+   "coord": "org\\.projectlombok:lombok",
+   "min": "1.18.40",
+   "phase": "java",
+   "severity": "change",
+   "message": "Lombok below 1.18.40 fails on JDK 25",
+   "fix": "Upgrade"
+  },
+  {
+   "coord": "net\\.bytebuddy:byte-buddy.*",
+   "min": "1.17.0",
+   "phase": "java",
+   "severity": "change",
+   "message": "Byte Buddy below 1.17 cannot read class file version 69 (Java 25)",
+   "fix": "Upgrade (also pulled in by Mockito and Hibernate)"
+  },
+  {
+   "coord": "org\\.jacoco:.*",
+   "min": "0.8.14",
+   "phase": "java",
+   "severity": "change",
+   "message": "JaCoCo 0.8.14 is the first official Java 25 release",
+   "fix": "Upgrade"
+  },
+  {
+   "coord": "org\\.aspectj:aspectj.*",
+   "min": "1.9.25",
+   "phase": "java",
+   "severity": "change",
+   "message": "AspectJ 1.9.25 for Java 25",
+   "fix": "Upgrade"
+  },
+  {
+   "coord": "org\\.codehaus\\.groovy:groovy.*",
+   "phase": "java",
+   "severity": "change",
+   "message": "Groovy 2/3 (org.codehaus) do not run on Java 25",
+   "fix": "org.apache.groovy 5.0+ (JDK 11-25)"
+  },
+  {
+   "coord": "org\\.ow2\\.asm:asm.*",
+   "min": "9.8",
+   "phase": "java",
+   "severity": "change",
+   "message": "ASM below 9.8 cannot read Java 25 class files",
+   "fix": "Upgrade"
+  },
+  {
+   "coord": "cglib:cglib.*",
+   "phase": "java",
+   "severity": "blocker",
+   "message": "cglib is dead and breaks under strong encapsulation",
+   "fix": "Spring's repackaged cglib, Byte Buddy, or JDK proxies"
+  },
+  {
+   "coord": "org\\.powermock:.*",
+   "phase": "java",
+   "severity": "blocker",
+   "message": "PowerMock is dead and does not run on modern JDKs",
+   "fix": "Mockito 5 (mockStatic / mockConstruction) or refactor for testability"
+  },
+  {
+   "coord": "(org\\.jmock|jmock):.*",
+   "phase": "java",
+   "severity": "blocker",
+   "message": "JMock is dead",
+   "fix": "Mockito 5"
+  },
+  {
+   "coord": "org\\.mockito:mockito-(core|inline)",
+   "min": "5.0",
+   "phase": "java",
+   "severity": "change",
+   "message": "Mockito below 5 bundles a Byte Buddy that cannot handle modern class files; Mockito 5's inline mock maker self-attaches an agent (JEP 451 warnings on 21+)",
+   "fix": "Mockito 5.x, loaded via -javaagent in the surefire/Gradle test config"
+  },
+  {
+   "coord": "log4j:log4j",
+   "phase": "java",
+   "severity": "change",
+   "message": "Log4j 1.x is end-of-life with unfixed CVEs",
+   "fix": "Log4j 2 or reload4j; Liberty routes JUL to messages.log"
+  },
+  {
+   "coord": "com\\.ibm\\.db2:jcc|com\\.ibm\\.db2\\.jcc:db2jcc4?",
+   "phase": "java",
+   "severity": "review",
+   "message": "Db2 JCC: driver 4.36 (shipped with Db2 12.1.3) is cited for Java 25 by a conference deck only. Maven versions use Db2 numbering (11.5.x, 12.1.x), not 4.x",
+   "fix": "Use the JCC from Db2 12.1.3+ and confirm Java 25 support with IBM before production"
+  },
+  {
+   "coord": "com\\.microsoft\\.sqlserver:mssql-jdbc",
+   "min": "13.4.0",
+   "phase": "java",
+   "severity": "change",
+   "message": "mssql-jdbc 13.4.0 for Java 25",
+   "fix": "Upgrade"
+  },
+  {
+   "coord": "com\\.oracle\\.(database\\.)?jdbc:ojdbc(6|7|8|10|11)",
+   "phase": "java",
+   "severity": "review",
+   "message": "Old ojdbc line; ojdbc17 is current, but Oracle's docs disagree on JDK 25 certification",
+   "fix": "ojdbc17; get a certification statement from Oracle support"
+  },
+  {
+   "coord": "org\\.richfaces.*:.*",
+   "phase": "jakarta",
+   "severity": "blocker",
+   "message": "RichFaces is end-of-life since 2016",
+   "fix": "UI rewrite on a maintained library"
+  },
+  {
+   "coord": "org\\.primefaces:primefaces",
+   "phase": "jakarta",
+   "severity": "review",
+   "message": "PrimeFaces needs its own phased upgrade",
+   "fix": "Use the primefaces-upgrade skill if it is installed"
+  },
+  {
+   "coord": "org\\.apache\\.openjpa:.*",
+   "phase": "liberty",
+   "severity": "change",
+   "message": "OpenJPA bundled: Liberty jpa-2.2+ uses EclipseLink",
+   "fix": "openJPAToEclipseLink recipe, or keep OpenJPA bundled with jpaContainer-2.2"
+  }
+ ],
+ "tool_minimums": {
+  "gradle": {
+   "min": "9.1.0",
+   "message": "Gradle 9.1.0 is the first to run on and compile for Java 25 (ASM); SAP lost about 6 months here"
+  }
+ },
+ "features": [
+  {
+   "package": "javax.servlet.jsp",
+   "javax": "jsp-2.3",
+   "jakarta": "pages-4.0"
+  },
+  {
+   "package": "javax.servlet",
+   "javax": "servlet-4.0",
+   "jakarta": "servlet-6.1"
+  },
+  {
+   "package": "javax.faces",
+   "javax": "jsf-2.3",
+   "jakarta": "faces-4.1"
+  },
+  {
+   "package": "javax.ejb",
+   "javax": "ejbLite-3.2 (ejb-3.2 for remote/MDB/timers)",
+   "jakarta": "enterpriseBeansLite-4.0 (enterpriseBeans-4.0)"
+  },
+  {
+   "package": "javax.persistence",
+   "javax": "jpa-2.2",
+   "jakarta": "persistence-3.2"
+  },
+  {
+   "package": "javax.ws.rs",
+   "javax": "jaxrs-2.1",
+   "jakarta": "restfulWS-4.0"
+  },
+  {
+   "package": "javax.jws",
+   "javax": "jaxws-2.2",
+   "jakarta": "xmlWS-4.0"
+  },
+  {
+   "package": "javax.xml.ws",
+   "javax": "jaxws-2.2",
+   "jakarta": "xmlWS-4.0"
+  },
+  {
+   "package": "javax.xml.bind",
+   "javax": "jaxb-2.2",
+   "jakarta": "xmlBinding-4.0"
+  },
+  {
+   "package": "javax.inject",
+   "javax": "cdi-2.0",
+   "jakarta": "cdi-4.1"
+  },
+  {
+   "package": "javax.enterprise.concurrent",
+   "javax": "concurrent-1.0",
+   "jakarta": "concurrent-3.1"
+  },
+  {
+   "package": "javax.enterprise",
+   "javax": "cdi-2.0",
+   "jakarta": "cdi-4.1"
+  },
+  {
+   "package": "javax.validation",
+   "javax": "beanValidation-2.0",
+   "jakarta": "validation-3.1"
+  },
+  {
+   "package": "javax.jms",
+   "javax": "jms-2.0 + wasJmsClient-2.0 or wmqJmsClient-2.0",
+   "jakarta": "messaging-3.1 + messagingClient-3.0 or wmqMessagingClient-3.0"
+  },
+  {
+   "package": "javax.mail",
+   "javax": "javaMail-1.6",
+   "jakarta": "mail-2.1"
+  },
+  {
+   "package": "javax.batch",
+   "javax": "batch-1.0",
+   "jakarta": "batch-2.1"
+  },
+  {
+   "package": "javax.annotation.security",
+   "javax": "appSecurity-3.0",
+   "jakarta": "appSecurity-6.0"
+  },
+  {
+   "package": "javax.security.enterprise",
+   "javax": "appSecurity-3.0",
+   "jakarta": "appSecurity-6.0"
+  },
+  {
+   "package": "javax.websocket",
+   "javax": "websocket-1.1",
+   "jakarta": "websocket-2.2"
+  },
+  {
+   "package": "javax.json.bind",
+   "javax": "jsonb-1.0",
+   "jakarta": "jsonb-3.0"
+  },
+  {
+   "package": "javax.json",
+   "javax": "jsonp-1.1",
+   "jakarta": "jsonp-2.1"
+  },
+  {
+   "package": "javax.sql",
+   "javax": "jdbc-4.2",
+   "jakarta": "jdbc-4.3"
+  },
+  {
+   "package": "javax.resource",
+   "javax": "jca-1.7",
+   "jakarta": "connectors-2.1"
+  }
+ ]
+}

@@ -12,24 +12,38 @@ claude mcp add --transport http unitx https://unitxfi.com/mcp
 npx skills add unitxfi/unitx-skills
 ```
 
-## 3. Cursor / Windsurf / VS Code / Cline (`mcp.json`)
+## 3. Cline (`cline_mcp_settings.json` — Remote Streamable HTTP or One-Line `npx`)
+Prefer direct Streamable HTTP (zero local runtime overhead):
 ```json
 {
   "mcpServers": {
     "unitx": {
-      "url": "https://unitxfi.com/mcp"
+      "type": "streamableHttp",
+      "url": "https://unitxfi.com/mcp",
+      "disabled": false
+    }
+  }
+}
+```
+Or install via `npx` from npm (`@unitxfi/unitx-mcp`, zero dependencies, Node 18+):
+```json
+{
+  "mcpServers": {
+    "unitx": {
+      "command": "npx",
+      "args": ["-y", "@unitxfi/unitx-mcp"],
+      "disabled": false
     }
   }
 }
 ```
 
-## 4. Stdio Bridge Fallback (For Stdio-Only MCP Clients)
+## 4. Cursor / Windsurf / VS Code (`mcp.json`)
 ```json
 {
   "mcpServers": {
     "unitx": {
-      "command": "node",
-      "args": ["./bin/unitx-mcp-stdio.mjs"]
+      "url": "https://unitxfi.com/mcp"
     }
   }
 }

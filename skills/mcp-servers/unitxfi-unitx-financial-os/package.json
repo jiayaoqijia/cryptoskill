@@ -1,15 +1,29 @@
 {
   "name": "@unitxfi/unitx-mcp",
   "version": "2.5.0",
+  "mcpName": "io.github.unitxfi/unitx-mcp",
   "type": "module",
   "bin": {
-    "unitx-mcp": "./bin/unitx-mcp-stdio.mjs"
+    "unitx-mcp": "bin/unitx-mcp-stdio.mjs"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "SKILL.md",
+    "llms-install.md",
+    "mcp_config.json",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
   },
   "description": "UnitX Non-Custodial AI Trading & Risk Cockpit MCP Server: 62 live Streamable HTTP tools for Hyperliquid perps & liquidation ratchet shields, Polymarket CLOB V2 orderbooks & Kelly/Brier EV auditing, 15bps real-friction strategy backtesting, Base B20 programmable US stocks, Phi-GDI tail risk, and gasless headless-wallet Magic Link login.",
   "homepage": "https://unitxfi.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/unitxfi/unitx-mcp.git"
+    "url": "git+https://github.com/unitxfi/unitx-mcp.git"
   },
   "license": "MIT",
   "author": "UnitX <hello@unitxfi.com>",

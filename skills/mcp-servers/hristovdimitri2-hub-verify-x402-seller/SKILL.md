@@ -18,8 +18,13 @@ finding out.
 ## How to call it
 
 ```
-GET https://kristo-intelligence-api.onrender.com/api/v1/verify-seller?address=<the payTo you were given>
+GET https://kristo-intelligence-api.onrender.com/api/v1/verify-seller?receiver=<the payTo you were given>
 ```
+
+**The parameter is `receiver`, not `address`** — *and it is worth stating because this skill said `address`
+for a day, which is the exact defect it exists to prevent: a buyer that follows a wrong name pays and then
+gets a 400.* **Read the parameter names from the 402's `extensions.bazaar.info.input.queryParams` rather
+than from prose, including this prose.** `days` is optional and defaults to 7.
 
 Unpaid, it answers **402** with the standard challenge. Pay it as you would any x402 endpoint — the
 challenge carries `scheme`, `network` (`eip155:8453`), `amount` in atomic units, `asset`, `payTo`,

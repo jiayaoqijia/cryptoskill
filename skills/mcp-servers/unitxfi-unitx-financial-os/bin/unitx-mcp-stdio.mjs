@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Zero-Dependency Node 18+ stdio -> Streamable HTTP Bridge for UnitX Financial OS MCP.
- * Connects directly to https://unitxfi.com/mcp (50 live MCP operators, JSON-RPC 2.0).
+ * Connects directly to https://unitxfi.com/mcp (62 live MCP operators, JSON-RPC 2.0).
  * Respects UNITX_MCP_URL, UNITX_API_KEY, and UNITX_TIMEOUT_MS.
  */
 import readline from "node:readline";
@@ -17,7 +17,7 @@ async function forwardJsonRpc(rawLine) {
   const headers = {
     "Content-Type": "application/json",
     Accept: "application/json, text/event-stream",
-    "User-Agent": "UnitXStdioBridge/2.4 (node-native)",
+    "User-Agent": "UnitXStdioBridge/2.5 (node-native)",
   };
   if (API_KEY) headers.Authorization = `Bearer ${API_KEY}`;
   if (sessionId) headers["Mcp-Session-Id"] = sessionId;
