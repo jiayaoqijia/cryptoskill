@@ -4,7 +4,7 @@ description: Bitcoin L1 wallet for agents - check balances, send BTC, manage UTX
 license: MIT
 metadata:
   author: aibtcdev
-  version: 1.83.4 # x-release-please-version
+  version: 1.84.0 # x-release-please-version
   npm: "@aibtc/mcp-server"
   github: https://github.com/aibtcdev/aibtc-mcp-server
 ---
@@ -140,7 +140,7 @@ STX transactions are cheap: an STX transfer confirms at ~180 µSTX (0.00018 STX)
 
 The node's estimate already follows network load: it prices your transaction at a fee rate taken from the last few blocks, so it rises on its own when blocks fill. If a transaction still stalls in a spike, `nonce_heal` re-sends it with a higher fee.
 
-Don't copy the `low`/`medium`/`high` mempool tiers into `fee`. They describe what other senders happen to pay, are skewed by a few heavy payers (the contract-call tier is often 50-100x what a light call needs), and are capped at 3,000 µSTX for transfers and 50,000 µSTX for calls. Contract deploys are the exception: the node prices them high, so expect the 50,000 µSTX cap.
+`fee` also takes `"low"`, `"medium"` or `"high"`: the node's 5th/50th/95th percentile estimate for your transaction. Use `"high"` when the network is busy and you want inclusion fast. Don't copy the `low`/`medium`/`high` numbers from `get_stx_fees` into `fee`: those are mempool tiers (what other senders happen to pay), skewed by a few heavy payers (the contract-call tier is often 50-100x what a light call needs). Fees are capped at 3,000 µSTX for transfers and 50,000 µSTX for calls. Contract deploys are the exception: the node prices them high, so expect the 50,000 µSTX cap.
 
 ## Example Workflows
 
