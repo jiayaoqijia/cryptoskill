@@ -1,11 +1,21 @@
 # UnitX MCP Server — Hyperliquid AI Trading Bot Shield, Polymarket CLOB V2, 15bps Crypto Backtester & Base Programmable Stocks
 
+> **[⚡ Instant Web Cockpit (Zero Install) → `https://unitxfi.com/app/#/cockpit?ch=github-unitx-mcp`](https://unitxfi.com/app/#/cockpit?ch=github-unitx-mcp)**
+> Run 5-second Hyperliquid `0x` wallet loss audits, Polymarket dislocation scans, Base `0bps` tokenized US stock proofs, and claim a **72h Free Tokyo 2ms Cloud Box**.
+
+## New in `v2.6.0`: Zero-DSL Python Quant IDE Verifier & `-85%` Token Compact Profiles
+
+- **Compact Quant IDE Profile (`https://unitxfi.com/mcp?profile=builder`)**: Exposes the **9 core builder operators** (`vec_query_universe`, `vec_orthogonal_hedge`, `sensum_query_truth`, `gdi_stress_test`, `strategy_box_contract`, `strategy_verify_logic`, `sim_step_debug_replay`, `unitx_open_cockpit`, `agent_list_pending_sign_intents`), cutting MCP schema context tokens by **`85.0%`**.
+- **Compact 24/7 Live Ops Profile (`https://unitxfi.com/mcp?profile=ops`)**: Exposes the **7 live risk & ratchet operators**.
+- **3-Stage Zero-DSL Python Strategy Verifier (`strategy_verify_logic`)**: Verify arbitrary pure-compute Python (`def on_tick(ctx) -> list[Intent]`) through **L1** (`<50ms` AST lookahead/determinism check), **L2** (`<300ms` 6 financial toxic-frame fuzz scenarios), and **L3** (live Hyperliquid L1 candles with mandatory `>=15bps` friction & self-healing `fix_hint`), issuing a `code_sha256`-bound **5-Line Physical Risk Envelope Card** for Tokyo `2ms` Cloud Box or 0-byte-upload `unitx-fastbrain` Local Box.
+
+
 [![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP%20(2025--03--26)-blue)](https://unitxfi.com/mcp)
 [![Tools](https://img.shields.io/badge/Live%20Tools-62%20Operators-brightgreen)](https://unitxfi.com/api/v2/mcp/catalog)
 [![Skills](https://img.shields.io/badge/npx%20skills%20add-unitxfi%2Funitx--skills-orange)](https://github.com/unitxfi/unitx-skills)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**UnitX** (`io.github.unitxfi/unitx-mcp`) is a **non-custodial AI financial execution cockpit and cross-market quantitative MCP server** (`https://unitxfi.com/mcp`). It equips Claude Code, Cursor, Codex, Antigravity, OpenClaw, and headless wallet agents (including **OKX Agentic Wallet**) with **62 live production MCP tools** across **Hyperliquid Perpetuals, Polymarket CLOB V2, Base Mainnet Spot & B20 Tokenized US Stocks, and Perp-Hedged DeFi**:
+**UnitX** (`io.github.unitxfi/unitx-mcp`) is a **non-custodial AI financial execution cockpit and cross-market quantitative MCP server** (`https://unitxfi.com/mcp`). It equips Claude Code, Cursor, Codex, Antigravity, OpenClaw, and headless wallet agents (including **OKX Agentic Wallet**) with **66 live production MCP tools** across **Hyperliquid Perpetuals, Polymarket CLOB V2, Base Mainnet Spot & B20 Tokenized US Stocks, and Perp-Hedged DeFi**:
 
 1. **Hyperliquid AI Trading Guard & 6D Wallet Leak Diagnostic** — Audit any `0x` wallet's 90-day PnL leaks & fee drag (`sense_audit_wallet`), inspect liquidation buffers (`hl_guard_status`), mount 24/7 two-phase breakeven profit-ratchet L1 stop-losses (`hl_configure_ratchet`), and route Hard Risk Cage orders via **zero-withdrawal `approveAgent` keys** (`hl_execute_order`).
 2. **15 bps Real-Friction Crypto Strategy Backtester & Crash Replayer** — Eliminate zero-fee paper illusions for Claude / DeepSeek / GPT trading scripts with mandatory `>= 15 bps` one-way slippage/fee backtesting (`simulate_backtest_policy`, `sim_backtest_pipeline`) and exact crash-bar breakpoint debugging (`sim_step_debug_replay`).
