@@ -2,7 +2,7 @@
 name: orbit-upgrade
 description: Update Orbit to a newer version, check it worked, and go back if it did not. Load when the user asks to upgrade, update, roll back, or says Orbit stopped loading after an update.
 metadata:
-  version: 0.1.15-rc.2
+  version: 0.1.15
   reviewed_against: 0.1.6
   author: Dialectic Atelier AG
 ---
