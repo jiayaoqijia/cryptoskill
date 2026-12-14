@@ -2,9 +2,10 @@
 """osv_scan.py - check project dependencies against the OSV.dev vulnerability database.
 
 Usage:
-    python3 osv_scan.py [project_root]
+    python3 osv_scan.py [project_root] [--no-epss]
 
-Requires: Python 3.8+, network access to api.osv.dev. No third-party packages.
+Requires: Python 3.8+, network access to api.osv.dev (and api.first.org for
+the EPSS stage unless --no-epss). No third-party packages.
 
 Supported manifests:
   npm:      package-lock.json, yarn.lock, pnpm-lock.yaml
@@ -20,6 +21,21 @@ Supported manifests:
   dart:     pubspec.lock
   elixir:   mix.lock
 
+`mix.exs` (Elixir SOURCE manifest) is not a version-pair source: when present
+WITHOUT a sibling mix.lock, the scan emits a lockfile-absent hygiene finding
+listing the dep names + version specs parsed from the deps do-block. Specs are
+ranges, never exact versions - they are NOT sent to OSV (exact versions
+require mix.lock).
+
+EPSS enrichment (on by default): after the OSV results are collected, every
+distinct CVE alias in the report is batch-queried against the EPSS API
+(api.first.org - free, no key; 100 CVEs per request, the endpoint's page
+limit) for the modeled probability of exploitation in the wild over the
+next ~30 days, printed per finding as "EPSS x.xxx% (percentile y.y)
+[CVE-...]". Fail-soft: network or parse errors degrade to no EPSS lines
+(at most one "[EPSS unavailable - offline?]" note) and the exit code never
+changes. --no-epss skips the stage entirely (offline/CI use).
+
 Heuristic parsers - some exotic manifest formats may be missed; always also
 review `dependency-vulns/SKILL.md` Step 2 (manifest hygiene).
 """
@@ -30,6 +46,8 @@ import sys
 import urllib.request
 
 API = "https://api.osv.dev/v1"
+EPSS_API = "https://api.first.org/data/v1/epss"
+EPSS_BATCH = 100  # response pages cap at 100 rows; longer cve lists fail silently
 SKIP_DIRS = {".git", "node_modules", "vendor", "target", "dist", "build",
              ".venv", "venv", "__pycache__", "coverage", ".next", ".terraform"}
 MANIFEST_NAMES = {
@@ -216,6 +234,17 @@ def parse_mix_lock(path):
     return pairs_ecosystem(out, "Hex")
 
 
+def parse_mix_exs(path):
+    # SOURCE manifest (not a lockfile): deps do-block tuples {:name, "spec"}.
+    # Specs are ranges (~>, >=), not exact versions - used ONLY for the
+    # lockfile-absent hygiene finding, never for OSV queries. Regex on Elixir
+    # source; fails soft (empty list) on odd shapes.
+    m = re.search(r"\bdeps\s+do\b(.*?)\bend\b", read_text(path), re.S)
+    if not m:
+        return []
+    return re.findall(r"\{:([\w.\-]+),\s*\"([^\"]+)\"", m.group(1))
+
+
 def parse_packages_config(path):
     text = read_text(path)
     out = {(i, v) for i, v in re.findall(r'<package\s+id="([^"]+)"\s+version="([^"]+)"', text)}
@@ -300,12 +329,80 @@ def query_osv(packages):
     return results
 
 
+def fetch_epss(cves):
+    """Batch-query EPSS scores (api.first.org, free, no key).
+
+    Returns (scores, reached): scores maps CVE -> (epss, percentile)
+    floats; reached is True if any request succeeded (distinguishes
+    "network down" from "no scores published"). Fail-soft: errors
+    degrade to ({}, False).
+    """
+    scores, reached = {}, False
+    for i in range(0, len(cves), EPSS_BATCH):
+        batch = ",".join(cves[i:i + EPSS_BATCH])
+        try:
+            resp = http_json(f"{EPSS_API}?cve={batch}")
+        except Exception as exc:
+            print(f"[!] EPSS query failed: {exc}", file=sys.stderr)
+            continue
+        reached = True
+        rows = resp.get("data") if isinstance(resp, dict) else None
+        for row in rows or []:
+            try:
+                scores[row["cve"]] = (float(row["epss"]), float(row["percentile"]))
+            except (KeyError, TypeError, ValueError):
+                continue  # malformed row: skip, fail-soft
+    return scores, reached
+
+
+def epss_line_for(vuln, epss_scores):
+    """EPSS display line for a finding: the highest-scoring CVE alias,
+    or "" when the finding has no CVE alias with a published score."""
+    best_cve, best = None, None
+    for alias in vuln.get("aliases", []):
+        score = epss_scores.get(alias)
+        if score and (best is None or score[0] > best[0]):
+            best_cve, best = alias, score
+    if best is None:
+        return ""
+    epss, percentile = best
+    return f"EPSS {epss * 100:.3f}% (percentile {percentile * 100:.1f}) [{best_cve}]"
+
+
+def print_hygiene(hygiene):
+    for rel, deps in hygiene:
+        dep_list = ", ".join(f'{n} "{v}"' for n, v in deps) \
+            or "(none parsed - review mix.exs manually)"
+        print(f"[HYGIENE] {rel}: mix.exs without mix.lock - "
+              f"no exact versions, no OSV queries")
+        print("      HIGH: no lockfile (non-reproducible builds, transitive-swap "
+              "risk) - generate one: mix deps.get")
+        print(f"      deps (names + specs, NOT exact versions): {dep_list}")
+
+
+def parse_args(argv):
+    """Return (root, no_epss). Exits 2 on unknown flags (never on scan issues)."""
+    known = {"--no-epss"}
+    unknown = [a for a in argv if a.startswith("-") and a not in known]
+    if unknown:
+        print(f"usage: osv_scan.py [project_root] [--no-epss]  (unknown flag: {unknown[0]})",
+              file=sys.stderr)
+        sys.exit(2)
+    positional = [a for a in argv if not a.startswith("-")]
+    return (positional[0] if positional else "."), "--no-epss" in argv
+
+
 def main():
-    root = sys.argv[1] if len(sys.argv) > 1 else "."
+    root, no_epss = parse_args(sys.argv[1:])
     packages, manifests = set(), []
+    mix_exs, mix_lock_dirs = [], set()
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        if "mix.lock" in filenames:
+            mix_lock_dirs.add(dirpath)
         for fname in filenames:
+            if fname == "mix.exs":
+                mix_exs.append(os.path.join(dirpath, fname))
             if fname in MANIFEST_NAMES:
                 path = os.path.join(dirpath, fname)
                 try:
@@ -317,32 +414,78 @@ def main():
                     manifests.append(os.path.relpath(path, root))
                     packages.update(found)
 
+    # Hex source-manifest hygiene: mix.exs present WITHOUT a sibling mix.lock
+    # (exact versions come from the lock, so mix.exs alone never yields pairs).
+    hygiene = []
+    for path in mix_exs:
+        if os.path.dirname(path) in mix_lock_dirs:
+            continue
+        try:
+            deps = parse_mix_exs(path)
+        except Exception as exc:
+            print(f"[!] mix.exs parse error {path}: {exc}", file=sys.stderr)
+            deps = []
+        hygiene.append((os.path.relpath(path, root), deps))
+
     if not packages:
-        print("No dependency manifests found (or none parseable).")
+        if hygiene:
+            print_hygiene(hygiene)
+        else:
+            print("No dependency manifests found (or none parseable).")
         return
 
     print(f"Scanned {len(manifests)} manifest(s), {len(packages)} unique package@version pairs.\n")
-    results = query_osn = query_osv(sorted(packages))
+    if hygiene:
+        print_hygiene(hygiene)
+        print()
+    results = query_osv(sorted(packages))
 
-    total = 0
+    # Collect findings in report order, fetching bounded OSV details first
+    # so the EPSS stage can batch ALL distinct CVE aliases in one pass.
+    records = []  # (line, vid, vuln dict | None = fetch failed | "skip")
     detail_fetches = 0
     DETAIL_LIMIT = 30  # bound API traffic; the rest are reported as IDs only
     for (eco, name, ver), ids in sorted(results.items()):
         for vid in ids:
-            total += 1
             line = f"[VULN] {eco}:{name}@{ver}  {vid}"
             if detail_fetches >= DETAIL_LIMIT:
-                print(f"{line}\n      (details skipped; see https://osv.dev/vulnerability/{vid})")
+                records.append((line, vid, "skip"))
                 continue
             detail_fetches += 1
             try:
-                vuln = http_json(f"{API}/vulns/{vid}")
-                aliases = ",".join(a for a in vuln.get("aliases", []) if a.startswith("CVE")) or "-"
-                summary = (vuln.get("summary") or vuln.get("details", ""))[:110].replace("\n", " ")
-                fixed = ",".join(fixed_versions(vuln)) or "none listed"
-                print(f"{line}\n      aliases: {aliases}\n      severity: {severity_of(vuln)}  fixed in: {fixed}\n      {summary}")
+                records.append((line, vid, http_json(f"{API}/vulns/{vid}")))
             except Exception:
-                print(f"{line}\n      (details unavailable; see https://osv.dev/vulnerability/{vid})")
+                records.append((line, vid, None))
+
+    # EPSS enrichment: exploit-likelihood scores per CVE, batched. Fail-soft:
+    # on total network failure one note line, otherwise silent degradation.
+    epss_scores = {}
+    if not no_epss:
+        cve_ids = sorted({a for _, _, v in records if isinstance(v, dict)
+                          for a in v.get("aliases", []) if a.startswith("CVE")})
+        if cve_ids:
+            epss_scores, reached = fetch_epss(cve_ids)
+            if not reached:
+                print("[EPSS unavailable - offline?]")
+
+    total = len(records)
+    for line, vid, vuln in records:
+        if vuln == "skip":
+            print(f"{line}\n      (details skipped; see https://osv.dev/vulnerability/{vid})")
+            continue
+        if vuln is None:
+            print(f"{line}\n      (details unavailable; see https://osv.dev/vulnerability/{vid})")
+            continue
+        aliases = ",".join(a for a in vuln.get("aliases", []) if a.startswith("CVE")) or "-"
+        summary = (vuln.get("summary") or vuln.get("details", ""))[:110].replace("\n", " ")
+        fixed = ",".join(fixed_versions(vuln)) or "none listed"
+        block = [line, f"      aliases: {aliases}"]
+        epss = epss_line_for(vuln, epss_scores)
+        if epss:
+            block.append(f"      {epss}")
+        block.append(f"      severity: {severity_of(vuln)}  fixed in: {fixed}")
+        block.append(f"      {summary}")
+        print("\n".join(block))
 
     print(f"\n{total} vulnerabilit(ies) across {len(results)} package(s).")
     print("Reachability matters: prioritize deps whose code the app actually imports.")

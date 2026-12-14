@@ -130,6 +130,8 @@ Ask of every actor and mixin field: *if this is lost on upgrade, is the app stil
 - **Missing `transient`**: caches, derived indexes, rate-limit counters, and anything rebuildable are being persisted. They then have to be migrated forever, and a stale cache survives the upgrade that was supposed to clear it.
 - **Wrongly `transient`**: durable domain data silently resets to its initializer on every upgrade. Look for `transient` on anything a user would expect to still be there after a deploy.
 
+A mixin that declares the state only it uses is by design, not a finding. Flag state that the actor or another mixin also uses but one mixin declares for itself (a mixin must not hold shared state; see Structure), and a field no migration sets (S4).
+
 ### S3. `var` actor field shared with a mixin — **Blocker**
 
 `var` parameters pass by value, so the mixin mutates a copy and the actor's field never changes. Wrap it in a record and pass the record. Also flag a fresh record literal at the `include` site (`include Api({ var n = state.n })`) — each mixin then gets its own copy. See `writing-motoko`.

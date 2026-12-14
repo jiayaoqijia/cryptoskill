@@ -94,6 +94,7 @@ For each applicable domain, **read the sibling skill and follow it** (paths are 
 | Django/Python project (`manage.py`, `settings.py`, Django in requirements) | `../django-security/SKILL.md` |
 | Rails project (`Gemfile` with rails, `app/controllers`) | `../rails-security/SKILL.md` |
 | Spring/Java project (`pom.xml`/`build.gradle` with spring dependencies) | `../spring-security/SKILL.md` |
+| Go project (`go.mod` plus `.go` web handlers — Gin/Echo/chi/net/http) | `../go-security/SKILL.md` |
 | Login, sessions, tokens, permissions | `../auth-review/SKILL.md` |
 | Stateful business flows (order/payment/invoice, checkout, submit/approve/publish, signup/verify, refunds, provisioning) | `../flow-security/SKILL.md` — load it BEFORE route-level grepping for transactional apps |
 | Course/e-learning platform (courses, lessons, enrollments, cohorts, previews, subscriptions) | `../course-platform-security/SKILL.md` — persona-driven (public/student/admin) |

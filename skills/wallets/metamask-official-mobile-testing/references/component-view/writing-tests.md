@@ -108,6 +108,53 @@ await waitFor(async () => {
 });
 ```
 
+**Settle on the mock's event, not a budget** — when the read sits behind a real timer the file cannot remove (the screen's own debounce) or a chained query, every `waitFor`/`findBy*` budget stays racy: a stalled worker can push the render past the deadline, and a raised budget only shrinks the race (*No bare timeout bumps*). Await an event from the fetch/nock mock instead. The served signal must fire where the app **consumes** the response — inside the mocked `json()` / body read — not when the stub returns the `Response`: a signal fired at the return marks the response on the wire, while the app still has to read the body, run the state change, and its passive effects. After the event, yield one macrotask inside `act` so the state change and its passive effects render before the reads that follow ([metamask-mobile#41079](https://github.com/MetaMask/metamask-mobile/pull/41079)):
+
+```typescript
+// ✅ served signal counted inside the mocked json(); the wait arms off a
+// counter baseline and rejects with a diagnostic instead of hanging
+let previewsServed = 0;
+
+const stubPreview = () => {
+  let counted = false;
+  return {
+    ok: true,
+    status: 200,
+    json: async () => {
+      if (!counted) {
+        counted = true;
+        previewsServed += 1; // the app is consuming the body now
+      }
+      return previewBody;
+    },
+  } as Response;
+};
+
+const awaitNextPreviewServed = async () => {
+  const baseline = previewsServed; // captured at arming
+  const deadline = Date.now() + PREVIEW_EVENT_TIMEOUT_MS; // well under the Jest timeout
+  while (previewsServed <= baseline && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  if (previewsServed <= baseline) {
+    throw new Error(
+      `Timed out after ${PREVIEW_EVENT_TIMEOUT_MS}ms waiting for a served preview response: no new request arrived — the same value was re-entered, the event fired before this wait was armed, or the screen stopped re-requesting.`,
+    );
+  }
+};
+
+await act(async () => {
+  await awaitNextPreviewServed();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+});
+expect(getByTestId(MyViewSelectorsIDs.REVIEW)).toBeEnabled(); // settled tree
+```
+
+- **Without that guarantee, keep `findBy*`/`waitFor`** — never replace a polling wait with a sync `getBy*`/`expect` unless the event fires at consumption and the `act` yield covers the render (*Await the content, not just its container*). The zero-delay yields above are bounded by the mock's event, not the clock (*No fixed sleeps*).
+- **Event waiters fail fast** — a deadline well under the Jest test timeout, and a message naming the missed event and its usual causes: no new request because the same value was re-entered, the event fired before arming, or the app stopped re-requesting. A waiter without a deadline hangs the test silently until the Jest timeout.
+- **Baseline counters, not single-slot resolvers** — capture the counter's value when the wait is armed and resolve when it passes; a single global resolver is dropped silently by a second waiter, and the `beforeEach` reset only covers cross-test leakage.
+- **Anchored regex for the mocked URL** — `/\/orders\/preview(?:$|[/?#])/u`, not `String(url).endsWith(...)`, so a query string or a trailing slash still matches — everywhere the test matches the stubbed route (the stub itself, call-count filters, body readers).
+
 **RefreshControl** — Prefer calling the prop handler; `fireEvent(scrollView, 'refresh')` often never hits `onRefresh` in RNTL:
 
 ```typescript

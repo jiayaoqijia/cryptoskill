@@ -65,10 +65,11 @@ rg -n -i "(system|passthru|shell_exec|proc_open|popen)\s*\(\s*['\"][^'\"]*['\"]\
 
 ### XSS
 ```bash
-rg -n "innerHTML|insertAdjacentHTML|outerHTML\s*=|createContextualFragment|document\.write|v-html|dangerouslySetInnerHTML|\.html\(|render_template_string|autoescape\s*=\s*False|\|safe\b|markupsafe\.Markup"
+rg -n "innerHTML|insertAdjacentHTML|outerHTML\s*=|createContextualFragment|document\.write|v-html|dangerouslySetInnerHTML|\.html\(|render_template_string|autoescape\s*=\s*False|\|safe\b|markupsafe\.Markup|\{\{\{|!\{|ng-bind-html"
 rg -n -i "<%=.*request|res\.send\(.*req\.(body|query|params)"
+rg -n "(href|src|action)\s*=\s*[\"']?\s*(\{\{|\$\{|req\.|user[A-Z]|profile|comment|link)"
 ```
-Flag reflected user input into any of these sinks. Framework auto-escaping (Jinja2, React JSX text nodes) is a valid defense — but `dangerouslySetInnerHTML`/`v-html`/`|safe` bypass it.
+Flag reflected user input into any of these sinks. Framework auto-escaping (Jinja2, React JSX text nodes) is a valid defense — but `dangerouslySetInnerHTML`/`v-html`/`|safe` bypass it. The third grep is the URL-scheme sink census: a user-derived `href`/`src`/`action` binding is a `javascript:`/`data:` URL injection surface even when the value is never HTML-rendered — constant/allowlisted paths are the safe form (the falsifier). Triple-stache `{{{ }}}` (Handlebars/Mustache) and Pug `!{ }` are the template engines' RAW output forms — same class as `|safe`; `ng-bind-html` is Angular's raw binding (escaped twin: `ng-bind`).
 
 **Fires-but-safe forms need a falsifier, not a pass.** `innerHTML` hits that are DOMPurify-sanitized (`el.innerHTML = DOMPurify.sanitize(x)`), clearing (`= ''`), or code-owned constants are SAFE — each report of a real finding must state which of these it ruled out and how. Comment-text mentions of sink names are documentation noise: disposition them, don't report them.
 

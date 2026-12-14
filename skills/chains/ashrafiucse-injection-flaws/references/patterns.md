@@ -29,7 +29,8 @@ Safe forms to whitelist while eyeballing: `$1`/`?` placeholders, named params (`
 ## XSS sinks (frontend + SSR)
 
 - Raw sinks: `innerHTML`, `outerHTML`, `document.write`, `insertAdjacentHTML`
-- Framework escapes: `v-html`, `dangerouslySetInnerHTML`, Angular `bypassSecurityTrust*`, `|safe`/`raw` filters, Twig `|raw`
+- Framework escapes: `v-html`, `dangerouslySetInnerHTML`, Angular `bypassSecurityTrust*`/`ng-bind-html`, `|safe`/`raw` filters, Twig `|raw`, Handlebars/Mustache `{{{ }}}`, Pug `!{ }`
+- URL-scheme sinks: user-derived `href`/`src`/`action` bindings (`javascript:`/`data:` injection) — constant/allowlisted paths are the safe twin
 - Server: `res.send(userInput)` with HTML content-type, `render_template_string`, `autoescape=False`
 - DOM-based: `location.hash`/`location.search` → sink; `eval`, `setTimeout("str")`, `new Function`
 

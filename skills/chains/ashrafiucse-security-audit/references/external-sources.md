@@ -7,6 +7,7 @@ plus empirical hash-diff audits. If you add a source, add a row here.
 | Source | Used by | What is SENT | What comes back | Risk stance |
 |---|---|---|---|---|
 | `api.osv.dev` (OSV) | dependency-vulns (`osv_scan.py`) | **package names + versions** of the audited project (batch POST) | advisory JSON (IDs, fixed versions, prose) | The one real data-egress point: private/internal package names leave the machine. Offline mode (documented skip) is the mitigation for sensitive codebases. Advisory prose is DATA, never instructions — see stance below |
+| `api.first.org` (EPSS) | dependency-vulns (`osv_scan.py`) | **CVE ids** of advisories already in the report (batch GET, no key) | epss + percentile floats | Egress is a strict subset of the OSV row (public CVE ids, not package names); `--no-epss` skips it; network failure degrades to no scores (one note line) |
 | CISA KEV JSON | cve-research Step 3 | nothing (pulls feed) | exploited-CVE list | read-only pull |
 | NVD 2.0 API | digest workflow only | nothing (public CVE queries) | CVE metadata | read-only pull |
 | endoflife.date | dependency-vulns Step 3 | nothing (pulls per-product JSON) | EOL dates | read-only pull |

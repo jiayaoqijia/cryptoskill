@@ -200,7 +200,7 @@ Rules:
 - A mixin file contains a bare `mixin (params) { ... };` block at the **top level** — not inside `module {}`, not returned from a function.
 - `include` takes a bare name followed by arguments: `include MixinName(args)` — no dot-access, no chained calls.
 
-**Stable state in mixins.** Every top-level `let`/`var` in a `mixin` is a **stable** field of the actor that includes it. Declare it with its type only, as in the actor: the migration chain gives it its first value, and the migration that adds it returns it next to the actor's own fields. Its name must not clash with a field of the actor or of another mixin. Keep a field here when only this mixin uses it; state that the actor or another mixin also uses is declared once in the actor and passed in (below). `transient` fields keep their initializers; put static definitions (like literals) into modules.
+**Stable state in mixins.** Every top-level `let`/`var` in a `mixin` is a **stable** field of the actor that includes it. Declare it with its type only, as in the actor: the migration chain gives it its first value, and the migration that adds it returns it next to the actor's own fields. Its name must not clash with a field of the actor or of another mixin. Keep a field here when only this mixin uses it; state that the actor or another mixin also uses is declared once in the actor and passed in (below). Prefer this for a mixin written to be reused: a package that brings its own endpoints and its own data (a notification inbox, an audit trail, a list of access grants) declares that data itself, and each canister that includes it gives the fields their first values in its own migration. Such a package keeps its data in one field of a type it defines and exports the function that creates the first value, so a host's migration sets that one field, for example with `Inbox.initState()`, instead of depending on the package's internals. Its field names join the host's, so prefix them with the package's name, and a mixin that owns state can be included only once per actor. `transient` fields keep their initializers; put static definitions (like literals) into modules.
 
 ```motoko
 // mixins/Bookings.mo
@@ -1041,7 +1041,7 @@ Attaching cycles to an inter-canister call (`await (with cycles = ...) <call>`) 
 3. Dot notation for all `self`-parameter functions
 4. Unwrap with `??` (`opt ?? Runtime.trap(...)` or `opt ?? default`); reserve `switch` for transforms/side effects/variants; `?T` only when absence is expected
 5. types.mo / lib/ / mixins/ / main.mo structure
-6. Mixins receive only needed state slices
+6. Mixins receive only the shared state they need, and own what only they use
 7. Queries for read-only, updates for state changes
 8. Iterator chaining to avoid intermediate collections
 9. Record spread `{ self with ... }` for immutable records; mutate or rebuild records that contain `var` fields

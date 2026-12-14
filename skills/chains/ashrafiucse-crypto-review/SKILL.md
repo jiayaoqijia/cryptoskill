@@ -13,7 +13,19 @@ rg -n -i "md5|sha1|des\b|rc4|ecb|cbc\(|blowfish|math\.random\(\)|random\.random\
 rg -n -i "rejectunauthorized\s*:\s*false|insecureskipverify\s*:\s*true|verify\s*=\s*false|ssl_verify|checkhostname|node_tls_reject_unauthorized" -g '!*.md' -g '!*.lock' -g '!*.sum'
 rg -n -i "aes\.|createcipheriv|crypto\.randombytes|secrets\.|urandom|crypto/rand|rand\.read"
 rg -n -i "(key|iv|salt|secret|passphrase)\s*[:=]\s*[\"'][a-z0-9]{8,}[\"']"
+rg -n -i "generate_private_key|keypairgenerator|rsa\.generatekey|openssl::pkey::rsa|generatemultiprimekey" -g '!*.md' -g '!*.lock' -g '!*.sum'
+rg -n -i "key_size\s*=\s*(512|768|1024|1536)|initialize\s*\(\s*(512|768|1024|1536)\s*\)|pkey::rsa\.new\s*\(\s*(512|768|1024|1536)|generatekey\s*\([^,]+,\s*(512|768|1024|1536)" -g '!*.md' -g '!*.lock'
+rg -n -i "protocol_sslv|protocol_tlsv1\b|protocol_tlsv1_1\b|tlsv1\.1|sslv3" -g '!*.md' -g '!*.lock'
+rg -n "SECP192R1|SECP224R1|SECT163K1|SECT163R2|secp192k1|prime192v1" -g '!*.md' -g '!*.lock'
 ```
+
+The last four greps are the key-generation sweep (community-rule watch
+#194, 2026-12): the census line (5th) intentionally fires on SAFE
+generation sites too — it is the "where to look" list; the weak-size line
+(6th) is the finding. `PROTOCOL_TLSv1_2` and `PROTOCOL_TLS_SERVER/CLIENT`
+are safe (minimum pinned / negotiated); only TLSv1, TLSv1_1, and the
+SSL-family constants are findings. `initialize(keyBits)` with a variable
+needs a manual size check (§3 Length).
 
 ## 2 — Judge each hit by purpose
 
@@ -34,7 +46,7 @@ Context decides severity. The same MD5 is noise in a cache key and CRITICAL in a
 - **Key derivation**: password used directly as AES key instead of KDF (PBKDF2/HKDF/scrypt) → HIGH
 - **Nonce reuse contexts**: counters resetting per restart, random nonces >2^32 messages (GCM) — flag as note, usually theoretical
 - **Comparisons**: token/password hash compared with `==` instead of constant-time (`timingSafeEqual`, `hmac.compare_digest`) → LOW/MEDIUM (timing oracle)
-- **Length**: RSA < 2048, ECC < 256, HMAC-SHA1 legacy — MEDIUM hygiene
+- **Length at generation sites (per language)**: RSA < 2048, ECC < 224/256-bit curves, HMAC-SHA1 legacy — MEDIUM hygiene (RSA ≤ 1024 in new code = HIGH; any new DSA usage = flag for removal, deprecated family). Generation call sites: python `rsa.generate_private_key(key_size=…)` / `ec.generate_private_key(curve)`; java/kotlin `KeyPairGenerator.getInstance("RSA")` + `initialize(bits)`; go `rsa.GenerateKey(rand.Reader, bits)`; ruby `OpenSSL::PKey::RSA.new(bits)`. Community direction (semgrep registry 2026-12 commit #4181): RSA-3072 / P-384+ / no DSA / TLS 1.3 — flag-and-note, don't block; our floor stays NIST SP 800-57. Variable bit-sizes (`initialize(keyBits)`) need a manual size check — semgrep compares metavariables, greps cannot (judgment row). TLS versions: python `ssl.PROTOCOL_TLSv1*` legacy constants; java `SSLContext.getInstance("TLSv1.1"/"SSLv3")` are findings, generic `"TLS"/"Default"` = MEDIUM note (negotiated — inspect the floor); nginx `ssl_protocols` is config-hardening's row. Weak curves by name: SECP192R1/P-192, prime192v1, secp192k1, SECT163*. Registry lineage: bandit weak_cryptographic_key, find-sec-bugs RSA_KEY_SIZE/SSL_CONTEXT, gosec rsa.go
 - **Custom crypto**: any hand-rolled cipher/XOR/"custom encoding" protecting real data → HIGH by default (rate as if broken)
 - **Multihashing / structured hashing with ambiguous encoding**: hashing
   MULTIPLE fields by raw concatenation — `hashlib.sha256(user + "|" +
@@ -60,6 +72,7 @@ rg -n "\.update\([^)]*\)\s*\.update\(" src/ app/ -g '*.js' -g '*.ts' -g '*.py'
 ```
 - **MPC / threshold-crypto inside TEEs**: single-use secrets (nonces, pre-signatures) must be consumed with rollback protection — delete-after-use alone fails because the untrusted TEE host can roll back the filesystem, forcing nonce-share reuse → private-key-share disclosure (ToB, 2026-09-25). Safe shape: monotonic counter / freshness bound in trusted storage before use. Attestation verification must cover quote signature + certificate chain to the vendor root + measurements vs known-good values (reproducible builds / binary transparency) — a "valid" quote over incomplete measurements (runtime-fetched code, unmeasured configs, `LD_PRELOAD`-injectable libs) is false assurance. Constant-time discipline still applies inside the enclave — the host controls timing
 - **Signature validity ≠ authorization scope — check what a signature can STANDING-authorize** (ToB "After Binance…", 2026-11-06): a correctly-signed artifact can grant persistent authority (EIP-7702 delegations "use this code when my account is called", session keys, recovery paths, Safe/ERC-4337 modules) that keeps acting WITHOUT further signatures. For any signing/approval surface in the repo, verify (1) the inventory of what each signing API can approve (transfers, delegations, arbitrary digests), (2) that authority-CHANGING requests are treated as admin-grade (rejected/rate-limited/alerted, not signed like ordinary payloads), (3) monitoring alarms on authority-scope changes — not only on asset moves/ownership. Same shape beyond wallets: webhook-signing secrets that approve standing webhooks, JWT act-as/delegation claims, CI OIDC trust with unrestricted `aud`. The Binance incident: valid signatures, no key leak, standing delegation drained deposits repeatedly
+- **Post-quantum migration readiness / cryptographic agility** (ToB lattice-crypto Q&A, 2026-12-01, feed #184): inventory where the repo relies on classical public-key crypto (RSA/ECC) for data with a long confidentiality horizon — the PQC transition is direction-of-travel, NOT an action item (no practical attack on deployed ML-KEM/ML-DSA parameters; the Anthropic lattice result breaks nothing at deployed degrees, and non-lattice crypto — RSA/ECC/AES/SHA-2 — is unaffected). What the audit checks is AGILITY, not algorithms: algorithm/key-size/key-rotation must be swappable — no hardcoded algorithm or curve constants duplicated across call sites, versioned KEM suites, config-driven cipher selection — because the bigger risk is rushing rotation and making a mistake. Treat "quantum-safe" marketing claims with the same skepticism as custom crypto (§2). Judgment-level class, no grep: record an inventory table + agility assessment in prose
 
 ## 3.5 — Encoded/encrypted blob triage (decode what can be decoded; identify the rest)
 

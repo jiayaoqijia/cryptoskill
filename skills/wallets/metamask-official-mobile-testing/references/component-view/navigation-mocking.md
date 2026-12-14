@@ -162,6 +162,8 @@ Shared nock lifecycle helpers (`clearAllNockMocks`, `disableNetConnect`, `teardo
 
 Net connect is blocked for every component-view test, and the guard installed from `app/util/test/testSetupView.js` fails the test on any unmocked HTTP or WebSocket request — even when app code swallows the rejection, because nock reports the request at the emitter layer ([metamask-mobile#40153](https://github.com/MetaMask/metamask-mobile/pull/40153)). Secondary requests the test does not assert on (token metadata, spot prices, charts, favicon `HEAD` checks, account transactions) are answered by the shared neutral mocks in `api-mocking/defaults.ts`, installed automatically by the setup.
 
+When a test must settle on the mock's event rather than a `waitFor` budget — for example a debounced re-request that no budget tracks reliably under load — expose the event from the stub and follow *Settle on the mock's event, not a budget* in [`writing-tests.md`](writing-tests.md).
+
 **Example (trending):**
 
 ```typescript
