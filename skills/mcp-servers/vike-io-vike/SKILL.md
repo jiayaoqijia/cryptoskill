@@ -10,7 +10,7 @@ This skill is for anyone who asks an AI agent about crypto data: who is buying a
 What the platform has: wallet and token analytics on Ethereum, BSC, Base and HyperEVM (each tool's chain list is under "What each tool really returns"), multi-source wallet labels, CEX perpetual funding and cross-venue spreads, Hyperliquid wallets, cohorts, leaderboards, liquidations, markets, builders, vaults and candles, Polymarket markets, traders, tape, order books, settlements and the Parquet archive, Predict.fun (BNB Chain) markets, order books, on-chain fills, wallet positions and P&L, USDT deposits and withdrawals and its leaderboard, transfer, Hyperliquid and Polymarket alerts, and live event streams over WebSocket. 84 tools in one MCP server.
 
 **MCP endpoint for all calls:** `https://data.vike.io/mcp` (JSON-RPC 2.0)
-**Or use the CLI:** `npm install -g @vike-io/cli` → `vike-data <command>`
+**Or use the CLI:** `npm install -g @vike-io/data-cli` → `vike-data <command>`
 
 ## What it does and who it is for
 
@@ -63,7 +63,7 @@ Use the first of these that is available, in this order:
 ```
 1. Is the CLI installed? (`vike-data --version`)
    ├── YES → continue
-   └── NO  → `npm install -g @vike-io/cli`
+   └── NO  → `npm install -g @vike-io/data-cli`
 
 2. Go to Step 2. With no key and no sign-in, the first command gets a free anonymous token by itself
    (50 requests a day; one line on stderr says so). `vike-data whoami` shows the credential in use.

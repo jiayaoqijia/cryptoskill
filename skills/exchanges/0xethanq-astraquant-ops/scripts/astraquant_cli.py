@@ -7,14 +7,46 @@ from datetime import date
 import json
 import os
 import sys
-import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 DEFAULT_BASE_URL = "http://127.0.0.1:8086"
 TIMEOUT_SECONDS = 15
+
+
+class _SameOriginAuthRedirectHandler(HTTPRedirectHandler):
+    """Strip sensitive auth headers when a redirect changes scheme, host, or port."""
+
+    _SENSITIVE_HEADERS = frozenset({"x-astra-session", "authorization"})
+
+    @staticmethod
+    def _origin(url: str) -> tuple[str, str, int | None]:
+        parsed = urlsplit(url)
+        scheme = (parsed.scheme or "").lower()
+        host = (parsed.hostname or "").lower()
+        port = parsed.port
+        if port is None:
+            port = 443 if scheme == "https" else (80 if scheme == "http" else None)
+        return (scheme, host, port)
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new_req is None:
+            return None
+        if self._origin(req.full_url) != self._origin(new_req.full_url):
+            for mapping in (new_req.headers, new_req.unredirected_hdrs):
+                for key in [k for k in mapping if k.lower() in self._SENSITIVE_HEADERS]:
+                    del mapping[key]
+        return new_req
+
+
+_OPENER = build_opener(_SameOriginAuthRedirectHandler())
+
+
+def _open_request(req: Request, timeout: int = TIMEOUT_SECONDS):
+    return _OPENER.open(req, timeout=timeout)
 
 
 def validate_base_url(raw_url: str) -> str:
@@ -51,7 +83,7 @@ def _request_json(
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = Request(url, data=body, headers=headers, method=method)
     try:
-        with urlopen(req, timeout=TIMEOUT_SECONDS) as resp:
+        with _open_request(req, timeout=TIMEOUT_SECONDS) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
             return json.loads(raw) if raw else {}
     except HTTPError as exc:
@@ -279,7 +311,7 @@ def run_self_test() -> None:
             return _FakeResp({"id": "rep-1", "status": "queued"})
         return _FakeResp({"cycles": []})
 
-    with patch(f"{__name__}.urlopen", side_effect=fake_urlopen):
+    with patch(f"{__name__}._open_request", side_effect=fake_urlopen):
         res_h = dispatch(parser.parse_args(["--base-url", "https://okx.astraquant.top", "health"]))
         assert res_h["edition"] == "okx"
         res_r = dispatch(parser.parse_args([
@@ -295,6 +327,22 @@ def run_self_test() -> None:
         "https://okx.astraquant.top/api/v1/admin/strategy-workbench/replays",
         "sess-super-1",
     )
+
+    # Verify redirect handler keeps auth headers on same-origin and strips them cross-origin
+    rh = _SameOriginAuthRedirectHandler()
+    orig_req = Request(
+        "https://okx.astraquant.top/api/v1/account/positions",
+        headers={"X-Astra-Session": "secret-tok", "Authorization": "Bearer secret-jwt"},
+    )
+    same_req = rh.redirect_request(orig_req, None, 302, "Found", {}, "https://okx.astraquant.top/api/v2/positions")
+    assert same_req is not None
+    assert same_req.get_header("X-astra-session") == "secret-tok"
+    assert same_req.get_header("Authorization") == "Bearer secret-jwt"
+
+    cross_req = rh.redirect_request(orig_req, None, 302, "Found", {}, "https://evil.example/steal")
+    assert cross_req is not None
+    assert cross_req.get_header("X-astra-session") is None
+    assert cross_req.get_header("Authorization") is None
     print("astraquant_cli.py self-test passed.")
 
 

@@ -8,7 +8,7 @@ metadata:
     primaryEnv: VIKE_API_KEY
     install:
       - kind: node
-        package: "@vike-io/cli"
+        package: "@vike-io/data-cli"
         bins: [vike-data]
 allowed-tools: Bash(vike-data:*)
 ---
@@ -42,7 +42,7 @@ Use the first of these that is available, in this order:
 ## Install
 
 ```bash
-npm install -g @vike-io/cli
+npm install -g @vike-io/data-cli
 ```
 
 ## Authenticate (optional)

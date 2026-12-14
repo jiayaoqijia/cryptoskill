@@ -2,7 +2,7 @@
 name: orbit-funding-the-safe
 description: Help the user put money into their Safe. Load when the Safe needs funds, at the end of onboarding or any time later, or when the user asks how to send money in, how to move it from an exchange, or how to start with only regular bank money. Covers where the money is now, sending from a wallet or an exchange, buying a first asset, country differences, a small test transfer and checking arrival. Guidance only; Orbit never moves the user's outside funds.
 metadata:
-  version: 0.1.16-rc.1
+  version: 0.1.16-rc.2
   reviewed_against: 0.1.4
 ---
 

@@ -23,7 +23,7 @@ Arcadia is a platform for managing concentrated liquidity positions with automat
 Write tools (`write_*`) return unsigned transaction calldata. This server does NOT sign or broadcast. After receiving a transaction object, you must:
 
 1. **Sign** the transaction with the account owner's private key or wallet
-2. **Broadcast** it to the appropriate chain (Base 8453, Unichain 130, Optimism 10, or Robinhood 4663)
+2. **Broadcast** it to the appropriate chain (Base 8453, Optimism 10, or Robinhood 4663)
 3. **Wait** for the transaction receipt to confirm success
 
 How you sign depends on your setup:
@@ -114,7 +114,7 @@ These tools batch multiple operations into ONE atomic transaction. Always prefer
 
 ### Lending Pools
 
-Use as `pool_address` in `write_account_borrow` / `write_account_repay`, as `creditor` in `write_account_create` / `write_account_deleverage`. A pool has the same CREATE2 address on every chain where it exists. Unichain has no lending pools.
+Use as `pool_address` in `write_account_borrow` / `write_account_repay`, as `creditor` in `write_account_create` / `write_account_deleverage`. A pool has the same CREATE2 address on every chain where it exists.
 
 | Asset | Pool Address                                 | Chains                    |
 | ----- | -------------------------------------------- | ------------------------- |
@@ -131,11 +131,11 @@ The addresses below are for reference and orientation only. The one you may actu
 
 Standalone AMs (not tied to a DEX protocol, same address on all supported chains). The CoW Swapper is used on Base and Robinhood:
 
-| Type           | Address                                      | Chains                   |
-| -------------- | -------------------------------------------- | ------------------------ |
-| Merkl Operator | `0x969F0251360b9Cf11c68f6Ce9587924c1B8b42C6` | Base, Optimism, Unichain |
-| Gas Relayer    | `0xD938C8d04cF91094fecAF0A2018EAac483a40137` | Base, Optimism, Unichain |
-| CoW Swapper    | `0x3BfDff5365F325032aaDB685a580e06D61e68a42` | Base, Robinhood          |
+| Type           | Address                                      | Chains          |
+| -------------- | -------------------------------------------- | --------------- |
+| Merkl Operator | `0x969F0251360b9Cf11c68f6Ce9587924c1B8b42C6` | Base, Optimism  |
+| Gas Relayer    | `0xD938C8d04cF91094fecAF0A2018EAac483a40137` | Base, Optimism  |
+| CoW Swapper    | `0x3BfDff5365F325032aaDB685a580e06D61e68a42` | Base, Robinhood |
 
 Protocol-specific AMs (rebalancer, compounder, yield claimer). Slipstream V2 is Base-only. All other addresses apply to every chain where the protocol exists:
 
@@ -213,18 +213,6 @@ Protocols: Slipstream V1 (Velodrome), Slipstream V3, Uniswap V3, Uniswap V4, Aer
 | WBTC   | `0x68f180fcCe6836688e9084f035309E29Bf0A2095` | 8        |
 | wstETH | `0x1F32b1c2345538c0c6f582fCB022739c4A194Ebb` | 18       |
 | xAERO  | `0xbdEaeA5205d16f34Cb40038052d91235D87B4C54` | 18       |
-
-### Unichain (130)
-
-Protocols: Slipstream V1, Uniswap V3, Uniswap V4. No Slipstream V2/V3. No lending pools.
-
-| Token | Address                                      | Decimals |
-| ----- | -------------------------------------------- | -------- |
-| WETH  | `0x4200000000000000000000000000000000000006` | 18       |
-| USDC  | `0x078D782b760474a361dDA0AF3839290b0EF57AD6` | 6        |
-| WBTC  | `0x0555E30da8f98308EdB960aa94C0Db47230d2B9c` | 8        |
-| UNI   | `0x8f187aA05619a017077f5308904739877ce9eA21` | 18       |
-| VELO  | `0x7f9AdFbd38b669F03d1d11000Bc76b9AaEA28A81` | 18       |
 
 ### Robinhood (4663)
 
