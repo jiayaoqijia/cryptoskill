@@ -1,0 +1,12 @@
+{
+  "$comment": "One entry per view. path is relative to PARITY_BASE_URL (no leading slash). mask: selectors for content that differs between runs of the SAME build (clocks, generated numbers). waitFor: selector that proves the view finished rendering.",
+  "pages": [
+    {
+      "name": "home",
+      "path": "index.xhtml",
+      "waitFor": "body",
+      "mask": [],
+      "focusOrder": true
+    }
+  ]
+}

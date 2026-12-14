@@ -2,7 +2,7 @@
 name: orbit-operations
 description: Run and troubleshoot Orbit day to day. Load when Orbit looks empty, a quote or simulation is lost, connections are slow or limited, the watchdog is down, the database is damaged, or you need to send support what happened.
 metadata:
-  version: 0.1.15
+  version: 0.1.16-rc.1
   reviewed_against: 0.1.8
   author: Dialectic Atelier AG
 ---
@@ -31,14 +31,15 @@ To remove a package, or update it to a newer version, stage the Safe's `permissi
 When the owner wants to change limits your pending proposal suggested, call `propose_global_mandate` with `based_on_proposal` set to that proposal's id. Their edits then start from your proposal, and the new proposal replaces it.
 <!-- /write-build-only -->
 ## How the setup is built
-The owner holds the Safes. The operator acts only through the MakinaX module, which refuses on chain anything outside the owner-signed permission root (curator-signed packages plus transfer recipients the owner added; `list_actions` shows it). Orbit also checks the mandate. The guardian key can pause the module. The watchdog pauses it when the loss breaker trips; it does not see the Hyperliquid trading account. To verify: `list_safes` shows each Safe's `module`; `health_check` shows `module_enabled`, `onchain_root`, `library_root`, `root_matches` and `root_state`. Incidents involving other access-control modules say nothing about this setup: check it with these.
+The owner holds the Safes. The operator acts only through the MakinaX module, which refuses on chain anything outside the owner-signed permission root (curator-signed packages plus transfer recipients the owner added; `list_actions` shows it). Orbit also checks the mandate. The guardian key can pause the module. The watchdog pauses it when the loss breaker trips, counting realized Hyperliquid losses of a HyperEVM Safe too (unrealized loss is shown only). To verify: `list_safes` shows each Safe's `module`; `health_check` shows `module_enabled`, `onchain_root`, `library_root`, `root_matches` and `root_state`. Incidents involving other access-control modules say nothing about this setup: check it with these.
 ## Protection
 A watchdog that was running and is not does not restart itself. `health_check`, `get_portfolio` (`protection_note`) and the owner page all say so. Start it again with `prepare_watchdog` for each Safe, then confirm with `verify_setup`.
 When `verify_setup`'s `watchdog_live` check is not ready, it gives the reason for that Safe and the fix that matches it; relay the reason and follow that fix. `prepare_watchdog` is the fix only when the watchdog is stopped, has never run, or is not watching this Safe. A guardian short of gas for a pause needs gas sent to it.
 <!-- write-build-only -->
-A connection problem points to `get_watchdog_settings`; nothing needs restarting.
+A connection problem points to `get_watchdog_settings`. Its `rpc_settings.status` is worked out on each read. `restart_required` means the watchdog runs older connections than Orbit's: call `restart_watchdog` with `restart.call_args` exactly as given; no owner signature is needed, and it clears once the watchdog uses Orbit's connections. `restart_pending` means the new settings are saved and the owner restarts the service that runs the watchdog.
 When a service runs the watchdog, `restart_watchdog` with `restart.call_args` exactly as given saves its new settings and answers `code: "supervised"` with `config_refreshed: true`; it never stops or starts the watchdog. Relay `words`: the owner restarts that service to apply them, and until then the watchdog keeps running with its previous network connections. Until `get_watchdog_settings` shows `application: "applied"` (it shows `restart_pending` until then, and `health_check` carries `restart_pending_note`), the owner keeps the previous connection and its key.
 From chat, gas for the guardian is `get_protection_plan`, then `enable_guardian_protection` once the owner approves the spend.
+The guardian key is kept on this computer by default; never present moving it as a required step. Only when the owner chooses to keep it on another device, record the address they give you from that device with `configure_guardian` (once a Safe is set up the owner signs; relay the link). On this computer it does not hold against a program running as the owner, which is why the choice exists.
 <!-- /write-build-only -->
 A watchdog whose connection no longer keeps logs that far back carries on by itself from the oldest block it can read, and reports the stretch it skipped. Until the loss window has passed that stretch, the Safe reads as not yet confirmed, with the time it is confirmed again by itself; nothing needs doing.
 ## Transfers between networks
@@ -73,4 +74,4 @@ Keep the setup running yourself; the owner is needed only for what needs their s
 <!-- /write-build-only -->
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.15/using/operations-and-recovery/ (Markdown: add index.md). The guide is enough to act; the page goes deeper. When a live tool reply and a page disagree, the tool reply wins.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.16/using/operations-and-recovery/ (Markdown: add index.md). The guide is enough to act; the page goes deeper. When a live tool reply and a page disagree, the tool reply wins.

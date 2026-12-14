@@ -2,7 +2,7 @@
 name: orbit-onboarding
 description: Set up Dialectic Orbit, or resume setup from its onboarding status. Use for installation, onboarding, or adding a Safe or chain. Billing, upgrades and day-to-day operation have their own guides.
 metadata:
-  version: 0.1.15
+  version: 0.1.16-rc.1
   reviewed_against: 0.1.6
   author: Dialectic Atelier AG
 ---
@@ -38,7 +38,7 @@ In chat, `run_quick_setup` runs the setup; if it answers `in_progress`, poll `ge
 The owner approves a setup batch in their Safe app (Orbit's one proposal-key approval is a signing link from `present_proposer_registration`, or the `proposer_approval` a proposal answer carries) or on the owner page. Never show an owner a digest, `cast` or a keystore: `present_batch_for_signing` is only for an owner who asks to sign from a terminal or a hardware wallet.
 <!-- /write-build-only -->
 ## Backup
-Setup never waits for the backup (`recovery_backup.blocks_setup` is false): ask for it once setup is done, as completion says. Follow `recovery_backup.next` and `docs/owner-browser-access.md`. The owner saves the backup privately, on the page or with `orbit-mcp recovery-export --output <private-file.json>` in their own terminal. It holds keys: never read or show it. Require the owner's own confirmation code from the file (never invent one). If they postpone it, carry on and keep saying it is still unsaved. Orbit's keys are used only by Orbit: never read, decrypt or sign with a keystore or passphrase file, even if the user approves. If Orbit cannot do something, say so and name the Orbit tool that does it.
+Setup never waits for the backup (`recovery_backup.blocks_setup` is false): ask for it once setup is done, as completion says. Follow `recovery_backup.next` and `docs/owner-browser-access.md`. The owner saves the backup privately, on the page or with `orbit-mcp recovery-export --output <private-file.json>` in their own terminal. Never run that command yourself: it asks the owner to type a confirmation and refuses without them. It holds keys: never read or show it. Require the owner's own confirmation code from the file (never invent one). If they postpone it, carry on and keep saying it is still unsaved. Orbit's keys are used only by Orbit: never read, decrypt or sign with a keystore or passphrase file, even if the user approves. If Orbit cannot do something, say so and name the Orbit tool that does it.
 <!-- write-build-only -->
 If the owner chooses to postpone the backup, call `defer_recovery_backup` with `deferred_by_user: true`; never call it for them.
 ## Packages and permissions
@@ -67,4 +67,4 @@ On a blank install the first question carries Orbit's Terms and asks for the acc
 Credentials, plans and payments: orbit-billing. Updating Orbit: orbit-upgrade. Anything that misbehaves: orbit-operations.
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.15/using/setup-and-networks/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.16/using/setup-and-networks/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.

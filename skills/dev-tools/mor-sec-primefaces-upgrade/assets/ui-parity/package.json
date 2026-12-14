@@ -1,0 +1,15 @@
+{
+  "name": "ui-parity",
+  "private": true,
+  "description": "UI parity suite: proves a PrimeFaces upgrade changed nothing users can see or do",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T18:30:58.203211+00:00",
+  "generated_at": "2026-12-14T00:55:50.427463+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -74745,6 +74745,68 @@
         },
         "requires_private_key": {
           "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
+    "dev-tools/mor-sec-primefaces-upgrade": {
+      "name": "primefaces-upgrade",
+      "execution_model": "unknown",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -288273,13 +288335,13 @@
     }
   },
   "summary": {
-    "discovered": 4633,
-    "processed": 4633,
+    "discovered": 4634,
+    "processed": 4634,
     "skipped_no_skill_md": 0,
     "execution_models": {
       "read_only": 3251,
       "router_orchestrator": 220,
-      "unknown": 533,
+      "unknown": 534,
       "analysis_only": 296,
       "unsigned_tx_builder": 133,
       "local_executor": 120,
@@ -288288,16 +288350,16 @@
     },
     "capability_counts": {
       "auto_invocable": 3,
-      "can_execute_shell": 1777,
-      "can_install_code": 797,
+      "can_execute_shell": 1778,
+      "can_install_code": 798,
       "can_write_files": 336,
-      "can_browse_web": 428,
+      "can_browse_web": 429,
       "can_spawn_subagents": 381,
       "can_move_funds": 357,
       "requires_private_key": 649,
       "requires_hosted_operator": 451,
       "uses_remote_install_script": 60,
-      "mutable_remote_runtime": 797
+      "mutable_remote_runtime": 798
     }
   }
 }

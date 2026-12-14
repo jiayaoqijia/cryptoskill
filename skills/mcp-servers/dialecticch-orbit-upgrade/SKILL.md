@@ -2,7 +2,7 @@
 name: orbit-upgrade
 description: Update Orbit to a newer version, check it worked, and go back if it did not. Load when the user asks to upgrade, update, roll back, or says Orbit stopped loading after an update.
 metadata:
-  version: 0.1.15
+  version: 0.1.16-rc.1
   reviewed_against: 0.1.6
   author: Dialectic Atelier AG
 ---
@@ -43,7 +43,7 @@ These look like Orbit faults but are not. When a refusal or failure is one of th
 14. An owner is asked once more to approve Orbit's proposal key for a Safe: Safe moved its queue to a new service and didn't carry that Safe's approval over. It's the same single approval as before, not a new setup step.
 15. From 19 January 2027, a proposal-key signing link made before the update no longer works: ask the agent for a new one.
 ## Roll back
-`orbit-mcp self-update --rollback` restores the `.prev` copy. If the state folder was changed by the new version, restore the backup you took first. Say what was rolled back and why.
+`orbit-mcp self-update --rollback` restores the `.prev` copy. From a shell it runs only at the owner's own terminal; from chat, use `self_update` with `rollback` and the owner's signature. If the state folder was changed by the new version, restore the backup you took first. Say what was rolled back and why.
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.15/using/updates/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.16/using/updates/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.

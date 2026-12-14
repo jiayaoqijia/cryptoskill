@@ -1,0 +1,2210 @@
+{
+  "generated": "2026-12-12",
+  "patterns": [
+    {
+      "id": "pf33-menu-type",
+      "breaks_in": "3.3",
+      "kind": "xhtml",
+      "regex": "<p:menu\\b[^>]*\\btype=",
+      "message": "p:menu type=tiered|sliding split into separate components",
+      "fix": "Use p:tieredMenu / p:slideMenu",
+      "ui": true
+    },
+    {
+      "id": "pf33-menu-position",
+      "breaks_in": "3.3",
+      "kind": "xhtml",
+      "regex": "<p:menu\\b[^>]*\\bposition=",
+      "message": "p:menu position replaced by boolean overlay",
+      "fix": "position=\"dynamic\" -> overlay=\"true\"",
+      "ui": false
+    },
+    {
+      "id": "pf33-calendar-readonlyinputext",
+      "breaks_in": "3.3",
+      "kind": "xhtml",
+      "regex": "readOnlyInpuText",
+      "message": "Calendar readOnlyInpuText renamed",
+      "fix": "Rename to readOnlyInput",
+      "ui": false
+    },
+    {
+      "id": "pf34-excludecolumns",
+      "breaks_in": "3.4",
+      "kind": "xhtml",
+      "regex": "excludeColumns\\s*=",
+      "message": "DataExporter excludeColumns removed",
+      "fix": "Set exportable=\"false\" on the p:column instead",
+      "ui": false
+    },
+    {
+      "id": "pf34-effectduration",
+      "breaks_in": "3.4",
+      "kind": "xhtml",
+      "regex": "effectDuration\\s*=",
+      "message": "SelectOneMenu effectDuration renamed",
+      "fix": "Rename to effectSpeed (SelectCheckboxMenu height -> scrollHeight)",
+      "ui": false
+    },
+    {
+      "id": "pf34-overlaypanel-event",
+      "breaks_in": "3.4",
+      "kind": "xhtml",
+      "regex": "<p:overlayPanel\\b",
+      "message": "OverlayPanel default show event changed mousedown -> click",
+      "fix": "Add showEvent=\"mousedown\" to keep old behaviour",
+      "ui": true
+    },
+    {
+      "id": "pf35-sheet",
+      "breaks_in": "3.5",
+      "kind": "xhtml",
+      "regex": "<p:sheet\\b",
+      "message": "p:sheet removed",
+      "fix": "Replace with an editable p:dataTable",
+      "ui": true
+    },
+    {
+      "id": "pf35-dateselect-events",
+      "breaks_in": "3.5",
+      "kind": "java",
+      "regex": "\\b(Schedule)?(DateSelectEvent|EntrySelectEvent)\\b",
+      "message": "DateSelectEvent/ScheduleDateSelectEvent/ScheduleEntrySelectEvent removed",
+      "fix": "Use org.primefaces.event.SelectEvent",
+      "ui": false
+    },
+    {
+      "id": "pf35-dt-cell-div",
+      "breaks_in": "3.5",
+      "kind": "css",
+      "regex": "ui-(dt|tt)-c\\b",
+      "message": "ui-dt-c / ui-tt-c cell divs no longer rendered",
+      "fix": "Retarget CSS to the td / cell content",
+      "ui": true
+    },
+    {
+      "id": "pf4-menumodel",
+      "breaks_in": "4.0",
+      "kind": "java",
+      "regex": "import org\\.primefaces\\.component\\.(menuitem\\.MenuItem|submenu\\.Submenu)\\b",
+      "message": "MenuModel rewritten in 4.0, old component-based model not compatible",
+      "fix": "Rebuild with DefaultMenuModel / DefaultMenuItem.builder() / DefaultSubMenu",
+      "ui": false
+    },
+    {
+      "id": "pf4-fileupload-showbuttons",
+      "breaks_in": "4.0",
+      "kind": "xhtml",
+      "regex": "showButtons\\s*=",
+      "message": "p:fileUpload showButtons removed",
+      "fix": "Remove the attribute",
+      "ui": false
+    },
+    {
+      "id": "pf4-autocomplete-ajax-attrs",
+      "breaks_in": "4.0",
+      "kind": "xhtml",
+      "regex": "<p:autoComplete\\b[^>]*\\b(process|global|onstart|oncomplete)=",
+      "message": "p:autoComplete process/global/onstart/oncomplete removed",
+      "fix": "Move to <p:ajax event=\"query\" process=.. global=.. onstart=.. oncomplete=../>",
+      "ui": false
+    },
+    {
+      "id": "pf5-legacy-widget-call-xhtml",
+      "breaks_in": "5.0",
+      "kind": "xhtml",
+      "regex": "\\bon\\w+\\s*=\\s*\\\"[^\\\"]*(?<![\\w.$])\\b(?!(?:this|PF|PrimeFaces|jQuery|window|document|event|args|xhr|status|e|el|cfg|ui)\\.)[A-Za-z_]\\w*\\.(show|hide|toggle|filter|clearFilters|select|unselect|selectAll|unselectAll|selectRow|unselectAllRows|getSelectedRowsCount|paginator|getPaginator|initiateRequest|search|close|open|refresh)\\(",
+      "message": "Bare widgetVar call (widget.show()); needs LEGACY_WIDGET_NAMESPACE, deleted in 15.0",
+      "fix": "Rewrite as PF('widgetVar').method()",
+      "ui": false
+    },
+    {
+      "id": "pf5-legacy-widget-call-js",
+      "breaks_in": "5.0",
+      "kind": "js",
+      "regex": "(?<![\\w.$])\\b(?!(?:this|self|that|PF|PrimeFaces|jQuery|window|document|event|args|xhr|status|e|el|cfg|ui|\\$)\\.)(?:[A-Za-z_]\\w*(?:Dlg|Dialog|Widget|Wgt|Wv|Table|Tbl|Panel|Menu)|(?:dlg|dialog|wgt|wv|tbl|dt|pnl|widget)[A-Z0-9_]\\w*)\\.(show|hide|toggle|filter|clearFilters|select|unselect|selectAll|unselectAll|getSelectedRowsCount|paginator)\\(",
+      "message": "Possible bare widgetVar call in JS (best effort; heuristic on name prefix/suffix such as dlgEdit or editDlg)",
+      "fix": "Rewrite as PF('widgetVar').method()",
+      "ui": false
+    },
+    {
+      "id": "pf5-sortby-field-name",
+      "breaks_in": "5.0",
+      "kind": "xhtml",
+      "regex": "\\b(sortBy|filterBy)=\\\"(?!#)",
+      "message": "sortBy/filterBy with plain field name deprecated (EL required; 10.0 uses field=)",
+      "fix": "Use sortBy=\"#{row.prop}\" or field=\"prop\" on p:column",
+      "ui": false
+    },
+    {
+      "id": "pf5-frozenrows",
+      "breaks_in": "5.0",
+      "kind": "xhtml",
+      "regex": "frozenRows\\s*=",
+      "message": "DataTable frozenRows takes an integer count, not a collection",
+      "fix": "frozenRows=\"N\"",
+      "ui": false
+    },
+    {
+      "id": "pf5-lazy-filters-string-map",
+      "breaks_in": "5.0",
+      "kind": "java",
+      "regex": "Map<String,\\s*String>\\s+filters\\b",
+      "message": "LazyDataModel filters became Map<String,Object> (5.0), then Map<String,FilterMeta> (8/10)",
+      "fix": "Rewrite load() to the 10.0+ signature with Map<String,FilterMeta>",
+      "ui": false
+    },
+    {
+      "id": "pf5-appendtobody",
+      "breaks_in": "5.0",
+      "kind": "xhtml",
+      "regex": "appendToBody\\s*=",
+      "message": "appendToBody removed (Dialog 5.0, OverlayPanel 7.0)",
+      "fix": "Use appendTo=\"@(body)\"",
+      "ui": false
+    },
+    {
+      "id": "pf5-watermark-forelement",
+      "breaks_in": "5.0",
+      "kind": "xhtml",
+      "regex": "forElement\\s*=",
+      "message": "Watermark forElement removed",
+      "fix": "Use for=\"@(selector)\" (watermark itself removed in 14.0)",
+      "ui": false
+    },
+    {
+      "id": "pf5-datatable-table-layout",
+      "breaks_in": "5.0",
+      "kind": "xhtml",
+      "regex": "<p:dataTable\\b",
+      "message": "DataTable switched to table-layout:fixed (5.0); sortMode default multiple (10.0)",
+      "fix": "Check column widths; CSS .ui-datatable table{table-layout:auto} if needed; sortMode=\"single\" to keep 3.x/9.x sorting",
+      "ui": true
+    },
+    {
+      "id": "pf5-scrollpanel",
+      "breaks_in": "5.0",
+      "kind": "xhtml",
+      "regex": "<p:scrollPanel\\b",
+      "message": "ScrollPanel reimplemented (5.0, UI slightly different) and again in 17 (no jScrollPane)",
+      "fix": "Visually check; retarget custom CSS",
+      "ui": true
+    },
+    {
+      "id": "pf6-primefaces-js",
+      "breaks_in": "6.0",
+      "kind": "xhtml",
+      "regex": "primefaces\\.js\\b",
+      "message": "primefaces.js split into core.js + components.js",
+      "fix": "Include core.js and components.js (also @ResourceDependency in custom MenuRenderers)",
+      "ui": false
+    },
+    {
+      "id": "pf6-primefaces-js-java",
+      "breaks_in": "6.0",
+      "kind": "java",
+      "regex": "name\\s*=\\s*\\\"primefaces\\.js\\\"",
+      "message": "@ResourceDependency primefaces.js no longer exists",
+      "fix": "Use core.js + components.js",
+      "ui": false
+    },
+    {
+      "id": "pf6-pe-moved-components",
+      "breaks_in": "6.0",
+      "kind": "xhtml",
+      "regex": "<pe:(inputNumber|timeline|knob|keyFilter|importConstants|importEnum)\\b",
+      "message": "Component moved from PrimeFaces Extensions into PrimeFaces",
+      "fix": "Switch to the p: tag (ImportConstants className -> type)",
+      "ui": false
+    },
+    {
+      "id": "pf6-last-facet",
+      "breaks_in": "6.0",
+      "kind": "xhtml",
+      "regex": "<f:facet\\s+name=\\\"last\\\"",
+      "message": "'last' facet only honoured inside h:head",
+      "fix": "Move to h:head",
+      "ui": false
+    },
+    {
+      "id": "pf6-new-component-java",
+      "breaks_in": "6.0",
+      "kind": "java",
+      "regex": "=\\s*new\\s+(InputText|CommandButton|CommandLink|OutputLabel|SelectOneMenu|Calendar|DatePicker|ColorPicker|Panel|Dialog|DataTable|Column|OutputPanel)\\(\\)",
+      "message": "Components created with new X() break dynamic resource loading",
+      "fix": "Use FacesContext.getApplication().createComponent(X.COMPONENT_TYPE)",
+      "ui": false
+    },
+    {
+      "id": "pf6-latlngbounds",
+      "breaks_in": "6.0",
+      "kind": "java",
+      "regex": "new\\s+LatLngBounds\\(",
+      "message": "GMap LatLngBounds south-west/north-east were swapped before 6.0",
+      "fix": "Swap constructor arguments",
+      "ui": true
+    },
+    {
+      "id": "pf6-contextmenu-order",
+      "breaks_in": "6.0",
+      "kind": "xhtml",
+      "regex": "<p:contextMenu\\b",
+      "message": "p:contextMenu must be placed AFTER its target component",
+      "fix": "Move the tag below the target (e.g. after the dataTable)",
+      "ui": false
+    },
+    {
+      "id": "pf6-captcha-v2",
+      "breaks_in": "6.0",
+      "kind": "xhtml",
+      "regex": "<p:captcha\\b",
+      "message": "Captcha API v2 (6.0); theme default auto (12.0)",
+      "fix": "Use reCAPTCHA v2 keys; set theme=\"light\" to keep old look",
+      "ui": true
+    },
+    {
+      "id": "pf61-sef-next-previous-child",
+      "breaks_in": "6.1",
+      "kind": "xhtml",
+      "regex": "@(next|previous|child)\\b",
+      "message": "@next/@previous/@child now skip plain HTML markup",
+      "fix": "Verify the resolved component; use explicit ids",
+      "ui": false
+    },
+    {
+      "id": "pf62-double-escaped-colon",
+      "breaks_in": "6.2",
+      "kind": "xhtml",
+      "regex": "\\\\\\\\:",
+      "message": "jQuery 3: escaping ':' in PF selectors needs one backslash, not two",
+      "fix": "Replace \\\\: with \\:",
+      "ui": false
+    },
+    {
+      "id": "pf62-jquery3-removed",
+      "breaks_in": "6.2",
+      "kind": "js",
+      "regex": "\\.(size|andSelf)\\(\\)",
+      "message": "jQuery 3 removed .size() / .andSelf() (upstream jQuery)",
+      "fix": ".length / .addBack()",
+      "ui": false
+    },
+    {
+      "id": "pf62-rome-package",
+      "breaks_in": "6.2",
+      "kind": "java",
+      "regex": "com\\.sun\\.syndication\\.",
+      "message": "ROME moved to com.rometools (6.2); FeedReader uses rssreader from 15.0",
+      "fix": "Update imports/dependency",
+      "ui": false
+    },
+    {
+      "id": "pf62-indicaterequired-true",
+      "breaks_in": "6.2",
+      "kind": "xhtml",
+      "regex": "indicateRequired=\\\"true\\\"",
+      "message": "outputLabel indicateRequired=true must become auto",
+      "fix": "indicateRequired=\"auto\" or remove",
+      "ui": true
+    },
+    {
+      "id": "pf62-outputpanel-delay-global",
+      "breaks_in": "6.2",
+      "kind": "xhtml",
+      "regex": "<p:outputPanel\\b[^>]*\\b(delay|global)=",
+      "message": "p:outputPanel delay/global removed",
+      "fix": "Use <p:ajax event=\"load\" delay=\"..\" global=\"..\"/>",
+      "ui": false
+    },
+    {
+      "id": "pf62-selectitem-empty-value",
+      "breaks_in": "6.2",
+      "kind": "xhtml",
+      "regex": "<f:selectItem\\b[^>]*itemValue=\\\"\\\"",
+      "message": "SelectOneMenu with p:column custom content and POJOs throws on itemValue=\"\"",
+      "fix": "Use itemValue=\"#{null}\" for the placeholder item",
+      "ui": false
+    },
+    {
+      "id": "pf7-socket",
+      "breaks_in": "7.0",
+      "kind": "xhtml",
+      "regex": "<p:socket\\b",
+      "message": "PrimeFaces Push / p:socket removed",
+      "fix": "Use f:websocket (JSF 2.3) or OmniFaces o:socket",
+      "ui": false
+    },
+    {
+      "id": "pf7-push-java",
+      "breaks_in": "7.0",
+      "kind": "java",
+      "regex": "org\\.primefaces\\.push\\b|@PushEndpoint\\b|\\b(EventBusFactory|PushContextFactory)\\b",
+      "message": "PrimeFaces Push API removed",
+      "fix": "Use jakarta/javax.faces.push PushContext with @Push, or OmniFaces",
+      "ui": false
+    },
+    {
+      "id": "pf7-push-config",
+      "breaks_in": "7.0",
+      "kind": "config",
+      "regex": "PushServlet|atmosphere|primefaces\\.PUSH_SERVER_URL",
+      "message": "PrimeFaces Push servlet/Atmosphere removed",
+      "fix": "Remove servlet, mapping, params and Atmosphere dependency",
+      "ui": false
+    },
+    {
+      "id": "pf7-mobile",
+      "breaks_in": "7.0",
+      "kind": "xhtml",
+      "regex": "<pm:|xmlns:pm\\s*=|primefaces\\.org/mobile",
+      "message": "PrimeFaces Mobile removed",
+      "fix": "Rebuild with responsive p: components",
+      "ui": true
+    },
+    {
+      "id": "pf7-mobile-config",
+      "breaks_in": "7.0",
+      "kind": "config",
+      "regex": "PrimeMobileRenderKit|PRIMEFACES_MOBILE",
+      "message": "PrimeFaces Mobile render kit removed",
+      "fix": "Remove render kit config",
+      "ui": false
+    },
+    {
+      "id": "pf7-requestcontext",
+      "breaks_in": "7.0",
+      "kind": "java",
+      "regex": "org\\.primefaces\\.context\\.RequestContext\\b|\\bRequestContext\\.getCurrentInstance\\(",
+      "message": "org.primefaces.context.RequestContext replaced by PrimeFaces.current()",
+      "fix": "execute->executeScript, update->ajax().update, addCallbackParam->ajax().addCallbackParam, showMessageInDialog->dialog().showMessageDynamic",
+      "ui": false
+    },
+    {
+      "id": "pf7-autoupdate-attr",
+      "breaks_in": "7.0",
+      "kind": "xhtml",
+      "regex": "\\bautoUpdate\\s*=",
+      "message": "autoUpdate attribute removed",
+      "fix": "Add child <p:autoUpdate/>",
+      "ui": false
+    },
+    {
+      "id": "pf7-url-context-path",
+      "breaks_in": "7.0",
+      "kind": "xhtml",
+      "regex": "<p:(button|link|menuitem|commandButton|commandLink|linkButton)\\b[^>]*\\b(url|href)=\\\"/(?!/)",
+      "message": "url/href no longer prefixed with the context path",
+      "fix": "Use outcome= or prefix #{request.contextPath}",
+      "ui": false
+    },
+    {
+      "id": "pf7-rowsperpage-star",
+      "breaks_in": "7.0",
+      "kind": "xhtml",
+      "regex": "rowsPerPageTemplate=\\\"[^\\\"]*\\*",
+      "message": "rowsPerPageTemplate '*' removed",
+      "fix": "Use {ShowAll|'*'}",
+      "ui": false
+    },
+    {
+      "id": "pf7-inputmask-required",
+      "breaks_in": "7.0",
+      "kind": "xhtml",
+      "regex": "<p:inputMask\\b",
+      "message": "InputMask: mask required (7.0), server-side mask validation (8.0), optional syntax ? -> [ ] (10.0)",
+      "fix": "Ensure mask set; validateMask=\"false\" for custom $.mask.definitions; rewrite '?' optional parts as [..]",
+      "ui": false
+    },
+    {
+      "id": "pf8-button-image",
+      "breaks_in": "8.0",
+      "kind": "xhtml",
+      "regex": "<p:(commandButton|button)\\b[^>]*\\bimage=",
+      "message": "Button image attribute removed",
+      "fix": "Use icon=",
+      "ui": true
+    },
+    {
+      "id": "pf8-el-component-widgetvar",
+      "breaks_in": "8.0",
+      "kind": "xhtml",
+      "regex": "\\bp:(component|widgetVar)\\(",
+      "message": "EL functions p:component()/p:widgetVar() removed",
+      "fix": "p:resolveFirstComponentWithId('id', view).clientId / p:resolveWidgetVar('id', view)",
+      "ui": false
+    },
+    {
+      "id": "pf8-texteditor-sanitizer",
+      "breaks_in": "8.0",
+      "kind": "xhtml",
+      "regex": "<p:textEditor\\b",
+      "message": "TextEditor sanitizes HTML by default and needs OWASP java-html-sanitizer",
+      "fix": "Add owasp-java-html-sanitizer and keep secure=\"true\"; never secure=\"false\" to avoid a sanitizer CVE",
+      "ui": false
+    },
+    {
+      "id": "pf8-mask-definitions",
+      "breaks_in": "8.0",
+      "kind": "js",
+      "regex": "\\$\\.mask\\.definitions",
+      "message": "InputMask validates masks server-side; custom definitions fail",
+      "fix": "Set validateMask=\"false\" on affected p:inputMask",
+      "ui": false
+    },
+    {
+      "id": "pf8-watermark-js",
+      "breaks_in": "8.0",
+      "kind": "js",
+      "regex": "PrimeFaces\\.(cleanWatermarks|showWatermarks)\\(",
+      "message": "PrimeFaces.cleanWatermarks/showWatermarks removed",
+      "fix": "Remove calls (native placeholder)",
+      "ui": false
+    },
+    {
+      "id": "pf8-watermark-js-xhtml",
+      "breaks_in": "8.0",
+      "kind": "xhtml",
+      "regex": "PrimeFaces\\.(cleanWatermarks|showWatermarks)\\(",
+      "message": "PrimeFaces.cleanWatermarks/showWatermarks removed",
+      "fix": "Remove calls (native placeholder)",
+      "ui": false
+    },
+    {
+      "id": "pf8-json-package",
+      "breaks_in": "8.0",
+      "kind": "java",
+      "regex": "org\\.primefaces\\.json\\.",
+      "message": "org.primefaces.json moved",
+      "fix": "Use org.primefaces.shaded.json (or own JSON lib)",
+      "ui": false
+    },
+    {
+      "id": "pf8-imagecropper",
+      "breaks_in": "8.0",
+      "kind": "xhtml",
+      "regex": "<p:imageCropper\\b",
+      "message": "ImageCropper switched JCrop -> Cropper.js",
+      "fix": "Visually check, retarget CSS",
+      "ui": true
+    },
+    {
+      "id": "pf8-streamedcontent-ctor",
+      "breaks_in": "8.0",
+      "kind": "java",
+      "regex": "new\\s+DefaultStreamedContent\\(",
+      "message": "DefaultStreamedContent constructors deprecated",
+      "fix": "DefaultStreamedContent.builder().stream(() -> ...).contentType(..).name(..).build()",
+      "ui": false
+    },
+    {
+      "id": "pf8-bytearraycontent",
+      "breaks_in": "8.0",
+      "kind": "java",
+      "regex": "\\b(ByteArrayContent|LazyDefaultStreamedContent)\\b",
+      "message": "ByteArrayContent / LazyDefaultStreamedContent removed",
+      "fix": "DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(..))",
+      "ui": false
+    },
+    {
+      "id": "pf8-datatable-getfilters",
+      "breaks_in": "8.0",
+      "kind": "java",
+      "regex": "\\.(getFilters|setFilters)\\(",
+      "message": "DataTable getFilters/setFilters removed",
+      "fix": "Use getFilterBy/setFilterBy",
+      "ui": false
+    },
+    {
+      "id": "pf8-cleartablestates",
+      "breaks_in": "8.0",
+      "kind": "java",
+      "regex": "\\bclear(Table|DataList)States\\(",
+      "message": "PrimeFaces#clearTableStates/clearDataListStates deprecated",
+      "fix": "Use PrimeFaces.current().multiViewState()",
+      "ui": false
+    },
+    {
+      "id": "pf8-lazy-load-string-sort",
+      "breaks_in": "8.0",
+      "kind": "java",
+      "regex": "\\bload\\s*\\(\\s*(final\\s+)?int\\s+\\w+\\s*,\\s*(final\\s+)?int\\s+\\w+\\s*,\\s*(final\\s+)?String\\b",
+      "message": "Pre-8.0 LazyDataModel.load(first,pageSize,String sortField,...) signature",
+      "fix": "Implement load(int, int, Map<String,SortMeta>, Map<String,FilterMeta>) and count(Map<String,FilterMeta>)",
+      "ui": false
+    },
+    {
+      "id": "pf8-dynamicmenumodel",
+      "breaks_in": "8.0",
+      "kind": "java",
+      "regex": "\\bDynamicMenuModel\\b",
+      "message": "DynamicMenuModel removed",
+      "fix": "Use DefaultMenuModel / BaseMenuModel with builders",
+      "ui": false
+    },
+    {
+      "id": "pf8-menumodel-addelement",
+      "breaks_in": "8.0",
+      "kind": "java",
+      "regex": "\\.addElement\\(",
+      "message": "MenuModel#addElement deprecated",
+      "fix": "Use model.getElements().add(..)",
+      "ui": false
+    },
+    {
+      "id": "pf8-uploadedfile-package",
+      "breaks_in": "8.0",
+      "kind": "java",
+      "regex": "org\\.primefaces\\.model\\.(UploadedFile|DefaultUploadedFile|UploadedFileWrapper)\\b",
+      "message": "FileUpload models moved to org.primefaces.model.file",
+      "fix": "import org.primefaces.model.file.UploadedFile",
+      "ui": false
+    },
+    {
+      "id": "pf8-uploadedfile-getcontents",
+      "breaks_in": "8.0",
+      "kind": "java",
+      "regex": "\\.getContents\\(\\)",
+      "message": "UploadedFile#getContents renamed (check it is an UploadedFile)",
+      "fix": "Use getContent()",
+      "ui": false
+    },
+    {
+      "id": "pf8-uploadedfile-getinputstream",
+      "breaks_in": "8.0",
+      "kind": "java",
+      "regex": "\\.getInputstream\\(\\)",
+      "message": "UploadedFile#getInputstream renamed",
+      "fix": "Use getInputStream()",
+      "ui": false
+    },
+    {
+      "id": "pf8-fileupload-listener",
+      "breaks_in": "8.0",
+      "kind": "xhtml",
+      "regex": "fileUploadListener\\s*=",
+      "message": "p:fileUpload fileUploadListener renamed to listener",
+      "fix": "Rename attribute to listener=; UploadedFile#getContents() -> getContent()",
+      "ui": false
+    },
+    {
+      "id": "pf8-dataexporter-repeat",
+      "breaks_in": "8.0",
+      "kind": "xhtml",
+      "regex": "<p:dataExporter\\b[^>]*\\brepeat=",
+      "message": "DataExporter repeat attribute removed",
+      "fix": "List the target ids without index",
+      "ui": false
+    },
+    {
+      "id": "pf8-poi-version",
+      "breaks_in": "8.0",
+      "kind": "config",
+      "regex": "<artifactId>poi(-ooxml)?</artifactId>",
+      "message": "Excel export needs Apache POI >= 4.1.1",
+      "fix": "Upgrade POI",
+      "ui": false
+    },
+    {
+      "id": "pf8-inputnumber-emptyvalue",
+      "breaks_in": "8.0",
+      "kind": "xhtml",
+      "regex": "emptyValue=\\\"sign\\\"",
+      "message": "InputNumber emptyValue 'sign' renamed",
+      "fix": "emptyValue=\"always\"",
+      "ui": false
+    },
+    {
+      "id": "pf8-inputnumber-symbolposition",
+      "breaks_in": "8.0",
+      "kind": "xhtml",
+      "regex": "symbolPosition=\\\"(prefix|suffix)\\\"",
+      "message": "InputNumber symbolPosition values renamed",
+      "fix": "prefix -> p, suffix -> s",
+      "ui": true
+    },
+    {
+      "id": "pf8-inputnumber-defaults",
+      "breaks_in": "8.0",
+      "kind": "xhtml",
+      "regex": "<p:inputNumber\\b",
+      "message": "InputNumber on AutoNumeric: decimalPlaces default 2, emptyValue default focus",
+      "fix": "Set decimalPlaces/emptyValue explicitly to the old values",
+      "ui": true
+    },
+    {
+      "id": "pf8-timeline",
+      "breaks_in": "8.0",
+      "kind": "xhtml",
+      "regex": "<p:timeline\\b",
+      "message": "Timeline updated to new vis.js; TimelineEvent uses LocalDateTime + builder; attrs deprecated",
+      "fix": "Port model to TimelineEvent.builder(); visually check",
+      "ui": true
+    },
+    {
+      "id": "pf8-schedule",
+      "breaks_in": "8.0",
+      "kind": "xhtml",
+      "regex": "<p:schedule\\b",
+      "message": "Schedule: FullCalendar 4 (8.0) and 5 (10.0), new DOM/classes, LocalDateTime events",
+      "fix": "Port events to DefaultScheduleEvent.builder(); retarget CSS; eventRender -> eventDidMount",
+      "ui": true
+    },
+    {
+      "id": "pf8-scheduleevent-ctor",
+      "breaks_in": "8.0",
+      "kind": "java",
+      "regex": "new\\s+DefaultScheduleEvent\\(",
+      "message": "ScheduleEvent uses LocalDateTime and builders",
+      "fix": "DefaultScheduleEvent.builder()...build()",
+      "ui": false
+    },
+    {
+      "id": "pf10-resolvewidgetvar",
+      "breaks_in": "10.0",
+      "kind": "xhtml",
+      "regex": "\\bp:resolveWidgetVar\\(",
+      "message": "p:resolveWidgetVar returns the bare name (not PF('x')); renamed p:resolveRef in 17",
+      "fix": "Wrap as PF('#{p:resolveWidgetVar(...)}')",
+      "ui": false
+    },
+    {
+      "id": "pf10-show-hide-effect",
+      "breaks_in": "10.0",
+      "kind": "xhtml",
+      "regex": "\\b(showEffect|hideEffect)\\s*=",
+      "message": "Animations moved to CSS; showEffect/hideEffect removed from many components",
+      "fix": "Check the component still supports it; otherwise remove and accept/emulate with CSS",
+      "ui": true
+    },
+    {
+      "id": "pf10-theme-aristo-omega",
+      "breaks_in": "10.0",
+      "kind": "config",
+      "regex": "<param-value>\\s*(aristo|omega)\\s*</param-value>|primefaces[.-]theme\\s*[=:]\\s*(aristo|omega)\\b",
+      "message": "aristo/omega themes removed (default now saga)",
+      "fix": "Ship old theme CSS as custom theme (until 14.x) or move to saga(-blue) + app CSS; plan visual compensation",
+      "ui": true
+    },
+    {
+      "id": "pf10-datatable-sort-attrs",
+      "breaks_in": "10.0",
+      "kind": "xhtml",
+      "regex": "\\b(sortMeta|sortField|expandableRowGroups)\\s*=",
+      "message": "DataTable sortMeta/sortField/expandableRowGroups removed",
+      "fix": "Use p:column field/sortOrder, table sortBy with SortMeta, p:headerRow expandable",
+      "ui": false
+    },
+    {
+      "id": "pf10-table-sort-attrs-moved",
+      "breaks_in": "10.0",
+      "kind": "xhtml",
+      "regex": "\\b(sortOrder|sortFunction|nullSortOrder|caseSensitiveSort)\\s*=",
+      "message": "On p:dataTable/p:treeTable these moved to p:column (fine if already on p:column)",
+      "fix": "Move to the p:column",
+      "ui": false
+    },
+    {
+      "id": "pf10-lazy-load-list-sortmeta",
+      "breaks_in": "10.0",
+      "kind": "java",
+      "regex": "\\bload\\s*\\([^)]*List<SortMeta>",
+      "message": "Multi-sort LazyDataModel.load(..., List<SortMeta>, ...) removed",
+      "fix": "Implement load(int, int, Map<String,SortMeta>, Map<String,FilterMeta>)",
+      "ui": false
+    },
+    {
+      "id": "pf10-lazy-filters-object-map",
+      "breaks_in": "10.0",
+      "kind": "java",
+      "regex": "Map<String,\\s*Object>\\s+filters\\b",
+      "message": "LazyDataModel filters are Map<String,FilterMeta> since 10.0",
+      "fix": "Use Map<String,FilterMeta>, FilterMeta#getFilterValue()",
+      "ui": false
+    },
+    {
+      "id": "pf10-sort-filter-event",
+      "breaks_in": "10.0",
+      "kind": "java",
+      "regex": "\\b(SortEvent|FilterEvent)\\b",
+      "message": "SortEvent/FilterEvent no longer carry the sorted/filtered list",
+      "fix": "Read the list from the bean (value / filteredValue)",
+      "ui": false
+    },
+    {
+      "id": "pf10-treetable-filterednode",
+      "breaks_in": "10.0",
+      "kind": "xhtml",
+      "regex": "filteredNode\\s*=",
+      "message": "TreeTable filteredNode renamed (and removed in 17)",
+      "fix": "filteredValue= (drop entirely in 17)",
+      "ui": false
+    },
+    {
+      "id": "pf10-column-priority",
+      "breaks_in": "10.0",
+      "kind": "xhtml",
+      "regex": "\\bpriority\\s*=",
+      "message": "Column priority renamed",
+      "fix": "responsivePriority=",
+      "ui": true
+    },
+    {
+      "id": "pf10-dock",
+      "breaks_in": "10.0",
+      "kind": "xhtml",
+      "regex": "<p:dock\\b",
+      "message": "Dock reimplemented in CSS; itemWidth/maxWidth/proximity deprecated",
+      "fix": "Visually check; size with CSS",
+      "ui": true
+    },
+    {
+      "id": "pf10-diagram-paintstyle",
+      "breaks_in": "10.0",
+      "kind": "java",
+      "regex": "\\b(strokeStyle|fillStyle|lineWidth)\\s*:",
+      "message": "Diagram paintStyle keys renamed",
+      "fix": "strokeStyle->stroke, fillStyle->fill, lineWidth->strokeWidth",
+      "ui": true
+    },
+    {
+      "id": "pf10-dashboard-disabled",
+      "breaks_in": "10.0",
+      "kind": "xhtml",
+      "regex": "<p:dashboard\\b[^>]*\\bdisabled=",
+      "message": "Dashboard disabled (reorder) renamed",
+      "fix": "reordering=\"false\"",
+      "ui": false
+    },
+    {
+      "id": "pf10-performvirusscan",
+      "breaks_in": "10.0",
+      "kind": "xhtml",
+      "regex": "performVirusScan\\s*=",
+      "message": "FileUpload performVirusScan renamed virusScan (removed in 15.0)",
+      "fix": "Remove; use p:validateFile virusScan / VirusScanner#scan(UploadedFile)",
+      "ui": false
+    },
+    {
+      "id": "pf10-performvirusscan-java",
+      "breaks_in": "10.0",
+      "kind": "java",
+      "regex": "\\bperformVirusScan\\s*\\(",
+      "message": "VirusScanner#performVirusScan(InputStream) refactored",
+      "fix": "Implement scan(UploadedFile)",
+      "ui": false
+    },
+    {
+      "id": "pf10-layout",
+      "breaks_in": "10.0",
+      "kind": "xhtml",
+      "regex": "<p:layout(Unit)?\\b",
+      "message": "p:layout/p:layoutUnit removed",
+      "fix": "Rebuild with CSS flex/grid or pe:layout (PrimeFaces Extensions)",
+      "ui": true
+    },
+    {
+      "id": "pf10-editor",
+      "breaks_in": "10.0",
+      "kind": "xhtml",
+      "regex": "<p:editor\\b",
+      "message": "p:editor removed",
+      "fix": "Use p:textEditor (Quill) with the OWASP sanitizer and secure=\"true\"",
+      "ui": true
+    },
+    {
+      "id": "pf10-inputmask-optional",
+      "breaks_in": "10.0",
+      "kind": "xhtml",
+      "regex": "<p:inputMask\\b[^>]*\\bmask=\\\"[^\\\"]*\\?",
+      "message": "InputMask optional section '?' syntax removed",
+      "fix": "Wrap the optional part in [ ] e.g. 999[-99]",
+      "ui": false
+    },
+    {
+      "id": "pf10-schedule-eventrender",
+      "breaks_in": "10.0",
+      "kind": "js",
+      "regex": "\\beventRender\\b",
+      "message": "FullCalendar 5: eventRender removed",
+      "fix": "Use eventDidMount render hooks",
+      "ui": false
+    },
+    {
+      "id": "pf10-schedule-renderingmode",
+      "breaks_in": "10.0",
+      "kind": "java",
+      "regex": "\\bScheduleRenderingMode\\b|\\.isEditable\\(\\)",
+      "message": "ScheduleRenderingMode -> ScheduleDisplayMode; isEditable deprecated",
+      "fix": "Use ScheduleDisplayMode, isResizable/isDraggable",
+      "ui": false
+    },
+    {
+      "id": "pf10-csv-validationcontext",
+      "breaks_in": "10.0",
+      "kind": "js",
+      "regex": "PrimeFaces\\.util\\.ValidationContext",
+      "message": "CSV JS namespace moved",
+      "fix": "PrimeFaces.validation.ValidationContext / PrimeFaces.validation.Utils",
+      "ui": false
+    },
+    {
+      "id": "pf10-autocomplete-moretext",
+      "breaks_in": "10.0",
+      "kind": "xhtml",
+      "regex": "event=\\\"moreText\\\"",
+      "message": "AutoComplete event moreText renamed",
+      "fix": "event=\"moreTextSelect\"",
+      "ui": false
+    },
+    {
+      "id": "pf10-itext",
+      "breaks_in": "10.0",
+      "kind": "config",
+      "regex": "<artifactId>itext",
+      "message": "PDF export switched iText -> OpenPDF",
+      "fix": "Replace dependency with com.github.librepdf:openpdf",
+      "ui": false
+    },
+    {
+      "id": "pf10-custom-exporter",
+      "breaks_in": "10.0",
+      "kind": "java",
+      "regex": "extends\\s+\\w*Exporter\\b",
+      "message": "Exporter API changed in 10.0 (getOutputStream) and refactored in 13.0 (DataExporters.register)",
+      "fix": "Port custom exporter to the current API",
+      "ui": false
+    },
+    {
+      "id": "pf11-removed-components",
+      "breaks_in": "11.0",
+      "kind": "xhtml",
+      "regex": "<p:(collector|ribbon|themeSwitcher)\\b",
+      "message": "p:collector / p:ribbon / p:themeSwitcher removed",
+      "fix": "Collector/Ribbon: own markup; ThemeSwitcher: p:selectOneMenu + PrimeFaces.changeTheme()",
+      "ui": true
+    },
+    {
+      "id": "pf11-fontawesome-classes",
+      "breaks_in": "11.0",
+      "kind": "xhtml",
+      "regex": "\\bfa\\s+fa-[a-z]",
+      "message": "FontAwesome no longer bundled",
+      "fix": "Self-host FontAwesome 4.7 and include it, or move to PrimeIcons (pi pi-*)",
+      "ui": true
+    },
+    {
+      "id": "pf11-fontawesome-param",
+      "breaks_in": "11.0",
+      "kind": "config",
+      "regex": "primefaces\\.FONT_AWESOME",
+      "message": "primefaces.FONT_AWESOME no longer works (FontAwesome removed from jar)",
+      "fix": "Remove param; include own FontAwesome CSS",
+      "ui": true
+    },
+    {
+      "id": "pf11-autocomplete-emptymessage-class",
+      "breaks_in": "11.0",
+      "kind": "css",
+      "regex": "ui-autocomplete-emptyMessage",
+      "message": "Class renamed",
+      "fix": "ui-autocomplete-empty-message",
+      "ui": true
+    },
+    {
+      "id": "pf11-qrgen",
+      "breaks_in": "11.0",
+      "kind": "config",
+      "regex": "<artifactId>qrgen</artifactId>",
+      "message": "Barcode QR switched to io.nayuki:qrcodegen (11.0), Okapi (15.0)",
+      "fix": "Replace dependency",
+      "ui": false
+    },
+    {
+      "id": "pf11-carousel-galleria",
+      "breaks_in": "11.0",
+      "kind": "xhtml",
+      "regex": "<p:(carousel|galleria)\\b",
+      "message": "Carousel/Galleria completely overhauled, most attributes removed/renamed",
+      "fix": "Rewrite against the 11+ docs; visually check",
+      "ui": true
+    },
+    {
+      "id": "pf11-chart-model-renames",
+      "breaks_in": "11.0",
+      "kind": "java",
+      "regex": "\\b(setLineTension|getSteppedLine|setAngelLines|getAngelLines)\\b",
+      "message": "Chart model methods renamed for Chart.js 3 (models removed in 15.0)",
+      "fix": "Rename to the Chart.js 3 names; on a 14+ target move to <p:chart> JSON/XDEV instead",
+      "ui": false
+    },
+    {
+      "id": "pf11-chart-extender",
+      "breaks_in": "11.0",
+      "kind": "xhtml",
+      "regex": "\\bextender\\s*=",
+      "message": "Chart.js 2.9 -> 3.5 (11.0) -> 4.x: custom extender JS needs Chart.js migration",
+      "fix": "Port extender code to current Chart.js",
+      "ui": true
+    },
+    {
+      "id": "pf11-lazydatamodel-count",
+      "breaks_in": "11.0",
+      "kind": "java",
+      "regex": "extends\\s+(JPA)?LazyDataModel\\b",
+      "message": "LazyDataModel must implement count(Map<String,FilterMeta>) (11.0); load signature 10.0",
+      "fix": "Implement count(); remove setRowCount in load()",
+      "ui": false
+    },
+    {
+      "id": "pf11-setrowcount",
+      "breaks_in": "11.0",
+      "kind": "java",
+      "regex": "\\.setRowCount\\(",
+      "message": "setRowCount in load() no longer needed with count()",
+      "fix": "Remove; implement count()",
+      "ui": false
+    },
+    {
+      "id": "pf11-rowexpansion-rowkey",
+      "breaks_in": "11.0",
+      "kind": "xhtml",
+      "regex": "<p:rowExpansion\\b",
+      "message": "rowExpansion requires rowKey on the dataTable",
+      "fix": "Add rowKey=\"#{row.id}\"",
+      "ui": false
+    },
+    {
+      "id": "pf11-selection-rowkey",
+      "breaks_in": "11.0",
+      "kind": "xhtml",
+      "regex": "<p:dataTable\\b[^>]*\\bselection=",
+      "message": "Non-lazy DataTable with selection requires rowKey",
+      "fix": "Add rowKey=\"#{row.id}\"",
+      "ui": false
+    },
+    {
+      "id": "pf11-dialog-responsive",
+      "breaks_in": "11.0",
+      "kind": "xhtml",
+      "regex": "<p:dialog\\b",
+      "message": "Dialog responsive=true by default (11.0); markup/style semantics changed (16.0)",
+      "fix": "responsive=\"false\" to keep old sizing; see 16.0 dialog items",
+      "ui": true
+    },
+    {
+      "id": "pf11-flash",
+      "breaks_in": "11.0",
+      "kind": "xhtml",
+      "regex": "\\.swf\\b",
+      "message": "Flash support removed from p:media / p:photoCam",
+      "fix": "Use HTML5 audio/video/camera",
+      "ui": true
+    },
+    {
+      "id": "pf12-primeflex2-classes",
+      "breaks_in": "12.0",
+      "kind": "xhtml",
+      "regex": "\\bp-(grid|col|col-\\d+|(sm|md|lg|xl)-\\d+|d-flex|justify-content-\\w+|ai-\\w+)\\b",
+      "message": "PrimeFlex 2 classes; PrimeFlex 3 is the standard from 12.0 (4.0 from 16.0)",
+      "fix": "Run primefaces-cli PrimeFlex2->3 or keep PrimeFlex 2 CSS included; visually check",
+      "ui": true
+    },
+    {
+      "id": "pf12-rowselectmode-checkbox",
+      "breaks_in": "12.0",
+      "kind": "xhtml",
+      "regex": "rowSelectMode\\s*=\\s*\\\"checkbox\\\"",
+      "message": "rowSelectMode checkbox renamed none (attr renamed selectionRowMode in 14.0)",
+      "fix": "selectionRowMode=\"none\"",
+      "ui": false
+    },
+    {
+      "id": "pf12-matchmode-range",
+      "breaks_in": "12.0",
+      "kind": "xhtml",
+      "regex": "filterMatchMode\\s*=\\s*\\\"range\\\"",
+      "message": "Filter match mode range removed",
+      "fix": "filterMatchMode=\"between\"",
+      "ui": false
+    },
+    {
+      "id": "pf12-matchmode-range-java",
+      "breaks_in": "12.0",
+      "kind": "java",
+      "regex": "MatchMode\\.RANGE\\b",
+      "message": "Filter match mode RANGE removed",
+      "fix": "MatchMode.BETWEEN",
+      "ui": false
+    },
+    {
+      "id": "pf12-chart-model-axes",
+      "breaks_in": "12.0",
+      "kind": "java",
+      "regex": "\\b(CartesianScaleLabel|setLabelString|GridLines|setGridLines|setOffsetGridLines|setTickMarkLength|setSteppedLine)\\b",
+      "message": "Chart model axis classes renamed (models removed in 15.0)",
+      "fix": "Rename to the new axis classes; on a 14+ target move to <p:chart> JSON/XDEV instead",
+      "ui": false
+    },
+    {
+      "id": "pf12-printer-title",
+      "breaks_in": "12.0",
+      "kind": "xhtml",
+      "regex": "<p:printer\\b[^>]*\\btitle=",
+      "message": "Printer title removed",
+      "fix": "configuration=\"title: '...'\"",
+      "ui": false
+    },
+    {
+      "id": "pf12-schedule-event-package",
+      "breaks_in": "12.0",
+      "kind": "java",
+      "regex": "import org\\.primefaces\\.event\\.Schedule\\w+",
+      "message": "Schedule events moved",
+      "fix": "import org.primefaces.event.schedule.*",
+      "ui": false
+    },
+    {
+      "id": "pf12-tree-state-classes",
+      "breaks_in": "12.0",
+      "kind": "css",
+      "regex": "\\.ui-treenode-label\\.ui-state-",
+      "message": "Tree state classes moved from label to content",
+      "fix": "Retarget CSS to .ui-treenode-content",
+      "ui": true
+    },
+    {
+      "id": "pf13-jqplot-chart",
+      "breaks_in": "13.0",
+      "kind": "xhtml",
+      "regex": "<p:chart\\b[^>]*\\btype=",
+      "message": "Legacy jqPlot p:chart type=... removed",
+      "fix": "13.x target: per-type Chart.js tag (p:lineChart, p:barChart, ...). 14+ target: <p:chart value=\"#{bean.json}\"> (raw JSON or XDEV chartjs-java-model); <p:chart> JSON does not exist in 13",
+      "ui": true
+    },
+    {
+      "id": "pf13-jqplot-model",
+      "breaks_in": "13.0",
+      "kind": "java",
+      "regex": "org\\.primefaces\\.model\\.chart\\.",
+      "message": "jqPlot chart models removed",
+      "fix": "13.x target: org.primefaces.model.charts.* (e.g. LineChartModel). 14+ target: Chart.js JSON or software.xdev:chartjs-java-model",
+      "ui": true
+    },
+    {
+      "id": "pf13-removed-components",
+      "breaks_in": "13.0",
+      "kind": "xhtml",
+      "regex": "<p:(lightBox|ring|contentFlow|repeat)\\b",
+      "message": "p:lightBox/p:ring/p:contentFlow/p:repeat removed",
+      "fix": "lightBox->p:galleria, ring/contentFlow->p:carousel, p:repeat->ui:repeat",
+      "ui": true
+    },
+    {
+      "id": "pf13-filteroptions",
+      "breaks_in": "13.0",
+      "kind": "xhtml",
+      "regex": "filterOptions\\s*=",
+      "message": "UIColumn filterOptions removed",
+      "fix": "Use <f:facet name=\"filter\"> with a select component",
+      "ui": true
+    },
+    {
+      "id": "pf13-open-sans",
+      "breaks_in": "13.0",
+      "kind": "css",
+      "regex": "Open Sans|open-sans",
+      "message": "Open Sans font removed from the PrimeFaces jar",
+      "fix": "Self-host Open Sans via @font-face if relied on",
+      "ui": true
+    },
+    {
+      "id": "pf13-colorpicker",
+      "breaks_in": "13.0",
+      "kind": "xhtml",
+      "regex": "<p:colorPicker\\b",
+      "message": "ColorPicker -> Coloris; value includes '#'",
+      "fix": "HexColorConverter to strip '#', or adapt storage; visually check",
+      "ui": true
+    },
+    {
+      "id": "pf13-dashboard-package",
+      "breaks_in": "13.0",
+      "kind": "java",
+      "regex": "import org\\.primefaces\\.model\\.(DashboardModel|DefaultDashboardModel|DashboardColumn|DefaultDashboardColumn)\\b",
+      "message": "Dashboard models moved to org.primefaces.model.dashboard (rebuilt again in 17)",
+      "fix": "Update imports",
+      "ui": false
+    },
+    {
+      "id": "pf13-submenu-expanded",
+      "breaks_in": "13.0",
+      "kind": "xhtml",
+      "regex": "<p:submenu\\b",
+      "message": "p:menu now honours p:submenu expanded (default false)",
+      "fix": "Inside p:menu add expanded=\"true\" where submenus showed open",
+      "ui": true
+    },
+    {
+      "id": "pf13-panelgrid-layout",
+      "breaks_in": "13.0",
+      "kind": "xhtml",
+      "regex": "<p:panelGrid\\b",
+      "message": "PanelGrid default layout=grid; columns must divide 12",
+      "fix": "layout=\"tabular\" columns=\"0\" for legacy table, or fix columns",
+      "ui": true
+    },
+    {
+      "id": "pf13-autowidth",
+      "breaks_in": "13.0",
+      "kind": "xhtml",
+      "regex": "autoWidth\\s*=",
+      "message": "SelectOneMenu autoWidth is a String, default auto",
+      "fix": "Remove autoWidth=\"false\" under ui-fluid; else keep explicit",
+      "ui": true
+    },
+    {
+      "id": "pf13-confirm-icon",
+      "breaks_in": "13.0",
+      "kind": "xhtml",
+      "regex": "<p:confirm\\b",
+      "message": "p:confirm default icon removed",
+      "fix": "Set icon= explicitly",
+      "ui": true
+    },
+    {
+      "id": "pf13-texteditor-height",
+      "breaks_in": "13.0",
+      "kind": "xhtml",
+      "regex": "<p:textEditor\\b[^>]*\\bheight=\\\"\\d+\\\"",
+      "message": "TextEditor height is a CSS String",
+      "fix": "height=\"200px\"",
+      "ui": true
+    },
+    {
+      "id": "pf13-chartoptions-aspect",
+      "breaks_in": "13.0",
+      "kind": "java",
+      "regex": "\\b\\w+ChartOptions\\b",
+      "message": "ChartOptions responsive/maintainAspectRatio on by default (models removed in 15)",
+      "fix": "setMaintainAspectRatio(false) to keep size; on a 14+ target move to <p:chart> JSON/XDEV",
+      "ui": true
+    },
+    {
+      "id": "pf14-java-source-level",
+      "breaks_in": "14.0",
+      "kind": "config",
+      "regex": "<maven\\.compiler\\.(source|target|release)>\\s*1\\.[5-8]\\s*<|<(source|target)>\\s*1\\.[5-8]\\s*</|sourceCompatibility\\s*=\\s*['\\\"]?(JavaVersion\\.VERSION_)?1[._][5-8]",
+      "message": "PrimeFaces 14+ requires Java 11 (plan 17/21)",
+      "fix": "Raise compiler release (phase 2)",
+      "ui": false
+    },
+    {
+      "id": "pf14-jsf22-deps",
+      "breaks_in": "14.0",
+      "kind": "config",
+      "regex": "<artifactId>(jsf-api|jsf-impl|myfaces-api|myfaces-impl)</artifactId>",
+      "message": "PrimeFaces 14+ requires JSF 2.3 (check version)",
+      "fix": "Move to a JSF 2.3 implementation / EE8 server",
+      "ui": false
+    },
+    {
+      "id": "pf14-watermark",
+      "breaks_in": "14.0",
+      "kind": "xhtml",
+      "regex": "<p:watermark\\b",
+      "message": "p:watermark removed",
+      "fix": "Use pt:placeholder (xmlns:pt=\"jakarta.faces.passthrough\" / http://xmlns.jcp.org/jsf/passthrough)",
+      "ui": true
+    },
+    {
+      "id": "pf14-removed-java",
+      "breaks_in": "14.0",
+      "kind": "java",
+      "regex": "\\b(HazelcastCacheProvider|ImmutableSavedState|SearchExpressionFacade)\\b",
+      "message": "Removed: HazelcastCacheProvider, ImmutableSavedState, SearchExpressionFacade",
+      "fix": "Copy provider code from docs / SearchExpressionUtils",
+      "ui": false
+    },
+    {
+      "id": "pf14-client-side-localisation",
+      "breaks_in": "14.0",
+      "kind": "config",
+      "regex": "primefaces\\.CLIENT_SIDE_LOCALISATION",
+      "message": "CLIENT_SIDE_LOCALISATION default true since 14.0",
+      "fix": "Keep explicit; set false to restore server-side localisation",
+      "ui": true
+    },
+    {
+      "id": "pf14-autocomplete-locale-attrs",
+      "breaks_in": "14.0",
+      "kind": "xhtml",
+      "regex": "\\b(dropdownAriaLabel|resultsMessage)\\s*=",
+      "message": "AutoComplete dropdownAriaLabel/resultsMessage moved to client locale keys",
+      "fix": "Use locale.js keys choose / searchMessage",
+      "ui": true
+    },
+    {
+      "id": "pf14-locale-firstday",
+      "breaks_in": "14.0",
+      "kind": "js",
+      "regex": "\\bfirstDay\\s*:",
+      "message": "Locale firstDay renamed",
+      "fix": "firstDayOfWeek",
+      "ui": true
+    },
+    {
+      "id": "pf14-sortfunction",
+      "breaks_in": "14.0",
+      "kind": "xhtml",
+      "regex": "sortFunction\\s*=",
+      "message": "Custom sortFunction needs a 3rd SortMeta parameter",
+      "fix": "public int f(Object a, Object b, SortMeta sortMeta)",
+      "ui": false
+    },
+    {
+      "id": "pf14-jpalazydatamodel",
+      "breaks_in": "14.0",
+      "kind": "java",
+      "regex": "\\bJpaLazyDataModel\\b",
+      "message": "JpaLazyDataModel renamed, constructors removed",
+      "fix": "JPALazyDataModel.builder()...build()",
+      "ui": false
+    },
+    {
+      "id": "pf14-lazy-getrowdata-int",
+      "breaks_in": "14.0",
+      "kind": "java",
+      "regex": "\\bgetRowData\\s*\\(\\s*(final\\s+)?int\\b",
+      "message": "LazyDataModel#getRowData(rowIndex, sortBy, filterBy) renamed",
+      "fix": "Override loadOne(...)",
+      "ui": false
+    },
+    {
+      "id": "pf14-selection-attr-renames",
+      "breaks_in": "14.0",
+      "kind": "xhtml",
+      "regex": "\\b(rowSelectMode|disabledSelection|disabledTextSelection)\\s*=",
+      "message": "DataTable selection attributes renamed",
+      "fix": "rowSelectMode->selectionRowMode, disabledSelection->selectionDisabled, disabledTextSelection->selectionTextDisabled",
+      "ui": false
+    },
+    {
+      "id": "pf14-column-selectionmode",
+      "breaks_in": "14.0",
+      "kind": "xhtml",
+      "regex": "<p:column\\b[^>]*\\bselectionMode\\s*=",
+      "message": "p:column selectionMode renamed",
+      "fix": "selectionBox=\"true\" (single/multiple from dataTable selectionMode/binding)",
+      "ui": false
+    },
+    {
+      "id": "pf14-uploadedfile-impl",
+      "breaks_in": "14.0",
+      "kind": "java",
+      "regex": "implements\\s+UploadedFile\\b",
+      "message": "UploadedFile requires getWebkitRelativePath()",
+      "fix": "Implement the method",
+      "ui": false
+    },
+    {
+      "id": "pf14-dropzone",
+      "breaks_in": "14.0",
+      "kind": "xhtml",
+      "regex": "dropZone\\s*=",
+      "message": "FileUpload dropZone no longer implies mode=advanced/auto=true",
+      "fix": "Set mode=\"advanced\" (and auto=\"true\") explicitly",
+      "ui": false
+    },
+    {
+      "id": "pf14-menubar-delay",
+      "breaks_in": "14.0",
+      "kind": "xhtml",
+      "regex": "<p:menubar\\b[^>]*\\bdelay\\s*=",
+      "message": "Menubar delay renamed",
+      "fix": "showDelay= (+ hideDelay)",
+      "ui": false
+    },
+    {
+      "id": "pf14-picklist-labels",
+      "breaks_in": "14.0",
+      "kind": "xhtml",
+      "regex": "\\b(addLabel|addAllLabel|removeLabel|removeAllLabel|moveUpLabel|moveTopLabel|moveDownLabel|moveBottomLabel)\\s*=",
+      "message": "PickList button labels moved to client locale",
+      "fix": "Use locale-xx.js keys",
+      "ui": true
+    },
+    {
+      "id": "pf14-selectoneradio-plain",
+      "breaks_in": "14.0",
+      "kind": "xhtml",
+      "regex": "<p:selectOneRadio\\b[^>]*\\bplain=",
+      "message": "SelectOneRadio plain removed",
+      "fix": "Use layout=\"custom\" or h:selectOneRadio",
+      "ui": true
+    },
+    {
+      "id": "pf14-clonefilter",
+      "breaks_in": "14.0",
+      "kind": "xhtml",
+      "regex": "cloneOnFilter\\s*=",
+      "message": "TreeTable cloneOnFilter removed",
+      "fix": "Remove",
+      "ui": false
+    },
+    {
+      "id": "pf14-tooltip-delay",
+      "breaks_in": "14.0",
+      "kind": "xhtml",
+      "regex": "<p:tooltip\\b",
+      "message": "Tooltip showDelay default 150 -> 400 ms",
+      "fix": "showDelay=\"150\" to keep old timing",
+      "ui": true
+    },
+    {
+      "id": "pf15-themeroller-theme",
+      "breaks_in": "15.0",
+      "kind": "config",
+      "regex": "<param-value>\\s*(afterdark|afternoon|afterwork|black-tie|blitzer|bluesky|bootstrap|casablanca|cruze|cupertino|dark-hive|delta|dot-luv|eggplant|excite-bike|flick|glass-x|home|hot-sneaks|humanity|le-frog|midnight|mint-choc|overcast|pepper-grinder|redmond|rocket|sam|smoothness|south-street|start|sunny|swanky-purse|trontastic|ui-darkness|ui-lightness|vader)\\s*</param-value>",
+      "message": "Legacy ThemeRoller theme: will not render correctly from 15.0",
+      "fix": "Move to a supported theme (saga-blue etc.) + app CSS to match old look",
+      "ui": true
+    },
+    {
+      "id": "pf15-themeroller-artifact",
+      "breaks_in": "15.0",
+      "kind": "config",
+      "regex": "<groupId>org\\.primefaces\\.themes</groupId>|<artifactId>all-themes</artifactId>",
+      "message": "ThemeRoller theme jars not supported from 15.0",
+      "fix": "Remove; use primefaces-themes or saga-blue + app CSS",
+      "ui": true
+    },
+    {
+      "id": "pf15-paginator-anchor-css",
+      "breaks_in": "15.0",
+      "kind": "css",
+      "regex": "ui-paginator[^{]*\\ba\\b|a\\.ui-paginator",
+      "message": "Paginator renders button, not a",
+      "fix": "Retarget selectors to button",
+      "ui": true
+    },
+    {
+      "id": "pf15-chartjs-tags",
+      "breaks_in": "15.0",
+      "kind": "xhtml",
+      "regex": "<p:(bar|line|pie|donut|polarArea|radar|bubble|scatter|ohlc|meterGauge)Chart\\b",
+      "message": "Per-type chart tags removed",
+      "fix": "Use <p:chart value=\"json\"> with raw Chart.js JSON or XDEV chartjs-java-model",
+      "ui": true
+    },
+    {
+      "id": "pf15-chartjs-models",
+      "breaks_in": "15.0",
+      "kind": "java",
+      "regex": "org\\.primefaces\\.model\\.charts\\.",
+      "message": "Chart.js Java models removed",
+      "fix": "Use software.xdev:chartjs-java-model or raw JSON",
+      "ui": true
+    },
+    {
+      "id": "pf15-inputswitch",
+      "breaks_in": "15.0",
+      "kind": "xhtml",
+      "regex": "<p:inputSwitch\\b",
+      "message": "p:inputSwitch removed",
+      "fix": "Use p:toggleSwitch",
+      "ui": true
+    },
+    {
+      "id": "pf15-commons-fileupload",
+      "breaks_in": "15.0",
+      "kind": "config",
+      "regex": "commons-fileupload",
+      "message": "Commons FileUpload support deleted (unsupported on jakarta)",
+      "fix": "Remove dependency; native Servlet multipart only",
+      "ui": false
+    },
+    {
+      "id": "pf15-fileuploadfilter",
+      "breaks_in": "15.0",
+      "kind": "config",
+      "regex": "FileUploadFilter",
+      "message": "FileUploadFilter only served the commons uploader",
+      "fix": "Remove <filter>/<filter-mapping>; add <multipart-config> to FacesServlet",
+      "ui": false
+    },
+    {
+      "id": "pf15-uploader-param",
+      "breaks_in": "15.0",
+      "kind": "config",
+      "regex": "primefaces\\.UPLOADER",
+      "message": "primefaces.UPLOADER gone (native only)",
+      "fix": "Remove param",
+      "ui": false
+    },
+    {
+      "id": "pf15-legacy-widget-namespace",
+      "breaks_in": "15.0",
+      "kind": "config",
+      "regex": "LEGACY_WIDGET_NAMESPACE",
+      "message": "primefaces.LEGACY_WIDGET_NAMESPACE deleted",
+      "fix": "Remove param; convert all bare widget calls to PF('x')",
+      "ui": false
+    },
+    {
+      "id": "pf15-layout-grid",
+      "breaks_in": "15.0",
+      "kind": "xhtml",
+      "regex": "<p:(selectOneRadio|selectManyCheckbox|dataGrid)\\b[^>]*\\blayout\\s*=\\s*\\\"grid\\\"",
+      "message": "Deprecated layout=grid removed (guide wording ambiguous; verify per component)",
+      "fix": "Use layout=\"responsive\" with columns",
+      "ui": true
+    },
+    {
+      "id": "pf15-removed-js-methods",
+      "breaks_in": "15.0",
+      "kind": "js",
+      "regex": "PrimeFaces\\.(setCaretToEnd|getSelection|hasSelection)\\(",
+      "message": "Removed client JS methods",
+      "fix": "Native Selection / setSelectionRange",
+      "ui": false
+    },
+    {
+      "id": "pf15-spacer",
+      "breaks_in": "15.0",
+      "kind": "xhtml",
+      "regex": "<p:spacer\\b",
+      "message": "DEPRECATED (still works): p:spacer",
+      "fix": "Use CSS margins/gap",
+      "ui": false
+    },
+    {
+      "id": "pf15-importenum-allsuffix",
+      "breaks_in": "15.0",
+      "kind": "xhtml",
+      "regex": "allSuffix\\s*=",
+      "message": "DEPRECATED (still works): importEnum allSuffix",
+      "fix": "Use the ALL_VALUES key",
+      "ui": false
+    },
+    {
+      "id": "pf15-barcode-deps",
+      "breaks_in": "15.0",
+      "kind": "config",
+      "regex": "<artifactId>(barcode4j|barcode4j-light|qrcodegen)</artifactId>",
+      "message": "Barcode switched to Okapi",
+      "fix": "Replace with uk.org.okapibarcode:okapibarcode",
+      "ui": false
+    },
+    {
+      "id": "pf15-barcode",
+      "breaks_in": "15.0",
+      "kind": "xhtml",
+      "regex": "<p:barcode\\b",
+      "message": "Barcode on Okapi; magnification default 2.0",
+      "fix": "Set magnification to match old size",
+      "ui": true
+    },
+    {
+      "id": "pf15-uidata",
+      "breaks_in": "15.0",
+      "kind": "java",
+      "regex": "org\\.primefaces\\.component\\.api\\.UIData\\b",
+      "message": "UIData renamed",
+      "fix": "org.primefaces.component.api.PrimeUIData",
+      "ui": false
+    },
+    {
+      "id": "pf15-defaultmillisec",
+      "breaks_in": "15.0",
+      "kind": "xhtml",
+      "regex": "defaultMillisec\\s*=",
+      "message": "Calendar defaultMillisec renamed",
+      "fix": "defaultMillisecond=",
+      "ui": false
+    },
+    {
+      "id": "pf15-rome",
+      "breaks_in": "15.0",
+      "kind": "config",
+      "regex": "<artifactId>rome</artifactId>",
+      "message": "FeedReader switched ROME -> rssreader",
+      "fix": "Replace with com.apptasticsoftware:rssreader",
+      "ui": false
+    },
+    {
+      "id": "pf15-fileupload-removed-attrs",
+      "breaks_in": "15.0",
+      "kind": "xhtml",
+      "regex": "\\b(sizeLimit|fileLimit|allowTypes|virusScan|invalidSizeMessage|invalidFileMessage|fileLimitMessage)\\s*=",
+      "message": "FileUpload validation attributes removed (unless already on p:validateFile)",
+      "fix": "Attach <p:validateFile sizeLimit=.. fileLimit=.. allowTypes=../>; messages via primefaces.FileValidator.* locale keys; enable CSV for client checks",
+      "ui": false
+    },
+    {
+      "id": "pf15-dragdropsupport",
+      "breaks_in": "15.0",
+      "kind": "xhtml",
+      "regex": "dragDropSupport\\s*=",
+      "message": "FileUpload dragDropSupport renamed",
+      "fix": "dragDrop=",
+      "ui": false
+    },
+    {
+      "id": "pf15-validatecontenttype",
+      "breaks_in": "15.0",
+      "kind": "xhtml",
+      "regex": "validateContentType\\s*=",
+      "message": "p:validateFile validateContentType renamed",
+      "fix": "contentType=",
+      "ui": false
+    },
+    {
+      "id": "pf15-progressbar",
+      "breaks_in": "15.0",
+      "kind": "xhtml",
+      "regex": "<p:progressBar\\b",
+      "message": "ProgressBar label rendered inside the value div",
+      "fix": "Retarget CSS",
+      "ui": true
+    },
+    {
+      "id": "pf15-tristatecheckbox",
+      "breaks_in": "15.0",
+      "kind": "xhtml",
+      "regex": "<p:triStateCheckbox\\b",
+      "message": "TriStateCheckbox value must be Boolean (null/true/false); stateXIcon attrs removed in 17",
+      "fix": "Bind to Boolean; drop icon attrs at 17",
+      "ui": false
+    },
+    {
+      "id": "pf16-jakarta-classifier",
+      "breaks_in": "16.0",
+      "kind": "config",
+      "regex": "<classifier>jakarta</classifier>",
+      "message": "PrimeFaces 16+ has no jakarta classifier",
+      "fix": "Remove the classifier when moving to 16",
+      "ui": false
+    },
+    {
+      "id": "pf16-widget-extend",
+      "breaks_in": "16.0",
+      "kind": "js",
+      "regex": "PrimeFaces\\.widget\\.\\w+\\.extend\\(",
+      "message": "Widgets are ES classes; .extend({}) class emulation removed",
+      "fix": "class X extends PrimeFaces.widget.Y { init(cfg){ super.init(cfg) } }; PrimeFaces.widget.X = X;",
+      "ui": false
+    },
+    {
+      "id": "pf16-widget-extend-xhtml",
+      "breaks_in": "16.0",
+      "kind": "xhtml",
+      "regex": "PrimeFaces\\.widget\\.\\w+\\.extend\\(",
+      "message": "Widgets are ES classes; .extend({}) class emulation removed",
+      "fix": "Move to an ES class in a .js file",
+      "ui": false
+    },
+    {
+      "id": "pf16-this-super",
+      "breaks_in": "16.0",
+      "kind": "js",
+      "regex": "this\\._super\\(",
+      "message": "this._super() no longer exists on ES-class widgets",
+      "fix": "super.method(...) in a class, or Object.getPrototypeOf(PrimeFaces.widget.Y).prototype.m.call(this, ...)",
+      "ui": false
+    },
+    {
+      "id": "pf16-jquery4-removed",
+      "breaks_in": "16.0",
+      "kind": "js",
+      "regex": "\\$\\.(trim|isArray|parseJSON|isFunction|isNumeric|isWindow|type|now|camelCase|nodeName)\\(",
+      "message": "jQuery 4 (bundled in 16) removed these utilities (upstream jQuery)",
+      "fix": "Native: String#trim, Array.isArray, JSON.parse, typeof, Date.now",
+      "ui": false
+    },
+    {
+      "id": "pf16-html5-compliance",
+      "breaks_in": "16.0",
+      "kind": "config",
+      "regex": "HTML5_COMPLIANCE|Html5FacesContextFactory",
+      "message": "primefaces.HTML5_COMPLIANCE / Html5FacesContextFactory removed",
+      "fix": "Remove",
+      "ui": false
+    },
+    {
+      "id": "pf16-clientwindow-factory",
+      "breaks_in": "16.0",
+      "kind": "config",
+      "regex": "PrimeClientWindowLifecycleFactory",
+      "message": "PrimeClientWindowLifecycleFactory removed",
+      "fix": "<factory><client-window-factory>org.primefaces.clientwindow.PrimeClientWindowFactory</client-window-factory></factory>",
+      "ui": false
+    },
+    {
+      "id": "pf16-primeflex-color-vars",
+      "breaks_in": "16.0",
+      "kind": "css",
+      "regex": "var\\(--(blue|green|yellow|cyan|pink|indigo|teal|orange|bluegray|purple|red|gray|surface)-\\d{2,3}\\)",
+      "message": "PrimeFlex 4 renamed colour variables",
+      "fix": "--red-500 -> --p-red-500 (SASS theme vars are gone entirely in 17)",
+      "ui": true
+    },
+    {
+      "id": "pf16-unobstrusive",
+      "breaks_in": "16.0",
+      "kind": "java",
+      "regex": "Unobstrusive|UNOBSTRUSIVE",
+      "message": "MixedClientBehaviorHolder method/constant renamed",
+      "fix": "getUnobtrusiveClientBehaviorEventKeys() returning Collection<PrimeClientBehaviorEventKeys>; UNOBTRUSIVE_EVENT_KEYS",
+      "ui": false
+    },
+    {
+      "id": "pf16-graphicimage-cache",
+      "breaks_in": "16.0",
+      "kind": "xhtml",
+      "regex": "<p:graphicImage\\b",
+      "message": "GraphicImage cache default true -> false",
+      "fix": "cache=\"true\" where caching was relied on",
+      "ui": true
+    },
+    {
+      "id": "pf16-treenodelist",
+      "breaks_in": "16.0",
+      "kind": "java",
+      "regex": "\\bTreeNodeList\\b",
+      "message": "TreeNodeList removed",
+      "fix": "Use List<TreeNode> / DefaultTreeNodeChildren",
+      "ui": false
+    },
+    {
+      "id": "pf16-separator",
+      "breaks_in": "16.0",
+      "kind": "xhtml",
+      "regex": "<p:separator\\b",
+      "message": "p:separator removed",
+      "fix": "Replace with p:divider; check spacing/colour",
+      "ui": true
+    },
+    {
+      "id": "pf16-filter-togglable",
+      "breaks_in": "16.0",
+      "kind": "css",
+      "regex": "ui-filter-togglable",
+      "message": "Class renamed",
+      "fix": "ui-filter-toggleable",
+      "ui": true
+    },
+    {
+      "id": "pf16-filter-togglable-js",
+      "breaks_in": "16.0",
+      "kind": "js",
+      "regex": "ui-filter-togglable",
+      "message": "Class renamed",
+      "fix": "ui-filter-toggleable",
+      "ui": true
+    },
+    {
+      "id": "pf16-paginator-position",
+      "breaks_in": "16.0",
+      "kind": "xhtml",
+      "regex": "\\bpaginator\\s*=\\s*\\\"(true|#\\{)",
+      "message": "paginatorPosition default both -> bottom (DataTable, DataView, DataGrid, DataList, TreeTable)",
+      "fix": "Add paginatorPosition=\"both\" where not set explicitly",
+      "ui": true
+    },
+    {
+      "id": "pf16-selenium-togglpanel",
+      "breaks_in": "16.0",
+      "kind": "java",
+      "regex": "\\btogglPanel\\(",
+      "message": "Selenium SelectCheckboxMenu#togglPanel renamed",
+      "fix": "togglePanel()",
+      "ui": false
+    },
+    {
+      "id": "pf16-dialog-style",
+      "breaks_in": "16.0",
+      "kind": "xhtml",
+      "regex": "<p:dialog\\b[^>]*\\b(style|styleClass)\\s*=",
+      "message": "Dialog style/styleClass now apply to the full-viewport scroll layer",
+      "fix": "Use boxStyle/boxStyleClass (16.0.2+), contentStyle(Class), or width/height",
+      "ui": true
+    },
+    {
+      "id": "pf16-dialog-blockscroll",
+      "breaks_in": "16.0",
+      "kind": "xhtml",
+      "regex": "blockScroll\\s*=",
+      "message": "blockScroll=true without modal=true (or with positionType=absolute) throws IllegalArgumentException",
+      "fix": "Add modal=\"true\" or remove blockScroll",
+      "ui": false
+    },
+    {
+      "id": "pf16-dialog-css",
+      "breaks_in": "16.0",
+      "kind": "css",
+      "regex": "\\.ui-dialog\\b",
+      "message": "Dialog markup gained ui-dialog-box wrapper; ui-dialog is now the viewport layer",
+      "fix": "Retarget box styling (shadow, size, border) to .ui-dialog-box",
+      "ui": true
+    },
+    {
+      "id": "pf16-activeindex",
+      "breaks_in": "16.0",
+      "kind": "xhtml",
+      "regex": "\\bactiveIndex\\s*=",
+      "message": "DEPRECATED alias: AccordionPanel activeIndex -> active (16.0), TabView (17.0)",
+      "fix": "Rename to active=",
+      "ui": false
+    },
+    {
+      "id": "pf16-selectonebutton-span",
+      "breaks_in": "16.0",
+      "kind": "css",
+      "regex": "span\\.ui-button-text",
+      "message": "SelectOneButton text is label.ui-button-text (ok if this targets other buttons)",
+      "fix": "Retarget to label.ui-button-text; focus via .ui-state-focus",
+      "ui": true
+    },
+    {
+      "id": "faces4-javax-faces-bean",
+      "breaks_in": "16.0",
+      "kind": "java",
+      "regex": "javax\\.faces\\.bean\\.",
+      "message": "javax.faces.bean (@ManagedBean, scopes, @ManagedProperty) removed in Faces 4; PF 16 is Faces 4+ only",
+      "fix": "Phase 2: CDI @Named + javax.enterprise.context.* / javax.faces.view.ViewScoped; never mix with javax.faces.bean.ViewScoped",
+      "ui": false
+    },
+    {
+      "id": "faces4-managedbean",
+      "breaks_in": "16.0",
+      "kind": "java",
+      "regex": "@ManagedBean\\b",
+      "message": "@ManagedBean removed in Faces 4",
+      "fix": "@Named + CDI scope (OpenRewrite FacesManagedBeansRemoved)",
+      "ui": false
+    },
+    {
+      "id": "faces4-managedproperty",
+      "breaks_in": "16.0",
+      "kind": "java",
+      "regex": "@ManagedProperty\\b",
+      "message": "JSF @ManagedProperty removed with javax.faces.bean",
+      "fix": "Use @Inject or jakarta.faces.annotation.ManagedProperty",
+      "ui": false
+    },
+    {
+      "id": "faces4-managed-bean-xml",
+      "breaks_in": "16.0",
+      "kind": "config",
+      "regex": "<managed-bean>|<managed-bean-name>",
+      "message": "faces-config <managed-bean> removed in Faces 4",
+      "fix": "Convert to CDI beans by hand",
+      "ui": false
+    },
+    {
+      "id": "faces4-javax-faces-el",
+      "breaks_in": "16.0",
+      "kind": "java",
+      "regex": "javax\\.faces\\.el\\.|\\b(MethodBinding|ValueBinding)\\b",
+      "message": "javax.faces.el (MethodBinding/ValueBinding) removed in Faces 4",
+      "fix": "Use jakarta.el MethodExpression/ValueExpression",
+      "ui": false
+    },
+    {
+      "id": "faces4-javax-imports",
+      "breaks_in": "16.0",
+      "kind": "java",
+      "regex": "import javax\\.(faces|servlet|el|inject|enterprise|annotation|validation|persistence|ejb|ws\\.rs|xml\\.bind|transaction|json|mail|websocket)\\.",
+      "message": "javax EE namespace; PF 16 is jakarta-only",
+      "fix": "Phase 3: OpenRewrite JakartaEE10/11 on PF 15 jakarta classifier",
+      "ui": false
+    },
+    {
+      "id": "faces4-javax-context-params",
+      "breaks_in": "16.0",
+      "kind": "config",
+      "regex": "javax\\.faces\\.([A-Z_]+|webapp\\.)",
+      "message": "javax.faces.* context params become jakarta.faces.*",
+      "fix": "Rename (e.g. jakarta.faces.PROJECT_STAGE)",
+      "ui": false
+    },
+    {
+      "id": "faces4-jndi-keys",
+      "breaks_in": "16.0",
+      "kind": "config",
+      "regex": "\\bjsf/(ClientSideSecretKey|FlashSecretKey|ProjectStage)\\b",
+      "message": "Faces 4 renames JNDI keys jsf/* -> faces/*; a missed key falls back to a random key",
+      "fix": "Rename to faces/...; OpenRewrite misses ProjectStage",
+      "ui": false
+    },
+    {
+      "id": "faces4-jsf-js",
+      "breaks_in": "16.0",
+      "kind": "js",
+      "regex": "\\bjsf\\.(ajax|util|getViewState|getClientWindow|push)\\b|window\\.jsf\\b",
+      "message": "Faces 4 renames jsf.js/window.jsf to faces.js/window.faces",
+      "fix": "Use faces.ajax / faces.util",
+      "ui": false
+    },
+    {
+      "id": "faces4-jsf-js-xhtml",
+      "breaks_in": "16.0",
+      "kind": "xhtml",
+      "regex": "\\bjsf\\.(ajax|util|getViewState|getClientWindow|push)\\b|name=\\\"jsf\\.js\\\"",
+      "message": "Faces 4 renames jsf.js/window.jsf to faces.js/window.faces",
+      "fix": "Use faces.ajax / faces.util; faces.js resource",
+      "ui": false
+    },
+    {
+      "id": "faces4-viewstate-name-js",
+      "breaks_in": "16.0",
+      "kind": "js",
+      "regex": "javax\\.faces\\.ViewState",
+      "message": "Hidden field renamed jakarta.faces.ViewState",
+      "fix": "Update scripts",
+      "ui": false
+    },
+    {
+      "id": "faces4-viewstate-name-java",
+      "breaks_in": "16.0",
+      "kind": "java",
+      "regex": "javax\\.faces\\.ViewState",
+      "message": "Hidden field renamed jakarta.faces.ViewState (tests)",
+      "fix": "Update test locators",
+      "ui": false
+    },
+    {
+      "id": "faces4-cc-clientid-id",
+      "breaks_in": "16.0",
+      "kind": "xhtml",
+      "regex": "id=\\\"#\\{cc\\.clientId\\}\\\"",
+      "message": "id=\"#{cc.clientId}\" throws IllegalArgumentException in Faces 4",
+      "fix": "Use a static id and reference via cc.clientId elsewhere",
+      "ui": false
+    },
+    {
+      "id": "java11-jdk-internals",
+      "breaks_in": "14.0",
+      "kind": "java",
+      "regex": "sun\\.misc\\.BASE64|\\bjavax\\.xml\\.bind\\b",
+      "message": "Removed from the JDK in Java 11 (JEP 320) / internal API",
+      "fix": "java.util.Base64; add jakarta.xml.bind dependency",
+      "ui": false
+    },
+    {
+      "id": "pf17-themes-artifact",
+      "breaks_in": "17.0",
+      "kind": "config",
+      "regex": "<artifactId>primefaces-themes</artifactId>",
+      "message": "PROVISIONAL (17 milestone): primefaces-themes jar removed",
+      "fix": "Remove; use token theme aura/lara/nora/material/metal/glass",
+      "ui": true
+    },
+    {
+      "id": "pf17-sass-theme-name",
+      "breaks_in": "17.0",
+      "kind": "config",
+      "regex": "<param-value>\\s*(saga|arya|vela|nova|luna|bootstrap4|md-light|md-dark|mdc-light|mdc-dark|material|aura|lara)(-[\\w-]+)?\\s*</param-value>",
+      "message": "PROVISIONAL: SASS theme names point to a missing stylesheet in 17",
+      "fix": "Set primefaces.THEME to a token theme; :root{color-scheme:light}; set body font-family",
+      "ui": true
+    },
+    {
+      "id": "pf16-theme-old-names",
+      "breaks_in": "16.0",
+      "kind": "config",
+      "regex": "<param-value>\\s*(saga|arya|vela)\\s*</param-value>",
+      "message": "saga/arya/vela renamed *-blue in 15.0; old names removed in 16",
+      "fix": "saga-blue / arya-blue / vela-blue (arya/vela need primefaces-themes)",
+      "ui": true
+    },
+    {
+      "id": "pf17-sass-css-vars",
+      "breaks_in": "17.0",
+      "kind": "css",
+      "regex": "var\\(--(primary-color|primary-color-text|surface-[a-z0-9]+|text-color|text-color-secondary|font-family|border-radius|focus-ring|maskbg|highlight-bg|highlight-text-color)\\b",
+      "message": "PROVISIONAL: SASS theme CSS variables removed",
+      "fix": "Map to --p-* tokens",
+      "ui": true
+    },
+    {
+      "id": "pf17-ui-class-css",
+      "breaks_in": "17.0",
+      "kind": "css",
+      "regex": "\\.ui-(?!g\\b|g-|sm-|md-|lg-|xl-|grid)[a-z]",
+      "message": "PROVISIONAL: ui-* classes renamed p-* (Grid CSS ui-g* excepted)",
+      "fix": "Rename selector (ui-widget->p-component, ui-state-*->p-state-*, ...)",
+      "ui": true
+    },
+    {
+      "id": "pf17-ui-class-js",
+      "breaks_in": "17.0",
+      "kind": "js",
+      "regex": "['\\\"][^'\\\"]*\\bui-(?!g\\b|g-|sm-|md-|lg-|xl-|grid)[a-z][\\w-]*",
+      "message": "PROVISIONAL: ui-* classes renamed p-* (JS selectors/classes)",
+      "fix": "Use p-* names; prefer component API or ids",
+      "ui": true
+    },
+    {
+      "id": "pf17-ui-class-xhtml",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "\\b(styleClass|class|\\w+StyleClass)\\s*=\\s*\\\"[^\\\"]*\\bui-(?!g\\b|g-|sm-|md-|lg-|xl-|grid)[a-z]",
+      "message": "PROVISIONAL: ui-* classes in markup renamed p-* (ui-fluid->p-fluid, ui-widget-content->p-component-content)",
+      "fix": "Rename classes",
+      "ui": true
+    },
+    {
+      "id": "pf17-ui-class-selenium",
+      "breaks_in": "17.0",
+      "kind": "java",
+      "regex": "By\\.(className|cssSelector|xpath)\\(\\s*\\\"[^\\\"]*ui-",
+      "message": "PROVISIONAL: test locators on ui-* classes break",
+      "fix": "Locate by id/text; or p-* names",
+      "ui": false
+    },
+    {
+      "id": "pf17-hook-classes",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "\\bui-(confirmdialog-(yes|no)|confirm-popup-(yes|no)|notificationbar-close|float-label)\\b",
+      "message": "PROVISIONAL: hook classes silently do nothing under old names",
+      "fix": "p-confirmdialog-yes/-no, p-confirm-popup-yes/-no, p-notificationbar-close, p-float-label",
+      "ui": true
+    },
+    {
+      "id": "pf17-jqueryui-helper-classes",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "\\bui-(shadow|corner-\\w+|helper-(clearfix|reset|hidden|hidden-accessible))\\b",
+      "message": "PROVISIONAL: ui-shadow/ui-corner-*/ui-helper-* gone",
+      "fix": "p-hidden(-accessible); own CSS or tokens for shadow/radius",
+      "ui": true
+    },
+    {
+      "id": "pf17-jqueryui-helper-css",
+      "breaks_in": "17.0",
+      "kind": "css",
+      "regex": "\\.ui-(shadow|corner-\\w+|helper-(clearfix|reset|hidden|hidden-accessible))\\b",
+      "message": "PROVISIONAL: ui-shadow/ui-corner-*/ui-helper-* no longer rendered",
+      "fix": "Target the component class or token",
+      "ui": true
+    },
+    {
+      "id": "pf17-ui-icon-attr",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "\\bicon\\s*=\\s*\\\"[^\\\"]*\\bui-icon",
+      "message": "PROVISIONAL: jQuery UI icon classes no longer styled",
+      "fix": "Use PrimeIcons (pi pi-*)",
+      "ui": true
+    },
+    {
+      "id": "pf17-icon-attrs",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "\\b(closeIcon|collapsedIcon|expandedIcon|menuIcon|homeIcon|removeIcon|gridIcon|listIcon|triggerButtonIcon|chooseIcon|uploadIcon|cancelIcon|expandIcon|collapseIcon|upIcon|downIcon|stateOneIcon|stateTwoIcon|stateThreeIcon)\\s*=",
+      "message": "PROVISIONAL: component icon attributes removed (configured via --p-* CSS vars)",
+      "fix": "Remove attribute; set the CSS variable",
+      "ui": true
+    },
+    {
+      "id": "pf17-calendar",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "<p:calendar\\b",
+      "message": "p:calendar removed in 17 (deprecated since 10)",
+      "fix": "Replace with p:datePicker now (works on 10-16)",
+      "ui": true
+    },
+    {
+      "id": "pf17-jquery-datepicker",
+      "breaks_in": "17.0",
+      "kind": "js",
+      "regex": "\\$\\.datepicker\\b|\\.(datetimepicker|timepicker|datepicker)\\(",
+      "message": "PROVISIONAL: jQuery UI datepicker/timepicker no longer shipped",
+      "fix": "Use p:datePicker client API",
+      "ui": false
+    },
+    {
+      "id": "pf17-calendar-msg-keys",
+      "breaks_in": "17.0",
+      "kind": "config",
+      "regex": "primefaces\\.calendar\\.",
+      "message": "PROVISIONAL: message keys primefaces.calendar.* -> primefaces.datepicker.*",
+      "fix": "Rename keys in bundles",
+      "ui": false
+    },
+    {
+      "id": "pf17-calendar-java",
+      "breaks_in": "17.0",
+      "kind": "java",
+      "regex": "\\bBaseCalendarRenderer\\b|org\\.primefaces\\.selenium\\.component\\.Calendar\\b|calculateWidgetPattern",
+      "message": "PROVISIONAL: calendar renderer/selenium classes removed or renamed",
+      "fix": "BaseDatePickerRenderer / DatePicker selenium component / calculateClientPattern",
+      "ui": false
+    },
+    {
+      "id": "pf17-datagrid-datalist",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "<p:data(Grid|List)\\b",
+      "message": "p:dataGrid/p:dataList removed in 17 (deprecated since 10)",
+      "fix": "p:dataView layout=grid + p:dataViewGridItem / p:dataViewListItem; rowStyle(Class)->gridRowStyle(Class)",
+      "ui": true
+    },
+    {
+      "id": "pf17-outputpanel-deferred",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "\\bdeferred\\s*=\\s*\\\"true\\\"",
+      "message": "PROVISIONAL DEPRECATED: outputPanel deferred",
+      "fix": "<p:deferred mode=...>",
+      "ui": false
+    },
+    {
+      "id": "pf17-pe-moved",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "<pe:(triStateManyCheckbox|javascript)\\b",
+      "message": "PROVISIONAL: moved into PrimeFaces",
+      "fix": "p:triStateManyCheckbox (change event only) / p:callback",
+      "ui": false
+    },
+    {
+      "id": "pf17-onexception-args",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "onexception\\s*=\\s*\\\"[^\\\"]*\\b(errorName|errorMessage)\\b",
+      "message": "PROVISIONAL: AjaxExceptionHandler onexception args renamed",
+      "fix": "errorName->type, errorMessage->message",
+      "ui": false
+    },
+    {
+      "id": "pf17-dashboardwidget",
+      "breaks_in": "17.0",
+      "kind": "java",
+      "regex": "\\b(Default)?DashboardWidget\\b",
+      "message": "PROVISIONAL: DashboardWidget removed, model rebuilt",
+      "fix": "DefaultDashboardColumn + DefaultDashboardItem",
+      "ui": false
+    },
+    {
+      "id": "pf17-jqueryui-interactions",
+      "breaks_in": "17.0",
+      "kind": "js",
+      "regex": "\\.(draggable|droppable|sortable|resizable|slider|effect|selectable)\\(|\\$\\.(ui|widget|effects|position)\\b",
+      "message": "PROVISIONAL: jQuery UI removed",
+      "fix": "PrimeFaces.interactions.*, PrimeFaces.utils.position, PrimeFaces.effects.*, component APIs",
+      "ui": false
+    },
+    {
+      "id": "pf17-jquery-plugins",
+      "breaks_in": "17.0",
+      "kind": "js",
+      "regex": "\\$\\.browser\\b|\\.(getCaretPosition|getCursorPosition|disableSelection|enableSelection|swipe|keyfilter|knob|signature|jScrollPane|uniqueId|scrollParent)\\(",
+      "message": "PROVISIONAL: bundled jQuery plugins removed",
+      "fix": "Use component APIs / native",
+      "ui": false
+    },
+    {
+      "id": "pf17-jquery-plugins-res",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "jquery-plugins\\.js|touchswipe\\.js",
+      "message": "PROVISIONAL: resource removed",
+      "fix": "Remove the include",
+      "ui": false
+    },
+    {
+      "id": "pf17-widgetvar-attr",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "\\bwidgetVar\\s*=",
+      "message": "PROVISIONAL DEPRECATED: widgetVar -> ref (PF('x') unchanged)",
+      "fix": "Rename to ref= when on 17",
+      "ui": false
+    },
+    {
+      "id": "pf17-widgetvar-searchexpr",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "@widgetVar\\(|\\bp:(resolveWidgetVar|closestWidgetVar)\\(",
+      "message": "PROVISIONAL DEPRECATED: @widgetVar / p:resolveWidgetVar / p:closestWidgetVar",
+      "fix": "@ref(x) / p:resolveRef / p:closestRef",
+      "ui": false
+    },
+    {
+      "id": "pf17-widgetvar-js",
+      "breaks_in": "17.0",
+      "kind": "js",
+      "regex": "\\.widgetVar\\b",
+      "message": "PROVISIONAL DEPRECATED: cfg.widgetVar / component.widgetVar",
+      "fix": "cfg.ref / component.ref",
+      "ui": false
+    },
+    {
+      "id": "pf17-generated-widget-name",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "PF\\(\\s*['\\\"]widget_",
+      "message": "PROVISIONAL: generated names widget_<id> -> pf_<id>",
+      "fix": "Set an explicit widgetVar/ref and use it",
+      "ui": false
+    },
+    {
+      "id": "pf17-generated-widget-name-js",
+      "breaks_in": "17.0",
+      "kind": "js",
+      "regex": "PF\\(\\s*['\\\"]widget_|['\\\"]widget_\\w+['\\\"]",
+      "message": "PROVISIONAL: generated names widget_<id> -> pf_<id>",
+      "fix": "Set an explicit widgetVar/ref and use it",
+      "ui": false
+    },
+    {
+      "id": "pf17-primefaces-widgets",
+      "breaks_in": "17.0",
+      "kind": "js",
+      "regex": "PrimeFaces\\.widgets\\b|PrimeFaces\\.(getWidgetById|getWidgetsByType)\\(",
+      "message": "PROVISIONAL DEPRECATED: PrimeFaces.widgets[...] / getWidgetById",
+      "fix": "PrimeFaces.components / getComponentById (prefer PF('x'))",
+      "ui": false
+    },
+    {
+      "id": "pf17-primefaces-widgets-xhtml",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "PrimeFaces\\.widgets\\b|PrimeFaces\\.(getWidgetById|getWidgetsByType)\\(",
+      "message": "PROVISIONAL DEPRECATED: PrimeFaces.widgets[...] / getWidgetById",
+      "fix": "PF('x') or PrimeFaces.components",
+      "ui": false
+    },
+    {
+      "id": "pf17-widget-namespace",
+      "breaks_in": "17.0",
+      "kind": "js",
+      "regex": "PrimeFaces\\.widget\\.\\w+",
+      "message": "PROVISIONAL DEPRECATED: PrimeFaces.widget.* -> PrimeFaces.component.*",
+      "fix": "Rename when on 17 (alias kept)",
+      "ui": false
+    },
+    {
+      "id": "pf17-lifecycle-callbacks",
+      "breaks_in": "17.0",
+      "kind": "xhtml",
+      "regex": "\\bwidget(Pre|Post)(Construct|Refresh|Destroy)\\b",
+      "message": "PROVISIONAL: widgetPostConstruct etc. renamed client*; now also run on ajax update",
+      "fix": "clientPostConstruct...; guard one-time side effects with the refresh param",
+      "ui": false
+    },
+    {
+      "id": "pf17-java-widget-api",
+      "breaks_in": "17.0",
+      "kind": "java",
+      "regex": "\\bWidgetBuilder\\b|HTML\\.WIDGET_VAR|\\.resolveWidget\\(|import org\\.primefaces\\.component\\.api\\.Widget;",
+      "message": "PROVISIONAL: Widget API renamed",
+      "fix": "ComponentScriptBuilder, HTML.REF, resolveClientComponent, PrimeClientComponent",
+      "ui": false
+    }
+  ]
+}
