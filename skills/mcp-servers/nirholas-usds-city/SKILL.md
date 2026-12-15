@@ -17,6 +17,7 @@ The `usds-city` MCP server ships with this plugin (`npx -y @nirholas/usds-city-m
 | What a resident's x402 route asks for | `get_payment_terms` (pass `server` to fill in `payTo`) |
 | See the economy run | `simulate_city` (simulated money; same seed gives the same day; 24 h shows a few dozen purchases) |
 | Hear the residents talk | `overhear_conversation` (free-LLM dialogue in character, with thoughts and intents) |
+| Talk to a resident | `ask_resident` (they answer in character; pass `history` for a longer chat) |
 | A running world server | `get_world_state`, `get_receipts` (pass `server` or set `USDS_CITY_SERVER`) |
 | Live chain data | `get_usds_apr` (realised yield from rebase events), `get_usds_balance` |
 
