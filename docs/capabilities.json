@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T06:42:57.792880+00:00",
+  "generated_at": "2026-12-15T12:37:08.939806+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -30215,7 +30215,7 @@
           "source": "extracted"
         },
         "can_browse_web": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -281564,6 +281564,68 @@
       },
       "hosted_operators": []
     },
+    "wallets/metamask-official-clipboard": {
+      "name": "clipboard",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "wallets/metamask-official-codex": {
       "name": "codex",
       "execution_model": "read_only",
@@ -288769,11 +288831,11 @@
     }
   },
   "summary": {
-    "discovered": 4641,
-    "processed": 4641,
+    "discovered": 4642,
+    "processed": 4642,
     "skipped_no_skill_md": 0,
     "execution_models": {
-      "read_only": 3258,
+      "read_only": 3259,
       "router_orchestrator": 220,
       "unknown": 534,
       "analysis_only": 296,
@@ -288787,7 +288849,7 @@
       "can_execute_shell": 1782,
       "can_install_code": 798,
       "can_write_files": 336,
-      "can_browse_web": 429,
+      "can_browse_web": 430,
       "can_spawn_subagents": 381,
       "can_move_funds": 357,
       "requires_private_key": 649,
