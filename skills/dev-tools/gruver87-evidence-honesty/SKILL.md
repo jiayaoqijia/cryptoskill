@@ -8,7 +8,7 @@ license: MIT
 compatibility: Policy skill; cite on-disk packs in dup-market-radar or dup-protocol*.
 metadata:
   author: dup-labs
-  version: "0.1.10"
+  version: "0.1.12"
   product: dup-labs
 ---
 

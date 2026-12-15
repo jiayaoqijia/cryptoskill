@@ -8,7 +8,7 @@ license: MIT
 compatibility: Requires local clone of dup-market-radar for gate scripts; Windows PowerShell preferred.
 metadata:
   author: dup-labs
-  version: "0.1.10"
+  version: "0.1.12"
   product: dup-market-radar
 ---
 

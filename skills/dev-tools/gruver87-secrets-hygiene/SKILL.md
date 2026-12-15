@@ -7,7 +7,7 @@ license: MIT
 compatibility: Policy skill; applies to all DUP Labs repos.
 metadata:
   author: dup-labs
-  version: "0.1.10"
+  version: "0.1.12"
   product: dup-labs
 ---
 

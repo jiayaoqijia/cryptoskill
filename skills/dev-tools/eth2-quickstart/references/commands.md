@@ -17,8 +17,8 @@ Canonical command surface:
 - Focused exit checklist / client-specific voluntary exit flow: `./scripts/eth2qs.sh validator-exit`
 - Preview, generate, or submit BLS-to-execution changes for 0x00 validators: `./scripts/eth2qs.sh validator-withdrawal-changes --dry-run --generate --submit --yes`
 - Focused 0x02 compounding validator creation flow: `./scripts/eth2qs.sh validator-create-0x02`
-- Combined validator menu (exit / consolidate / EIP-7002 exit / withdrawal-credential change): `./scripts/eth2qs.sh validator-manage [--exit|--consolidate|--eip7002-exit|--withdraw-change]`
-- Agent preview of a funds-affecting validator op (MCP, returns the CLI command, never executes): tool `eth2qs_validator_op_preview(operation)` where operation is exit|withdrawal-change|consolidate|eip7002-exit|create-0x02|deploy
+- Combined validator menu (list / exit / consolidate): `./scripts/eth2qs.sh validator-manage [--exit|--consolidate]`; use `validator-withdrawal-changes` for credential changes
+- Agent preview of a funds-affecting validator op (MCP, returns the CLI command, never executes): tool `eth2qs_validator_op_preview(operation)` where operation is exit|withdrawal-change|consolidate|create-0x02|deploy
 - Health/status: `./scripts/eth2qs.sh doctor --json`
 - Monitoring/triage: `./scripts/eth2qs.sh stats --json`
 - Structured service debug: `./scripts/eth2qs.sh debug --json --service cl`
@@ -40,48 +40,3 @@ Canonical command surface:
 - Update installed components: `./scripts/eth2qs.sh update-all`
 
 Prefer these commands over direct utility-script paths unless a task specifically needs the lower-level script.
-
-## cli-anything-eth2-quickstart (Python Harness)
-
-An alternative agent-native entrypoint for runtimes that prefer a structured Python CLI over raw shell. Install from `eth2-quickstart/agent-harness/`:
-
-```bash
-pip install -e eth2-quickstart/agent-harness/
-```
-
-Key commands (always pass `--json` for agent parsing):
-
-```bash
-# Machine-readable health
-cli-anything-eth2-quickstart --json health-check
-
-# Phase 2 install with explicit client choices
-cli-anything-eth2-quickstart --json install-clients \
-  --network mainnet \
-  --execution-client geth \
-  --consensus-client lighthouse \
-  --mev mev-boost \
-  --confirm
-
-# Guided node setup (auto-detects phase)
-cli-anything-eth2-quickstart --json setup-node \
-  --phase auto \
-  --execution-client geth \
-  --consensus-client prysm \
-  --mev commit-boost \
-  --confirm
-
-# Validator metadata (no key import)
-cli-anything-eth2-quickstart --json configure-validator \
-  --consensus-client prysm \
-  --fee-recipient 0x1111111111111111111111111111111111111111 \
-  --graffiti "my-node"
-
-# RPC exposure
-cli-anything-eth2-quickstart --json start-rpc \
-  --web-stack nginx \
-  --server-name rpc.example.org \
-  --confirm
-```
-
-Discovers repo root from `--repo-root` flag → `ETH2QS_REPO_ROOT` env var → current directory. Prefer the `./scripts/eth2qs.sh` surface for direct shell use; use the Python harness when your agent runtime needs structured argument parsing or a REPL-style interface.

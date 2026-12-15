@@ -420,7 +420,7 @@ It answers `(variant { ok })`, or `err` with the reason.
 
 **The engine configures every recorded app (`on_config_update`).** Once an app is recorded, the engine-operator calls `on_config_update` on every canister of the app, frontend and backend, after every change to its domains, name, icon or suite. Asset canisters write their own `ic-domains`, `ii-derivation-origin` and `ii-alternative-origins` from it, and backends learn where the app's other canisters are served. This is how the engine manages custom domains and sign-in for every app, in a suite or not, so build every app for it:
 
-- Every asset canister on certified-assets **v1.1.0-beta.2** or later, built from the release's own recipe: `recipe.type: https://github.com/dfinity/certified-assets/releases/download/v1.1.0-beta.2/recipe.hbs` with `sha256: 821e40780f25ea9a6255f173724128e4ae030c032affa3a579abcf6b8fd5f7a4`. `@dfinity/static-site` v1.0.0, the registry's latest, lacks the method. Add a `_preserve` file for the three files.
+- Every asset canister on certified-assets **v1.1.0-beta.5** or later, built from the release's own recipe: `recipe.type: https://github.com/dfinity/certified-assets/releases/download/v1.1.0-beta.5/recipe.hbs` with `sha256: 9a077e063b0f3090de860bf453f6cece0d04f4120c0718d7bcebc29e43cc2a43`. `@dfinity/static-site` v1.0.0, the registry's latest, lacks the method. Add a `_preserve` file for the three files.
 - Every other canister, backends included, implements `on_config_update`: it accepts the call only from the engine-operator's id and answers `Ok`, even when it has no use for the config. The engine does not make itself a controller of a backend.
 - The frontend reads `derivationOrigin` from `/.well-known/ii-derivation-origin` at page load, and keeps sign-in disabled until it has a non-empty value: falling back to the page's own origin signs the person in as another user. Load it and build the `AuthClient` inside an async function called from the app's startup or a lifecycle hook, never with a top-level `await` (Vite 6 and earlier reject it): copy the snippet in `references/engine-config.md`.
 
@@ -433,6 +433,29 @@ icp canister call <engine-operator-id> setSuite '(record { key = opt "my-suite";
 ```
 
 `apps` holds app keys and replaces the suite's list. An app belongs to one suite at most. It takes the same right as `setApp` on every app it lists, and `removeSuite` keeps the apps. Choose the sign-in app before the apps have users: see "Suites" in `references/engine-config.md`.
+
+**A bundle that declares its apps: `icp_appmanifest.yaml`.** Put this file next to the top-level `icp.yaml` and the bundle says which apps its canisters make, the suite they form and the app people sign in through. The console reads it at install and records every app and the suite, so no `setApp` or `setSuite` follows. After a deploy from a terminal, one `applyManifest` call on the engine-operator records the same content.
+
+```yaml
+suite:
+  key: my-suite
+  name: My Suite
+  signIn: launcher            # the key of one of `apps`
+apps:
+  - key: launcher
+    name: Launcher
+    main: launcher            # the canister the app opens at
+    canisters:
+      launcher: Frontend      # name in the project: label in the console
+      launcher-backend: Backend
+  - key: my-app
+    name: My App
+    main: apps/my-app:frontend   # a canister of a dependency project is <path>:<name>
+    canisters:
+      apps/my-app:frontend: Frontend
+```
+
+Every canister of the bundle goes in exactly one app, and `suite` and `apps` come together. `main` is per app; `signIn` picks the one app whose `main` every app signs in through. `references/app-manifest.md` has the whole format, the rules the console checks, the one-app form and the `applyManifest` call.
 
 The owner and admins can also edit an app from the console (**Edit** on its page): its name, canisters, main canister, address, icon and suite. Your next `setApp` replaces what they set, which is why step 2 reads the record first.
 
@@ -527,13 +550,13 @@ The engine console names the app's **canister address** as the origin to derive 
 https://<frontend-canister-id>.icp.net
 ```
 
-That is usually the app's main canister (`main_canister` in `setApp`, or the canister marked `__META_MAIN_CANISTER: "true"`), but that is a console display setting, not a guarantee. If the main canister is a backend canister, still derive from the frontend canister. A backend canister cannot be a derivation origin: the browser is never on it, and it cannot serve the `.well-known/ii-alternative-origins` file Internet Identity fetches from that origin to validate the claim.
+On an engine this is the address of the app's **main canister** (`main_canister` in `setApp`, `apps[].main` in `icp_appmanifest.yaml`): the engine's config gives every frontend of the app the main canister's address as its derivation origin, so an app with several frontends gives a person one principal (`references/engine-config.md`). So the main canister is not only what the console opens. Record as main canister the frontend people sign in through, and choose it before anyone signs in: recording another one later gives every user a new principal. A backend canister cannot be a derivation origin: the browser is never on it, and it cannot serve the `.well-known/ii-alternative-origins` file Internet Identity fetches from that origin to validate the claim. An app whose main canister is a backend, or does not take the config, gets each frontend's own address instead.
 
 Build the value from the canister id, **not** from the app's address (`base_url`, or `__META_BASE_URL`). The two match only while that address still points at the canister address. Pointing it at a custom domain is normal and supported (see the icon notes above), and the two then differ. A custom domain is the one value that must never become the derivation origin.
 
 **Do this before the app has users, not after.** A domain that has already collected sign-ins cannot be repointed at a derivation origin without orphaning every account created under it. If the app might ever get a custom domain, set `derivationOrigin` on the first deploy even while the canister address is the only origin — it costs nothing then and cannot be applied retroactively without losing accounts.
 
-On certified-assets v1.1.0-beta.2 or later the frontend canister writes that value to `/.well-known/ii-derivation-origin` itself, from the engine's config (above). Read it from there at page load instead of building it into the code, and do not ship the file: see `references/engine-config.md`. An agent reads the file to sign in as the user.
+On certified-assets v1.1.0-beta.5 or later the frontend canister writes that value to `/.well-known/ii-derivation-origin` itself, from the engine's config (above). Read it from there at page load instead of building it into the code, and do not ship the file: see `references/engine-config.md`. An agent reads the file to sign in as the user.
 
 A suite whose apps share one sign-in derives every app from the suite's sign-in canister instead of each app's own. The canister then writes the sign-in canister's address to the same file, so the same code follows the suite without a rebuild.
 
@@ -772,11 +795,11 @@ The first group applies to every route. The rest are specific to how the code go
 
 16. **Deploying a proxy-dependent app without the proxy id.** An app that signs, derives vetKeys, reads exchange rates or calls the Bitcoin API or EVM/SOL RPC deploys fine with a placeholder, a guessed id or an id from another engine, then fails on its first proxied call (`UnauthorizedUser`, or keys and addresses that belong to someone else's proxy). Look the id up with `listEngineProxyIds`, or ask for it, before deploying (What You Need, item 3). If the engine has none, the owner deploys one (Step 5); never stand in a self-deployed proxy for it.
 
-17. **Serving a custom domain from a canister without `on_config_update`, or dropping a file the app ships.** The HTTP gateway needs each custom domain in `/.well-known/ic-domains`, and Internet Identity needs it in `/.well-known/ii-alternative-origins`. On certified-assets v1.1.0-beta.2 or later the canister writes both from the engine's config: build frontends on it (`references/engine-config.md`). On certified-assets 0.4.3 to 1.0.x (`@dfinity/static-site` up to v1.0.0) the engine falls back to writing them itself with `upload_asset`. On an older canister the console warns that the engine can't write these files, and the domain does not work. To fix an app that is already deployed, bump the recipe and run `icp deploy -e ic`. If the sync then stops with `assets canister version mismatch`, run `icp canister install <frontend> --mode upgrade -e ic` (v0.4.x to v0.4.3 or v1.0.0 is non breaking, so the state stays), then `icp deploy -e ic` again. From v0.3.x the bump is breaking: see the `static-site` skill, pitfall 11. The engine keeps what the app ships in these files and removes only its own entries, so keep shipping any of them the app needs: a canister other apps sign in through must keep shipping its `ii-alternative-origins`. An app that ships neither can list both in a `_preserve` file at the root of `dir`. A deploy drops the engine's entries until its next pass (within 10 minutes): after deploying a canister that has domains, or one other apps sign in through, call the engine-operator's `refreshCanister` on it. On v1.1.0-beta.2 or later, list all three files in `_preserve` and ship none of them instead.
+17. **Serving a custom domain from a canister without `on_config_update`, or dropping a file the app ships.** The HTTP gateway needs each custom domain in `/.well-known/ic-domains`, and Internet Identity needs it in `/.well-known/ii-alternative-origins`. On certified-assets v1.1.0-beta.5 or later the canister writes both from the engine's config: build frontends on it (`references/engine-config.md`). On certified-assets 0.4.3 to 1.0.x (`@dfinity/static-site` up to v1.0.0) the engine falls back to writing them itself with `upload_asset`. On an older canister the console warns that the engine can't write these files, and the domain does not work. To fix an app that is already deployed, bump the recipe and run `icp deploy -e ic`. If the sync then stops with `assets canister version mismatch`, run `icp canister install <frontend> --mode upgrade -e ic` (v0.4.x to v0.4.3 or v1.0.0 is non breaking, so the state stays), then `icp deploy -e ic` again. From v0.3.x the bump is breaking: see the `static-site` skill, pitfall 11. The engine keeps what the app ships in these files and removes only its own entries, so keep shipping any of them the app needs: a canister other apps sign in through must keep shipping its `ii-alternative-origins`. An app that ships neither can list both in a `_preserve` file at the root of `dir`. A deploy drops the engine's entries until its next pass (within 10 minutes): after deploying a canister that has domains, or one other apps sign in through, call the engine-operator's `refreshCanister` on it. On v1.1.0-beta.5 or later, list all three files in `_preserve` and ship none of them instead.
 
 18. **Sending `setApp` only what changed.** The call replaces the app's whole record: a canister missing from `canisters` leaves the app, and a field left out is cleared, so an icon or address set in the console disappears. Read the app with `getApps`, change what the user asked for, and send the rest unchanged. A new `key` makes a second app instead of renaming the first: keep the key, change `name`.
 
-19. **Shipping an app whose canisters lack `on_config_update`.** The engine configures every recorded app through `on_config_update`, which only certified-assets v1.1.0-beta.2 and later have, and which backends must implement themselves. On `@dfinity/static-site` v1.0.0 (the registry's latest) or a backend without the method, the canister shows `unsupported`. In a suite with a `sign_in_app` its asset canister then writes no sign-in or domain files, and its users get another principal. A `derivationOrigin` baked into the build, or `ii-*` files shipped in it, override what the canister writes. Point the recipe at the v1.1.0-beta.2 release, list the three files in `_preserve`, read `/.well-known/ii-derivation-origin` at page load, implement the method in every backend, and wait for `applied` before anyone signs in: see `references/engine-config.md`.
+19. **Shipping an app whose canisters lack `on_config_update`.** The engine configures every recorded app through `on_config_update`, in the form only certified-assets v1.1.0-beta.5 and later read, and which backends must implement themselves. An earlier v1.1.0 beta takes the call but signs in on its own. On `@dfinity/static-site` v1.0.0 (the registry's latest) or a backend without the method, the canister shows `unsupported`. In a suite with a `sign_in_app` its asset canister then writes no sign-in or domain files, and its users get another principal. A `derivationOrigin` baked into the build, or `ii-*` files shipped in it, override what the canister writes. Point the recipe at the v1.1.0-beta.5 release, list the three files in `_preserve`, read `/.well-known/ii-derivation-origin` at page load, implement the method in every backend, and wait for `applied` before anyone signs in: see `references/engine-config.md`.
 
 ### `icp_deploy` route (ICP MCP)
 
@@ -799,6 +822,10 @@ The first group applies to every route. The rest are specific to how the code go
 5. **Assuming the browser and CLI share localhost.** `icp identity link web` returns the delegation to `127.0.0.1:<port>` on the CLI host. If the CLI runs in a remote sandbox while the user's browser is on a different machine, the sign-in never completes and later commands fail with authorization errors — no amount of re-running the link fixes it. If an ICP MCP route can finish the project, by the route table's conditions, use it instead. Without either, see Step 1.0: prefer a local session, where the browser and CLI share a loopback, or the ICP MCP connector, and use the delegation handoff (`icp identity delegation request` / `sign` / `use`) only when the user has neither option. Ask before you build in the sandbox, not after.
 
 6. **Expecting the delegation handoff to fix a missing network.** The handoff moves signing authority, not connectivity — `icp deploy` still needs the network from the shell that runs it. If the CLI shell has no network at all (a sandboxed device bridge: DNS blocked, HTTPS fails), no `icp` network command can run there, link or deploy. Do not offer to "do the rest" from that shell and do not tunnel — hand the user one script for their real terminal (see "No-network CLI host" in Step 1.0), where the normal link flow works because terminal and browser share a loopback.
+
+7. **A sync step that fails through `--proxy`.** `icp deploy --proxy <engine-operator-id>` creates and installs the canisters, but a sync step that reads a canister's metadata through the management canister (some script plugins do, to find the canister's interface) is refused there, and the deploy ends with the sync steps failed. The canisters are installed. Finish with `icp sync -e <environment>` without `--proxy`, as a controller of the canisters.
+
+8. **A large site's upload stops at the plugin's time limit.** A sync plugin gets 60 seconds of compute by default. A site with many or large files runs out while it compresses them. Raise the limit for that run: `ICP_CLI_PLUGIN_COMPUTE_LIMIT_SECS=900 icp sync -e <environment>`.
 
 ### Engine-operator `proxy` route (ICP MCP)
 

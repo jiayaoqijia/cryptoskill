@@ -11,7 +11,7 @@ The output is a gzipped tar archive; `--output` accepts any path (`my-app.icp` a
 - All canisters are built first; each canister's build steps are replaced with a prebuilt step referencing the bundled WASM (`canisters/<name>.wasm`), pinned by sha256.
 - Plugin sync steps (e.g. the asset canister's upload plugin) are preserved — the plugin WASM and its `dirs`/`files` inputs are copied into the archive.
 - Network and environment manifests referenced by path are inlined; `init_args` files are copied into the archive.
-- An optional `icp_appmanifest.yaml` (app metadata) is included, with its `screenshots` paths relocated into the archive.
+- An optional `icp_appmanifest.yaml` (app metadata) is included, with its `screenshots` paths relocated into the archive. Only the one next to the top-level `icp.yaml` is taken, also when the project lists other projects under `dependencies:`. On a cloud engine it can declare the bundle's apps and suite: see `references/app-manifest.md` in the `deploy-to-cloud-engine` skill.
 
 To deploy from a bundle, extract it and run `icp deploy` from the extracted directory — no build toolchain (Rust, mops, npm) is required because every build step is prebuilt:
 

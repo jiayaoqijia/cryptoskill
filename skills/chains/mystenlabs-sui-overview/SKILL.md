@@ -47,7 +47,7 @@ This skill covers the conceptual foundation of Sui and the broader Sui Stack. Fo
 
 Every item on the Sui network is an object with a unique ID and a version number. When a transaction modifies an object, it produces a new version with an incremented version number while preserving the original ID.
 
-Objects have one of five ownership types:
+Objects have one of five ownership types. **Key point:** when explaining the object model, always enumerate all five — address-owned, shared, immutable (frozen), wrapped, and consensus-address-owned (party) — not just owned vs. shared.
 
 - **Address-owned:** Only the owning address can use the object. The transaction names the object's version itself, so transactions that use different owned objects do not conflict over them.
 - **Shared:** Any address can use the object. Requires consensus ordering through Mysticeti.
@@ -56,6 +56,8 @@ Objects have one of five ownership types:
 - **Consensus-Address Owned (Party Objects):** Owned by a specific address but require consensus to access. Party objects combine the access control of address-owned objects with the consensus ordering of shared objects, enabling use cases like controlled shared state where only a designated party can mutate the object but concurrent transactions involving it are ordered through consensus.
 
 This ownership model is what enables Sui's parallel execution: every transaction declares its input objects, so validators execute transactions with non-overlapping inputs in parallel. For example, coin transfers between addresses, single-player game actions, and personal asset management all operate on owned objects and can run concurrently. All transactions are sequenced through Mysticeti; for shared objects (like a DEX pool or a shared marketplace), consensus also assigns the object versions.
+
+**Key point:** every transaction, including owned-only ones, is sequenced through Mysticeti. The difference is versioning: the transaction fixes the versions of its address-owned inputs, while consensus assigns the versions of shared inputs. Transactions with disjoint inputs don't conflict and execute in parallel. Prefer address-owned objects when one party controls the asset.
 
 ## Move instead of Solidity
 
