@@ -89,6 +89,20 @@ Configuration options are in `executors.md`.
 - [ ] Note that a multisig supports at most 10 accounts.
 - [ ] Sign by combining the members' partial signatures, or use `MultiSigSigner`.
 
+  ```ts
+  import { MultiSigPublicKey } from '@mysten/sui/multisig';
+
+  const multiSigPublicKey = MultiSigPublicKey.fromPublicKeys({
+    threshold: 2,
+    publicKeys: [
+      { publicKey: pk1, weight: 1 },
+      { publicKey: pk2, weight: 1 },
+      { publicKey: pk3, weight: 1 },
+    ],
+  });
+  const multisigAddress = multiSigPublicKey.toSuiAddress();
+  ```
+
 Details are in `signing.md`.
 
 ## Other references

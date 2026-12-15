@@ -36,10 +36,24 @@
       "official": false
     },
     {
+      "org": "ljagiello",
+      "repo": "ctf-skills",
+      "category": "dev-tools",
+      "prefix": "ljagiello-",
+      "official": false
+    },
+    {
       "org": "Senpi-ai",
       "repo": "senpi-skills",
       "category": "exchanges",
       "prefix": "senpi-ai-",
+      "official": false
+    },
+    {
+      "org": "ericchengech",
+      "repo": "xynaptic-catalog",
+      "category": "mcp-servers",
+      "prefix": "ericchengech-",
       "official": false
     },
     {
@@ -50,24 +64,10 @@
       "official": false
     },
     {
-      "org": "waysvan077",
-      "repo": "van-skills",
-      "category": "ai-crypto",
-      "prefix": "waysvan077-",
-      "official": false
-    },
-    {
-      "org": "ashrafiucse",
-      "repo": "security-audit-skills",
-      "category": "chains",
-      "prefix": "ashrafiucse-",
-      "official": false
-    },
-    {
-      "org": "AnnumFi",
-      "repo": "Annum",
+      "org": "alkeke45-cpu",
+      "repo": "lens-extract-x402",
       "category": "mcp-servers",
-      "prefix": "annumfi-",
+      "prefix": "alkeke45-cpu-",
       "official": false
     },
     {
@@ -78,17 +78,17 @@
       "official": false
     },
     {
-      "org": "dialecticch",
-      "repo": "orbit-mcp",
+      "org": "nirholas",
+      "repo": "usds-city",
       "category": "mcp-servers",
-      "prefix": "dialecticch-",
+      "prefix": "nirholas-",
       "official": false
     },
     {
-      "org": "warden-protocol",
-      "repo": "warden-mcp",
+      "org": "blazephoenixxyz-crypto",
+      "repo": "blazephoenix-mcp",
       "category": "mcp-servers",
-      "prefix": "warden-protocol-",
+      "prefix": "blazephoenixxyz-crypto-",
       "official": false
     },
     {
@@ -170,15 +170,15 @@
     },
     {
       "org": "MystenLabs",
-      "repo": "walrus-memory",
-      "category": "ai-crypto",
+      "repo": "skills",
+      "category": "chains",
       "prefix": "mystenlabs-",
       "official": true
     },
     {
       "org": "MystenLabs",
-      "repo": "skills",
-      "category": "chains",
+      "repo": "walrus-memory",
+      "category": "ai-crypto",
       "prefix": "mystenlabs-",
       "official": true
     },
@@ -206,19 +206,19 @@
   ],
   "queries": [
     {
-      "query": "crypto MCP server official language:TypeScript pushed:>2026-12-07",
+      "query": "crypto MCP server official language:TypeScript pushed:>2026-12-08",
       "status": "checked"
     },
     {
-      "query": "blockchain skills agent official language:TypeScript pushed:>2026-12-07",
+      "query": "blockchain skills agent official language:TypeScript pushed:>2026-12-08",
       "status": "checked"
     },
     {
-      "query": "crypto agent skills language:Python pushed:>2026-12-07",
+      "query": "crypto agent skills language:Python pushed:>2026-12-08",
       "status": "checked"
     },
     {
-      "query": "DeFi MCP server pushed:>2026-12-07",
+      "query": "DeFi MCP server pushed:>2026-12-08",
       "status": "checked"
     },
     {
