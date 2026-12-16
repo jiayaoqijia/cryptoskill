@@ -195,6 +195,16 @@ This outputs base64 transaction bytes instead of executing. Collect signatures, 
 
 `--serialize-unsigned-transaction` is a flag on `sui client` transaction commands generally, not just `publish`. The same flag works with `sui client upgrade` and `sui client call`, so multisig-controlled upgrades and admin calls follow the identical flow: serialize → collect signatures from each signer → combine → `sui client execute-signed-tx`.
 
+```bash
+# Any sui client transaction command accepts the same flag
+sui client publish --serialize-unsigned-transaction
+sui client upgrade --upgrade-capability <CAP_ID> --serialize-unsigned-transaction
+sui client call --package <PACKAGE_ID> --module greeting --function new --serialize-unsigned-transaction
+
+# Signers sign the base64 bytes offline, signatures are combined for the multisig, then:
+sui client execute-signed-tx
+```
+
 ## Local network (localnet)
 
 Localnet runs a full Sui network on your machine for offline development and rapid iteration. Start it with:

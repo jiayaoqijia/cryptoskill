@@ -3881,7 +3881,7 @@
     "exchanges/senpi-ai-senpi-account-status": {
       "repo": "senpi-ai/senpi-skills",
       "path": "senpi-account-status/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
         "SKILL.md": "e88f57fd8496d2dbe8d43df94857df57fe51b8e2779ddb24449f3fd51782cf30",
         "references/presentation-notes.md": "3c9c3a96a503f8a706404dddbc425a723aff1c9d1de470fbaab5435642efcf37",
@@ -3906,7 +3906,7 @@
     "exchanges/senpi-ai-senpi-deposit-withdraw-transfer": {
       "repo": "senpi-ai/senpi-skills",
       "path": "senpi-deposit-withdraw-transfer/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
         "SKILL.md": "1b73104e6cfadd606f73582f7e023c716c11b0b12e862fbadf23efdda7b4d247",
         "tests/test_money_rails_skill.py": "af60bfcab951b8d95d2c3440c61bb0d838de63c4c2b6a5d8795d81ec480c8196",
@@ -3921,7 +3921,7 @@
     "exchanges/senpi-ai-senpi-market-pulse": {
       "repo": "senpi-ai/senpi-skills",
       "path": "senpi-market-pulse/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
         "SKILL.md": "88a4cd86988e8fc63c4eab5c5627687c031117524d2f41e2f3bb8aeaf1f4a020",
         "references/analysis-framework.md": "f28318e3cff4ded3a3c58369a6b7157d7d0e88b1f16f15ee4609fdd05813d634",
@@ -3950,7 +3950,7 @@
     "exchanges/senpi-ai-senpi-trader-research": {
       "repo": "senpi-ai/senpi-skills",
       "path": "senpi-trader-research/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
         "SKILL.md": "0b746dcb0d7787f1c5edb7cc8eba7bc68a28dc0a69c84195de655710205caa64",
         "references/analysis-framework.md": "251247922522a5a2c546fd5f44b8c5f865f34ebabd7f52c9ba140231f328d379",
@@ -3975,14 +3975,15 @@
     "exchanges/senpi-ai-senpi-trading-runtime": {
       "repo": "senpi-ai/senpi-skills",
       "path": "senpi-trading-runtime/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
-        "SKILL.md": "fd9d1eb4595ccc05de4fccebd023a54b47817840b2ad8464487e714f02967982",
+        "SKILL.md": "7a05f447a610a4e63524e38dccd2252656cddef51021c6c6fe4a48f011fb6d85",
         "references/dsl-protection-check.md": "2b004cd3b65834e9adf9964087fa97e9e65e81feb3d4d7a8a70e494ed138dd96",
+        "references/position-scaling.md": "1614467ede412d2edf22587f53d9f363d8010fa0acb0c0f6d8de2efef4e7212e",
         "references/runtime-cli.md": "0e10939cbf554db0ed59e4a0585ed86333af9e03abaa8907132a715ba3dde4e9",
-        "references/runtime-concepts.md": "fba07dd76dfe9f426c58aaf7a0ccae017516ad829f147307aed4c5fb7477485b",
-        "references/runtime-yaml.md": "b297c83ab2d140fe06af5c3581663062bd2d7f0c6861e635ab1b679cef4eba42",
-        "references/scan-contract.md": "b7c67e67589075cddd14bffc41b2e1da30bb96295e9a1b1a4ede089353a21d83",
+        "references/runtime-concepts.md": "bd9c17833c280e9e2aa78d9c9498730611c4464c2d6fae5417ec8e5184992bc1",
+        "references/runtime-yaml.md": "30ea24aeacd9b09e907749659a8af19a584aa9a0deb211b59a6c48162bc8e32d",
+        "references/scan-contract.md": "761ac2f63190a342395fda8e91dcc1bf97d214610d593cbff49c812f0ce4b7f3",
         "scripts/behaviour_hash.py": "e3143c620f7f3bda9690cefaaf83727881daeed45ccdd44aca5e85afb980848a",
         "scripts/gen_catalog.py": "9a06bd906e8038e32dd80772d55481d1a22285772255d3b8a185e47dcd449971",
         "scripts/min_budget.py": "d3286447c07fee6cc2f9d15a7ab2e3641a77ec4e1fdd0f0a37c7406fc03b0f33",
@@ -3997,6 +3998,7 @@
       "modes": {
         "SKILL.md": 420,
         "references/dsl-protection-check.md": 420,
+        "references/position-scaling.md": 420,
         "references/runtime-cli.md": 420,
         "references/runtime-concepts.md": 420,
         "references/runtime-yaml.md": 420,
@@ -4016,7 +4018,7 @@
     "exchanges/senpi-ai-senpi-why": {
       "repo": "senpi-ai/senpi-skills",
       "path": "senpi-why/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
         "SKILL.md": "742c33d5bd2c1c04067006cc96b84086a106844ef60d81dcaecb7d6e9e3d1e54",
         "references/overview-positioning.md": "b5eb5b3fa76f518661c29a0cfba7009209748b6bf35d5beddb7904542b794560",
@@ -6068,7 +6070,7 @@
     "wallets/metamask-official-gator-cli": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/web3-tools/skills/gator-cli/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "8a6ba7df303a73fc29c58d9556483d7df167401e5a23e122e40ec45cb923d332",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -13322,7 +13324,7 @@
     "wallets/metamask-official-ab-testing": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/testing/skills/ab-testing/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "2d01a3de503f64a1d4d48afbd08e71fc986c7ff008e59bf4e4de7fb9227fba7c",
         "repos/metamask-mobile.md": "91525adc1b3ff945dda20054cb5ea4fcfae26c254825a9b53305f7a02d510290",
@@ -13339,7 +13341,7 @@
     "wallets/metamask-official-acceptance-criteria-doc": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/assets/skills/acceptance-criteria-doc/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "dcbdb693545ebcc5c2fa4f385eeb828fee2fd933515fce9fa40d5a98dda91398",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -13352,7 +13354,7 @@
     "wallets/metamask-official-add-evm-network-bridge-controller": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/swaps/skills/add-evm-network-bridge-controller/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/core.md": "4472900e63e1c495e5f33fe0b13ed9ee67240fdbfe9b847682bd68514081d478",
         "SKILL.md": "0d324bc11387b47cccb0c4a03b8c9321f32b25a6cd5b92944f0e9d08a19679bc",
@@ -13367,7 +13369,7 @@
     "wallets/metamask-official-add-non-evm-network": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/swaps/skills/add-non-evm-network/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "06b5539cb6a3f1a5805aac08a00f970336950d621d82255e3b4c6eb53a6f34ff",
         "SKILL.md": "0c7fb445a9efa5d36ac3fe8571f6731abf1646b76dfea6f906540fa853531c68",
@@ -13382,7 +13384,7 @@
     "wallets/metamask-official-codex": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/general/skills/codex/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "95f18c8b95e1a3385b33e80d5af0cdbfab67bb01cda373aae7a22045e0640ad5",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -13395,7 +13397,7 @@
     "wallets/metamask-official-coding-guidelines": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/coding/skills/coding-guidelines/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "ce7bd44d70e10ed136b9b667ae1507d5352a50faf49fc573cd4342d56b1544c7",
         "repos/metamask-mobile.md": "2c4b57261cc47efdafff137a4466144abb751aa332e39eac5c925abf12141022",
@@ -13412,7 +13414,7 @@
     "wallets/metamask-official-component-scaffold": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/ui/skills/component-scaffold/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "022902267c0127da04aa10618e11a80d9d073e722a4d1e77ee4912f3721b9b95",
         "SKILL.md": "c4ac016dbb47a4b6db6b8bfd453f061fd2b9d053f98e16e24c79b35871234537",
@@ -13427,7 +13429,7 @@
     "wallets/metamask-official-component-view-test": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/testing/skills/component-view-test/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "05fc66f1cce0f79062aa17ff4f39e0e08eb5721eaca596bbc2556e74b398b73b",
         "SKILL.md": "e128d4c847ed6c9a65f1ea744a09ee1ba4e66091a27346c8f1b50f13faab159e",
@@ -13442,7 +13444,7 @@
     "wallets/metamask-official-content-guidelines": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/ui/skills/content-guidelines/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "cf1a05a1301e2bb00ae3da70ca1d5ea721135210b0c83e8bda93709a1f89967e",
         "repos/metamask-mobile.md": "d1c1ec394c26d24a85bdbbba280ed3f50baf24b24a78a5265ceb0d8a5e0e788b",
@@ -13459,7 +13461,7 @@
     "wallets/metamask-official-controller-guidelines": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/coding/skills/controller-guidelines/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "9b6a8f64ae263ea48d07cd7758ab18303019c5ef09e477d95f670ddf756699b9",
         "SKILL.md": "c49dc2cc0bf36a8f632e189af5bbb0205794b52409dec3f750d76832363a2f39",
@@ -13474,7 +13476,7 @@
     "wallets/metamask-official-controller-integration": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/coding/skills/controller-integration/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "be3a0021c2ac06ed79eed00b60832c43a01cf7650edd3be575dcbd448cc3655c",
         "repos/metamask-mobile.md": "2fc3814d94382d0e72f3d59615d4638006eea877b58ada2d29a98c878694679b",
@@ -13491,7 +13493,7 @@
     "wallets/metamask-official-create-pr": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/pr-workflow/skills/create-pr/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "b6ea4f5ab40903935e24db31e6558f087929957649f6afa18c319a4e7b1f524d",
         "SKILL.md": "70f4482383932ca4c33c65e7b25f88fcd0a5ebd972ee02fd650ec9fbd78ffa75",
@@ -13506,7 +13508,7 @@
     "wallets/metamask-official-deeplink-handler": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/coding/skills/deeplink-handler/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "694a5db0fd324f87e922a6b602a82e5cd1cc4f87b398b5246ca5426ccfbd9a2c",
         "repos/metamask-mobile.md": "56e4a6d775e25c4a4ccfecaeaa639b761fa6d10f27b4ada22184a346585ad8f9",
@@ -13523,7 +13525,7 @@
     "wallets/metamask-official-e2e-flakiness-patterns": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/testing/skills/e2e-flakiness-patterns/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "6e6adacb0db07df57d676c3e1f4f86807d95849394f51c82cd80fa4e6aa470dc",
         "SKILL.md": "9ba5745438fd723fc4c64e8cd01776b037f56f4f8ed65a5c20f345308d2351ed",
@@ -13538,7 +13540,7 @@
     "wallets/metamask-official-e2e-test": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/testing/skills/e2e-test/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "790ee0bfd16c420892faf950c71bb4017e917a8f4cca8327fc72d8242671a8e8",
         "SKILL.md": "63cd14cf7e1ca79ea99b0042de7708a8b53eb859f3aad0f920659c8e69a62f03",
@@ -13553,7 +13555,7 @@
     "wallets/metamask-official-e2e-testing": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/testing/skills/e2e-testing/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "d4cc38f63103fb0c0fba24f4e3e87bd775ab8e353d65918d3f54c1dcc36e27a7",
         "SKILL.md": "76e6027c59637913cbb4fbf8d9d36f2e5aab1f715a47334c179f8b67d5415669",
@@ -13568,7 +13570,7 @@
     "wallets/metamask-official-flaky-test-detection": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/coding/skills/flaky-test-detection/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/gh-analysis.md": "b72076ad3f2a28e960ba3c61b5d52a554704a68fcf9e9346e8a63524b3c896d7",
         "repos/metamask-mobile.md": "7d36c15017c72c983fe395f9f24a733c634f0a49aa2b738dc31a3ea89ce7e8b8",
@@ -13585,7 +13587,7 @@
     "wallets/metamask-official-gemini": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/general/skills/gemini/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "ba265b6bf102f6874e1994e7712c4f78f7ddb4333ea0d317638bffdc63e85781",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -13598,7 +13600,7 @@
     "wallets/metamask-official-integration-test": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/testing/skills/integration-test/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "104d7293cdb2af679102d826dfd528ca317f4deec5bf1046a20f5e8a10052b8a",
         "SKILL.md": "737fbf17b64e002291a45c52cc1592d7a4c2c4795015bd3ad0edf84571952d83",
@@ -13613,7 +13615,7 @@
     "wallets/metamask-official-mobile-visual-testing": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/testing/skills/mobile-visual-testing/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/cli-reference.md": "6ada900dccbd1726acba9553338ae2a6b993548d481362fe97ee820ea30654f0",
         "references/error-recovery.md": "13e3c3171e65cc89adc62151938ab1b5bffe2b4b8d350282b980c765c174d52f",
@@ -13636,7 +13638,7 @@
     "wallets/metamask-official-oh-my-opencode": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/web3-tools/skills/oh-my-opencode/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/configuration.md": "fca1ffee6a38246c2ff61076851080747ffbbcc88a6db5c42026c02c94badeb9",
         "references/troubleshooting.md": "f28f9169895df536d1f517a09fa0b1dee2b99ee9254814d8becb1831e20ed635",
@@ -13657,7 +13659,7 @@
     "wallets/metamask-official-perf-hooks-effects": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/performance/skills/perf-hooks-effects/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "3a0c153740c450af5ca0b93c166440520e3b78cd2ec86da676dbe2d3040b5aff",
         "SKILL.md": "cac6f4c1db0e55b04e111189570edcd042f09ca93742a27865cba69237c4bc1c",
@@ -13672,7 +13674,7 @@
     "wallets/metamask-official-perf-react-compiler": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/performance/skills/perf-react-compiler/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "eb9ba841d3949529606aacfc8cfd1890a911e803ac3d61a7e698cb124914d42b",
         "SKILL.md": "a011ceeafc61ec328631f0c4260f1794742aaaa0f8bcfa6df02762d816a3f9f2",
@@ -13687,7 +13689,7 @@
     "wallets/metamask-official-perf-rendering": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/performance/skills/perf-rendering/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "839fa54fa8e6021e2d291341623aee03f65576585dd6c3a5370c2aaeaaeeb836",
         "SKILL.md": "5ab763feef19f257c22a05b3725f6da04e9f768fc4ed1062ab186bcb7b88cec3",
@@ -13702,7 +13704,7 @@
     "wallets/metamask-official-perf-state-management": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/performance/skills/perf-state-management/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "153b726bfc39c623e71d4bdfb1a4779480876327f651f89ee445ee9ea5f6d47a",
         "SKILL.md": "f7eb7f8145bddc0d6df32aee3f9a859470cc310dd2581815ec26913677392c84",
@@ -13717,7 +13719,7 @@
     "wallets/metamask-official-performance": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/performance/skills/performance/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/bundle-analyze-js.md": "b89db20d191e3eb19d573c2d3c9654997eda1cc417e9bce167b648910a266478",
         "references/bundle-barrel-exports.md": "6e7f0fcb12d629cda5604813ffd5b937b203a04256057ff3f821af81af471b1f",
@@ -13840,7 +13842,7 @@
     "wallets/metamask-official-performance-testing": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/testing/skills/performance-testing/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "reference.md": "65a0a64c8a2304d55e1be9fe0b546066e3e302817a73dda487e906be975d355a",
         "repos/metamask-mobile.md": "e428c4902ed82b6a97b123a603fa682eeb349e5e75d506085377e8e6f6b1263b",
@@ -13857,7 +13859,7 @@
     "wallets/metamask-official-perps-breakdown-tickets": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/perps/skills/perps-breakdown-tickets/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "0b96409293870bc71eea355ffa260c74842d4391006286a902387364db0d7ccb",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -13870,7 +13872,7 @@
     "wallets/metamask-official-perps-review-pr": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/perps/skills/perps-review-pr/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
         "references/core.md": "fff908016f70f4312aab55292112b7ff5b234c4061023c6b5974f5417291f8e1",
@@ -13929,7 +13931,7 @@
     "wallets/metamask-official-perps-validate-multiproject": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/perps/skills/perps-validate-multiproject/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "scripts/perps-validate.sh": "7e6552d66b06455e96cb97acd5d4a986a3f65e40aee4394985de05372541225e",
         "SKILL.md": "ba389b5e639adc49a3f4ea279078d6b6506972befb73f7e5bb02e98a093605e2",
@@ -13944,7 +13946,7 @@
     "wallets/metamask-official-pr-changelog": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/pr-workflow/skills/pr-changelog/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "813dfbd7422cabe2f7234c7c781ac490ca20bb114e956d2272904b99df91f230",
         "SKILL.md": "5ff831d0f93c1e769d09aa0fa3e00b5e1d604a501242871339db16d18dc6388a",
@@ -13959,7 +13961,7 @@
     "wallets/metamask-official-pr-codeowners": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/pr-workflow/skills/pr-codeowners/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "0380b05c3f8b9c4eb4f146e434a7c612eabb7caa5f2e88ea6c88a8f5f16be7df",
         "SKILL.md": "7aaf38f0d8f99d88aa8cc367a15f612ebe335b5fbce865da1289ba460479680a",
@@ -13974,7 +13976,7 @@
     "wallets/metamask-official-pr-description": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/pr-workflow/skills/pr-description/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "48ed1ce70b78133edb4f073dbdc28fc40ed73c2037227148282556686db2a912",
         "SKILL.md": "dfe07aa05436982176eca3ec0576e926ac2852149d1e4b88f5f9156589ece72e",
@@ -13989,7 +13991,7 @@
     "wallets/metamask-official-pr-guidelines": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/pr-workflow/skills/pr-guidelines/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/core.md": "bafc25abd80ebe877d2d8f21c5463e00c4773d462849c319324a0468a069d538",
         "repos/metamask-extension.md": "2382732b133c7d6d9a410a95eb0cf18552939de6aaea6268c3e40aa684cadad4",
@@ -14008,7 +14010,7 @@
     "wallets/metamask-official-pr-issue-search": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/pr-workflow/skills/pr-issue-search/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "0807df411e545e193ea99c3aec34d43f9b2e69aac8a54f6e8ea401b38571a4b8",
         "SKILL.md": "3ab10e7dec238d69d8afb53da2e84f8958e2aa8959c322cab8ebf8f948384255",
@@ -14023,7 +14025,7 @@
     "wallets/metamask-official-pr-manual-testing": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/pr-workflow/skills/pr-manual-testing/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "27e2cfa78d8839b2f6cc8a071f05186a22a707d9746ece1a564fb58b45518230",
         "SKILL.md": "1e0f45647a25f48a56550ffa87c784f0475f9d8776c194160a76882b88fa0655",
@@ -14038,7 +14040,7 @@
     "wallets/metamask-official-pr-readiness-check": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/pr-workflow/skills/pr-readiness-check/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "0d12f4350516c730d336e57b279666cbb9b4a24a6420699ddca65198b423ea9b",
         "SKILL.md": "92c8bc0400c2a0dfae1bed2cbc5dd06ec51d3eaefdb2d4e5700c1ca8891d961d",
@@ -14053,7 +14055,7 @@
     "wallets/metamask-official-pr-review-queue": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/pr-workflow/skills/pr-review-queue/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "cbecec3a52bdd269d3bee69ad41f4f3702227e4e14f7246d53752d97fa797aff",
         "SKILL.md": "632d7b4acab4a73421aadbdd8da949165d67e1d18eefddaac1cb4b2899d32909",
@@ -14068,7 +14070,7 @@
     "wallets/metamask-official-pr-title": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/pr-workflow/skills/pr-title/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "157639e1cb33b101391c8db48394725042e46b22da65958c16948574ca453fcf",
         "SKILL.md": "e5aff9d32da95570e40716566bc201d0e5926a11ae672e9d0a22ec30b278fb82",
@@ -14083,7 +14085,7 @@
     "wallets/metamask-official-test-i18n-usage": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/testing/skills/test-i18n-usage/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/core.md": "0c6fe1358bb905e0f23692686bf824a0f47e6943e80f8d6ec112cdfacef05eab",
         "repos/metamask-extension.md": "6a181738600eb29f0ad2271a8fdc11f3110e5a799a50a510043f4881bd5c8d2b",
@@ -14104,7 +14106,7 @@
     "wallets/metamask-official-test-layer-placement": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/testing/skills/test-layer-placement/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "a6c2bf971696c5b1a304ca709c02374bac7310fc96aecc3252a8109662e923d6",
         "SKILL.md": "c7b7a7c5cf04a9a55b7a4c61bd80930dcf7c9c890455c18d2d7cbf594dce67f2",
@@ -14119,7 +14121,7 @@
     "wallets/metamask-official-unit-testing": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/testing/skills/unit-testing/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "d1c05aa831eb2e8d6dceae397c8cb20c69678b48b385b25673c963848fe785be",
         "repos/metamask-mobile.md": "174b48453acd7211c4713f60a08be8e46b51210df362366c963b3353167c362f",
@@ -14136,7 +14138,7 @@
     "wallets/metamask-official-visual-testing": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/testing/skills/visual-testing/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/cli-reference.md": "300d9645929a4da303e6d08ee88c21a865efa6051de7271d582a06591c673936",
         "references/error-recovery.md": "27d67273d58fe0f188f3c9410c34dc7db220213ac463586c47a678297bf1c285",
@@ -14161,7 +14163,7 @@
     "wallets/metamask-official-x402-payments": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/web3-tools/skills/x402-payments/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "28a1e4eba77f7f72d5fc679e16287c6f8d0728dfac78acd77221eded23ca9af0",
         "workflows/delegation-payments.md": "8280b21bd515ae435141f6b7fceb38fac3120ec891e0c116e1c32e3ce11c4b52",
@@ -17818,7 +17820,7 @@
     "exchanges/senpi-ai-senpi-improve-trades": {
       "repo": "senpi-ai/senpi-skills",
       "path": "senpi-improve-trades/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
         "SKILL.md": "79a58b7062b8b09a4130352f27b7f40045fce813caaa2d4d9dad26f12eb4cc65",
         "references/event-log.md": "be53a6f96a2661bfc5bcaf5fa3b6a9276e19408976ba0906c9cbaba2977c71c4",
@@ -17877,7 +17879,7 @@
     "exchanges/senpi-ai-senpi-portfolio": {
       "repo": "senpi-ai/senpi-skills",
       "path": "senpi-portfolio/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
         "SKILL.md": "65f27b864a391477e5189515d13cc85857b663226c1c595249cc162102665092",
         "references/analysis-framework.md": "1b756fafa7ae1855f19b6c4a0859b0bc2f97b6b163787578e6fa52324e3b13ae",
@@ -17942,7 +17944,7 @@
     "exchanges/senpi-ai-senpi-smart-money": {
       "repo": "senpi-ai/senpi-skills",
       "path": "senpi-smart-money/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
         "SKILL.md": "629a4f65b16ba6b8f3c0a93398e4f6a4b4d06a302a439599af3833d506a78e95",
         "references/analysis-framework.md": "0b0487582583aa9c9ac17daa49ec2eb140a164cb7cd65af514b66786b6cc4ba7",
@@ -17967,26 +17969,26 @@
     "exchanges/senpi-ai-senpi-strategy-author": {
       "repo": "senpi-ai/senpi-skills",
       "path": "senpi-strategy-author/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
-        "SKILL.md": "e520adbb06fa1c398e379bbb27aeb9682efa4eb6b3f557a3bc78c1139a082443",
-        "references/creating-a-strategy.md": "b010e5fd6eb0d5b079ec3ed918ad3737524d02445d78a363fa03754ca40c73ff",
+        "SKILL.md": "e907411434c5691ddf056fc2e0ed93dc10c98c691a2241230234768fe10410e3",
+        "references/creating-a-strategy.md": "3e71cecc4714dd48f468a0d89cb99f492ec040f6b2805531f2024878b2ba4d20",
         "references/deployable-balance.md": "078a13ec1fc7e26eecb89fcac1bcddc22a09bc7ece897591b3a49ec35ba6034a",
         "references/discovery-catalog-fields.md": "d5057ca5e142562d0042d6dace3e3e8e50c6ba9388d75452384978a315c011ab",
-        "references/dsl-configuration.md": "20219b11d61dc86915bcd47933aaa974b43da925ca910ce874408efddc86eef4",
+        "references/dsl-configuration.md": "cffd20e051da151125548a4de2f7801c93f8f411a53878f2fa474a4f0c03a8e1",
         "references/dsl-presets.yaml": "4420101d56b803d3f4731518bd94b3535b7090fb886f0fc1ee1377eacf5b4b48",
         "references/explaining-the-exit.md": "59a31271e312852efd0bbb4a7bb6afd8b6b0c4502eeb431a89312654eeb22be0",
         "references/fitting-the-exit.md": "028ae970b5b8ac15aa3d941dd2ee31f5298dcf6d3e17872e9720022e4ab75730",
         "references/opening-questions.md": "d237da8a70b496340afb6454e25edf5821fcac655c8c2a9f758af0e90c6a6786",
-        "references/risk-gates.md": "28df853ee33df17777f9ce096a8496271a1fd359387de22e08ab07300676c23b",
+        "references/risk-gates.md": "ab0621fbcf55024e8c08b0b8c1c7509634e96ddf105b8938e3f91f9217217aa3",
         "references/shadow-testing.md": "6879113928b4d1619d38537f78219560c698c0257e89a181028fcf23b4cb0cb1",
         "references/signal-data-does-not-bind.md": "be72017ced3c2c480ca8ae4c085eb2de4d15b439e2634fda020fc9f1068b828a",
         "references/strategy-yaml-schema.md": "c19e49feb2cd0889c9cfae5e80573b9ad657289828a8a24762636a51655584b4",
         "references/tiers-in-r.md": "8d2e8c5bf0e7aac40d864880adcaef8e76f96aca3055e07196904c2be1aacb4d",
         "references/time-cuts-by-horizon.md": "3d9c7710b35df6732f3091d3654db50527b76e142b34cccce95d74cb40281c67",
-        "references/variations.md": "9ec49fecef1a27e222e712aa1704563c502d37249287c9a2694b00213006b781",
+        "references/variations.md": "9215a01be279df0219fe8a0703e91a0d49a8143479a43e4021aa6ff00aceb390",
         "scripts/_yaml.py": "e5340943faba86762f84bed7a5ad228d75a89c84ed644d836d17188e5002cbfb",
-        "scripts/validate_strategy.py": "e8c8855366f58ff24659bb12ab71e078189d9425f2b42fd62d57aacfa16fe5f8",
+        "scripts/validate_strategy.py": "b8224d67c3f72be44c9f544dfa1982739fa15cba8d0daa0a004f1943584f21c4",
         "tests/test_backtest_research_rules.py": "2f75acdd5fb14470b3ab1aa93da31346ff1224ca7a019cba2302fe581f882bda",
         "tests/test_balance_rule_excludes_committed_capital.py": "78c031a9a5e9e5bba4889e76df1011d82fb398a808a2267a0835ed1c9dd203de",
         "tests/test_decision7_table_matches_presets.py": "b71f95842eb576d9e6009209faaa1e3fe35065879622259c05124dfc1221ab00",
@@ -18005,7 +18007,7 @@
         "tests/test_skill_signal_data_is_audit_only.py": "d870d239a82bbb83bed311d95c1209dc821840c5122c1c0204d5ccba44806a23",
         "tests/test_undeclared_signal_data_key.py": "e4cd839c850b1d197c861b2e1e127066660c7a18752b4e3310dd9e67f1ea0564",
         "tests/test_validate_api_shape.py": "373cf990628e726124f28d4e6195a906a7cacca98b437db87d0617d4a74de765",
-        "tests/test_validate_close_wiring.py": "c541ffe288baee9e638dca4f6714dce1db0d70c0c02491b908b4fd14beb4b36c",
+        "tests/test_validate_close_wiring.py": "9510ebb881b6cafb1e86742ac1c9e7ef7ecefa366e045aa6d992fd9b60f5c5a5",
         "tests/test_validate_crash_before_funding.py": "cd3bf377eb73d2ace46807a90f4826172a2cc11318f156347489b504772a5af9",
         "tests/test_validate_fees.py": "3a7677c01e4ac4adf7715fb3ffb0e6bef1b43ee32f4da7558362956739d0aa85",
         "tests/test_validate_momentum_not_smart_money.py": "74e1260ca0bb7b9e6f563a0b69643a59d023d0878b8d77daf2fafdde626beb2c",
@@ -18068,10 +18070,10 @@
     "exchanges/senpi-ai-senpi-strategy-discover": {
       "repo": "senpi-ai/senpi-skills",
       "path": "senpi-strategy-discover/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
-        "SKILL.md": "63653d2641f0fa273002f62c037dc8c7be159aab800ca2359ab79b0bc9f5f3eb",
-        "catalog.json": "b170dbacff9ddd1c9de20a203d9aa2108672dd36b7f158f3f507f5fc6481c2a1",
+        "SKILL.md": "a1e16e52b7b5c175104d16a1dc0c43adf7c624d92559b5527694a344e67555d7",
+        "catalog.json": "2f1b75e34ed4ea1cb78fd474671c19fb0a9a7cbbcf23b2713b489af3132664d9",
         "references/glossary.yaml": "3e254b055cfaa78a494bd3115929a8a881eaba87fa525ba0158e2d3598799b79",
         "references/trade-frequency.md": "db6c58282ad89e7740952db6df7cd679515faa2b10ffd3c9f81a94c99a4c464e",
         "references/variant-families.md": "086f325b99b2735df67525b343f2c9baa24707c5642823d1ce9562c9a38dcf2f",
@@ -18131,7 +18133,7 @@
     "exchanges/senpi-ai-senpi-strategy-ops": {
       "repo": "senpi-ai/senpi-skills",
       "path": "senpi-strategy-ops/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
         "SKILL.md": "f39afed4d9314fd75e966c505493415bdbcbdbccd59e59639ff2f4a6f7ef7492",
         "references/control-copies.md": "6fb03354a211f5e666e45b28999a9f54e7e934da61f991a38e5735f6ea5c6311",
@@ -18320,7 +18322,7 @@
     "exchanges/senpi-ai-senpi-trade": {
       "repo": "senpi-ai/senpi-skills",
       "path": "senpi-trade/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
         "SKILL.md": "788b6f692db9ec932547f54bb3c1f86829caeb21d074e88fb4e0eb1bc67d7354",
         "references/mirror-monitoring.md": "cdccc8739732d67d95a369a94229194a1af0b6a7c4edddb6b4de9e7d8ebaf542",
@@ -19114,7 +19116,7 @@
     "wallets/metamask-official-smart-accounts-kit": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/web3-tools/skills/smart-accounts-kit/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/advanced-permissions.md": "d5e21b5dc9870ea55b3cf77f8c1dbe2643d9bd0ed1332752d4fd684c762fdc79",
         "references/delegations.md": "422b115ec4a66990a134243a38324f7d0c66ad8af77a3045166e14b4ecf40c3a",
@@ -19155,7 +19157,7 @@
     "wallets/metamask-official-react-compiler-migration": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/assets/skills/react-compiler-migration/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/patterns.md": "1d67f477baa60846d35782d00c268aaae8db1b678259c027e430d289a6646969",
         "SKILL.md": "1d6baa0c304f03356c4b06048e8993b7f481facff49cce7854c643a3cdee42cd",
@@ -19170,7 +19172,7 @@
     "wallets/metamask-official-perps-write-ticket": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/perps/skills/perps-write-ticket/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "19338b8b3e45e5c44f541f9a9f68372907fc028940ebff6e85492d3b31523e9c",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -19183,7 +19185,7 @@
     "wallets/metamask-official-add-evm-network": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/swaps/skills/add-evm-network/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "2976fd21fc57db7dae6eb856a901b90a26ccb8a3274541774886f2deacc74dd0",
         "repos/metamask-mobile.md": "88fd7e7cec3178e2007e238655e67fb1a68d113726da9f55528507fa9c7cc921",
@@ -19200,7 +19202,7 @@
     "wallets/metamask-official-swaps-cpu-profile-audit": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/swaps/skills/swaps-cpu-profile-audit/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "b4851f36d01b2e36553bf338cb77a63738a33b6ae84316d59a146ab82b57922f",
         "scripts/analyze-cpuprofile.cjs": "32192fc60a75e73c950e3cfb01a8f5f397cdcbf2683d9f6be4e96a71c6b517c1",
@@ -19219,7 +19221,7 @@
     "wallets/metamask-official-extension-testing": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/testing/skills/extension-testing/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/e2e.md": "248c21b0109ad0f7c30a4f11574c0693a08743a0690e2bf987cb98ea6c9441cb",
         "references/e2e/flakiness.md": "259c44a397f44a5dd1bdfe3c1acfd67928b7547a12eca44c9570471f8bdff267",
@@ -19250,7 +19252,7 @@
     "wallets/metamask-official-mobile-testing": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/testing/skills/mobile-testing/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/appium-e2e.md": "dd949ea236d4326d955247017ca9b1f26e9188d674228e59b85045732c603eae",
         "references/component-view.md": "9511f8068f3dab22fd2a69302efd1e57f2879fb755399ca1a911f71a6a8d429a",
@@ -19301,7 +19303,7 @@
     "wallets/metamask-official-ui-development": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/ui/skills/ui-development/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/reading-mmds-manifests.md": "75ccb2c6d4b63254ae5ad5b2671d688b79fa0c3bdc478d187631a04c5dd19242",
         "repos/metamask-extension.md": "8557b9f40479a7cbd548a1ba988d3890afdbb59f2f1fe93150d154296e863b46",
@@ -19350,7 +19352,7 @@
     "chains/mystenlabs-accessing-data": {
       "repo": "mystenlabs/skills",
       "path": "accessing-data/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "0b7b15a5caf0c37009c8d30f61d44bd5428651aac1aafbe773a8f06dd7911f43",
         "archival.md": "c0e98270000cf256b95db87d8be07c52bbdf5288a620b4a62d6a2b881f025156",
@@ -19377,7 +19379,7 @@
     "chains/mystenlabs-composable-move-functions": {
       "repo": "mystenlabs/skills",
       "path": "composable-move-functions/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "6c7267279df028f18ba2ab7179f8c4bfeea5f8f1928683d25466dba2de78ff6d",
         "evals/code-evals.json": "f839bd0fe7a1055dc7caf5137507db24273d79b32f5f2004f3d98dab83f853f9",
@@ -19394,7 +19396,7 @@
     "chains/mystenlabs-deepbook-move": {
       "repo": "mystenlabs/skills",
       "path": "deepbook-move/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "ca828e69541112559bef68abb054bde59f3f4b8bb9e42ca0adda33c50395dcd7",
         "balance-manager-api.md": "1632a3974fdb752e9f554cd8b44f33cc06fbadf6b4c500afb911dd2140ab8b65",
@@ -19415,7 +19417,7 @@
     "chains/mystenlabs-deepbook-sdk": {
       "repo": "mystenlabs/skills",
       "path": "deepbook-sdk/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "545e54975fd6757295da76deb2558d82a81eef54de66c854b498796dc0e8d87a",
         "client-setup.md": "4cd9e384ce37d245b3c7f3cfec15eb82ee4f1d612626bd536873d013a1ebef10",
@@ -19436,7 +19438,7 @@
     "chains/mystenlabs-frontend-apps": {
       "repo": "mystenlabs/skills",
       "path": "frontend-apps/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "10aec7500bab6b318c03b9833cdc5d38d6fb742906e9a7ccc926fc66c91e1f28",
         "evals/code-evals.json": "17a6c2c1c37dd0b0bd34396d206a2cab22f16bb59ffe1b81dedf349b45b26af9",
@@ -19465,7 +19467,7 @@
     "chains/mystenlabs-generate-sui-agent-config": {
       "repo": "mystenlabs/skills",
       "path": "generate-sui-agent-config/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "5c05f4cef063c8924b2e41365abd17fb096c2c36ba52e6d636418f5116203be8",
         "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
@@ -19478,7 +19480,7 @@
     "chains/mystenlabs-kiosk": {
       "repo": "mystenlabs/skills",
       "path": "kiosk/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "30256450b1700b5f21b8d6c03834e499b24303b14483a84db14b98b8939583f9",
         "apps.md": "36fba3180d0db11dc23f66b87248870653c99b64b37f9ea74b45d55fb657a01c",
@@ -19497,7 +19499,7 @@
     "chains/mystenlabs-modern-move-syntax": {
       "repo": "mystenlabs/skills",
       "path": "modern-move-syntax/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "2109d280ebafcbf80bba99b01b57c109c4d2d007f0d7f5cedf94c11edaef0b1d",
         "evals/code-evals.json": "a0deeed0aa56e72373eb69169acc5e182b9e573408db0cfaf93116bbeaa3de07",
@@ -19514,7 +19516,7 @@
     "chains/mystenlabs-move-security": {
       "repo": "mystenlabs/skills",
       "path": "move-security/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "4aa8d9718e3879ac165443deb646b3e7fd3d583eade2c6adf4cf1db406990b29",
         "access-control.md": "e0ac255fad4c1b940c9cd3da270889486dd92ce1fc8a6ef6cbcb12de2483bd4f",
@@ -19533,7 +19535,7 @@
     "chains/mystenlabs-move-unit-testing": {
       "repo": "mystenlabs/skills",
       "path": "move-unit-testing/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "31205e82e05a7bf80c5d72f84ae3c2fe24fc8c4b1db67d494aefc634873f0a1a",
         "evals/code-evals.json": "cfddc16f5c91b4e043994ba6271224291df913e0c31d8b6035f4281ed59bebc9",
@@ -19550,7 +19552,7 @@
     "chains/mystenlabs-naming-conventions": {
       "repo": "mystenlabs/skills",
       "path": "naming-conventions/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "55fe3fe5483d8230cb7ef1e3eb20c783ba1a181779f1369f8fc6029c4e03b8c2",
         "evals/code-evals.json": "b2cd34ff1ec686951b7927f402635f177e29414dfc141723ff62d05fc527fd60",
@@ -19567,7 +19569,7 @@
     "chains/mystenlabs-sui-object-model": {
       "repo": "mystenlabs/skills",
       "path": "object-model/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "9b9309302c54143a10c680638e63e186e9ad505f4a4e2185eb6dfe15cddba25a",
         "display.md": "d99d4ec75c6482594fa380648c02d81a7dc50ee6828c16df6ee1d1e71543f2fb",
@@ -19596,7 +19598,7 @@
     "chains/mystenlabs-onchain-randomness": {
       "repo": "mystenlabs/skills",
       "path": "onchain-randomness/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "68a6f66f4610e883433f79bc740e85bfb3de136ab61d70b2e94a0ceb6cfbc93a",
         "evals/evals.json": "9ee2ba4a449c46987a51f1ebd85164caf657e8fb7fe554440db254beefd993d8",
@@ -19615,7 +19617,7 @@
     "chains/mystenlabs-ptbs": {
       "repo": "mystenlabs/skills",
       "path": "ptbs/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "6cb9aae9e94136f4966b309235f2e9654307fd3387e8148545555524bd2e8e40",
         "building.md": "d0187a2b79bb7fee1654d0a4c74f454129b9ee0f1bfd3e8a5e995510aba19d78",
@@ -19642,7 +19644,7 @@
     "chains/mystenlabs-sui-build": {
       "repo": "mystenlabs/skills",
       "path": "sui-build-test/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "37731e767d21039ef96da1356e6a8ddb1bb3cd381bdd5fc4104b81f19951c83d",
         "evals/evals.json": "0bad8ba60c487d36ddf38f3e6fdd179da7124591f6253c65c6ed977a6564ba20",
@@ -19657,7 +19659,7 @@
     "chains/mystenlabs-sui-client": {
       "repo": "mystenlabs/skills",
       "path": "sui-client/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "ddcbbd3c3927be8a00744f131c312249a191c6b9942dc588738ad014680e4452",
         "evals/evals.json": "9f1a20ba422ed4f18704883bb3aac1436889cf7e3199fee69c786b39bff8551a",
@@ -19672,7 +19674,7 @@
     "chains/mystenlabs-sui-for-ethereum": {
       "repo": "mystenlabs/skills",
       "path": "sui-for-ethereum/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "f3cda3e6b887d6eba460967f69d9814a6ecb320bf22e37672e349e0ad8e473a0",
         "evals/evals.json": "de08f2bb1e7c30fcfb6c9facabd09a33e87e27c99d5df74250ea85201df742b7",
@@ -19689,7 +19691,7 @@
     "chains/mystenlabs-sui-install": {
       "repo": "mystenlabs/skills",
       "path": "sui-install/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "bd560407670fe391189031b243df098d79b27145060320d732747e58370b5d7a",
         "evals/evals.json": "003cbc914ce0f6b404574f82a327e14782bcf0025f39105bf99f7fffdf920607",
@@ -19704,7 +19706,7 @@
     "chains/mystenlabs-sui-move-project": {
       "repo": "mystenlabs/skills",
       "path": "sui-move-project/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "f58eb6c9697f0ef0ba2a44887f2026cdab1ea9a7ca5c66f6335a72d94cfa4088",
         "evals/evals.json": "7dccc28507608c4cfd6aef979b23932cd27fd5e00695ccb949d8544e8113a28d",
@@ -19719,7 +19721,7 @@
     "chains/mystenlabs-sui-move": {
       "repo": "mystenlabs/skills",
       "path": "sui-move/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "aff82d9bb627072fe201bff4a53970e666e999f021df271c5dc9b93874e2bcc2",
         "evals/code-evals.json": "0c4f01a6ea02b3f01a5d5554677311fad57bf467e31042fedaa32db9b786505c",
@@ -19740,7 +19742,7 @@
     "chains/mystenlabs-sui-networks-gas": {
       "repo": "mystenlabs/skills",
       "path": "sui-networks-gas/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "81f9bf70f984e36e58965da120cc3c70891dc914f4605b0c6628c4e76235f2c7",
         "evals/evals.json": "40bf203d495cfc7edb2483f2f98b489a2de562ffad63631384f39910c90c97c9",
@@ -19755,7 +19757,7 @@
     "chains/mystenlabs-sui-overview": {
       "repo": "mystenlabs/skills",
       "path": "sui-overview/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "3dfecd90c2dad24a7115d0b48b3e79162be4b2f30252cefe2aa1b239942aff51",
         "ecosystem.md": "051f6af02d78f3a1ba1c70a2ccc14fcebeb429fd18ea4feeafde565857539ddb",
@@ -19772,9 +19774,9 @@
     "chains/mystenlabs-sui-publish": {
       "repo": "mystenlabs/skills",
       "path": "sui-publish/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
-        "SKILL.md": "357f88ebaa28589ddb5c5d9c7e04351130baf16ed448198134cb0f8ffb28b01e",
+        "SKILL.md": "c2c126b55161de42962860b5da4aca330252efd66e493180232283a4906b2aa7",
         "evals/evals.json": "8527e1b0cdab7d24853c4f6d6eee78e59fffdcc16a37c471b6acacbfe8f74723",
         "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
       },
@@ -19787,7 +19789,7 @@
     "chains/mystenlabs-sui-sdks": {
       "repo": "mystenlabs/skills",
       "path": "sui-sdks/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "2371052ed5d01e967f2c447acec71f698353dbb0366e783b14fa4dcef80c0014",
         "community.md": "fd099e477cd6f5800cdced486eb80b49471bcce9b90b3ff1589e4c3f23f68b90",
@@ -19814,7 +19816,7 @@
     "chains/mystenlabs-sui-ts-sdk-backend": {
       "repo": "mystenlabs/skills",
       "path": "sui-ts-sdk-backend/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "393f2614461c139ccb8c94d30ebb068a83128bcad8151fd004f3f77539ec79ae",
         "bootstrap.md": "955de5571478468877b5270c7a40810628d2cda2993fe2c0e969fda708eb11d6",
@@ -19841,7 +19843,7 @@
     "chains/mystenlabs-zklogin": {
       "repo": "mystenlabs/skills",
       "path": "zklogin/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "47a487e114f42eac901ea5c97133f7dd19cd072723eb473fc44d88124ee5cb50",
         "architecture.md": "8c15cb4af77726acf6c2d093effd2ba68e3345688217e7cefaf876244788ff75",
@@ -22320,7 +22322,7 @@
     "wallets/metamask-official-selector-patterns": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/coding/skills/selector-patterns/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "1ecabf6afba641ca3b8c902044f5b79880fff44af1e8edd58b7c663dd0c2eaa1",
         "SKILL.md": "796f2eb91386914a113f5cabe66ee7f72346a3e761205423787e7e23fcd8c57e",
@@ -23693,7 +23695,7 @@
     "wallets/metamask-official-grafana-tempo-queries": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/observability/skills/grafana-tempo-queries/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "7b61cc905cff11122fd919e5c87622270464bde40534baf07eb2947aef1a4c7a",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -23721,7 +23723,7 @@
     "wallets/metamask-official-performance-attribution": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/observability/skills/performance-attribution/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "a99653f41b8f72d01cf9d736848587fe31a56f379053298a1fb0460e2e711212",
         "SKILL.md": "3fc4430a852fc3d90c37a8f5ea249765e63d04969aa783775e646b388e960014",
@@ -23736,7 +23738,7 @@
     "wallets/metamask-official-sentry-grafana-correlation": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/observability/skills/sentry-grafana-correlation/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "aa8d879c0185eae0c5c7aec5fe0e919d0d97fba7206b1363dceb819147e1f910",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -23749,7 +23751,7 @@
     "wallets/metamask-official-sentry-mcp-queries": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/observability/skills/sentry-mcp-queries/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "c41bba74a35897bb7830443a18077e1ae900b124a11594d361122fb5a8ede1f1",
         "SKILL.md": "39285d0291d6fb9f0ed2cd71bfea4b9e820ac326ca4f9346ae2e202bc6549b6f",
@@ -23764,7 +23766,7 @@
     "wallets/metamask-official-sentry-quota": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/observability/skills/sentry-quota/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "c1867b2ee6884dd231b1d874bfa04a18823c7287dd92b99eb9c091d630588fe8",
         "SKILL.md": "3fa386ddeb9f7fab4b77e22629582eaf6e9b9d45b2a8906d3a75ef41bce81058",
@@ -23779,7 +23781,7 @@
     "wallets/metamask-official-analytics": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/platform/skills/analytics/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "7646474ec2753e91b0769dd7b1996a6ecf2ca73290fcc7ccf3e8293734f49d1d",
         "repos/metamask-mobile.md": "dbb7cacdef972ed9c32e79007b40800d9c685fe0f07760afc5d5122adf4c4de3",
@@ -23796,7 +23798,7 @@
     "wallets/metamask-official-feature-flags": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/platform/skills/feature-flags/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "1fedb7cf133dd084e7ea5d44750512099cfc97740c352b58849e7a35a5a83c0d",
         "repos/metamask-mobile.md": "a7fd4c8b0940a5ddcc241be1ef4f482d43b38a8f4ccdf66195a6d24a994749e7",
@@ -23813,7 +23815,7 @@
     "wallets/metamask-official-navigation": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/platform/skills/navigation/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "51c6bc6711afcc1a640f7c7d60861b77b19a0476c8812b6bd1ccea0812953ed8",
         "SKILL.md": "1473bf6ab04003acffa4ebe7a446172ccb32b0a8898cea062af6ed00c64ccbf9",
@@ -23988,7 +23990,7 @@
     "exchanges/senpi-ai-quant-desk": {
       "repo": "senpi-ai/senpi-skills",
       "path": "quant-desk/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
         "SKILL.md": "88a3934f39c6c49f22bdf80d124f349e370417537f13f15dfc578ffa61a98704",
         "references/coverage.json": "9f328f8ac194a5647608ac407cd161fa14dd0b6148d747ffeed719611904b09a",
@@ -24081,7 +24083,7 @@
     "exchanges/senpi-ai-senpi-signals": {
       "repo": "senpi-ai/senpi-skills",
       "path": "senpi-signals/SKILL.md",
-      "revision": "4684ff5b23f37b3e7194bf71d4d0fb3760e06ea5",
+      "revision": "b5bf0b1e06cf2ad135865ca9fa88b97bb5146cf6",
       "files": {
         "SKILL.md": "314866ede159f9122086e6db06e3691b65ae1c61b124ebbcdf99b3f7db92c304",
         "references/detectors.md": "2adbcf6340f84dc6ec718a5ed2b6a5c228f2b30e3a024a5b1ed1b7cd4d681ac7",
@@ -24156,7 +24158,7 @@
     "wallets/metamask-official-data-analysis": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/performance/skills/data-analysis/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "a8f3710908ce66b2f0319e59e14f5deb1033bd1c12f4c3779da2d409800aeec7",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -24169,7 +24171,7 @@
     "wallets/metamask-official-effect-antipattern-scan": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/performance/skills/effect-antipattern-scan/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "44af52681bb29a64ae3c16848e4fc3b181c5b5ad116de8c8c3df9a6906b89d13",
         "repos/metamask-mobile.md": "da7eaa8788169c7bc7173c2e229052bada5466c6b8b9396ee536c438287b1ba5",
@@ -24186,7 +24188,7 @@
     "wallets/metamask-official-extension-profiling": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/performance/skills/extension-profiling/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "c3c7db96f658068e570d4679a831245717238e14676ac162459fcf799c65bdd6",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -24199,7 +24201,7 @@
     "wallets/metamask-official-react-render-delta": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/performance/skills/react-render-delta/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "9032fe55bcba828fda27fbfee894cd759372ee313e26617df3e7fb302d42b3bf",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -24212,7 +24214,7 @@
     "wallets/metamask-official-selector-antipattern-scan": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/performance/skills/selector-antipattern-scan/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "28922172dcb4ce6511ebfba0c25056148b32128586e273947cad6f96e6f43606",
         "repos/metamask-mobile.md": "e603c8495f916a19f356219279c057ea61b927326d5f0d2b48a5980e13445b0e",
@@ -24229,7 +24231,7 @@
     "wallets/metamask-official-extension-errors-debugging": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/platform/skills/extension-errors-debugging/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "47ad5bdd024374b1de2a62c526b609a20022aa6a614233820268f669741424e9",
         "SKILL.md": "415e9b251ba3d8cabf7ca145453aba53719cea3b61bd87260aa48ffa8820f510",
@@ -24244,7 +24246,7 @@
     "wallets/metamask-official-extension-lifecycle-decoupling": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/platform/skills/extension-lifecycle-decoupling/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "ee67fa090518019fb6a2c206ce3a99b03f3e9afc52aedab4297b1b584f43391d",
         "SKILL.md": "224683eb1634e92701bbf8ba358ed7f69594f659e50b05ed5bf138740eb96a81",
@@ -24259,7 +24261,7 @@
     "wallets/metamask-official-avoid-any": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/typescript/skills/avoid-any/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/core.md": "a8ab8745030b44e009a6e18b03232692ee2813d9ee24d41458f462cc432b3bfd",
         "repos/metamask-extension.md": "bbe41e3cc4d174f14c89f2e8ae1fef47cdad3859d373dc351e39c73a6f631bff",
@@ -24278,7 +24280,7 @@
     "wallets/metamask-official-avoid-widening": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/typescript/skills/avoid-widening/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "71f527091279701d935758b1c64c7200b323705b281072a09426a9a12e4a146c",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -24291,7 +24293,7 @@
     "wallets/metamask-official-decompose-large-files": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/typescript/skills/decompose-large-files/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "2b0ce1ae202d9d9306ece480762bed526d98fa18b8e19552b3224718abd6eac9",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -24304,7 +24306,7 @@
     "wallets/metamask-official-derive-types": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/typescript/skills/derive-types/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/core.md": "a4f271f814395027affef3918a6327e2e0c998fdac8de9aab5e3d3d98df14192",
         "repos/metamask-extension.md": "16fabc3a2bf2269a07357a8d8fc4f4124d64ee81ef41a3b876310039cba7e08f",
@@ -24323,7 +24325,7 @@
     "wallets/metamask-official-migration-context-cost": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/typescript/skills/migration-context-cost/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "263c3caf31eecc8cd47e9ebf34c799ab3a3cbfb787cbd2b70f38d89571ce34c4",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -24336,7 +24338,7 @@
     "wallets/metamask-official-tsc-blindspots": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/typescript/skills/tsc-blindspots/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/false-negatives.md": "c9f70e7f7535d403b80e80d6cb14615d03ca375d6d832b0135e014c1def133f2",
         "references/metamask-extension.md": "3a1db42a12a5905e193a84d7f266571af92845f0952a89b815b0c78d9498fd85",
@@ -26981,7 +26983,7 @@
     "wallets/metamask-official-check-nesting": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/performance/skills/check-nesting/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "24ac81d1995ac50a0aad49b306de0f4fb59c9a04ffe5a341e853fff248434017",
         "SKILL.md": "712643443f37a9069a08030e055ae79cc3891d7509439c605f3cef9359659e33",
@@ -27011,7 +27013,7 @@
     "wallets/metamask-official-profiling-regression-proposal": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/performance/skills/profiling-regression-proposal/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/evidence-schema.md": "144912f0afcbd62673674326875e357a9b681a44bc2531f9f64923869e58336c",
         "SKILL.md": "723430f373156bc4a53d40930ee2acdb5b79d3f0596d997e76c721c317305b53",
@@ -27053,7 +27055,7 @@
     "wallets/metamask-official-activity-mappers": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/ui/skills/activity-mappers/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "b7aa2c73dc5e515f00485041a9b02b3eaeb0c3db3d6b08a3e4c2844a653a63a3",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -30244,7 +30246,7 @@
     "wallets/metamask-official-review-pr": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/pr-workflow/skills/review-pr/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "README.md": "65efea12db464b3699dcfa2de40f1a942da1ed7ca06ff74c4e332bddf98e348e",
         "references/operations.md": "a74bb114f536843668b7182cc2d67140b00255a15b21eb2cfb31881785ebe5f4",
@@ -30865,7 +30867,7 @@
     "wallets/metamask-official-notifications-category-sync": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/platform/skills/notifications-category-sync/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "dd98eb561bf45f95ee3602c0986c3149199b18a78b25eb75bd85991c29de08f6",
         "SKILL.md": "c68273d8f82f7bb7642f5ff9b0ef646f0790708d8c9442ad9b694159d44aa5f2",
@@ -45844,7 +45846,7 @@
     "wallets/metamask-official-jira-brief": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/planning/skills/jira-brief/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "ac4a264ad4101c8016a68ae40cd211adf6727a94340ae094bb3425352b8c45c1",
         "repos/metamask-mobile.md": "dfbf34553333cdf94acc564546601369fc6b683bb08b20b0fdeac47307706fb7",
@@ -45861,11 +45863,11 @@
     "wallets/metamask-official-planning-spec": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/planning/skills/planning-spec/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "7237b29445d305a937db9fe7d3bd67b8b2985c6e8d207fbc15355b35fdef0afd",
         "repos/metamask-mobile.md": "9cdffd15382cb747fb16e3709c5fc8aa77f3065353ba62890882a6481736c015",
-        "SKILL.md": "9f6aac71837dd777b0b5f107bb960c9a6012b65fe7cd9797a7cfbdc6991e3fbb",
+        "SKILL.md": "be26317b26e65ee0866738a53f3d2c2ae98209b3229255778cde81ea9752c2c4",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
       },
       "modes": {
@@ -45878,11 +45880,11 @@
     "wallets/metamask-official-planning": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/planning/skills/planning/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "baccca55e785b4f755c010bced205beedf918585c2fde57c271100355bd81a99",
         "repos/metamask-mobile.md": "9b762a654e7f9771219059cb817286de570e1b97ae6c23b7b3fe54165533598e",
-        "SKILL.md": "33b107916294a1161012a58d3fb90a5cd5330ce93bbef8b4199fef82c694d461",
+        "SKILL.md": "5459c2ac872a5e00e2db726e9bbdd91d3daf488d4831adb8dec0983c79d95c11",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
       },
       "modes": {
@@ -46024,7 +46026,7 @@
     "mcp-servers/rezearcher-mcp-scan": {
       "repo": "rezearcher/greyridge-x402-tools",
       "path": "skills/mcp-scan/SKILL.md",
-      "revision": "242ae4de254406a0cf4405bbd0770098561c3c91",
+      "revision": "666fbf6e5bb90c1ee29282fcff23016f1dc51634",
       "files": {
         "SKILL.md": "b0bcb0bee86326116c2bfd5bba7208c6920362df0116ad2379d1cc55f4f8ad40",
         "LICENSE": "60f29731d4663ec987de3cec7b1d2688fd58ea68354aefa79b1e70a7fc8871f7"
@@ -47284,7 +47286,7 @@
     "wallets/metamask-official-recipe-performance": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/agentic/skills/recipe-performance/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/capture-adapter.md": "d5006dd27444ba7a0f2e54b647e13e6d03053264956b4eb213d683957cf81171",
         "references/mobile-device-measurement.md": "33f1716a26f09619690effcd65591384366440bfacc45d58c3d1d9f30670ecbe",
@@ -47321,7 +47323,7 @@
     "wallets/metamask-official-recipe-library-audit": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/agentic/skills/recipe-library-audit/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "545cd11afc41db9a7360a54c5d9fee5df253cee8813cf04ed38344041212e11b",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -48156,7 +48158,7 @@
     "wallets/metamask-official-recipe-plan-and-dispatch": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/agentic/skills/recipe-plan-and-dispatch/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/plan-format.md": "86e2b8a6598c7b380326b2bf52061d88bee7218fac61d14da2519d6730e73393",
         "SKILL.md": "9f2bbedef80932c40799aa8420bc28aa8e338a198d89ce44deac9e320a019231",
@@ -57329,7 +57331,7 @@
     "wallets/metamask-official-dependency-bump-audit": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/assets/skills/dependency-bump-audit/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "1855f2db5762116a6206abc62f6fa3c753e80e6502ca262ff4867692a0e407c3",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -62107,7 +62109,7 @@
     "wallets/metamask-official-device-capability": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/platform/skills/device-capability/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "3ead0505f1afbcc8bba17b541d0413771d0dd111f386ee83a2dcdbdbc148553f",
         "SKILL.md": "74058e055cd8bbfe3151a158b6b888c14b4ff4a8429f3c1d1959009ea633d1f6",
@@ -62151,7 +62153,7 @@
     "wallets/metamask-official-epic-decomposer": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/assets/skills/epic-decomposer/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/eligibility.md": "43471e21d28588bb193aee5dba1676f7dcb411ca69b36e0e7c7a9c0555d08830",
         "references/jira-filing.md": "7fe01decb353c0f0e1e5272c67a01c42033a79f4f5ed30e240e307fa0f0178b3",
@@ -62301,7 +62303,7 @@
     "wallets/metamask-official-component-structure": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/coding/skills/component-structure/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/examples.md": "c2808f180e0151cb1fbd0fe846515bae889bcd317c52a9a468e648c5591b19ce",
         "repos/metamask-extension.md": "e1dd18763d1c27408378f832db3fef9c1b4276d68727e96a3b9cae176d87d2f6",
@@ -62386,7 +62388,7 @@
     "wallets/metamask-official-spotlight": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/observability/skills/spotlight/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/mm-spotlight.md": "25f1d3accc0aee4ac36e5f5cef5d7f1f1aefdad87bcbb9dbc4d84cf14cc4a011",
         "repos/metamask-mobile.md": "622c41e755a44b4c5bc445e9b1cc3c5386e553d44c570fa87f91027f024175a7",
@@ -63484,7 +63486,7 @@
     "wallets/metamask-official-agent-run-cost": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/agentic/skills/agent-run-cost/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "df9203d610ae49ae6e5ab42179d9149ca997a867480afd72f87338b2ea9e7195",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -66053,9 +66055,9 @@
     "mcp-servers/dialecticch-orbit-async-vaults": {
       "repo": "dialecticch/orbit-mcp",
       "path": "skills/orbit-async-vaults/SKILL.md",
-      "revision": "7ceb61d1057b3f8ac6f3e366952fb341a6a9c8dc",
+      "revision": "58394a0289f3f29606d7f2a7308b096e3c49d6d0",
       "files": {
-        "SKILL.md": "cd6e13014260a7ea3883e190150472bda83b91b09e92fd24dc2e76ca37bd31dd",
+        "SKILL.md": "68895fd49a57666e061228845cb41771d8ea9e985633144ae2848d9f12d31a0d",
         "LICENSE": "88e629f25b45be12a453cb671784e93ed2cd831b7a155a49734839a4dba8325d",
         "NOTICE": "7e0ceda50e7465b21c0bed37a4023af401dfeee493def7afeb0bfd6ed6f9c69e"
       },
@@ -66068,9 +66070,9 @@
     "mcp-servers/dialecticch-orbit-billing": {
       "repo": "dialecticch/orbit-mcp",
       "path": "skills/orbit-billing/SKILL.md",
-      "revision": "7ceb61d1057b3f8ac6f3e366952fb341a6a9c8dc",
+      "revision": "58394a0289f3f29606d7f2a7308b096e3c49d6d0",
       "files": {
-        "SKILL.md": "71931c3ceff60bd464d8a37ea5ac7dd34930a7b1f529b3fccb2f0fb4dbfb0a6f",
+        "SKILL.md": "08daa12f407d200e1248e646f9b79831ce9675d38d998155dba8ace4b58c9e65",
         "LICENSE": "88e629f25b45be12a453cb671784e93ed2cd831b7a155a49734839a4dba8325d",
         "NOTICE": "7e0ceda50e7465b21c0bed37a4023af401dfeee493def7afeb0bfd6ed6f9c69e"
       },
@@ -66083,9 +66085,9 @@
     "mcp-servers/dialecticch-orbit-capital-efficiency": {
       "repo": "dialecticch/orbit-mcp",
       "path": "skills/orbit-capital-efficiency/SKILL.md",
-      "revision": "7ceb61d1057b3f8ac6f3e366952fb341a6a9c8dc",
+      "revision": "58394a0289f3f29606d7f2a7308b096e3c49d6d0",
       "files": {
-        "SKILL.md": "ec329dc814e3e4f6a097aaf47dc5d50fe1c266ccd4be62f3963aae751f3619d7",
+        "SKILL.md": "0e41870be5fe4f6abba879303461ee8f5c0182ce84b1acaba54618b747ef288b",
         "LICENSE": "88e629f25b45be12a453cb671784e93ed2cd831b7a155a49734839a4dba8325d",
         "NOTICE": "7e0ceda50e7465b21c0bed37a4023af401dfeee493def7afeb0bfd6ed6f9c69e"
       },
@@ -66098,9 +66100,9 @@
     "mcp-servers/dialecticch-orbit-funding-the-safe": {
       "repo": "dialecticch/orbit-mcp",
       "path": "skills/orbit-funding-the-safe/SKILL.md",
-      "revision": "7ceb61d1057b3f8ac6f3e366952fb341a6a9c8dc",
+      "revision": "58394a0289f3f29606d7f2a7308b096e3c49d6d0",
       "files": {
-        "SKILL.md": "d524bcbad5fef848255a3cb00990ff497c7ec1e5d3373a148ad66fe203e0138b",
+        "SKILL.md": "69ec00513015ab65e207cd9b887dfa0b62234e63d8f8047b51b9726be8a41f3f",
         "LICENSE": "88e629f25b45be12a453cb671784e93ed2cd831b7a155a49734839a4dba8325d",
         "NOTICE": "7e0ceda50e7465b21c0bed37a4023af401dfeee493def7afeb0bfd6ed6f9c69e"
       },
@@ -66113,9 +66115,9 @@
     "mcp-servers/dialecticch-orbit-hyperliquid-perps": {
       "repo": "dialecticch/orbit-mcp",
       "path": "skills/orbit-hyperliquid-perps/SKILL.md",
-      "revision": "7ceb61d1057b3f8ac6f3e366952fb341a6a9c8dc",
+      "revision": "58394a0289f3f29606d7f2a7308b096e3c49d6d0",
       "files": {
-        "SKILL.md": "1988cf588e3dc3914796778c6ea5b0fcb329e17e538f1a024bd28e213f31006a",
+        "SKILL.md": "a49613bb67faa8a47f3f50536b22e621b982a653efc8d079b3037c1f7120472f",
         "LICENSE": "88e629f25b45be12a453cb671784e93ed2cd831b7a155a49734839a4dba8325d",
         "NOTICE": "7e0ceda50e7465b21c0bed37a4023af401dfeee493def7afeb0bfd6ed6f9c69e"
       },
@@ -66128,9 +66130,9 @@
     "mcp-servers/dialecticch-orbit-onboarding": {
       "repo": "dialecticch/orbit-mcp",
       "path": "skills/orbit-onboarding/SKILL.md",
-      "revision": "7ceb61d1057b3f8ac6f3e366952fb341a6a9c8dc",
+      "revision": "58394a0289f3f29606d7f2a7308b096e3c49d6d0",
       "files": {
-        "SKILL.md": "13211148ce13e10c6c89e8c0323667920fc63f77fb431f136a48f456ea4ac07a",
+        "SKILL.md": "e767f3e5167909761e2909e0ee77ac1728f1db8fca9ae197a69147cd85e7c520",
         "LICENSE": "88e629f25b45be12a453cb671784e93ed2cd831b7a155a49734839a4dba8325d",
         "NOTICE": "7e0ceda50e7465b21c0bed37a4023af401dfeee493def7afeb0bfd6ed6f9c69e"
       },
@@ -66143,9 +66145,9 @@
     "mcp-servers/dialecticch-orbit-onchain-lending": {
       "repo": "dialecticch/orbit-mcp",
       "path": "skills/orbit-onchain-lending/SKILL.md",
-      "revision": "7ceb61d1057b3f8ac6f3e366952fb341a6a9c8dc",
+      "revision": "58394a0289f3f29606d7f2a7308b096e3c49d6d0",
       "files": {
-        "SKILL.md": "a2180546955eac657eb5d6370b79144dc54214e06a32c86b425b84d93817d9e1",
+        "SKILL.md": "fa7c3201345366b2dc819f135bf8954da08a43b8b933424fcc8a30abad6e12c6",
         "LICENSE": "88e629f25b45be12a453cb671784e93ed2cd831b7a155a49734839a4dba8325d",
         "NOTICE": "7e0ceda50e7465b21c0bed37a4023af401dfeee493def7afeb0bfd6ed6f9c69e"
       },
@@ -66158,9 +66160,9 @@
     "mcp-servers/dialecticch-orbit-operations": {
       "repo": "dialecticch/orbit-mcp",
       "path": "skills/orbit-operations/SKILL.md",
-      "revision": "7ceb61d1057b3f8ac6f3e366952fb341a6a9c8dc",
+      "revision": "58394a0289f3f29606d7f2a7308b096e3c49d6d0",
       "files": {
-        "SKILL.md": "53d2c0f16fdbb2818f6bf556e81eece841acd71a9244e8d07af8319c520c20bb",
+        "SKILL.md": "3192ed6611fe7852cad0e5aecc2f164f57dd59d74f1f90bbf37d9b9cf3c86d3e",
         "LICENSE": "88e629f25b45be12a453cb671784e93ed2cd831b7a155a49734839a4dba8325d",
         "NOTICE": "7e0ceda50e7465b21c0bed37a4023af401dfeee493def7afeb0bfd6ed6f9c69e"
       },
@@ -66173,9 +66175,9 @@
     "mcp-servers/dialecticch-orbit-portfolio-construction": {
       "repo": "dialecticch/orbit-mcp",
       "path": "skills/orbit-portfolio-construction/SKILL.md",
-      "revision": "7ceb61d1057b3f8ac6f3e366952fb341a6a9c8dc",
+      "revision": "58394a0289f3f29606d7f2a7308b096e3c49d6d0",
       "files": {
-        "SKILL.md": "f504956ab9a8f490cb2df64aeaf6f67fb52339fb2e2fde01bc18cede177710a2",
+        "SKILL.md": "da7f8e9aa2b6a5e379f9d62a6f4671a397eba0d2b284c39acc48d5cba44eb96a",
         "LICENSE": "88e629f25b45be12a453cb671784e93ed2cd831b7a155a49734839a4dba8325d",
         "NOTICE": "7e0ceda50e7465b21c0bed37a4023af401dfeee493def7afeb0bfd6ed6f9c69e"
       },
@@ -66188,9 +66190,9 @@
     "mcp-servers/dialecticch-orbit-portfolio": {
       "repo": "dialecticch/orbit-mcp",
       "path": "skills/orbit-portfolio/SKILL.md",
-      "revision": "7ceb61d1057b3f8ac6f3e366952fb341a6a9c8dc",
+      "revision": "58394a0289f3f29606d7f2a7308b096e3c49d6d0",
       "files": {
-        "SKILL.md": "074e9d3ac8cd2cefc963f2f58711ef9a7b5630fea9cce01b112f6552f034ea25",
+        "SKILL.md": "f32c51d3decdf2a64f0feaf9f82b14414fe6f3366a9dfd083623c5a5afd67f42",
         "LICENSE": "88e629f25b45be12a453cb671784e93ed2cd831b7a155a49734839a4dba8325d",
         "NOTICE": "7e0ceda50e7465b21c0bed37a4023af401dfeee493def7afeb0bfd6ed6f9c69e"
       },
@@ -66203,9 +66205,9 @@
     "mcp-servers/dialecticch-orbit-upgrade": {
       "repo": "dialecticch/orbit-mcp",
       "path": "skills/orbit-upgrade/SKILL.md",
-      "revision": "7ceb61d1057b3f8ac6f3e366952fb341a6a9c8dc",
+      "revision": "58394a0289f3f29606d7f2a7308b096e3c49d6d0",
       "files": {
-        "SKILL.md": "21015c65e2ecb14283a9a177c0c26577588ac420a9bb50e40c8e45efdd6e9aea",
+        "SKILL.md": "beaa6aaee02b80b09564abf30350fd68ad66a73c79dacb0bf465fd0b8ed7520d",
         "LICENSE": "88e629f25b45be12a453cb671784e93ed2cd831b7a155a49734839a4dba8325d",
         "NOTICE": "7e0ceda50e7465b21c0bed37a4023af401dfeee493def7afeb0bfd6ed6f9c69e"
       },
@@ -66218,9 +66220,9 @@
     "mcp-servers/dialecticch-orbit-verify": {
       "repo": "dialecticch/orbit-mcp",
       "path": "skills/orbit-verify/SKILL.md",
-      "revision": "7ceb61d1057b3f8ac6f3e366952fb341a6a9c8dc",
+      "revision": "58394a0289f3f29606d7f2a7308b096e3c49d6d0",
       "files": {
-        "SKILL.md": "93369b51b704f64cc3f9060ec49b0b8c4bd3e58e1311a2cb533b2e3237c85c8a",
+        "SKILL.md": "214f18e38b8865cbc1764264e5587013639499ae25669812c7121ec08887ebea",
         "LICENSE": "88e629f25b45be12a453cb671784e93ed2cd831b7a155a49734839a4dba8325d",
         "NOTICE": "7e0ceda50e7465b21c0bed37a4023af401dfeee493def7afeb0bfd6ed6f9c69e"
       },
@@ -66246,7 +66248,7 @@
     "chains/mystenlabs-walrus-sites": {
       "repo": "mystenlabs/skills",
       "path": "walrus-sites/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "de31a06ec5b96fa5c7d6a85db5be65cae7cec3ee72ae2fbd659116d422c79704",
         "portal/SKILL.md": "38372478c22d1a04b36d52d0285d7005c27c277d46ff0a97fce199f2270197b9",
@@ -66267,7 +66269,7 @@
     "chains/mystenlabs-walrus-sites-portal": {
       "repo": "mystenlabs/skills",
       "path": "walrus-sites/portal/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "38372478c22d1a04b36d52d0285d7005c27c277d46ff0a97fce199f2270197b9",
         "evals/evals.json": "8ab1cc76e58ea2440f89185a4efe62211351333d28a94cb4b3d984945088e187",
@@ -66282,7 +66284,7 @@
     "chains/mystenlabs-walrus-sites-publishing": {
       "repo": "mystenlabs/skills",
       "path": "walrus-sites/publishing/SKILL.md",
-      "revision": "cef8bc2f696660fe6b451efff7cf46cf51b21c3c",
+      "revision": "3a6b11adf0e6aec4cdbd47ec634da291bc325ca8",
       "files": {
         "SKILL.md": "161da38a5f936d7adcc370a2a8c0534f92b9ecaa8aa6f2f4a684b438bbb47337",
         "evals/evals.json": "a719d58a7858f7741158a854f394507677a0622bd5a619bd47f526b8a52d42f1",
@@ -67703,7 +67705,7 @@
     "wallets/metamask-official-benchmark-admission": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/performance/skills/benchmark-admission/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "abbc21dd36c18eefb12af2bb5cc8c2d6cfeb7bfa7ba7a61d5d4cf3912519b18f",
         "repos/metamask-mobile.md": "ed7086f68c20d9ce0bb4e42af4008ad342986db686c22b18f8e6d940c3a8ce0f",
@@ -67720,7 +67722,7 @@
     "wallets/metamask-official-benchmark-design": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/performance/skills/benchmark-design/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "3e61750f8a9ba321c94147ef56ae547a258a91bff3a6e163aa4e2b6415102298",
         "SKILL.md": "5e1de7bc6c8d0c2f783c68b57dd30cdea54850abebcbbb601014d4365a9e3cee",
@@ -67735,7 +67737,7 @@
     "wallets/metamask-official-lavamoat-policy": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/security/skills/lavamoat-policy/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "scripts/policy-audit.py": "7e985876862b13ed30a98f3987e3627ab0ebccb0eb63dfb90b2bbece0923dd9b",
         "SKILL.md": "ac35db9c9c3818853e4ef966a45d9bcfea2777ee240ee044bfec76babbbc31f9",
@@ -67750,7 +67752,7 @@
     "wallets/metamask-official-supply-chain-audit": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/security/skills/supply-chain-audit/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "0b355aa1e53231338116481649ffa754475ce4b77ac0cf022ee4656a5bb3cba9",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -67763,7 +67765,7 @@
     "wallets/metamask-official-memory-leak": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/stability/skills/memory-leak/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/heap-investigation.md": "5161ea2c2507bd7e963d4f0d01b5ed120ef07db9993a193f6562701dc7444df0",
         "references/runtime-repro.md": "3d997ffa4509a2b54b5101f0aca8f86adbbfb2306456d43568de4a9d60c11660",
@@ -67786,7 +67788,7 @@
     "wallets/metamask-official-race-condition": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/stability/skills/race-condition/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "references/investigation.md": "d50155228b11e94acf10dda48a16888b36740d565ed088d2eff922f10f76f88d",
         "references/runtime-repro.md": "73c5b3eaabd54407acfec24e3985b6dcbfa876dc6504b6377bd6e85b11c9b957",
@@ -69893,7 +69895,7 @@
     "wallets/metamask-official-sentry-spans": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/observability/skills/sentry-spans/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-extension.md": "1caed302d228e32c71d170dafa06a29be1775bb1be6eefd3010183c416e12b6f",
         "SKILL.md": "9982ed70dc016e57b56a8c75938f108cbfcfdb96a4dd47490c87196b9ed1beee",
@@ -69908,7 +69910,7 @@
     "wallets/metamask-official-perps-manual-cpu-profile-audit": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/perps/skills/perps-manual-cpu-profile-audit/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "0ef241b48121fd441b8389bf8327310f5ae7b77dd628933bc1c52489ce8c441a",
         "scripts/analyze-profile.cjs": "af42055c70a6997c08b83ef73fd09d2eae268056a60fa995c8af84fca39177ef",
@@ -70281,7 +70283,7 @@
     "mcp-servers/dextermos-dev-genesis-x402-firewall": {
       "repo": "dextermos-dev/genesis-bounty-hunter",
       "path": "skills/genesis-x402-firewall/SKILL.md",
-      "revision": "17a9b527bf18cb61c7ce8a913a4e33308ed510b2",
+      "revision": "f701c1de06c625d52f729017b2d104751dff8795",
       "files": {
         "SKILL.md": "464b4829879fdebec4088786e07b3e77433b8d13ffd30c5572aa9ce637c17c40",
         "LICENSE": "a0f8e0bdb726ee2590a65d9a239e7a6f13be5a57281a65e3e2ae0affece77439"
@@ -70735,7 +70737,7 @@
     "mcp-servers/nirholas-usds-city": {
       "repo": "nirholas/usds-city",
       "path": "plugins/usds-city/skills/usds-city/SKILL.md",
-      "revision": "f233aa5c1b48e0bf64c68eb8715d319df6345445",
+      "revision": "517a9ed958e7fc7e29486f81c5a831acf467bf4e",
       "files": {
         "SKILL.md": "a19fbaad3a8b8f62977748e0ee917e909829b774db2ad313b692ad372e70ec0d",
         "LICENSE": "08cadd94b53ae7cea79bc8f08e990e41f2982f652b2c9f1e1fd7623821e6c1f8",
@@ -70846,7 +70848,7 @@
     "wallets/metamask-official-ci-run-triage": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/ci/skills/ci-run-triage/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "f04474fb9aa0f14ef6467bf432cd47a9d9f2b12034c87351c022461caf2985d0",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -70859,7 +70861,7 @@
     "wallets/metamask-official-pr-comment-workflows": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/ci/skills/pr-comment-workflows/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "1f78392d3eecae1c36b2b894f18da87173fc9258d3d2933bbf5d8eed39237419",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -70872,7 +70874,7 @@
     "wallets/metamask-official-workflow-fork-testing": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/ci/skills/workflow-fork-testing/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "SKILL.md": "0f8fa849fc32fb962f2614ca1e32d1487518513513f180a090ba847708f4f982",
         "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
@@ -70898,7 +70900,7 @@
     "wallets/metamask-official-clipboard": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/platform/skills/clipboard/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "1008ace8d7b0173c9de84ac930ec1d8c31062f0f07bc95edcff6196981d35a6d",
         "SKILL.md": "10c5aea1d125a6a5d217a3d3512816b03454d3664def0785af4ab65c57c59628",
@@ -75626,7 +75628,7 @@
     "wallets/metamask-official-device-permissions": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/platform/skills/device-permissions/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "9c37694e93e69fff2e458eed31a4fbd5590f892022e7d99629f5df2ecbd991e5",
         "SKILL.md": "6419de4211d25a0116efeb3a39517471428ec4d887c65136c68c2c3504e33d6a",
@@ -75641,7 +75643,7 @@
     "wallets/metamask-official-open-link": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/platform/skills/open-link/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "059f92b4030d7cd9d803b223f60b9e69867d7679eb1e79eaffbec09e05ce6891",
         "SKILL.md": "a58448afc1469cd3fb2ea1f070fad92600afd712da67adb112c27c2ac9f0e744",
@@ -75695,7 +75697,7 @@
     "wallets/metamask-official-accessibility": {
       "repo": "metamask/openclaw-skills",
       "path": "domains/ui/skills/accessibility/skill.md",
-      "revision": "ae6651647c6a4adc39c56158ef611391d992377c",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
       "files": {
         "repos/metamask-mobile.md": "be6d6376f6639aaeade9651590de2dc702ea163d3e1e82d4ed64439249e19f19",
         "SKILL.md": "83a67f41caa6d3e98db0d69106664e37ca67402eea33938f7cc568615c22991b",
@@ -75703,6 +75705,19 @@
       },
       "modes": {
         "repos/metamask-mobile.md": 420,
+        "SKILL.md": 420,
+        "LICENSE": 420
+      }
+    },
+    "wallets/metamask-official-catalogue": {
+      "repo": "metamask/openclaw-skills",
+      "path": "domains/general/skills/catalogue/skill.md",
+      "revision": "07d23c2a52e9a3c4bb5dc3786398ca843befdf7e",
+      "files": {
+        "SKILL.md": "55258a8911fb284ca20d18da3d6adde06e57736e4af7179b57309b777f76b849",
+        "LICENSE": "686e44c576d9eb1643d1675b0281a5f7a1fa1191741148af9cd825a6c66c7546"
+      },
+      "modes": {
         "SKILL.md": 420,
         "LICENSE": 420
       }
@@ -75921,7 +75936,7 @@
     "warden-protocol/warden-mcp": "270dead15946e4aa602eaf2c18f74c3082f515ff",
     "dalee66/crypto-chart-agent": "9bf7c901a2d5ac629abedaba6e2f19b7aa824d2c",
     "nirium-protocol/nirium": "0533ccffd399f02e59de9a9eae15601da34ca940",
-    "rezearcher/greyridge-x402-tools": "242ae4de254406a0cf4405bbd0770098561c3c91",
+    "rezearcher/greyridge-x402-tools": "666fbf6e5bb90c1ee29282fcff23016f1dc51634",
     "cp0x-org/cp0x-mcp": "f822e3e410e7d18ce50fa38fd241bf9af403f913",
     "wickedapi/wicked-mcp": "a90e0ed6ea4cc53bd5a88458a0d37e3ca7a4ccf3",
     "cryptyx-ai/agents": "38b408a7567c639a64261fe28970aaa1d4c6dffe",
@@ -76008,7 +76023,7 @@
     "tntindie/edgedata-apis-mcp": "b43ad1bd6a6d73bb5ccb8c5740064ef38c497d9e",
     "viprasol-tech/defi-protocol-review": "13c61a9932ee0a149ad1f4c25cfb6dd21f9583c1",
     "dineroenlamesa/dineroenlamesa-agent-kit": "e2c85c3a339066193fcbf039dd680f75be79dd07",
-    "viprasol-tech/claude-plugins": "faa15beda0f76039a8ccaac8e870416814055c2e",
+    "viprasol-tech/claude-plugins": "07e266a60d7f5f30655da7bc5a053369f0a03d19",
     "malwowar-maker/x402ti": "ff56cdf0da8f7390f5e35b6125aae97e090b20a3",
     "ezelich/chainguard-mcp": "25dbc3c8a33f0ad6425505b5b6d30a1bcdf6e97f",
     "devbox-zero-ops/agent-skills": "328d908f4252f2964b7884a8a0e803bb8b0f6479",
@@ -76048,7 +76063,7 @@
     "tuantqse90/chordsi": "1a99e5086c3c4c4de95f32b5ff67e31e043aee77",
     "hajekd/crypto-skill": "80a12d37c7c37c55b3f16be733281ade608092df",
     "sealkeeper/tailguard-solana-agent": "ec0dd7861fee5b349d435715389faf73fe9cc55f",
-    "dialecticch/orbit-mcp": "7ceb61d1057b3f8ac6f3e366952fb341a6a9c8dc",
+    "dialecticch/orbit-mcp": "58394a0289f3f29606d7f2a7308b096e3c49d6d0",
     "nirholas/crypto-market-data": "125af50b6829a66f9bdb4cd05ada0d33ad577147",
     "ashayas/harden": "e3824b92ee1eb5400644deca72d05e3936bb99c1",
     "sperax/sperax-skills": "8533f08e1b0ff7ddad18163d93e397c379e05a81",
@@ -76072,7 +76087,7 @@
     "zcashswap/crypto-swap-no-kyc-mcp": "976793ad5a56ed6636dc9c563626d858b7b8b164",
     "shivamani-ragipani/binance-day-trader-skill": "ab1e087d3336cf6b42c362086e2476d958f3ed67",
     "lumo-2100/lumo-research": "b17bd34ece0ad9e978d9701094fbcd3bda383265",
-    "radarbg/radar-mcp-server": "521cdada1001cdb48d3903db963f9fd0399b3ed6",
+    "radarbg/radar-mcp-server": "34dba848011f03505914c9d63a5a60618dbd9b28",
     "ksn199ms/cryptoguard": "8cb1cf03d54a273599dc8ccc126cf4298101ba98",
     "mahmuodmurad/security-pqc-hardening": "f903a9a7318ae6db90e6f1222fab08228486d3c9",
     "foredstudio/oleg-x402-tools": "a9fb304365dec7857d87468cd7c8721ec67b681b",
@@ -76089,24 +76104,24 @@
     "nirholas/pump-fun-sdk": "da9cb18d9959281bc6d09fc99f86e5f16382f83d",
     "leyingwei03-ux/timeblock-x402-intel": "6d9539c1b000ded285a69c243126c48f3ff11652",
     "avrahamadvisory/safetocall-mcp": "3836dca28e0834c27e8a5a665c74b03877c61d73",
-    "dextermos-dev/genesis-bounty-hunter": "17a9b527bf18cb61c7ce8a913a4e33308ed510b2",
+    "dextermos-dev/genesis-bounty-hunter": "f701c1de06c625d52f729017b2d104751dff8795",
     "vectorialdata/terminal-mcp": "a898f410df400ba79d267e2791f194cbf2a2ebd5",
     "unitxfi/unitx-mcp": "f65d255906209d3e543aed4f9272c9e1989eb7b5",
     "buibuibui9527/b2b-x402-mcp-gateway": "628db6de92e3c9568d11552b2f60c0d992fd89b1",
     "terragent/mcp": "c8a7c0ffbd2f9da3d74e72d51d90faa4b7abf2b7",
     "btb-finance/btbfrontend": "2a75c307b340983ffdadbbfa53fa584560f84334",
-    "xgbtxy/solana-perps-funding-guard": "db0a31fc9160fb32a8d8548a109701a24aa7a218",
+    "xgbtxy/solana-perps-funding-guard": "ff738a11d883ac3339b3a641a70192fa439d2b75",
     "zxzinn/financial-intelligence-mcp": "44958dd7f147b30a4958b388c810d889a624d25f",
     "x402lab/aegis-402-mcp": "7ad31b02061d0499d54b525b1b92f65a87a69c39",
-    "nirholas/usds-city": "f233aa5c1b48e0bf64c68eb8715d319df6345445",
+    "nirholas/usds-city": "517a9ed958e7fc7e29486f81c5a831acf467bf4e",
     "webinstudio-plugins/webin-mcpize-intel-server": "e2363122a566e930912b38fbc9a9759f2d0e3ae3",
     "rvbyanalysis-source/rvby-analysis": "4772f06c2b250c0fd93d6891df407d30f96aa0bd",
-    "annumfi/annum": "4465bfa0cb44aff697a34375b0ef332bf4ea1195",
+    "annumfi/annum": "16589e27b158217540fc6ff9f167aeb4a1dff4bd",
     "alkeke45-cpu/lens-extract-x402": "b384a84d6ce9304b80e0cd55f574685783017684",
     "marketcalls/vectorbt-backtesting-skills": "91b26b9e5e9d0be12132ebac39bc93d04fa32f6b",
     "adityawirawan002/agentroute": "2f128fb9dd6aa1487418c311c8688e6534bb606b",
     "dextradingapp/dextrading-skills": "8b52f24e8c7c6b97685707b9be51038449005058",
     "cryptuon/polybot": "67d0d98c8f742a05f76669b5d9dcaeabc9e69024",
-    "5xbb/exitreality-mcp": "3e4df7001e8f3cfedcebe2248a37635587d2be6e"
+    "5xbb/exitreality-mcp": "c2dc07693c5ec515601bda1393ddc75264c1f57c"
   }
 }

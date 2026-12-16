@@ -28,15 +28,9 @@ When this skill applies, and the engineer did not name another skill for that jo
 
 When this skill applies, follow this procedure before the first edit of that task. Do not embed a diagram of this procedure.
 
-### Catalog
+### Catalogue
 
-When `mms-planning` is triggered, run this catalog step before any edit, brief, or approval question. This applies to every execution path, including mechanical changes, reverts, spikes or POCs, routine CI-only work, and fully specified requests. Do not proceed to another step until the catalog check is complete. If a later step is reached before it has run, run it first.
-
-Read the installed `mms-*` catalog. Assess every installed `mms-*` skill by its description. Read the body of every skill whose area the task touches. A partial or uncertain fit is read. Skip a skill only when the task has no surface for it. When an installed `mms-*` skill and a skill outside that catalog both fit, follow the `mms-*` skill. Prefer an installed skill over restating its guidance. The engineer does not have to name a skill.
-
-Name a matching skill that is unavailable in this path's output. On a brief, that is the brief. Do not pretend it was applied. Do not block only because it is missing.
-
-`mms-planning-spec` uses this same catalog rule for the spec it writes.
+Read and follow `mms-catalogue` for the current task before any edit, brief, or approval question. This applies to every execution path, including mechanical changes, reverts, spikes or POCs, routine CI-only work, and fully specified requests. Do not proceed to another step until routing is complete. If a later step is reached before routing, run it first. If the catalogue reports a gap, include it in this path's output (in the brief when there is one). If the runner does not list `mms-catalogue`, read its installed file directly. If it is unavailable, assess every installed `mms-*` skill by its description, read the body of each skill whose area the task touches (a partial or uncertain fit is read), name a relevant explicit-only skill as available on explicit request without reading it, name `mms-catalogue` as missing in this path's output, and continue.
 
 ### 1. Classify
 
@@ -110,7 +104,7 @@ Run these before an edit that proceeds without a brief, before the revert yes/no
 - [ ] The Jira step runs only when a browse URL or an explicit Jira reference is present, and never on a revert. Otherwise there is no Jira mention, no bare-key search, and no question. A ticket that was identified was read. Do not ask for a ticket. Do not suggest creating one.
 - [ ] A spec is recommended only as step 4 states: for a large change, and never over an existing spec, plan, or ticket whose acceptance criteria cover the change. Security, a contract or API change, keyring, vault, auth, migrations, or persisted state does not get a spec unless that change is also large. A risk-uncertainty stop is a one-line short brief and does not recommend a spec.
 - [ ] Before the fully specified yes/no: a fully specified ask with no spec trigger and no security, privacy, or performance surface states scope in one line and ends with one yes/no. There is no brief and no spec. A fully specified ask that is security-sensitive or performance-sensitive does not use this path. It stops for the one-line pause in step 1 and waits. A new public method or other contract or API change does not use this path.
-- [ ] On every path, including mechanical, revert, unkept spike or POC, routine CI-only, and fully specified yes/no, the installed `mms-*` catalog was read and each matching skill was read or named missing. A path that edits, asks yes/no, or writes a brief without that read is not done.
+- [ ] On every path, including mechanical, revert, unkept spike or POC, routine CI-only, and fully specified yes/no, the Catalogue step ran before any edit, brief, or approval question, and each relevant skill was read, named as available on explicit request, or named missing. A path that edits, asks yes/no, or writes a brief without that step is not done.
 - [ ] Cheap uncertainty proceeds only when the change is not security-sensitive or performance-sensitive. The final summary ends with one line that names the uncertainty and asks the engineer to confirm it. There is no brief and no wait before the edit.
 - [ ] Security-sensitive or performance-sensitive work stops before the edit, even when fully specified, covered by a ticket, or not large. The fully specified pause is one line that names the risk, then the agreement question. No spec unless the change is also large.
 - [ ] When the change stops for a brief, the brief states scope and non-goals. Performance, security, UX, and tests are present only when that area can change the work. A short brief is one line and does not use those sections.
