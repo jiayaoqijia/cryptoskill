@@ -7453,8 +7453,8 @@ sz_margin = margin_trading_backup("2026-09-03", "SZ", code="000001")
 bj_quote = bse_quote_backup("2026-09-04", code="920021")
 ```
 
-端点与字段交叉参考 [CNEquity 两融适配](https://github.com/rootSunc/CNEquity/blob/main/src/cnequity/adapters/exchange/margin_trading.py)
-及 [北交所适配](https://github.com/rootSunc/CNEquity/blob/main/src/cnequity/adapters/bse/daily_quotes.py)。
+端点与字段交叉参考 [CNEquity 两融适配](https://github.com/rootSunc/CNEquity/blob/main/src/cnequity/datasets/margin_trading/exchange.py)
+及 [北交所适配](https://github.com/rootSunc/CNEquity/blob/main/src/cnequity/datasets/daily_bars/bse.py)。
 本版只参考官方端点与字段契约，数据直接来自交易所。
 
 ## 数据源优先级

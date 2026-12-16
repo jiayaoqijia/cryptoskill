@@ -45,7 +45,7 @@ same case.
 
 ## 426
 
-`{"code": 426, "data": {"reason": "skill_outdated", "minimum_version": "1.0.19", "current_version": "1.0.19", "skill_url": "https://www.simianx.ai/SKILL.md"}}`
+`{"code": 426, "data": {"reason": "skill_outdated", "minimum_version": "1.0.20", "current_version": "1.0.20", "skill_url": "https://www.simianx.ai/SKILL.md"}}`
 
 Your cached skill is older than the API allows. Re-read `skill_url`, then retry the request with the new version in
 `X-SimianX-Skill`. `GET /v1/skill` always answers (it is the update path) and lists the changelog and deprecations.
@@ -63,7 +63,6 @@ https://www.simianx.ai/SKILL.md and tell the user in one line that the skill was
   ip_whitelist), `DELETE /v1/keys/{id}` (revoke, on request). The token is returned once at creation.
 - `GET /v1/usage?days=7` → requests and points by key, endpoint and day.
 - Send `Idempotency-Key` on POST / PATCH / DELETE to make retries safe (24 h replay, `X-Idempotent-Replay: true`,
-  never charged again; a replayed key creation never repeats the token, a webhook its secret). A retry that arrives
+  never charged again; a replayed key creation never repeats the token). A retry that arrives
   while the first call still runs answers 409 `request_in_progress` (`Retry-After: 3`). Over MCP, pass
   `idempotency_key` in the tool arguments. Details in `references/developers.md`.
-- `webhook_endpoints` (Free 0, Starter 2, Plus 5, Pro 10) caps `POST /v1/webhooks`.

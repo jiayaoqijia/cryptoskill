@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T06:33:10.744954+00:00",
+  "generated_at": "2026-12-16T12:29:31.242755+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -287838,6 +287838,68 @@
       },
       "hosted_operators": []
     },
+    "wallets/metamask-official-accessibility": {
+      "name": "accessibility",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "wallets/metamask-official-activity-mappers": {
       "name": "activity-mappers",
       "execution_model": "read_only",
@@ -295973,11 +296035,11 @@
     }
   },
   "summary": {
-    "discovered": 4756,
-    "processed": 4756,
+    "discovered": 4757,
+    "processed": 4757,
     "skipped_no_skill_md": 0,
     "execution_models": {
-      "read_only": 3271,
+      "read_only": 3272,
       "router_orchestrator": 258,
       "unknown": 597,
       "analysis_only": 296,

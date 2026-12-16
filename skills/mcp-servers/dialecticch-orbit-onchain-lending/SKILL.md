@@ -2,7 +2,7 @@
 name: orbit-onchain-lending
 description: Explain lending and borrowing on onchain markets. Load when the user asks about supplying assets to earn interest, borrowing against what they hold, supply or borrow rates, why rates change, collateral, loan-to-value, liquidation and its fees, or whether there is enough available to withdraw. Guidance only; execution stays in orbit-portfolio.
 metadata:
-  version: 0.1.16-rc.2
+  version: 0.1.16-rc.3
   reviewed_against: 0.1.8
 ---
 

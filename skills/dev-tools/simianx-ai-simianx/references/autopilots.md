@@ -29,7 +29,6 @@ below resumes from the event cursor and checks `expires_at`, when present, befor
  "agents": ["indicator", "intelligence", "fundamental", "decision"],
  "intervals": {"indicator": 900, "decision": 900},
  "ai_position_control": true, "timing_gate": false,
- "webhook": {"url": "https://example.com/hook", "secret": "…", "events": ["live_crypto_position_opened"]},
  "language": "en"}
 ```
 
@@ -40,10 +39,7 @@ below resumes from the event cursor and checks `expires_at`, when present, befor
   `data.allowed`). `PATCH /v1/autopilots/{id}` with `models` changes them for the next cycles.
 - `intervals` are seconds per agent (≥ 30; fundamental ≥ 1800; ≤ 86400, out-of-range values are clamped). Without them the account's saved defaults apply.
 - `ai_position_control` (default true): the decision agent opens, moves and closes a paper position; `position.changed`
-  events follow. `webhook` here is the engine's own per-autopilot notification channel (HMAC-signed
-  `X-SimianX-Signature: sha256=<hex>`, the HMAC-SHA256 of `"<ts>.<raw body>"` with `ts` from the `X-SimianX-Timestamp`
-  header, when `secret` is set); account-wide webhooks that carry every
-  update of every run are `POST /v1/webhooks` (`references/developers.md`).
+  events follow. There is no webhook option: follow the autopilot through the updates feed or its event stream.
 - `timing_gate` (crypto, default false): while the autopilot holds no position and no resting order, our timing-gate
   model scores each decision candle before the indicator and decision agents run. Gated timeframes are the ones the
   active model has a threshold for (now 1m only: 5m and 15m ignore `timing_gate` and trade on their own entry rules,

@@ -18,7 +18,7 @@ A 股财务报表和指标入口。把报告期、时间窗口和 limit 约束�
 
 | 条件                         | 操作                                                                            |
 | ---------------------------- | ------------------------------------------------------------------------------- |
-| 需要认证、共用输出或维护指引 | 按需读取 [共享规则](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-shared/SKILL.md)，同会话已加载内容可复用 |
+| 需要认证、共用输出或维护指引 | 按需读取 [共享规则](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-cli/references/shared.md)，同会话已加载内容可复用 |
 | 选定命令或版本变化           | 用目标 `schema <id> --format json` 核对参数；命令未知时再读取 `capabilities`    |
 | 需要执行下表某个命令         | 先读取对应 reference 文件，不要只凭命令名猜参数                                 |
 | 全市场、分页、多标的或长区间 | 使用命令声明的 `--output <path>` 落盘，只报告摘要                               |
@@ -38,13 +38,13 @@ A 股财务报表和指标入口。把报告期、时间窗口和 limit 约束�
 
 | 命令                                                                           | 何时使用                                                       |
 | ------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| [financials balance-sheet](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-financials/references/financials-balance-sheet.md)             | Query balance-sheet financial statements                       |
-| [financials balance-sheet-batch](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-financials/references/financials-balance-sheet-batch.md) | Query balance-sheet financial statements for multiple thscodes |
-| [financials cash-flow](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-financials/references/financials-cash-flow.md)                     | Query cash-flow financial statements                           |
-| [financials cash-flow-batch](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-financials/references/financials-cash-flow-batch.md)         | Query cash-flow financial statements for multiple thscodes     |
-| [financials income](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-financials/references/financials-income.md)                           | Query income financial statements                              |
-| [financials income-batch](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-financials/references/financials-income-batch.md)               | Query income financial statements for multiple thscodes        |
-| [financials indicators](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-financials/references/financials-indicators.md)                   | Query financial indicators for a report                        |
+| [financials balance-sheet](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-cli/references/financials-balance-sheet.md)             | Query balance-sheet financial statements                       |
+| [financials balance-sheet-batch](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-cli/references/financials-balance-sheet.md) | Query balance-sheet financial statements for multiple thscodes |
+| [financials cash-flow](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-cli/references/financials-cash-flow.md)                     | Query cash-flow financial statements                           |
+| [financials cash-flow-batch](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-cli/references/financials-cash-flow.md)         | Query cash-flow financial statements for multiple thscodes     |
+| [financials income](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-cli/references/financials-income.md)                           | Query income financial statements                              |
+| [financials income-batch](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-cli/references/financials-income.md)               | Query income financial statements for multiple thscodes        |
+| [financials indicators](https://github.com/Hithink-Tech-Org/Financial-API/blob/main/hithink-finance-cli/skills/hithink-finance-cli/references/financials-indicators.md)                   | Query financial indicators for a report                        |
 
 ## 原生命令与 schema
 
