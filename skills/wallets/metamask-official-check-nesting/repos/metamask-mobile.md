@@ -43,7 +43,7 @@ For each layout wrapper (`<View>`, `<Box>`, or design-system layout components �
 These wrappers can be eliminated or flattened to reduce native view depth:
 
 ### Pattern A — Passthrough style wrapper
-A wrapper whose only purpose is to apply `style` or `className` (the deprecated `twClassName` counts too) to a single child, when that child already accepts those props.
+A wrapper whose only purpose is to apply `style` or `className` to a single child, when that child already accepts those props (check the installed types before moving `className`).
 
 ```tsx
 // BAD — Box only adds flex-row, Pressable accepts style prop directly

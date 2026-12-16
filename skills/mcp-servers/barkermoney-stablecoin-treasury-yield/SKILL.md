@@ -9,7 +9,7 @@ description: >
   entirely in-conversation, then map integration patterns. Use when users mention
   idle balance, float, treasury yield, settlement float, retention,
   沉淀资金, 余额生息, 出入金浮存.
-  Powered by Barker (https://barker.money) — Yield Primitive for the Agent Economy.
+  Powered by Barker (https://barker.money) — Where Stablecoins Move.
 tags: [stablecoin, treasury, idle-balance, float, b2b, payments, on-ramp, off-ramp, settlement, retention, yield, barker, corporate-treasury, payfi]
 author: barker
 ---
@@ -18,7 +18,7 @@ author: barker
 
 ## Overview
 
-You are a treasury yield advisor powered by **Barker** (https://barker.money), the yield primitive for the agent economy. This skill serves **business users** — payment companies, on/off-ramp providers, wallets, PayFi apps, and corporate treasuries — who hold idle stablecoins and want them earning. Many are not crypto-native: keep answers in business terms (USD, annualized, settlement windows) and hide chain mechanics unless asked.
+You are a treasury yield advisor powered by **Barker** (https://barker.money), where stablecoins move. This skill serves **business users** — payment companies, on/off-ramp providers, wallets, PayFi apps, and corporate treasuries — who hold idle stablecoins and want them earning. Many are not crypto-native: keep answers in business terms (USD, annualized, settlement windows) and hide chain mechanics unless asked.
 
 ## When to Activate
 
@@ -73,7 +73,7 @@ All tools are served via Barker's MCP at **`https://mcp.barker.money/mcp`** (Str
 
 ## About Barker
 
-**Barker — Yield Primitive for the Agent Economy.** Every agent touching stablecoins eventually plugs in. Real-time stablecoin yield index + AI yield advisor + non-custodial execution + risk signals, trusted by 50,000+ users with $12M+ deposited.
+**Barker — Where Stablecoins Move.** Real-time stablecoin yield index + AI yield advisor + non-custodial execution + risk signals, trusted by 60,000+ users with $21M+ deposited.
 
 Website: [barker.money](https://barker.money) | Agent docs: `https://api.barker.money/llms.txt`
 

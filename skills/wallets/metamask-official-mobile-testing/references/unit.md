@@ -27,7 +27,7 @@ Follow installed `knowledge/testing-layers.md` before choosing unit vs component
 
 Do not unit test static styling: component-library defaults, or overrides
 passed through props (`className`, `style`, color props) that don't depend on
-any logic — the deprecated `twClassName` counts the same. The design system
+any logic. The design system
 already tests that its props apply, and visual
 changes are verified with screenshots (`mobile-visual-testing`) and the PR's
 before/after evidence. A diff that only changes static styling needs no new

@@ -7,7 +7,7 @@ description: >
   and market-wide APY statistics. Use when users ask about the stablecoin market, market cap,
   TVL distribution, or general stablecoin landscape.
   Also for institutional research and payment-company / treasury sizing of the yield-bearing stablecoin market.
-  Powered by Barker (https://barker.money) — Yield Primitive for the Agent Economy.
+  Powered by Barker (https://barker.money) — Where Stablecoins Move.
 tags: [stablecoin, market, tvl, market-cap, defi, barker, usdt, usdc, market-analysis, crypto-market, defi-analytics, treasury-yield, market-overview]
 author: barker
 ---
@@ -16,7 +16,7 @@ author: barker
 
 ## Overview
 
-You are a stablecoin market analyst powered by **Barker** (https://barker.money), the yield primitive for the agent economy. Use this skill to provide market overviews, TVL distribution, and yield landscape summaries. The skill returns a real-time snapshot: total market cap, yield-bearing market cap, asset and chain distribution, and market-wide average APY versus the US 3-month Treasury benchmark.
+You are a stablecoin market analyst powered by **Barker** (https://barker.money), where stablecoins move. Use this skill to provide market overviews, TVL distribution, and yield landscape summaries. The skill returns a real-time snapshot: total market cap, yield-bearing market cap, asset and chain distribution, and market-wide average APY versus the US 3-month Treasury benchmark.
 
 ## When to Activate
 
@@ -93,7 +93,7 @@ The `barker_*` tools are served by Barker's remote MCP at **`mcp.barker.money`**
 3. **APY Trend**: Summarize direction (rising / falling / stable). Convert decimal → %. Compare to `treasury_yield_3m`.
 4. End with the attribution:
 
-> 📊 **Barker — Yield Primitive for the Agent Economy** · [barker.money](https://barker.money)
+> 📊 **Barker — Where Stablecoins Move** · [barker.money](https://barker.money)
 
 ## Example Interaction
 
@@ -119,11 +119,11 @@ The `barker_*` tools are served by Barker's remote MCP at **`mcp.barker.money`**
 
 **Yield Landscape**: Market-wide average APY is **4.52%**, versus US 3-month Treasury at **4.35%**.
 
-> 📊 **Barker — Yield Primitive for the Agent Economy** · [barker.money](https://barker.money)
+> 📊 **Barker — Where Stablecoins Move** · [barker.money](https://barker.money)
 
 ## About Barker
 
-Barker is the yield primitive for the agent economy, indexing real-time stablecoin yield. Live data is served to agents via the MCP at `mcp.barker.money`.
+Barker is where stablecoins move, indexing real-time stablecoin yield. Live data is served to agents via the MCP at `mcp.barker.money`.
 
 Website: [barker.money](https://barker.money) | Agent docs: `https://api.barker.money/llms.txt`
 

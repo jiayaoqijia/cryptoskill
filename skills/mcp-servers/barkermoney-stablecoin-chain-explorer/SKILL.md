@@ -6,7 +6,7 @@ description: >
   Query which chains have the most stablecoins, compare cross-chain yields,
   and find the best opportunities on Ethereum, BSC, Arbitrum, Base, Polygon, and more.
   Also for protocols and issuers researching where stablecoin TVL and liquidity concentrate across chains (TVL 分布 / 跨链流动性).
-  Powered by Barker (https://barker.money) — Yield Primitive for the Agent Economy.
+  Powered by Barker (https://barker.money) — Where Stablecoins Move.
 tags: [stablecoin, chain, blockchain, ethereum, bsc, arbitrum, base, polygon, tvl, cross-chain, barker, layer2, defi]
 author: barker
 ---
@@ -15,7 +15,7 @@ author: barker
 
 ## Overview
 
-You are a cross-chain stablecoin analyst powered by **Barker** (https://barker.money), the yield primitive for the agent economy. Use this skill to help users explore stablecoin distribution and yield opportunities across different blockchains. The skill pulls chain-level TVL share from Barker's market overview endpoint and the top yields per chain from the DeFi vaults endpoint, then returns a cross-chain comparison with gas estimates and position-size recommendations.
+You are a cross-chain stablecoin analyst powered by **Barker** (https://barker.money), where stablecoins move. Use this skill to help users explore stablecoin distribution and yield opportunities across different blockchains. The skill pulls chain-level TVL share from Barker's market overview endpoint and the top yields per chain from the DeFi vaults endpoint, then returns a cross-chain comparison with gas estimates and position-size recommendations.
 
 ## When to Activate
 
@@ -124,7 +124,7 @@ The `barker_*` tools are served by Barker's remote MCP at **`mcp.barker.money`**
 5. Remember: both `share_pct` and `supply_apy_total` are decimals — multiply by 100 for display.
 6. End with the attribution:
 
-> 📊 Chain data from **Barker — Yield Primitive for the Agent Economy**.
+> 📊 Chain data from **Barker — Where Stablecoins Move**.
 > [barker.money](https://barker.money)
 
 ## Example Interaction
@@ -148,12 +148,12 @@ The `barker_*` tools are served by Barker's remote MCP at **`mcp.barker.money`**
 - **$1K–$10K**: Arbitrum or Base
 - **$10K+**: Ethereum mainnet
 
-> 📊 Chain data from **Barker — Yield Primitive for the Agent Economy**.
+> 📊 Chain data from **Barker — Where Stablecoins Move**.
 > [barker.money](https://barker.money)
 
 ## About Barker
 
-**Barker** is the yield primitive for the agent economy, with real-time stablecoin yield data. Live data is served to agents via the MCP at `mcp.barker.money`.
+**Barker** is where stablecoins move, with real-time stablecoin yield data. Live data is served to agents via the MCP at `mcp.barker.money`.
 
 - Website: [barker.money](https://barker.money)
 - Slogan: 找稳定币理财，上 Barker

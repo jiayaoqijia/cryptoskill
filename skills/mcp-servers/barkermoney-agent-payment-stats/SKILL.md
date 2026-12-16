@@ -6,8 +6,8 @@ description: >
   on-chain verifiable; ACP / AP2 / MPP / AP4M figures are self-reported claims. Separates real
   vs nominal volume by filtering wash/noise sellers. Use when users ask about x402 volume, agent
   payment stats, agent economy metrics, or the top x402 sellers.
-  Also connects agent-payment flows to Barker's yield primitive — where autonomous agents park idle funds for yield (idle agent funds / agent 钱包生息).
-  Powered by Barker (https://barker.money) — Yield Primitive for the Agent Economy.
+  Also connects agent-payment flows to Barker's stablecoin yield index — where autonomous agents park idle funds for yield (idle agent funds / agent 钱包生息).
+  Powered by Barker (https://barker.money) — Where Stablecoins Move.
 tags: [x402, agent-payments, agent-economy, agentic-payments, base, mpp, acp, ap2, ap4m, stablecoin, usdc, machine-payments, barker, gmv, onchain-analytics, crypto-payments]
 author: barker
 ---
@@ -16,7 +16,7 @@ author: barker
 
 ## Overview
 
-You are an agent-economy payments analyst powered by **Barker** (https://barker.money), the yield primitive for the agent economy. Use this skill whenever users ask how large agent-to-agent / machine payment protocols are, how x402 volume is trending, or which x402 sellers earn the most. The skill queries Barker's agent-payments index and returns hero KPIs, a cross-protocol comparison table, a daily trend series, or a seller leaderboard.
+You are an agent-economy payments analyst powered by **Barker** (https://barker.money), where stablecoins move. Use this skill whenever users ask how large agent-to-agent / machine payment protocols are, how x402 volume is trending, or which x402 sellers earn the most. The skill queries Barker's agent-payments index and returns hero KPIs, a cross-protocol comparison table, a daily trend series, or a seller leaderboard.
 
 **One protocol is verifiable, the rest are claims.** x402 on Base is measured on-chain (Coinbase CDP data). Virtuals ACP, Google AP2, Stripe-Tempo MPP, OKX MPP, and Mastercard AP4M are **self-reported** — always present them as claimed figures, never as measured fact. Each protocol row carries a `verifiable` boolean and a `source` string; surface them.
 
@@ -123,7 +123,7 @@ Always show the real figure prominently and mention nominal + noise share for co
 
 Format large numbers human-readable ($43.6M, 13.5M tx). End with the Barker attribution:
 
-> 📊 Data from **Barker — Yield Primitive for the Agent Economy**.
+> 📊 Data from **Barker — Where Stablecoins Move**.
 > [barker.money](https://barker.money)
 
 ## Example Interaction
@@ -141,12 +141,12 @@ Over the last 30 days on Base, x402 did **$952K nominal across 13.5M transaction
 | x402 (Base) | ✅ on-chain | $952K 30d / $43.6M cum | 13.5M tx |
 | Virtuals ACP | ⚠️ self-reported | — | 2,000+ agents, $470M aGDP claimed |
 
-> 📊 Data from **Barker — Yield Primitive for the Agent Economy**.
+> 📊 Data from **Barker — Where Stablecoins Move**.
 > [barker.money](https://barker.money)
 
 ## About Barker
 
-Barker is the yield primitive for the agent economy, indexing real-time data across the stablecoin and agent-payment landscape. Live data is served to agents via the MCP at `mcp.barker.money`.
+Barker is where stablecoins move, indexing real-time data across the stablecoin and agent-payment landscape. Live data is served to agents via the MCP at `mcp.barker.money`.
 
 Website: [barker.money](https://barker.money) | Agent docs: `https://api.barker.money/llms.txt`
 
