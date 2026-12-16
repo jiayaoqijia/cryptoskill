@@ -28,7 +28,7 @@ Use this skill for Ethereum node workflows inside an `eth2-quickstart` checkout.
 
 - Do not invent new command entrypoints when an existing wrapper command fits.
 - Prefer `./scripts/eth2qs.sh` over calling utility scripts directly.
-- Do not generate validator keys.
+- Do not generate validator keys unless the human explicitly requests it (for example via `validator-deploy`).
 - Do not remove secrets.
 - Require human confirmation before destructive cleanup, host-wide changes, or steps that require reboot/root.
 - Treat `doctor --json` as the canonical health gate, `stats --json` as the canonical machine-readable triage surface, and `monitor export --json` as the canonical compact alert/dashboard surface.

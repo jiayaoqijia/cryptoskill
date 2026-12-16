@@ -26,6 +26,8 @@ Safe read/plan tools:
 - `eth2qs_logs`
 - `eth2qs_clean_data_dry_run`
 - `eth2qs_cleanup_host_dry_run`
+- `eth2qs_validators`
+- `eth2qs_validator_op_preview`
 
 Explicit apply tools:
 
@@ -93,4 +95,5 @@ If your Codex runtime uses config files instead of the CLI, point the server com
 - Use `eth2qs_repair_preview` before `eth2qs_repair_apply`; the apply path only executes allowlisted safe restart actions and still requires confirmation.
 - The MCP `eth2qs_client_options` payload now mirrors `./scripts/eth2qs.sh client-options --json`, so external wrappers can consume the same repo-native source of truth.
 - Use the MCP server for native tool use; use `llms.txt` or the skill files for raw-ingest instruction loading.
-- `cleanup_host_dry_run` is intentionally preview-only at the MCP layer.
+- `eth2qs_cleanup_host_dry_run` is intentionally preview-only at the MCP layer.
+- `eth2qs_validators` is the read-only validator inventory (filters: `min_balance`/`max_balance` ETH, `withdrawal_type` 0x00/0x01/0x02, `status`); `eth2qs_validator_op_preview` only returns the exact node CLI command for a funds-affecting operation and never executes it.
