@@ -2,7 +2,7 @@
 name: orbit-hyperliquid-perps
 description: Explain trading perpetual futures on Hyperliquid from a Safe. Load when the user asks about perps, moving funds between the Safe on HyperEVM and its HyperCore trading account, cross or isolated margin, funding payments, minimum order sizes, slippage, maker and taker fees, leverage or order types. Guidance only; execution stays in orbit-portfolio.
 metadata:
-  version: 0.1.16
+  version: 0.1.17-rc.1
   reviewed_against: 0.1.6
 ---
 # Orbit Hyperliquid Perps
@@ -61,7 +61,7 @@ With no one in the chat, the owner's signed limits and recorded instructions ans
 - **Orders are queued, not filled.** An executed order is queued; check the position afterwards. While a transfer into the trading account settles, new positions are refused: wait and retry.
 - **Leverage cap.** The mandate cap (`max_perp_leverage`, else `max_group_leverage`) (its value is in the active mandate) is checked on every risk-adding order: gross exposure (positions, resting non-reduce-only orders and this order) divided by the trading account's value. The exchange's per-market setting is not a permission. Liquidation follows Hyperliquid's rules, which Orbit does not model: size with the exchange's liquidation price in mind. Switching any market to isolated margin blocks every new perp position.
 <!-- write-build-only -->
-- **Without a registered signer** you cannot change leverage or margin mode, and cannot place stop-loss or take-profit triggers. A resting reduce-only limit order at a target price works like a take-profit (`prepare_perp_order` with `reduce_only` true and order type limit, not the close option, which fills or cancels at once). There is no stop: to limit a loss, close or reduce yourself.
+- **Without a registered signer** you cannot change leverage or margin mode, and cannot place stop-loss or take-profit triggers. A resting reduce-only limit order at a target price works like a take-profit (`prepare_perp_order` with `reduce_only` true and order type limit, not the close option, which fills or cancels at once). There is no stop: to limit a loss, close or reduce yourself. Before you rely on whether a signer is registered, check it with `get_hyperliquid_signer_status`, and never keep its answer as a lasting fact: it changes when the owner approves or removes a signer.
 <!-- /write-build-only -->
 - **The watchdog reads the Safe's Hyperliquid account.** Realized losses (closed trades, fees, funding paid, liquidations) count toward the owner's loss limit like on-chain losses, and can pause the module, when the Safe keeps its accounts in US dollars (Orbit's setup default) or in HyperEVM USDC; in any other currency they are shown, not counted. Unrealized loss on open positions is shown, never counted. `health_check` → `reliability.hyperliquid_watch` shows what it last read; when it says it can't check, nothing was counted. A pause stops Orbit's actions through the module; it does not close positions on Hyperliquid. For full position detail use `get_portfolio`.
 - **Funding** is paid hourly; a positive rate means longs pay shorts. `get_perp_market_data` shows the current, next and past rates. `get_portfolio` `core_accounts` `funding_paid_usd` shows what was paid or received: Hyperliquid's all-time total over the positions open now.
@@ -81,7 +81,7 @@ steps here. What the Safe may trade comes from its installed, curator-signed pac
 the markets the owners approved.
 
 ## References
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.16/using/hyperliquid-perps/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.17/using/hyperliquid-perps/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
 - Hyperliquid documentation: https://hyperliquid.gitbook.io/hyperliquid-docs
 - Makina documentation: https://docs.makina.finance
 - Related skills: orbit-portfolio, orbit-portfolio-construction, orbit-capital-efficiency.

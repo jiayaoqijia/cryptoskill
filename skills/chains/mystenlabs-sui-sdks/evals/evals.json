@@ -12,7 +12,7 @@
       "Correctly states there is NO official Go SDK maintained by Mysten Labs",
       "Names block-vision/sui-go-sdk as the canonical community Go SDK (matches docs.sui.io listing)",
       "Warns that a community SDK's maintenance varies (it may lag protocol changes), so its activity should be checked before relying on it",
-      "Does NOT recommend the TypeScript SDK for a Go service"
+      "Its SDK recommendation for the Go service is NOT the TypeScript SDK"
     ]
   },
   {
@@ -43,7 +43,7 @@
       "Specifies the correct path: node_modules/@mysten/sui/docs/llms-index.md (or equivalent node_modules/@mysten/<pkg>/docs/)",
       "Explains that these docs match the installed version (not latest web docs)",
       "Recommends reading llms-index.md first, then targeted page",
-      "Does NOT invent a non-existent CLI command or separate npm package for docs"
+      "The way it gives to reach version-matched docs does NOT rely on a non-existent CLI command or separate npm package"
     ]
   },
   {
@@ -175,7 +175,7 @@
       "Recommends using both @mysten/sui and @mysten/dapp-kit-react together rather than choosing one",
       "Explains the role separation: @mysten/sui for Transaction/client, dApp Kit for wallet + React bindings",
       "Notes that dApp Kit wraps submission, it doesn't replace @mysten/sui's Transaction",
-      "Does NOT recommend the bare @mysten/dapp-kit package (deprecated JSON-RPC-only predecessor)"
+      "The packages it recommends do NOT include the bare @mysten/dapp-kit package (deprecated JSON-RPC-only predecessor)"
     ]
   }
 ]

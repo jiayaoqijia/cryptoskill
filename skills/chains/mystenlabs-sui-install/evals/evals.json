@@ -10,7 +10,7 @@
         "The response recommends suiup as the primary installation method",
         "The response includes the suiup install command: curl -sSfL https://raw.githubusercontent.com/MystenLabs/suiup/main/install.sh | sh",
         "The response shows how to install a network-specific version: suiup install sui@testnet or suiup install sui@mainnet",
-        "The response does NOT claim that `suiup install` leaves the new version inactive until `suiup switch` is run",
+        "Its installation steps do NOT claim that `suiup install` leaves the new version inactive until `suiup switch` is run",
         "The response mentions Homebrew (brew install sui) and Chocolatey (choco install sui) as alternatives",
         "The response includes sui --version for verifying installation"
       ],
@@ -27,8 +27,8 @@
         "The response states that `suiup update` sets the updated version as the default",
         "The response explains that the CLI version should match the target network",
         "The response suggests verifying the active version after updating (for example `sui --version` or `suiup show`)",
-        "The response does not use nonexistent suiup commands such as `suiup use` or `suiup set`",
-        "The response does not suggest reinstalling from scratch when `suiup update` is sufficient"
+        "Gives update instructions, and they do NOT use nonexistent suiup commands such as `suiup use` or `suiup set`",
+        "Gives update instructions, and they do NOT tell the user to reinstall from scratch when `suiup update` is sufficient"
       ],
       "sources": [
         "https://docs.sui.io/getting-started/onboarding/sui-install"
@@ -42,7 +42,7 @@
         "The response names a likely cause: another `sui` binary (for example from Homebrew, cargo or a manual install) earlier on PATH than suiup's `~/.local/bin`, or a suiup older than 0.0.14, whose `update` did not set the new version as the default",
         "The response gives a fix that matches the cause it names: `suiup switch sui@testnet` (or `suiup default set sui@testnet`) to make the downloaded version the default, or removing the other `sui` binary or putting suiup's `~/.local/bin` earlier on PATH",
         "The response suggests checking which `sui` binary the shell runs or which version suiup has as default (for example `which sui`, `suiup show`, `suiup which` or `suiup doctor`)",
-        "The response does not suggest nonexistent suiup commands such as `suiup use` or `suiup set`"
+        "Its fix does NOT use nonexistent suiup commands such as `suiup use` or `suiup set`"
       ],
       "sources": [
         "https://docs.sui.io/getting-started/onboarding/sui-install"
@@ -56,7 +56,7 @@
         "The response explains that this warning means the locally installed Sui CLI is older than the network version",
         "The response provides a suiup command that installs the current release for the target network (`suiup update sui@testnet` or `suiup install sui@testnet`, or the mainnet equivalent)",
         "The response mentions verifying with `sui --version` after updating",
-        "The response does NOT tell the user the warning is safe to ignore"
+        "Its advice does NOT tell the user the warning is safe to ignore"
       ],
       "sources": [
         "https://docs.sui.io/getting-started/onboarding/sui-install"
@@ -70,7 +70,7 @@
         "The response identifies a likely cause: suiup's default binary directory (`~/.local/bin` on macOS/Linux) is not on PATH, or a suiup older than 0.1.1 did not set the binary as default",
         "The response shows how to add suiup's default binary directory to PATH (for example `export PATH=\"$HOME/.local/bin:$PATH\"` in the shell profile)",
         "The response suggests a suiup check of the installation (`suiup show`, `suiup which` or `suiup doctor`)",
-        "The response does not suggest reinstalling suiup or move-analyzer"
+        "Gives a fix, and it does NOT tell the user to reinstall suiup or move-analyzer"
       ],
       "sources": [
         "https://docs.sui.io/getting-started/tooling"

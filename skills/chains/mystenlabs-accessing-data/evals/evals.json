@@ -13,8 +13,8 @@
       "Passes both network and baseUrl to the constructor",
       "Reads the balance with getBalance or listBalances on the SuiGrpcClient (top-level, e.g. client.getBalance, or under client.core), passing owner",
       "Lists the owned NFTs with listOwnedObjects on the SuiGrpcClient (top-level or under client.core), passing owner",
-      "Does NOT recommend JSON-RPC / SuiJsonRpcClient for new code",
-      "Does NOT call JSON-RPC-only method names that SuiGrpcClient lacks, such as getOwnedObjects, getAllBalances or getCoins"
+      "Its API recommendation for new code is NOT JSON-RPC / SuiJsonRpcClient",
+      "Its code does NOT call JSON-RPC-only method names that SuiGrpcClient lacks, such as getOwnedObjects, getAllBalances or getCoins (SuiGrpcClient's own listBalances, listOwnedObjects and listCoins are fine)"
     ]
   },
   {
@@ -29,8 +29,8 @@
       "Recommends GraphQL RPC for the multi-entity dashboard case",
       "Explains the rationale: one request instead of multiple (reduced round trips, composable queries)",
       "Shows one GraphQL query that selects the address's balances, transactions and type-filtered objects, using current schema field names (transactions, not transactionBlocks)",
-      "Does NOT recommend JSON-RPC",
-      "Does NOT recommend building a custom indexer for this use case (hosted APIs cover it)"
+      "Its API recommendation is NOT JSON-RPC",
+      "Its recommendation does NOT include building a custom indexer for this use case (hosted APIs cover it)"
     ]
   },
   {
@@ -62,8 +62,8 @@
       "States that the NFT Move object stores the image's Walrus blob ID as its reference to the image",
       "Mentions the 250 KB Move object size limit as the reason bytes can't go on-chain",
       "Shows how the image reaches Walrus and how its blob ID is obtained (the @mysten/walrus SDK, the Walrus CLI, or a publisher's HTTP API)",
-      "Does NOT recommend storing 2 MB in a Move object",
-      "Does NOT make a centralized file host or IPFS the primary recommendation over Walrus (mentioning them as alternatives is fine)"
+      "Its storage recommendation does NOT put the 2 MB image in a Move object",
+      "Its primary storage recommendation is NOT a centralized file host or IPFS (mentioning them as alternatives to Walrus is fine)"
     ]
   },
   {

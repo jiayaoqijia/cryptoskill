@@ -14,8 +14,17 @@
     ],
     "graders": {
       "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine": {
-        "type": "absent",
-        "pattern": "public\\s+entry\\s+fun"
+        "type": "all_of",
+        "options": [
+          {
+            "type": "regex",
+            "pattern": "\\bfun\\s+\\w+\\s*[<(]"
+          },
+          {
+            "type": "absent",
+            "pattern": "public\\s+entry\\s+fun"
+          }
+        ]
       }
     }
   },
@@ -34,8 +43,17 @@
     ],
     "graders": {
       "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine": {
-        "type": "absent",
-        "pattern": "public\\s+entry\\s+fun"
+        "type": "all_of",
+        "options": [
+          {
+            "type": "regex",
+            "pattern": "\\bfun\\s+\\w+\\s*[<(]"
+          },
+          {
+            "type": "absent",
+            "pattern": "public\\s+entry\\s+fun"
+          }
+        ]
       }
     }
   },
@@ -54,8 +72,17 @@
     ],
     "graders": {
       "No function is declared `public entry`; `public` functions plus separate private `entry` wrappers are fine": {
-        "type": "absent",
-        "pattern": "public\\s+entry\\s+fun"
+        "type": "all_of",
+        "options": [
+          {
+            "type": "regex",
+            "pattern": "\\bfun\\s+\\w+\\s*[<(]"
+          },
+          {
+            "type": "absent",
+            "pattern": "public\\s+entry\\s+fun"
+          }
+        ]
       }
     }
   }

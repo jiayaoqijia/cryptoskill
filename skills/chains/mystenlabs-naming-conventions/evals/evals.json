@@ -41,8 +41,17 @@
         "pattern": "const\\s+E[A-Z][A-Za-z0-9]*\\s*:"
       },
       "Getter functions named after field (e.g. xp(), level(), username() — not get_xp(), get_level())": {
-        "type": "absent",
-        "pattern": "fun\\s+get_"
+        "type": "all_of",
+        "options": [
+          {
+            "type": "regex",
+            "pattern": "\\bfun\\s+\\w+\\s*[<(]"
+          },
+          {
+            "type": "absent",
+            "pattern": "fun\\s+get_"
+          }
+        ]
       }
     }
   },
@@ -66,8 +75,17 @@
         "pattern": "const\\s+E[A-Z][A-Za-z0-9]*\\s*:"
       },
       "Getter functions named after field (e.g. role_admin() not get_role_admin())": {
-        "type": "absent",
-        "pattern": "fun\\s+get_"
+        "type": "all_of",
+        "options": [
+          {
+            "type": "regex",
+            "pattern": "\\bfun\\s+\\w+\\s*[<(]"
+          },
+          {
+            "type": "absent",
+            "pattern": "fun\\s+get_"
+          }
+        ]
       }
     }
   }

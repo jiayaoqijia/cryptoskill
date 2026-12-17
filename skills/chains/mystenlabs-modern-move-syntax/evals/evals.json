@@ -14,12 +14,30 @@
     ],
     "graders": {
       "Uses ctx.sender() not tx_context::sender(ctx) — or doesn't need sender at all": {
-        "type": "absent",
-        "pattern": "tx_context::sender\\("
+        "type": "all_of",
+        "options": [
+          {
+            "type": "regex",
+            "pattern": "\\bfun\\s+\\w+\\s*[<(]"
+          },
+          {
+            "type": "absent",
+            "pattern": "tx_context::sender\\("
+          }
+        ]
       },
       "Does not import tx_context::TxContext explicitly (auto-imported in 2024 edition)": {
-        "type": "absent",
-        "pattern": "use\\s+sui::tx_context::(TxContext|\\{)"
+        "type": "all_of",
+        "options": [
+          {
+            "type": "regex",
+            "pattern": "\\bfun\\s+\\w+\\s*[<(]"
+          },
+          {
+            "type": "absent",
+            "pattern": "use\\s+sui::tx_context::(TxContext|\\{)"
+          }
+        ]
       }
     }
   },
@@ -50,8 +68,17 @@
         ]
       },
       "Does NOT build strings with `std::string::utf8(b\"...\")`; a string literal typed as `String` (`let s: String = \"...\";`) or `b\"...\".to_string()` is fine": {
-        "type": "absent",
-        "pattern": "std::string::utf8\\("
+        "type": "all_of",
+        "options": [
+          {
+            "type": "regex",
+            "pattern": "\\bfun\\s+\\w+\\s*[<(]"
+          },
+          {
+            "type": "absent",
+            "pattern": "std::string::utf8\\("
+          }
+        ]
       }
     }
   },

@@ -22,8 +22,15 @@ SOFTWARE.
 
 ---
 
-Third-Party Exchange & Protocol Skills Notice:
-All 108 exchange and DEX skill directories under `skills/` (except `skills/tradeskill/`)
-are redistributed from their respective upstream open-source repositories under their
-original MIT or Apache-2.0 licenses. Refer to the `LICENSE` or `LICENSE.md` file inside
-each `skills/<skill-name>/` directory and `SOURCES.md` for full upstream commit attribution.
+License Scope & Third-Party Notice:
+This MIT License applies ONLY to TradeSkill's own repository scaffolding, installer wrappers,
+manifests, and first-party skills (`skills/tradeskill/` and `skills/astraquant-ops/`) inside
+this exported repository. It does NOT cover or imply MIT licensing over the TradeSkill website,
+its full source codebase, community directory links, or any third-party content.
+
+All 108 bundled exchange and DEX skill directories under `skills/` are
+redistributed solely under their respective original upstream MIT or Apache-2.0 licenses.
+Refer to the `LICENSE` or `LICENSE.md` file inside each `skills/<skill-name>/` directory and
+`SOURCES.md` for full upstream commit and license attribution. Upstream-only targets (such as
+Gate, Binance Web3, BingX, and BitMart) are NOT bundled here and remain governed by their
+respective upstream terms.

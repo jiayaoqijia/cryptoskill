@@ -2,7 +2,7 @@
 name: orbit-portfolio
 description: Portfolio reporting and (in read-write builds) mandate-governed execution for Safes. Use when the user asks about NAV, positions, idle balances, guardrails, curator market context, or wants to act (rebalance, deposit, withdraw, swap, harvest, exit). Read-only builds only report. You cannot approve reviews or activate a mandate.
 metadata:
-  version: 0.1.16
+  version: 0.1.17-rc.1
   reviewed_against: 0.1.4
 ---
 
@@ -173,6 +173,10 @@ list. A guardrail holding is not an incident.
 A tool that asks for `expected_safe` and `expected_chain_id` wants the Safe's address and its
 network's number from `list_safes` (`safe`, `chain_id`; 999 is HyperEVM), never a network name.
 
+`get_portfolio`, `get_market_context`, `list_actions` and `health_check` answer
+short by default: anything wrong, partial, stale or unreadable is always there,
+and `left_out` says what was left out. Pass `detail: true` when you need the rest.
+
 Reporting: `get_portfolio`, `get_history`, `get_market_context`. Relay
 `valuation_source`, `data_age_seconds`, and feed `risk_status` as returned.
 In `get_market_context`, `as_of` is when the curator observed the data; curators refresh on
@@ -206,6 +210,9 @@ and the limits still apply, so it is not a reason to hold other actions. If prot
 Scheduled routines: be quiet when there is nothing to do. On a failure, retry
 once, then report what failed in one plain message. Never repeat an error
 every tick, and never fill a quiet run with a status essay.
+A decision counts only once a routine carries it out. A plan, a report or a
+note in memory changes nothing by itself: make the change now, or put it in the
+routine that will make it.
 `list_known_positions` includes Hyperliquid Core perp and priced spot entries
 for a HyperEVM Safe (`venue: "hypercore"`).
 
@@ -364,4 +371,4 @@ and the pasted `signature`. Never open a keystore outside Orbit for this.
 <!-- /write-build-only -->
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.16/reference/calling-actions/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.17/reference/calling-actions/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.

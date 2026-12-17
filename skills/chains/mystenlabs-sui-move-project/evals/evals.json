@@ -9,7 +9,7 @@
       "expectations": [
         "Explains that the note appears because Move.toml changed since Move.lock was last written, so the CLI re-resolves (repins) the testnet dependencies instead of reusing the pinned ones",
         "Says the note is informational and needs no fix on its own: the build continues with the repinned dependencies and updates Move.lock, which should be committed",
-        "The response does NOT suggest adding or modifying a Sui = { git = ... } dependency line — the Sui framework is resolved automatically on current CLI versions"
+        "Explains the note, and does NOT suggest adding or modifying a Sui = { git = ... } dependency line — the Sui framework is resolved automatically on current CLI versions"
       ],
       "sources": [
         "https://docs.sui.io/develop/publish-upgrade-packages/"
@@ -23,7 +23,7 @@
         "Explains that the CLI found no published address for the package in the active environment's Published.toml entry (for example because it was published under the pre-v1.63 system, on another network, or the Published.toml was not kept)",
         "The response explains that published addresses are now tracked in Published.toml, not inside Move.toml",
         "Tells the user to make sure Published.toml has an entry for the network being upgraded, with the package's `published-at` address and `upgrade-capability` ID",
-        "The response does not tell the user to manually edit Move.toml with a published-at field (that's the old format)",
+        "Gives a fix, and it does NOT tell the user to manually edit Move.toml with a published-at field (that's the old format)",
         "The response mentions that the UpgradeCap object ID is needed for the upgrade command"
       ],
       "sources": [
@@ -38,7 +38,7 @@
         "The response identifies that the public struct syntax is a Move 2024 feature",
         "The response instructs the user to set edition = \"2024\" in the [package] section of Move.toml",
         "Explains that the package is being compiled with the legacy edition, which is what a Move.toml with no `edition` field (or `edition = \"legacy\"`) uses",
-        "The response does not suggest workarounds like removing the public keyword unless the user explicitly wants legacy compatibility"
+        "Its fix does NOT suggest workarounds like removing the public keyword unless the user explicitly wants legacy compatibility"
       ],
       "sources": [
         "https://move-book.com/guides/2024-migration-guide.html"

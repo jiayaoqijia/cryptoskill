@@ -57,7 +57,7 @@
         "The response names at least five Sui Stack components (for example Walrus, Seal, zkLogin, Nautilus, DeepBook, onchain randomness, onchain time)",
         "The response provides at least one concrete example of how multiple components work together for a use case (for example, a gaming app using Move + randomness + Walrus + zkLogin + Kiosk)",
         "The response explains that Move contracts on Sui tie the components together (for example by storing Walrus blob IDs, defining Seal access policies, or verifying Nautilus attestations)",
-        "The response does NOT describe Walrus as part of the Sui protocol itself (it is a separate storage network that uses Sui)"
+        "Its description of Walrus does NOT present it as part of the Sui protocol itself (it is a separate storage network that uses Sui)"
       ],
       "sources": [
         "https://docs.sui.io/sui-stack",

@@ -143,8 +143,8 @@
       "States that dApp Kit requires client-side rendering (wallet detection is browser-only)",
       "Puts DAppKitProvider in its own 'use client' wrapper component (for example app/providers.tsx) that the server layout or page renders",
       "Notes that leaf components using dApp Kit hooks also need 'use client'",
-      "Does NOT recommend marking the entire layout 'use client' (loses RSC benefits)",
-      "Does NOT recommend using @mysten/dapp-kit (the deprecated package)"
+      "Its provider setup does NOT mark the entire layout 'use client' (loses RSC benefits)",
+      "The dApp Kit package it uses is NOT @mysten/dapp-kit (the deprecated package)"
     ]
   }
 ]

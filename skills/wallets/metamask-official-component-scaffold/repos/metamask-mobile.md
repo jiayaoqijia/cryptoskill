@@ -5,6 +5,10 @@ parent: component-scaffold
 
 # Component Scaffold — MetaMask Mobile
 
+Bugbot in `metamask-mobile` reviews with a condensed copy of these rules in
+`.cursor/bugbot/design-system-ui.md`. When you change a rule here, update that
+copy too.
+
 ## 1. Where to put the component
 
 | Scope | Location |
@@ -77,7 +81,7 @@ Build from MMDS primitives when no primitive covers the use case.
 ### Defaults
 - `Box` is the default for layout. Using it makes code easier to move between Mobile and Extension.
 - Use the MMDS `Text` component for text, with a variant from its installed types.
-- Do not add `StyleSheet.create()`. Use `className` or `Box` utility props.
+- Do not add `StyleSheet.create()`. Use `className`.
 
 ---
 
@@ -89,11 +93,11 @@ Build from MMDS primitives when no primitive covers the use case.
 <Box className="px-4 pb-6 w-full rounded-xl bg-muted" />
 ```
 
-Use for: width/height, borders, rounded corners, shadows, opacity, overflow, z-index, absolute positioning, background colours via semantic tokens (`bg-default`, `bg-muted`, `bg-pressed`). `twClassName` is deprecated and will be removed in `@metamask/design-system-react-native` 1.0.0; every MMDS component accepts `className`, so do not use `twClassName` in new code.
+Use for: width/height, borders, rounded corners, shadows, opacity, overflow, z-index, absolute positioning, background colours via semantic tokens (`bg-default`, `bg-muted`, `bg-pressed`). Check the installed types before passing `className`.
 
 ### `Box` utility props
 
-Either `Box` utility props or `className` is fine. The utility props exist only on `Box`, they only apply Tailwind class names, and they are easier to share between Mobile and Extension. Read the prop names from `Box`'s installed types. Numeric spacing props use the 4px scale (`4` = 16px).
+Do not introduce new `Box` utility-prop usage — style with `className` instead to lower component maintenance overhead. When touching existing code that uses `Box` utility props, prefer converting them to `className` in the same edit.
 
 ### Enum constants for props
 

@@ -27,7 +27,7 @@
         "The response explains that each network gives the package a separate, independent package ID",
         "The response instructs the user to switch environments: sui client switch --env devnet",
         "The response explains that Devnet is not a default package environment and gives one working way to publish there: either `sui client test-publish --build-env testnet` or a `devnet` entry under `[environments]` in Move.toml (one is enough)",
-        "The response does NOT suggest deleting Published.toml or its Testnet entry in order to publish on Devnet"
+        "Its Devnet publishing steps do NOT include deleting Published.toml or its Testnet entry"
       ],
       "sources": [
         "https://docs.sui.io/getting-started/onboarding/hello-world",
@@ -57,7 +57,7 @@
         "The response mentions checking that the sender has sufficient gas",
         "The response mentions checking that function arguments match the expected types",
         "The response mentions checking that the active environment matches the network where the package is published",
-        "The response does NOT recommend `devInspectTransactionBlock` or `dryRunTransactionBlock` (JSON-RPC methods; current SDKs use `simulateTransaction`)"
+        "Gives debugging steps, and they do NOT recommend `devInspectTransactionBlock` or `dryRunTransactionBlock` (JSON-RPC methods; current SDKs use `simulateTransaction`)"
       ],
       "sources": [
         "https://docs.sui.io/develop/publish-upgrade-packages/deploy",

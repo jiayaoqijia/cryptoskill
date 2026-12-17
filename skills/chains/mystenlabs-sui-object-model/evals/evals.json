@@ -180,7 +180,7 @@
       "expectations": [
         "The response explains that an object with key but without store can only be transferred by its defining module",
         "The response states that to make it fully non-transferable, simply do not expose any transfer function in the module",
-        "The response does not suggest adding store to a soulbound object"
+        "Its soulbound design does NOT add store to the object"
       ],
       "sources": [
         "https://docs.sui.io/develop/objects/transfers/custom-rules",
@@ -209,7 +209,7 @@
       "expectations": [
         "The response describes lending the cap together with a hot potato receipt that a return call must consume in the same PTB (for example sui::borrow: Referent, borrow and put_back)",
         "The response explains that the hot potato receipt cannot be stored or dropped, forcing the caller to return the cap in the same PTB",
-        "The response does not suggest simply transferring the cap (which would give permanent access)"
+        "Its lending pattern does NOT simply transfer the cap (which would give permanent access)"
       ],
       "sources": [
         "https://docs.sui.io/develop/objects/transfers/simulating-refs",
@@ -283,7 +283,7 @@
         "The response describes the {field_name} template syntax for interpolating struct fields into display values",
         "The response creates the Display with sui::display_registry, using new_with_publisher (with the Publisher) or new (with internal::Permit<T>)",
         "The response lists common display properties: name, description, image_url",
-        "Does NOT create the Display with the legacy V1 sui::display module (display::new and new_with_fields now abort with ENoLongerSupported)"
+        "Its Display creation code does NOT use the legacy V1 sui::display module (display::new and new_with_fields now abort with ENoLongerSupported)"
       ],
       "sources": [
         "https://docs.sui.io/develop/objects/display/",

@@ -51,16 +51,19 @@ Before installing venue skills, resolve the active agent's global (or workspace)
 
 ## 3. Recommended Installation Methods
 
-### Option A — Universal Skills CLI (`npx skills`)
+### Option A — Universal Skills CLI (`npx skills`, Preferred)
 
-Install any bundled exchange or DEX skill directly from GitHub:
+Preferred pure-file installation directly from GitHub with zero remote script execution:
 
 ```sh
 # Interactive or batch selection
 npx skills add 0xethanq/crypto-trading-skills
 
+# Preferred single skill install
+npx skills add 0xethanq/crypto-trading-skills --skill <name> -a <agent>
+
 # Single skill install (examples)
-npx skills add 0xethanq/crypto-trading-skills --skill hyperliquid-market-data
+npx skills add 0xethanq/crypto-trading-skills --skill hyperliquid-market-data -a claude-code
 npx skills add 0xethanq/crypto-trading-skills --skill okx-cex-trade
 npx skills add 0xethanq/crypto-trading-skills --skill kraken-market-intel
 npx skills add 0xethanq/crypto-trading-skills --skill swap-planner
@@ -80,18 +83,34 @@ Install by exchange or DEX pack in Claude Code:
 
 ### Option C — SHA-256 Verified Direct Installer (supports individual IDs, platform names, or `all`)
 
-**macOS / Linux:**
+> **Security note**: Never run scripts fetched from the network without inspecting their contents first. Only download installers from the official TradeSkill origin (`https://tradeskill.si`), verify that the downloaded file only fetches from `https://tradeskill.si` (or allowlisted origins), and run it only after explicit user confirmation.
+
+**macOS / Linux (download, inspect, confirm, then run):**
 
 ```sh
-curl -fsSL "https://tradeskill.si/install.sh" | sh -s hyperliquid-market-data
-curl -fsSL "https://tradeskill.si/install.sh" | sh -s kraken
-curl -fsSL "https://tradeskill.si/install.sh" | sh -s all
+# 1. Download locally from the official site
+curl -fsSL "https://tradeskill.si/install.sh" -o tradeskill-install.sh
+
+# 2. Open and inspect the downloaded script before running
+less tradeskill-install.sh
+
+# 3. After user confirmation, run the reviewed local file
+sh tradeskill-install.sh hyperliquid-market-data
+sh tradeskill-install.sh kraken
+sh tradeskill-install.sh all
 ```
 
-**Windows PowerShell:**
+**Windows PowerShell (download, inspect, confirm, then run):**
 
 ```powershell
-powershell -NoProfile -Command "& ([scriptblock]::Create((irm 'https://tradeskill.si/install.ps1'))) hyperliquid-market-data"
+# 1. Download locally from the official site
+Invoke-WebRequest 'https://tradeskill.si/install.ps1' -OutFile .\tradeskill-install.ps1
+
+# 2. Open and inspect the downloaded script before running
+Get-Content .\tradeskill-install.ps1
+
+# 3. After user confirmation, run the reviewed local file
+.\tradeskill-install.ps1 hyperliquid-market-data
 ```
 
 ## 4. Resolving Upstream-Only Skills (56 Official Targets)
