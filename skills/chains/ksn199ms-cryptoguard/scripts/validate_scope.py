@@ -18,7 +18,24 @@ from _common import REPO_ROOT, load_json, load_yaml_or_json, parse_iso_datetime,
 from redact_sensitive_output import safe_exception_message
 
 
-_PLACEHOLDER_PREFIXES = ("replace_with", "tbd", "todo", "example", "placeholder", "n/a")
+_PLACEHOLDER_PREFIXES = ("replace_with", "tbd:", "todo:", "placeholder_", "placeholder:", "<")
+_EXACT_PLACEHOLDERS = {
+    "replace_with",
+    "replace-me",
+    "tbd",
+    "todo",
+    "example",
+    "example user",
+    "example name",
+    "example approver",
+    "placeholder",
+    "n/a",
+    "na",
+    "none",
+    "unknown",
+    "changeme",
+    "your name",
+}
 _DEFAULT_PORTS = {"https": 443, "tls": 443, "smtps": 465, "ldaps": 636, "ssh": 22, "quic": 443}
 
 
@@ -26,7 +43,9 @@ def _is_placeholder(value: str) -> bool:
     lowered = value.strip().lower()
     if not lowered:
         return True
-    return any(lowered.startswith(prefix) or lowered == prefix for prefix in _PLACEHOLDER_PREFIXES)
+    if lowered in _EXACT_PLACEHOLDERS:
+        return True
+    return any(lowered.startswith(prefix) for prefix in _PLACEHOLDER_PREFIXES)
 
 
 def parse_target_spec(target: str, default_protocol: str | None = None) -> tuple[str, int | None, str | None]:
@@ -250,7 +269,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--target-port", type=int, help="Explicit target port to verify against endpoints.")
     parser.add_argument("--target-protocol", help="Explicit target protocol (e.g., https, tls, ssh).")
     parser.add_argument("--operation", help="Specific operation name to verify against allowed_operations.")
-    parser.add_argument("--reference-time", help="Override current UTC ISO-8601 time for deterministic checks.")
     args = parser.parse_args(argv)
 
     if not args.scope.is_file():
@@ -260,7 +278,6 @@ def main(argv: list[str] | None = None) -> int:
     try:
         scope_data = load_yaml_or_json(args.scope)
         schema = load_json(args.schema)
-        ref_dt = parse_iso_datetime(args.reference_time) if args.reference_time else None
     except Exception as exc:
         print(f"FAIL [status=invalid]: could not parse scope or schema ({safe_exception_message(exc)})", file=sys.stderr)
         return 2
@@ -273,7 +290,6 @@ def main(argv: list[str] | None = None) -> int:
         target_port=args.target_port,
         target_protocol=args.target_protocol,
         required_operation=args.operation,
-        reference_time=ref_dt,
     )
     if not result["approved"]:
         print(f"SCOPE VALIDATION FAILED [status={result['status']}]:")

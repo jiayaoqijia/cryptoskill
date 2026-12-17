@@ -2,32 +2,32 @@ rules:
   - id: cses.javascript.deprecated-createcipher
     languages: [javascript]
     severity: ERROR
-    message: "Deprecated crypto.createCipher() uses weak MD5 key derivation and no IV/authentication."
-    pattern: crypto.createCipher(...)
+    message: "Deprecated crypto.createCipher(), ECB mode, or legacy DES/3DES/RC4 cipher detected."
+    pattern-regex: '(?i)(?:crypto\.createCipher\s*\(|createCipher(?:iv)?\s*\(\s*[''"](?:aes-(?:128|192|256)-ecb|des-ede3(?:-cbc|-ecb)?|des(?:x)?(?:-cbc|-ecb)?|rc4|bf-cbc)[''"])'
     metadata:
-      short_title: "Deprecated crypto.createCipher (JavaScript)"
+      short_title: "Deprecated createCipher, ECB, or Legacy DES/3DES/RC4 (JS/TS)"
       classification: verified_vulnerability
       crypto_severity: high
       confidence: high
       cwe: "CWE-327"
-      algorithm: "Legacy EVP_BytesToKey Cipher"
-      recommended_fix: "Use crypto.createCipheriv('aes-256-gcm', key, randomIv) with HKDF/scrypt key derivation."
-      safer_example: "const cipher = crypto.createCipheriv('aes-256-gcm', key, crypto.randomBytes(12));"
+      algorithm: "AES-ECB/3DES/RC4"
+      recommended_fix: "Use crypto.createCipheriv('aes-256-gcm', key32, crypto.randomBytes(12)) with auth tags."
+      safer_example: "const cipher = crypto.createCipheriv('aes-256-gcm', key32, crypto.randomBytes(12));"
 
-  - id: cses.javascript.ecb-cipher
+  - id: cses.javascript.weak-hash
     languages: [javascript]
-    severity: ERROR
-    message: "ECB mode cipher configured; leaks plaintext structure."
-    pattern-regex: '(?i)createCipher(?:iv)?\(\s*[''"]aes-(?:128|192|256)-ecb[''"]'
+    severity: WARNING
+    message: "MD5 or SHA-1 hash invoked via crypto.createHash; confirm security boundary."
+    pattern-regex: '(?i)crypto\.createHash\s*\(\s*[''"](?:md5|sha1)[''"]\s*\)'
     metadata:
-      short_title: "Insecure ECB Cipher Mode (JavaScript)"
-      classification: misconfiguration
-      crypto_severity: high
-      confidence: high
-      cwe: "CWE-327"
-      algorithm: "AES-ECB"
-      recommended_fix: "Use aes-256-gcm or chacha20-poly1305 with unique 12-byte random IVs."
-      safer_example: "crypto.createCipheriv('aes-256-gcm', key, crypto.randomBytes(12))"
+      short_title: "Legacy MD5/SHA-1 Hash (JavaScript)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: medium
+      cwe: "CWE-328"
+      algorithm: "MD5/SHA-1"
+      recommended_fix: "Use sha256/sha384 for digests, hmac-sha256 for MACs, or argon2 for passwords."
+      safer_example: "crypto.createHash('sha256').update(data).digest('hex')"
 
   - id: cses.javascript.math-random
     languages: [javascript]
@@ -47,8 +47,8 @@ rules:
   - id: cses.javascript.tls-reject-unauthorized-false
     languages: [javascript]
     severity: ERROR
-    message: "TLS certificate validation disabled via rejectUnauthorized: false."
-    pattern-regex: 'rejectUnauthorized\s*:\s*false'
+    message: "TLS certificate validation disabled via rejectUnauthorized: false or NODE_TLS_REJECT_UNAUTHORIZED='0'."
+    pattern-regex: '(?:rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*[''"]?0[''"]?)'
     metadata:
       short_title: "TLS Verification Disabled (JavaScript)"
       classification: verified_vulnerability
@@ -56,5 +56,5 @@ rules:
       confidence: high
       cwe: "CWE-295"
       algorithm: "TLS X.509 Validation"
-      recommended_fix: "Set rejectUnauthorized: true and configure trusted CA certificates via ca option."
+      recommended_fix: "Remove global/per-request TLS verification bypass and supply explicit CA trust certificates."
       safer_example: "https.request({ hostname, port: 443, rejectUnauthorized: true })"

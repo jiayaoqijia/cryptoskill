@@ -70,7 +70,7 @@
         "url": "https://viper402.dev/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Cloudflare Workers (HTTP API), Node.js (MCP server)",
-        "description": "Pay-per-call pre-trade safety and swap-routing API for autonomous Solana trading agents. Returns SAFE, CAUTION or BLOCK verdicts with Token-2022 extension checks, mint and freeze authority status, top-10 holder concentration, Jupiter price impact and recommended slippage, and builds pre-simulated Jupiter swap transactions. Payments use x402 V2 in USDC on Solana mainnet.",
+        "description": "Pay-per-call pre-trade safety and swap-routing API for autonomous Solana trading agents. Returns SAFE, CAUTION or BLOCK verdicts with Token-2022 extension checks, mint and freeze authority status, top-10 holder concentration, Jupiter price impact and recommended slippage, and builds pre-simulated Jupiter swap transactions. Payments use x402 V2 in USDC on Solana or Base mainnet.",
         "image": "https://viper402.dev/og-image.png",
         "softwareVersion": "1.0.0",
         "documentation": "https://api.viper402.dev/.well-known/x402",
@@ -82,7 +82,7 @@
           "Top-10 holder concentration excluding LP vaults",
           "Jupiter quote price impact and recommended slippage",
           "Pre-simulated unsigned Jupiter swap transactions",
-          "x402 V2 pay-per-call in USDC on Solana, no API keys",
+          "x402 V2 pay-per-call in USDC on Solana or Base, no API keys",
           "Top-holder, whale and LP concentration risk with DEX pools and protocol vaults excluded",
           "Fail-closed pre-sign Solana transaction firewall: drainer and takeover detection (System Assign, SPL SetAuthority, delegate approvals) plus mainnet simulation with SOL and token deltas",
           "MCP server with preflight_token, batch_preflight_tokens, holder_risk, simulate_tx and build_safe_swap tools"
@@ -213,7 +213,7 @@
       <span class="sb-sep" aria-hidden="true"></span>
       <span class="sb-item" title="Round-trip latency from your browser to the Cloudflare edge (GET /health)"><span class="sb-label">Latency</span> <b id="sb-latency">— ms</b></span>
       <span class="sb-sep" aria-hidden="true"></span>
-      <span class="sb-item sb-endpoints"><b>5</b> paid endpoints <span class="sb-muted">(x402 V2 · Solana USDC)</span></span>
+      <span class="sb-item sb-endpoints"><b>5</b> paid endpoints <span class="sb-muted">(x402 V2 · Solana or Base USDC)</span></span>
       <a class="sb-link" href="https://api.viper402.dev/health" target="_blank" rel="noopener">api.viper402.dev/health <span aria-hidden="true">↗</span></a>
     </div>
   </div>
@@ -224,9 +224,9 @@
         <img src="/assets/viper402-banner.webp" alt="Viper402 banner: glowing VIPER 402 wordmark beside a cybernetic armored viper in neon emerald and electric violet" width="3456" height="1152" fetchpriority="high" decoding="async">
       </div>
       <div class="wrap hero-copy">
-        <p class="eyebrow"><span class="tag">x402 V2</span> Solana Mainnet · USDC pay-per-call · No API keys</p>
+        <p class="eyebrow"><span class="tag">x402 V2</span> Solana &amp; Base Mainnet · USDC pay-per-call · No API keys</p>
         <h1 id="hero-title">Pre-Trade Safety &amp; Swap Routing for Autonomous Solana Agents</h1>
-        <p class="lede">Viper402 checks a token <em>before</em> your agent buys it. It returns a <strong>SAFE / CAUTION / BLOCK</strong> verdict with Token-2022 trap detection, mint &amp; freeze authority checks, top-10 holder concentration and live Jupiter price impact, then builds Jupiter swaps that are simulated before they reach your signer. Cached edge preflights came back in about 5&nbsp;ms in live tests. Pay per call in Solana USDC through x402 V2.</p>
+        <p class="lede">Viper402 checks a token <em>before</em> your agent buys it. It returns a <strong>SAFE / CAUTION / BLOCK</strong> verdict with Token-2022 trap detection, mint &amp; freeze authority checks, top-10 holder concentration and live Jupiter price impact, then builds Jupiter swaps that are simulated before they reach your signer. Cached edge preflights came back in about 5&nbsp;ms in live tests. Pay per call in Solana USDC or Base USDC through x402 V2.</p>
         <div class="cta">
           <a class="btn btn-primary" href="#tester">Test a Token Live</a>
           <a class="btn btn-ghost" href="https://api.viper402.dev/.well-known/x402" target="_blank" rel="noopener">View x402 Catalog</a>
@@ -637,7 +637,7 @@ JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN</textarea>
         <div class="free-tier">
           <div>
             <h3>HTTP 402 by default, with an opt-in free tier</h3>
-            <p>Unpaid calls to paid endpoints answer <code>HTTP 402 Payment Required</code> by default. For local development and testing, opt in to the free tier of <strong>15 calls per day</strong> per IP (reset at 00:00 UTC) by sending the <code>X-Viper402-Free-Tier: 1</code> header or adding <code>?free=1</code>; once it is used up, those calls also get <code>HTTP 402</code> with an x402 V2 <code>PAYMENT-REQUIRED</code> header. Settlement runs through the <a href="https://facilitator.payai.network" target="_blank" rel="noopener">PayAI facilitator</a> on Solana Mainnet, CAIP-2 <code>solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp</code>. <code>GET /health</code> and <code>GET /.well-known/x402</code> are always free.</p>
+            <p>Unpaid calls to paid endpoints answer <code>HTTP 402 Payment Required</code> by default. For local development and testing, opt in to the free tier of <strong>15 calls per day</strong> per IP (reset at 00:00 UTC) by sending the <code>X-Viper402-Free-Tier: 1</code> header or adding <code>?free=1</code>; once it is used up, those calls also get <code>HTTP 402</code> with an x402 V2 <code>PAYMENT-REQUIRED</code> header. Each challenge offers two payment options: USDC on Solana Mainnet (CAIP-2 <code>solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp</code>) or USDC on Base Mainnet (CAIP-2 <code>eip155:8453</code>). Settlement for both runs through the <a href="https://facilitator.payai.network" target="_blank" rel="noopener">PayAI facilitator</a>. <code>GET /health</code> and <code>GET /.well-known/x402</code> are always free.</p>
           </div>
           <div class="code">
             <div class="code-bar"><span>discovery</span><button type="button" class="copy" data-copy="curl-catalog">Copy</button></div>

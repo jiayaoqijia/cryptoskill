@@ -8,7 +8,7 @@
 
 0.4.0 增加持久化的空闲处置、状态签名与完成检查；0.3.1 的取消监听清理和数据库关闭顺序修复继续保留。完成检查与证据边界见 [resolution.md](resolution.md)。以下持续型生命周期设计沿用 0.3.0。
 
-复用 DSH 原生 startContinuable / sendMessage / drainContinuableChildren，模型路由、沙箱、工具过滤及会话持久化由原生维护。空闲执行实例可能释放，后续从同一子会话恢复；不是后台无限推理或永久常驻进程。
+复用 DSH 原生 startActivation / sendMessage 与子代理结束事件；每个 Solver 的 persona 与工具窗口通过子 agent 作用域的 systemPrompt/tools 原生覆盖，模型路由、沙箱和会话持久化由原生维护。空闲执行实例可能释放，后续从同一子会话恢复；不是后台无限推理或永久常驻进程。
 
 task_ms / timeout_ms / max_steps / max_wakeups 默认 null，不按时长、累计步骤或提醒次数自动停止。明确提供有限预算时才执行。移除插件 maxTokens=4096：首次创建沿用父模型设置；原生冷恢复按描述恢复模型与推理路由，生成预算采用原生路由默认，不保证继承父代理后来改过的每项参数。
 

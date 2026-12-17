@@ -15,6 +15,8 @@ HELIUS_API_KEY=
 PUBLIC_BASE_URL=http://localhost:8787
 # Public address only (optional locally; leave empty for free-tier-only mode)
 # SOLANA_PAY_TO=
+# Optional Base mainnet (eip155:8453) 0x address for Base USDC payments; advertised alongside Solana USDC when set
+# BASE_PAY_TO=
 # Note: api.mainnet-beta.solana.com rejects requests from Cloudflare Workers (HTTP 403), so the keyless
 # fallback uses https://solana-rpc.publicnode.com. Use your own provider URL for production.
 

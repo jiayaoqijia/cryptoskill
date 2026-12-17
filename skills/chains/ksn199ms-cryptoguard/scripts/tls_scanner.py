@@ -11,6 +11,7 @@ from __future__ import annotations
 import datetime as _dt
 import socket
 import ssl
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -98,6 +99,113 @@ def _probe_tls_version(
         }
 
 
+def _probe_legacy_tls_version(
+    host: str,
+    port: int,
+    *,
+    proto_label: str,
+    version_attr: str,
+    timeout: float,
+    cafile: str | None = None,
+) -> dict[str, Any]:
+    """Probe legacy protocol (SSLv3 / TLSv1.0 / TLSv1.1) and classify enabled/disabled/unsupported/not_tested."""
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            ver = getattr(ssl.TLSVersion, version_attr, None)
+        if ver is None:
+            return {
+                "protocol": proto_label,
+                "status": "unsupported",
+                "connected": False,
+                "negotiated_version": None,
+                "error_type": "unsupported_client_protocol",
+                "error_message": f"Python ssl.TLSVersion.{version_attr} unavailable in this runtime.",
+            }
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        if cafile:
+            ctx.load_verify_locations(cafile=cafile)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            ctx.minimum_version = ver
+            ctx.maximum_version = ver
+        try:
+            ctx.set_ciphers("ALL:@SECLEVEL=0")
+        except ssl.SSLError:
+            pass
+    except (ValueError, NotImplementedError, ssl.SSLError) as exc:
+        return {
+            "protocol": proto_label,
+            "status": "unsupported",
+            "connected": False,
+            "negotiated_version": None,
+            "error_type": "unsupported_client_protocol",
+            "error_message": f"Client OpenSSL build does not allow {proto_label}: {safe_exception_message(exc)}",
+        }
+
+    try:
+        with socket.create_connection((host, port), timeout=timeout) as sock:
+            with ctx.wrap_socket(sock, server_hostname=host) as tls_sock:
+                cipher = tls_sock.cipher()
+                return {
+                    "protocol": proto_label,
+                    "status": "enabled",
+                    "connected": True,
+                    "negotiated_version": tls_sock.version() or proto_label,
+                    "cipher_name": cipher[0] if cipher else None,
+                    "error_type": None,
+                    "error_message": None,
+                }
+    except ssl.SSLError as exc:
+        msg = safe_exception_message(exc)
+        lowered = msg.lower()
+        if any(tok in lowered for tok in ("no protocols available", "unsupported protocol", "version too low", "internal error", "seclevel")):
+            # If server returned handshake/alert unsupported_protocol, OpenSSL alert string usually includes "tlsv1" / "sslv3" / "alert"
+            if "alert" in lowered or "wrong version number" in lowered or "handshake failure" in lowered:
+                return {
+                    "protocol": proto_label,
+                    "status": "disabled",
+                    "connected": False,
+                    "negotiated_version": None,
+                    "error_type": "tls_handshake_error",
+                    "error_message": msg,
+                }
+            return {
+                "protocol": proto_label,
+                "status": "unsupported",
+                "connected": False,
+                "negotiated_version": None,
+                "error_type": "unsupported_client_protocol",
+                "error_message": msg,
+            }
+        return {
+            "protocol": proto_label,
+            "status": "disabled",
+            "connected": False,
+            "negotiated_version": None,
+            "error_type": "tls_handshake_error",
+            "error_message": msg,
+        }
+    except (socket.gaierror, TimeoutError, ConnectionRefusedError, OSError) as exc:
+        return {
+            "protocol": proto_label,
+            "status": "not_tested",
+            "connected": False,
+            "negotiated_version": None,
+            "error_type": "network_error",
+            "error_message": safe_exception_message(exc),
+        }
+
+
+def _not_tested_protocol_map(reason: str) -> dict[str, dict[str, Any]]:
+    return {
+        p: {"status": "not_tested", "details": reason}
+        for p in ("SSLv3", "TLSv1.0", "TLSv1.1", "TLSv1.2", "TLSv1.3")
+    }
+
+
 def check_tls_endpoint(
     host: str,
     port: int,
@@ -147,6 +255,7 @@ def check_tls_endpoint(
             "tls13_supported": None,
             "tls12_supported": None,
             "negotiated_protocol": None,
+            "protocol_support": _not_tested_protocol_map("Blocked by permission policy."),
             "findings": [],
             "errors": scope_res["errors"],
             "note": "TLS scan blocked by permission policy; no network packets sent.",
@@ -186,6 +295,7 @@ def check_tls_endpoint(
             "tls13_supported": None,
             "tls12_supported": None,
             "negotiated_protocol": None,
+            "protocol_support": _not_tested_protocol_map(f"Endpoint unreachable ({p13['error_type']})."),
             "findings": [],
             "errors": errors,
             "note": "Server unreachable; TLS protocol support could NOT be tested.",
@@ -238,6 +348,76 @@ def check_tls_endpoint(
     tls12_supported: bool | None = True if p12_proto["connected"] else (False if p12_proto["error_type"] == "tls_handshake_error" else None)
     negotiated = p13_proto["negotiated_version"] or p12_proto["negotiated_version"]
 
+    # Probe deprecated legacy protocols (SSLv3, TLSv1.0, TLSv1.1) independently
+    legacy_probes: dict[str, dict[str, Any]] = {}
+    for proto_label, version_attr, sev, cwe in (
+        ("SSLv3", "SSLv3", "critical", "CWE-327"),
+        ("TLSv1.0", "TLSv1", "high", "CWE-326"),
+        ("TLSv1.1", "TLSv1_1", "high", "CWE-326"),
+    ):
+        lp = _probe_legacy_tls_version(
+            host,
+            port,
+            proto_label=proto_label,
+            version_attr=version_attr,
+            timeout=timeout,
+            cafile=cafile,
+        )
+        legacy_probes[proto_label] = lp
+        if lp["status"] == "enabled":
+            findings.append(
+                {
+                    "finding_id": f"CRYPTO-TLS-{version_attr.upper()}-001",
+                    "title": f"Deprecated protocol {proto_label} enabled on endpoint",
+                    "classification": "verified_vulnerability" if proto_label == "SSLv3" else "deprecation",
+                    "verification_status": "verified",
+                    "file": endpoint,
+                    "line": 0,
+                    "symbol": proto_label,
+                    "detected_implementation": f"Negotiated {lp.get('negotiated_version') or proto_label} ({lp.get('cipher_name')})",
+                    "algorithm": proto_label,
+                    "why_it_matters": f"{proto_label} is broken/deprecated per RFC 8996 and exposes sessions to downgrade and padding-oracle attacks.",
+                    "evidence": f"{endpoint} completed handshake using {proto_label} (cipher={lp.get('cipher_name')}).",
+                    "severity": sev,
+                    "business_priority": "p0_immediate" if sev == "critical" else "p1_urgent",
+                    "quantum_exposure": "none",
+                    "confidence": "high",
+                    "remediation_complexity": "low",
+                    "assessment_rationale": f"Verified via direct {proto_label} client handshake probe against {endpoint}.",
+                    "cwe_ids": [cwe],
+                    "standards_references": ["RFC 8996", "RFC 7568"],
+                    "recommended_fix": f"Disable {proto_label}; restrict server configuration to TLSv1.2 (AEAD + ECDHE) and TLSv1.3.",
+                    "safer_example": "ssl_protocols TLSv1.2 TLSv1.3;",
+                    "verification_method": f"Re-run authorized CryptoGuard TLS check against {endpoint}.",
+                    "source_tool": "cryptoguard-tls",
+                    "rule_id": "cses.tls.deprecated-protocol-enabled",
+                    "timestamp": ts,
+                }
+            )
+
+    protocol_support: dict[str, dict[str, Any]] = {
+        "SSLv3": {
+            "status": legacy_probes["SSLv3"]["status"],
+            "details": legacy_probes["SSLv3"].get("cipher_name") or legacy_probes["SSLv3"].get("error_message") or legacy_probes["SSLv3"]["status"],
+        },
+        "TLSv1.0": {
+            "status": legacy_probes["TLSv1.0"]["status"],
+            "details": legacy_probes["TLSv1.0"].get("cipher_name") or legacy_probes["TLSv1.0"].get("error_message") or legacy_probes["TLSv1.0"]["status"],
+        },
+        "TLSv1.1": {
+            "status": legacy_probes["TLSv1.1"]["status"],
+            "details": legacy_probes["TLSv1.1"].get("cipher_name") or legacy_probes["TLSv1.1"].get("error_message") or legacy_probes["TLSv1.1"]["status"],
+        },
+        "TLSv1.2": {
+            "status": "enabled" if tls12_supported is True else ("disabled" if tls12_supported is False else "not_tested"),
+            "details": p12_proto.get("cipher_name") or p12_proto.get("error_message") or "not_tested",
+        },
+        "TLSv1.3": {
+            "status": "enabled" if tls13_supported is True else ("disabled" if tls13_supported is False else "not_tested"),
+            "details": p13_proto.get("cipher_name") or p13_proto.get("error_message") or "not_tested",
+        },
+    }
+
     # Only report TLS 1.3 not supported when we observed TLS 1.3 handshake rejection while TLS 1.2 actually connected
     if tls13_supported is False and tls12_supported is True:
         findings.append(
@@ -270,8 +450,10 @@ def check_tls_endpoint(
             }
         )
 
-    if tls13_supported is None and tls12_supported is None:
-        errors.append(f"Handshake failed for both TLS 1.3 and TLS 1.2 on {endpoint}.")
+    if tls13_supported is None and tls12_supported is None and not any(
+        lp["status"] == "enabled" for lp in legacy_probes.values()
+    ):
+        errors.append(f"Handshake failed across TLS/SSL probes on {endpoint}.")
         scan_status = "failed"
     elif findings:
         scan_status = "completed_with_findings"
@@ -285,10 +467,14 @@ def check_tls_endpoint(
         "permission_result": scope_res,
         "tls13_supported": tls13_supported,
         "tls12_supported": tls12_supported,
-        "negotiated_protocol": negotiated,
+        "tls10_supported": True if legacy_probes["TLSv1.0"]["status"] == "enabled" else (False if legacy_probes["TLSv1.0"]["status"] == "disabled" else None),
+        "tls11_supported": True if legacy_probes["TLSv1.1"]["status"] == "enabled" else (False if legacy_probes["TLSv1.1"]["status"] == "disabled" else None),
+        "negotiated_protocol": negotiated or next((lp["negotiated_version"] for lp in legacy_probes.values() if lp.get("negotiated_version")), None),
+        "protocol_support": protocol_support,
         "tls13_probe": p13_proto,
         "tls12_probe": p12_proto,
+        "legacy_probes": legacy_probes,
         "findings": findings,
         "errors": errors,
-        "note": "Negotiated protocol observed directly via TLS handshake." if negotiated else "TLS negotiation did not succeed.",
+        "note": "Negotiated protocol observed directly via TLS handshake." if (negotiated or any(lp["status"] == "enabled" for lp in legacy_probes.values())) else "TLS negotiation did not succeed.",
     }

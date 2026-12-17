@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from _common import REPO_ROOT, load_json, save_json, utc_now_iso, validate_against_schema
+from _common import CRYPTOGUARD_VERSION, REPO_ROOT, load_json, save_json, utc_now_iso, validate_against_schema
 from crypto_classifier import classify_algorithm
 from redact_sensitive_output import redact_object
 from validate_inventory import validate_inventory_data
@@ -30,12 +30,53 @@ _PURPOSE_TO_PRIMITIVE = {
 }
 
 
+def _resolve_algorithm_family(algorithm: str, cls: Any) -> str:
+    """Resolve standardized CBOM algorithm family without breaking hyphenated PQC names."""
+    upper = (algorithm or "").upper()
+    if "ML-KEM" in upper or "MLKEM" in upper:
+        return "ML-KEM"
+    if "ML-DSA" in upper or "MLDSA" in upper:
+        return "ML-DSA"
+    if "SLH-DSA" in upper or "SLHDSA" in upper:
+        return "SLH-DSA"
+    if "SHA3-" in upper or "SHA-3" in upper:
+        return "SHA-3"
+    if "SHA-256" in upper or "SHA256" in upper or "SHA-384" in upper or "SHA384" in upper or "SHA-512" in upper or "SHA512" in upper:
+        return "SHA-2"
+    if "CHACHA20" in upper:
+        return "ChaCha20-Poly1305"
+    if cls.family and cls.family != "unknown":
+        return cls.family
+    return algorithm or "unknown"
+
+
 def _infer_nist_quantum_level(algorithm: str, key_bits: int | None, mode: str | None = None) -> int | None:
+    """Infer CycloneDX 1.6 nistQuantumSecurityLevel (0..5) per NIST PQC / IR 8547 baselines."""
     cls = classify_algorithm(algorithm, key_size_bits=key_bits, mode=mode)
     if cls.nist_quantum_category is not None:
         return cls.nist_quantum_category
-    if cls.quantum_vulnerable is True:
+    if cls.status in ("broken", "deprecated", "misconfigured_mode") or cls.quantum_vulnerable is True:
         return 0
+    upper = (algorithm or "").upper()
+    # Symmetric AEAD / AES classical equivalents under NIST PQC Security Categories 1/3/5
+    if cls.family == "AES":
+        eff_bits = key_bits or cls.classical_security_bits
+        if eff_bits and eff_bits >= 256:
+            return 5
+        if eff_bits == 192:
+            return 3
+        if eff_bits == 128:
+            return 1
+        return None
+    if cls.family == "ChaCha20-Poly1305":
+        return 5
+    # Collision-resistant hash benchmarks under NIST PQC Categories 2/4/5
+    if "SHA-512" in upper or "SHA512" in upper or "SHA3-512" in upper:
+        return 5
+    if "SHA-384" in upper or "SHA384" in upper or "SHA3-384" in upper:
+        return 4
+    if "SHA-256" in upper or "SHA256" in upper or "SHA3-256" in upper:
+        return 2
     return None
 
 
@@ -86,9 +127,10 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
             }
         else:
             primitive, functions = _PURPOSE_TO_PRIMITIVE.get(purpose, ("other", ["other"]))
+            cls_info = classify_algorithm(algo, key_size_bits=key_bits, mode=params.get("mode"), purpose=purpose)
             alg_props: dict[str, Any] = {
                 "primitive": primitive,
-                "algorithmFamily": algo.split("-")[0],
+                "algorithmFamily": _resolve_algorithm_family(algo, cls_info),
                 "cryptoFunctions": functions,
             }
             q_lvl = _infer_nist_quantum_level(algo, key_bits, params.get("mode"))
@@ -173,7 +215,7 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
                     {
                         "type": "application",
                         "name": "cryptoguard",
-                        "version": "0.1.0",
+                        "version": CRYPTOGUARD_VERSION,
                     }
                 ]
             },

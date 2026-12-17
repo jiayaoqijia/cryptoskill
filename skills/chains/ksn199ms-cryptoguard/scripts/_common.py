@@ -20,6 +20,7 @@ except ImportError:  # pragma: no cover - exercised when PyYAML is absent
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+CRYPTOGUARD_VERSION = "0.3.0"
 
 
 def utc_now_iso() -> str:

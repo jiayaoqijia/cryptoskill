@@ -59,9 +59,9 @@ def _is_not_placeholder_secret(line: str, _lines: list[str], _idx: int, match: r
     """Avoid flagging env lookups, empty strings, or already-redacted placeholders as hardcoded secrets."""
     val = match.group(match.lastindex or 0) if match.lastindex else match.group(0)
     lowered = val.strip().lower()
-    if lowered.startswith(("[redacted", "os.environ", "os.getenv", "process.env", "system.getenv", "env[", "${", "<")):
+    if lowered.startswith(("[redacted", "os.environ", "os.getenv", "process.env", "system.getenv", "env[", "${", "<", "vault:", "arn:")):
         return False, None
-    if lowered in ("", "none", "null", "true", "false", "undefined", "changeme-placeholder"):
+    if lowered in ("", "none", "null", "true", "false", "undefined", "changeme-placeholder", "example", "test"):
         return False, None
     return True, None
 
@@ -180,6 +180,55 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             context_validator=_is_not_placeholder_secret,
         ),
         RuleSpec(
+            rule_id="cses.secret.json-hardcoded-credential",
+            title="Hard-coded password, token, API key, or secret in JSON configuration",
+            languages=("json",),
+            severity="high",
+            confidence="high",
+            classification="verified_vulnerability",
+            verification_status="verified",
+            category="secret",
+            algorithm="JSON Config Secret",
+            cwe_ids=("CWE-798", "CWE-259"),
+            standards_references=("OWASP Secrets Management",),
+            why_it_matters="Committed JSON configuration files containing plaintext passwords, API keys, or signing secrets expose credentials across build artifacts and source control.",
+            recommended_fix="Remove literal credentials from JSON config files and inject them at runtime from a secret manager or environment variables.",
+            safer_example='{"dbPassword": "${DB_PASSWORD}"}',
+            verification_method="Confirm credential keys in committed JSON config reference secret injection rather than literal values.",
+            pattern=re.compile(
+                r'(?i)"(?:db[_-]?password|database[_-]?password|password|passwd|jwt[_-]?secret|jwt[_-]?key|'
+                r'secret[_-]?key|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|'
+                r'client[_-]?secret|private[_-]?key|signing[_-]?key|encryption[_-]?key|master[_-]?key|'
+                r'aws[_-]?secret[_-]?access[_-]?key|credentials?)"'
+                r'\s*:\s*"([^"\r\n]{4,})"'
+            ),
+            scan_comments=False,
+            context_validator=_is_not_placeholder_secret,
+        ),
+        RuleSpec(
+            rule_id="cses.secret.env-fallback-literal",
+            title="Hard-coded fallback secret literal on environment variable lookup",
+            languages=("*",),
+            severity="high",
+            confidence="high",
+            classification="verified_vulnerability",
+            verification_status="verified",
+            category="secret",
+            algorithm="Fallback Secret Literal",
+            cwe_ids=("CWE-798",),
+            standards_references=("OWASP Secrets Management",),
+            why_it_matters="Defaulting an unset environment variable to a literal secret allows attackers to forge tokens or decrypt data whenever env configuration is omitted.",
+            recommended_fix="Fail fast if the required environment secret is unset instead of supplying a hardcoded fallback.",
+            safer_example="const JWT_SECRET = process.env.JWT_SECRET; if (!JWT_SECRET) throw new Error('JWT_SECRET required');",
+            verification_method="Confirm application rejects startup when secret env var is absent.",
+            pattern=re.compile(
+                r"(?i)(?:process\.env\.\w*(?:SECRET|PASSWORD|KEY|TOKEN)\w*\s*(?:\|\||\?\?)|"
+                r"os\.(?:getenv|environ\.get)\s*\(\s*['\"][^'\"]*(?:SECRET|PASSWORD|KEY|TOKEN)[^'\"]*['\"]\s*,)"
+                r"\s*b?(['\"`])([^'\"`\r\n]{4,})\1"
+            ),
+            context_validator=_is_not_placeholder_secret,
+        ),
+        RuleSpec(
             rule_id="cses.secret.env-unquoted-credential",
             title="Unquoted secret assignment in environment or config file",
             languages=("env", "yaml", "config"),
@@ -281,21 +330,21 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
         ),
         RuleSpec(
             rule_id="cses.js.deprecated-or-ecb-cipher",
-            title="Deprecated createCipher() or ECB mode cipher (JS/TS)",
+            title="Deprecated createCipher(), ECB mode, or legacy DES/3DES/RC4 cipher (JS/TS)",
             languages=("javascript", "typescript"),
             severity="high",
             confidence="high",
             classification="verified_vulnerability",
             verification_status="verified",
             category="cipher",
-            algorithm="AES-ECB / Legacy EVP_BytesToKey",
+            algorithm="AES-ECB / 3DES / RC4 / Legacy Cipher",
             cwe_ids=("CWE-327",),
-            standards_references=("Node.js Crypto Security Docs", "NIST SP 800-38D"),
-            why_it_matters="crypto.createCipher() derives keys weakly without salt/IV, and ECB mode leaks plaintext patterns without authentication.",
+            standards_references=("Node.js Crypto Security Docs", "NIST SP 800-38D", "NIST SP 800-131A"),
+            why_it_matters="crypto.createCipher() derives keys weakly without salt/IV, ECB leaks plaintext patterns, and 3DES/DES/RC4 are deprecated/broken.",
             recommended_fix="Use crypto.createCipheriv('aes-256-gcm', key32, crypto.randomBytes(12)) with getAuthTag().",
             safer_example="crypto.createCipheriv('aes-256-gcm', key32, crypto.randomBytes(12))",
             verification_method="Verify AEAD encryption/decryption and auth-tag enforcement.",
-            pattern=re.compile(r"(?i)(?:crypto\.createCipher\s*\(|createCipheriv\s*\(\s*['\"]aes-(?:128|192|256)-ecb['\"])"),
+            pattern=re.compile(r"(?i)(?:crypto\.createCipher\s*\(|createCipher(?:iv)?\s*\(\s*['\"](?:aes-(?:128|192|256)-ecb|des-ede3(?:-cbc|-ecb)?|des(?:x)?(?:-cbc|-ecb)?|rc4|bf-cbc)['\"])"),
         ),
         RuleSpec(
             rule_id="cses.go.legacy-cipher",
@@ -466,6 +515,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
                 r"CURLOPT_SSL_VERIFYPEER\s*(?:=>|,)\s*(?:false|0)|OpenSSL::SSL::VERIFY_NONE|"
                 r"badCertificateCallback\s*=\s*[^;\n]*=>\s*true|"
                 r"HostnameVerifier\s*\{[^}]*return\s+true|"
+                r"NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['\"]?0['\"]?|"
                 r"URLCredential\s*\(\s*trust\s*:\s*challenge\.protectionSpace\.serverTrust)"
             ),
         ),
@@ -485,7 +535,9 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             recommended_fix="Enforce TLS 1.2 (AEAD + ECDHE) and TLS 1.3 minimum.",
             safer_example="ssl_protocols TLSv1.2 TLSv1.3;",
             verification_method="Verify live endpoint rejects TLS 1.0/1.1 via authorized TLS probe.",
-            pattern=re.compile(r"(?i)(?:(?:ssl_protocols|min_tls_version|TLSVersion|Protocol)\s*[:=]?\s*[^\r\n;#]*\b(?:SSLv2|SSLv3|TLSv1\.0|TLSv1\.1|TLSv1(?![.][23]))\b|tls\.VersionTLS1[01]\b)"),
+            pattern=re.compile(
+                r"(?i)(?:(?:ssl_protocols|min_tls_version|TLSVersion|SSLProtocol)\s*[:=]?\s*[^\r\n;#]*?(?<![-!])\b(?:SSLv2|SSLv3|TLSv1\.0|TLSv1\.1|TLSv1(?![.][23]))\b|tls\.VersionTLS1[01]\b)"
+            ),
         ),
         RuleSpec(
             rule_id="cses.common.tls-weak-cipher-string",
@@ -503,7 +555,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             recommended_fix="Restrict cipher string exclusively to ECDHE AEAD suites.",
             safer_example="ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384;",
             verification_method="Verify server rejects weak suites via authorized TLS probe.",
-            pattern=re.compile(r"(?i)(?:ssl_ciphers|cipher_suites|ciphers)\s*[:=]?\s*[^\r\n;#]*(?<!\!)\b(?:RC4|3DES|DES-CBC3|EXPORT|NULL)\b"),
+            pattern=re.compile(r"(?i)(?:ssl_ciphers|SSLCipherSuite|cipher_suites|ciphers)\s*[:=]?\s*[^\r\n;#]*?(?<![!-])\b(?:RC4|3DES|DES-CBC3|EXPORT|NULL)\b"),
         ),
 
         # --- E. JWT Security Mistakes ---
@@ -524,7 +576,8 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             safer_example='jwt.decode(token, key, algorithms=["HS256"], options={"verify_signature": True})',
             verification_method="Unit-test forged unsigned and alg=none tokens and confirm rejection.",
             pattern=re.compile(
-                r"(?i)(?:verify_signature['\"]?\s*:\s*False|verify\s*=\s*False\b.*jwt|algorithms\s*=\s*\[\s*['\"]none['\"]\s*\]|"
+                r"(?i)(?:verify_signature['\"]?\s*:\s*False|verify\s*=\s*False\b.*jwt|"
+                r"algorithms\s*[:=]\s*\[[^\]\n]*['\"]none['\"][^\]\n]*\]|"
                 r"Algorithm\.none\s*\(\s*\)|\.parseClaimsJwt\s*\(|JWT\.decode\s*\(|"
                 r"['\"]alg['\"]\s*:\s*['\"]none['\"]|ignoreSignature\s*:\s*true)"
             ),
@@ -595,6 +648,8 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
                 r"|IV\.from(?:Utf8|Base64|Base16)\s*\(\s*['\"][^'\"]+['\"]\s*\)"
                 r"|IV\.fromLength\s*\(\s*\d+\s*\)"
                 r"|IV\.fromAllZerosOfLength\s*\("
+                r"|Buffer\.alloc\s*\(\s*(?:12|16)\s*,\s*0\s*\)"
+                r"|(?:iv|nonce)\s*=\s*Buffer\.alloc\s*\(\s*(?:12|16)\s*\)"
                 r"|AES\.GCM\.Nonce\s*\(\s*data\s*:\s*Data\s*\(\s*\["
                 r"|cipher\.NewCBCEncrypter\s*\([^,]+,\s*\[\]byte\s*\(\s*['\"][^'\"]+['\"]\s*\)"
                 r")"
@@ -663,6 +718,24 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             verification_method="Verify iteration parameter >= 600,000 or Argon2id hash output.",
             pattern=re.compile(r"(?i)(?:pbkdf2|Rfc2898DeriveBytes|PBKDF2WithHmac)[A-Za-z0-9_]*\s*\([^)\n]*?\b(?:iterations\s*=\s*)?(\d{1,5})\b"),
             context_validator=_check_pbkdf2_iterations,
+        ),
+        RuleSpec(
+            rule_id="cses.crypto.weak-bcrypt-cost",
+            title="Insufficient bcrypt work factor (< 10 rounds)",
+            languages=("javascript", "typescript", "python", "java", "kotlin", "php", "ruby"),
+            severity="high",
+            confidence="high",
+            classification="misconfiguration",
+            verification_status="verified",
+            category="key_strength",
+            algorithm="bcrypt",
+            cwe_ids=("CWE-916",),
+            standards_references=("OWASP Password Storage Cheat Sheet",),
+            why_it_matters="Bcrypt work factors below 10 (such as 4) greatly lower offline password-cracking cost.",
+            recommended_fix="Use Argon2id or increase bcrypt cost factor to >= 10 (12 recommended where latency permits).",
+            safer_example="bcrypt.hashSync(password, 12)",
+            verification_method="Verify bcrypt cost parameter is >= 10.",
+            pattern=re.compile(r"(?i)\bbcrypt\.(?:hashSync|hash|genSaltSync|genSalt)\s*\([^)\n]*,\s*([1-9])\s*\)"),
         ),
         RuleSpec(
             rule_id="cses.crypto.short-literal-hmac-key",

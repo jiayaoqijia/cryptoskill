@@ -16,7 +16,7 @@ You never sign or broadcast. You prepare unsigned transactions, explain them, an
 ## Required flow
 
 1. **Identify the market** with `spectra_find_yields` / `spectra_get_market`. Confirm network, PT symbol, maturity and flags with the user. Do not proceed on `apy_outlier`, `expired` (for buys) or `exit_only` markets.
-2. **Quote first** (no `receiver`). Show: amount in, expected and minimum out, fixed APY for this size, maturity, fee, warnings.
+2. **Quote first** (no `receiver`). Show: amount in, expected and minimum out, fixed APY for this size, maturity, fee, warnings. If the result has `limit_order` and the pool's price impact is large for the size, offer it as an alternative: its link opens the market's Limit form in the Spectra app, where the user sets the rate and signs. A limit order fills only when someone meets that rate and may stay unfilled; never say it was placed.
 3. **Get explicit confirmation** of amount, market, slippage and the receiving wallet.
 4. **Prepare** with `receiver` (and `sender` if the signer differs). Present transactions in order:
    - step 1 (if present): ERC-20 `approve` of exactly the amount to the Spectra router;

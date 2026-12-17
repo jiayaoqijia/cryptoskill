@@ -59,12 +59,7 @@ rules:
     languages: [python]
     severity: ERROR
     message: "TLS certificate verification is disabled, enabling MitM impersonation."
-    pattern-either:
-      - pattern: requests.$METHOD(..., verify=False)
-      - pattern: requests.$METHOD(..., verify=False, ...)
-      - pattern: ssl._create_unverified_context(...)
-      - pattern: httpx.Client(..., verify=False)
-      - pattern: httpx.Client(..., verify=False, ...)
+    pattern-regex: '(?:verify\s*=\s*False\b|ssl\._create_unverified_context\s*\()'
     metadata:
       short_title: "TLS Certificate Verification Disabled (Python)"
       classification: verified_vulnerability

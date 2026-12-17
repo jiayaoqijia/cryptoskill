@@ -6,6 +6,15 @@ MCP server for the [Viper402](https://viper402.dev) x402 Solana pre-trade safety
 - Source: https://github.com/viper402dev/viper402
 - npm: https://www.npmjs.com/package/viper402-mcp
 
+## Try it on Glama
+
+[![viper402dev/viper402 MCP server](https://glama.ai/mcp/servers/viper402dev/viper402/badges/score.svg)](https://glama.ai/mcp/servers/viper402dev/viper402)
+
+Viper402 is listed in the [Glama MCP directory](https://glama.ai/mcp/servers). There you can:
+
+- browse the server's tools and check its quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
+
 ## Install / run
 
 No install needed. Run it straight from npm:

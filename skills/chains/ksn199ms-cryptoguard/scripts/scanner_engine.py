@@ -9,19 +9,22 @@ evidence via redact_sensitive_output, and tracks honest execution states.
 
 from __future__ import annotations
 
+import fnmatch
 import re
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
-from _common import utc_now_iso
+from _common import REPO_ROOT, utc_now_iso
+from ast_analyzer import extract_logical_statements
 from crypto_classifier import classify_algorithm
-from redact_sensitive_output import redact_text, safe_exception_message
+from redact_sensitive_output import redact_secret_line_literals, redact_text, safe_exception_message
 from scanner_rules import RuleSpec, build_rule_registry
 
 
 _EXT_TO_LANG = {
     ".py": "python",
     ".js": "javascript",
+    ".jsx": "javascript",
     ".mjs": "javascript",
     ".cjs": "javascript",
     ".ts": "typescript",
@@ -49,7 +52,23 @@ _EXT_TO_LANG = {
     ".env": "env",
     ".yaml": "yaml",
     ".yml": "yaml",
+    ".json": "json",
 }
+
+_LOCKFILE_NAMES = {
+    "package-lock.json",
+    "npm-shrinkwrap.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "composer.lock",
+    "cargo.lock",
+    "poetry.lock",
+    "pipfile.lock",
+    "gemfile.lock",
+    "pubspec.lock",
+}
+
+_DOC_ASSET_SUFFIXES = {".md", ".txt", ".csv", ".html", ".htm", ".png", ".jpg", ".jpeg", ".svg", ".gif", ".ico", ".woff", ".woff2"}
 
 _DEFAULT_SKIP_DIRS = {
     ".git",
@@ -95,11 +114,83 @@ _INVENTORY_PATTERNS: tuple[tuple[str, str, str, str, str | None, re.Pattern[str]
 
 def _detect_language(path: Path) -> str | None:
     name = path.name.lower()
+    if name in _LOCKFILE_NAMES or name.endswith(".lock"):
+        return None
     if name == ".env" or name.startswith(".env."):
         if name == ".env.example":
             return None
         return "env"
     return _EXT_TO_LANG.get(path.suffix.lower())
+
+
+def _discover_installed_skill_dirs(root_base: Path) -> list[Path]:
+    """Identify nested CryptoGuard skill directories inside a target project (M4).
+
+    Never returns `root_base` itself so intentionally scanning CryptoGuard continues to work.
+    """
+    resolved_root = root_base.resolve()
+    own_repo = REPO_ROOT.resolve()
+    skill_dirs: list[Path] = []
+    if not root_base.is_dir():
+        return skill_dirs
+
+    for skill_md in root_base.rglob("SKILL.md"):
+        cand_dir = skill_md.parent.resolve()
+        if cand_dir == resolved_root:
+            continue
+        if cand_dir == own_repo:
+            skill_dirs.append(cand_dir)
+            continue
+        try:
+            head = skill_md.read_text(encoding="utf-8", errors="ignore")[:800]
+        except OSError:
+            continue
+        has_cg_scripts = (cand_dir / "scripts" / "cryptoguard.py").is_file() or (cand_dir / "scripts" / "scanner_engine.py").is_file()
+        if has_cg_scripts or "name: cryptographic-security-engineering" in head:
+            skill_dirs.append(cand_dir)
+    return sorted(set(skill_dirs))
+
+
+def _matches_exclusion(rel_path: Path, pattern: str) -> bool:
+    """Match glob or path prefix exclusions cleanly without false substring hits (M12)."""
+    p = pattern.strip().replace("\\", "/")
+    while p.startswith("./"):
+        p = p[2:]
+    p = p.lstrip("/")
+    if not p:
+        return False
+
+    rel_posix = rel_path.as_posix()
+    posix_obj = PurePosixPath(rel_posix)
+    dir_parts = posix_obj.parts[:-1]
+
+    if p.endswith("/**") or p.endswith("/*") or p.endswith("/"):
+        prefix = p
+        for suffix in ("/**", "/*", "/"):
+            if prefix.endswith(suffix):
+                prefix = prefix[: -len(suffix)]
+        if not prefix:
+            return False
+        if rel_posix == prefix or rel_posix.startswith(prefix + "/"):
+            return True
+        if "/" not in prefix and prefix in dir_parts:
+            return True
+        return False
+
+    if any(ch in p for ch in "*?["):
+        if posix_obj.match(p) or fnmatch.fnmatch(rel_posix, p):
+            return True
+        if "/**/" in p and fnmatch.fnmatch(rel_posix, p.replace("/**/", "/")):
+            return True
+        if "/" not in p and fnmatch.fnmatch(posix_obj.name, p):
+            return True
+        return False
+
+    if rel_posix == p or rel_posix.startswith(p + "/"):
+        return True
+    if "/" not in p and p in dir_parts:
+        return True
+    return False
 
 
 def _strip_comments_preserve_lines(source: str, language: str) -> str:
@@ -196,13 +287,27 @@ def _mask_pem_lines_preserve_count(raw_lines: list[str]) -> list[str]:
     return out
 
 
-def _extract_snippet(raw_lines: list[str], line_no: int, context: int = 1) -> str:
-    """Extract and immediately redact 1-based line snippet with bounded surrounding context."""
+def _extract_snippet(
+    raw_lines: list[str],
+    line_no: int,
+    context: int = 1,
+    *,
+    end_line: int | None = None,
+    mask_all_literals: bool = False,
+) -> str:
+    """Extract and immediately redact 1-based line range snippet with bounded context."""
     safe_lines = _mask_pem_lines_preserve_count(raw_lines)
     idx = line_no - 1
+    end_idx = (end_line - 1) if end_line and end_line >= line_no else idx
     start = max(0, idx - context)
-    end = min(len(safe_lines), idx + context + 1)
-    excerpt = "\n".join(f"{ln + 1}: {safe_lines[ln]}" for ln in range(start, end))
+    end = min(len(safe_lines), end_idx + context + 1)
+    rendered: list[str] = []
+    for ln in range(start, end):
+        line_str = safe_lines[ln]
+        if mask_all_literals and idx <= ln <= end_idx:
+            line_str = redact_secret_line_literals(line_str)
+        rendered.append(f"{ln + 1}: {line_str}")
+    excerpt = "\n".join(rendered)
     redacted, _ = redact_text(excerpt)
     return redacted
 
@@ -240,7 +345,13 @@ def _collect_inventory_items(
                     status = "needs_investigation"
 
                 raw_snippet = raw_lines[ln_idx].strip() if ln_idx < len(raw_lines) else ""
-                redacted_snippet, _ = redact_text(raw_snippet)
+                if re.search(
+                    r"(?i)(?:password|passwd|secret|token|credential|api_?key|private_?key|hmac\.|createHmac|jwt\.|SecretKeySpec|SymmetricSecurityKey)",
+                    raw_snippet,
+                ):
+                    redacted_snippet = redact_secret_line_literals(raw_snippet)
+                else:
+                    redacted_snippet, _ = redact_text(raw_snippet)
 
                 params: dict[str, Any] = {}
                 if bits:
@@ -315,32 +426,67 @@ def scan_target(
             "errors": [f"Target path not found: {target_path}"],
         }
 
-    root_base = target_path if target_path.is_dir() else target_path.parent
+    root_base = (target_path if target_path.is_dir() else target_path.parent).resolve()
+    installed_skill_dirs = _discover_installed_skill_dirs(root_base) if target_path.is_dir() else []
     candidate_files = [target_path] if target_path.is_file() else sorted(p for p in target_path.rglob("*") if p.is_file())
 
     findings: list[dict[str, Any]] = []
     inventory_components: list[dict[str, Any]] = []
     inaccessible_files: list[dict[str, str]] = []
     unsupported_files: list[str] = []
+    skipped_files_breakdown: dict[str, int] = {
+        "excluded_dirs": 0,
+        "excluded_skill_dirs": 0,
+        "excluded_by_scope": 0,
+        "lockfiles": 0,
+        "non_code_assets": 0,
+        "unsupported_extensions": 0,
+    }
+    excluded_skill_rel_dirs = [
+        sd.relative_to(root_base).as_posix() for sd in installed_skill_dirs
+    ]
     languages_seen: set[str] = set()
     rules_executed_ids: set[str] = set()
     files_scanned = 0
     files_skipped = 0
     errors: list[str] = []
-    seen_finding_keys: set[tuple[str, str, int]] = set()
+    seen_finding_ranges: dict[tuple[str, str], list[tuple[int, int]]] = {}
+
+    def _is_overlapping(rule_id: str, rel_file: str, s_ln: int, e_ln: int) -> bool:
+        for prev_s, prev_e in seen_finding_ranges.get((rule_id, rel_file), []):
+            if not (e_ln < prev_s or s_ln > prev_e):
+                return True
+        seen_finding_ranges.setdefault((rule_id, rel_file), []).append((s_ln, e_ln))
+        return False
 
     for fpath in candidate_files:
-        if any(part in _DEFAULT_SKIP_DIRS for part in fpath.parts):
+        fpath_res = fpath.resolve()
+        rel_path = Path(fpath.name) if target_path.is_file() else fpath_res.relative_to(root_base)
+        rel = rel_path.as_posix()
+        if installed_skill_dirs and any(fpath_res == sd or sd in fpath_res.parents for sd in installed_skill_dirs):
+            skipped_files_breakdown["excluded_skill_dirs"] += 1
             files_skipped += 1
             continue
-        rel = fpath.name if target_path.is_file() else fpath.relative_to(root_base).as_posix()
-        if any(ex.strip("/*") and ex.strip("/*") in rel for ex in exclusion_list):
+        if any(part in _DEFAULT_SKIP_DIRS for part in rel_path.parts[:-1]):
+            skipped_files_breakdown["excluded_dirs"] += 1
+            files_skipped += 1
+            continue
+        if any(_matches_exclusion(rel_path, ex) for ex in exclusion_list):
+            skipped_files_breakdown["excluded_by_scope"] += 1
             files_skipped += 1
             continue
 
         lang = _detect_language(fpath)
         if lang is None:
-            if fpath.suffix.lower() not in (".md", ".txt", ".json", ".csv", ".html", ".lock", ".png", ".jpg", ".svg"):
+            fname_low = fpath.name.lower()
+            suf_low = fpath.suffix.lower()
+            if fname_low in _LOCKFILE_NAMES or fname_low.endswith(".lock"):
+                skipped_files_breakdown["lockfiles"] += 1
+                unsupported_files.append(f"{rel} (lockfile)")
+            elif suf_low in _DOC_ASSET_SUFFIXES or fname_low == ".env.example":
+                skipped_files_breakdown["non_code_assets"] += 1
+            else:
+                skipped_files_breakdown["unsupported_extensions"] += 1
                 unsupported_files.append(rel)
             files_skipped += 1
             continue
@@ -362,36 +508,52 @@ def scan_target(
         while len(code_lines) < len(raw_lines):
             code_lines.append("")
 
-        # Build crypto usage inventory across safe & unsafe APIs
-        inventory_components.extend(
-            _collect_inventory_items(
-                rel_path=rel,
-                language=lang,
-                raw_lines=raw_lines,
-                code_lines=code_lines,
-                timestamp=ts,
-                start_idx=len(inventory_components),
+        logical_stmts = extract_logical_statements(raw_text, code_lines, lang)
+
+        # Build crypto usage inventory across single-line & syntax-aware logical statements
+        if lang != "json":
+            inv_lines = list(code_lines)
+            for st in logical_stmts:
+                if st.start_line - 1 < len(inv_lines):
+                    inv_lines[st.start_line - 1] = f"{inv_lines[st.start_line - 1]} ; {st.normalized_text}"
+            inventory_components.extend(
+                _collect_inventory_items(
+                    rel_path=rel,
+                    language=lang,
+                    raw_lines=raw_lines,
+                    code_lines=inv_lines,
+                    timestamp=ts,
+                    start_idx=len(inventory_components),
+                )
             )
-        )
 
         # Evaluate modular rules applicable to this language
         for rule in active_rules:
-            if "*" not in rule.languages and lang not in rule.languages:
+            if lang == "json":
+                if "json" not in rule.languages and rule.category != "secret":
+                    continue
+            elif "*" not in rule.languages and lang not in rule.languages:
                 continue
             rules_executed_ids.add(rule.rule_id)
             search_lines = raw_lines if rule.scan_comments else code_lines
-            for idx, line_text in enumerate(search_lines):
-                match = rule.pattern.search(line_text)
-                if not match:
-                    continue
 
+            def _record_rule_match(
+                *,
+                s_ln: int,
+                e_ln: int,
+                matched_text: str,
+                context_lines: list[str],
+                ctx_idx: int,
+                match_obj: re.Match[str],
+                syntax_mode: str,
+            ) -> None:
                 eff_sev = rule.severity
                 eff_ver = rule.verification_status
                 eff_cls = rule.classification
                 if rule.context_validator is not None:
-                    keep, override = rule.context_validator(line_text, search_lines, idx, match)
+                    keep, override = rule.context_validator(matched_text, context_lines, ctx_idx, match_obj)
                     if not keep:
-                        continue
+                        return
                     if override == "needs_investigation":
                         eff_sev = "needs_investigation"
                         eff_ver = "needs_investigation"
@@ -401,13 +563,20 @@ def scan_target(
                         eff_ver = "verified"
                         eff_cls = "verified_vulnerability"
 
-                line_no = idx + 1
-                dedup_key = (rule.rule_id, rel, line_no)
-                if dedup_key in seen_finding_keys:
-                    continue
-                seen_finding_keys.add(dedup_key)
+                if _is_overlapping(rule.rule_id, rel, s_ln, e_ln):
+                    return
 
-                snippet = _extract_snippet(raw_lines, line_no, context=1)
+                is_secret_rule = rule.category == "secret" or rule.rule_id in (
+                    "cses.jwt.weak-hmac-secret-literal",
+                    "cses.crypto.short-literal-hmac-key",
+                )
+                snippet = _extract_snippet(
+                    raw_lines,
+                    s_ln,
+                    end_line=e_ln,
+                    context=1,
+                    mask_all_literals=is_secret_rule,
+                )
                 cls_info = classify_algorithm(rule.algorithm)
                 safer_redacted, _ = redact_text(rule.safer_example)
 
@@ -418,7 +587,7 @@ def scan_target(
                         "classification": eff_cls,
                         "verification_status": eff_ver,
                         "file": rel,
-                        "line": line_no,
+                        "line": s_ln,
                         "symbol": "",
                         "detected_implementation": f"{lang}: {rule.algorithm}",
                         "algorithm": rule.algorithm,
@@ -429,7 +598,11 @@ def scan_target(
                         "quantum_exposure": cls_info.quantum_exposure,
                         "confidence": rule.confidence,
                         "remediation_complexity": "low" if rule.category in ("secret", "tls_client", "iv_nonce") else "medium",
-                        "assessment_rationale": f"Matched rule {rule.rule_id} in {rel} at line {line_no} ({lang}).",
+                        "assessment_rationale": (
+                            f"Matched rule {rule.rule_id} in {rel} at lines {s_ln}-{e_ln} ({lang}, {syntax_mode})."
+                            if e_ln > s_ln
+                            else f"Matched rule {rule.rule_id} in {rel} at line {s_ln} ({lang}, {syntax_mode})."
+                        ),
                         "cwe_ids": list(rule.cwe_ids),
                         "standards_references": list(rule.standards_references),
                         "recommended_fix": rule.recommended_fix,
@@ -440,6 +613,36 @@ def scan_target(
                         "timestamp": ts,
                     }
                 )
+
+            # 1. Single-line scan (fast, exact)
+            for idx, line_text in enumerate(search_lines):
+                match = rule.pattern.search(line_text)
+                if match:
+                    _record_rule_match(
+                        s_ln=idx + 1,
+                        e_ln=idx + 1,
+                        matched_text=line_text,
+                        context_lines=search_lines,
+                        ctx_idx=idx,
+                        match_obj=match,
+                        syntax_mode="line",
+                    )
+
+            # 2. Syntax-aware multi-line / alias-normalized statement scan (M5 + Improvement 2)
+            if not rule.scan_comments:
+                for st in logical_stmts:
+                    match = rule.pattern.search(st.normalized_text)
+                    if match:
+                        mode_tag = "ast-alias" if st.via_alias else "multiline-statement"
+                        _record_rule_match(
+                            s_ln=st.start_line,
+                            e_ln=st.end_line,
+                            matched_text=st.normalized_text,
+                            context_lines=[st.normalized_text],
+                            ctx_idx=0,
+                            match_obj=match,
+                            syntax_mode=mode_tag,
+                        )
 
     rules_skipped = [
         {
@@ -452,6 +655,8 @@ def scan_target(
 
     if files_scanned == 0 and inaccessible_files:
         scan_status = "inaccessible_files"
+    elif files_scanned == 0:
+        scan_status = "nothing_scanned"
     elif inaccessible_files:
         scan_status = "partial"
     elif findings:
@@ -460,8 +665,19 @@ def scan_target(
         scan_status = "completed_clean"
 
     limitations: list[str] = []
+    if files_scanned == 0 and not inaccessible_files:
+        if not candidate_files:
+            msg = "Target directory is empty; 0 files discovered."
+        elif unsupported_files:
+            msg = f"No supported files scanned; only unsupported files found ({len(unsupported_files)})."
+        else:
+            msg = f"No files scanned; all {files_skipped} discovered file(s) were skipped or excluded."
+        limitations.append(msg)
+        errors.append(msg)
+    if excluded_skill_rel_dirs:
+        limitations.append(f"Excluded nested CryptoGuard skill installation directory: {', '.join(excluded_skill_rel_dirs)}")
     if unsupported_files:
-        limitations.append(f"Unsupported or unconfigured file extensions skipped: {', '.join(unsupported_files[:10])}")
+        limitations.append(f"Unsupported or skipped lock/non-code files: {', '.join(unsupported_files[:10])}")
     if inaccessible_files:
         limitations.append(f"{len(inaccessible_files)} file(s) could not be read due to permissions or encoding errors.")
     limitations.append("Static repository scan only; live TLS endpoints require separate authorized tls-check.")
@@ -470,8 +686,11 @@ def scan_target(
         "assessment_id": assessment_id,
         "generated_at": ts,
         "scan_status": scan_status,
+        "files_discovered": len(candidate_files),
         "files_scanned": files_scanned,
         "files_skipped": files_skipped,
+        "skipped_files_breakdown": skipped_files_breakdown,
+        "excluded_skill_dirs": excluded_skill_rel_dirs,
         "languages_detected": sorted(languages_seen),
         "inaccessible_files": inaccessible_files,
         "unsupported_files": unsupported_files,

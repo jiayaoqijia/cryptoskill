@@ -1,6 +1,6 @@
 # Viper402
 
-> Pay-per-call (x402 V2, USDC on Solana) pre-trade safety, pre-sign transaction firewall and swap-routing API for autonomous Solana trading agents, plus an MCP server (viper402-mcp). No accounts, no API keys.
+> Pay-per-call (x402 V2, USDC on Solana or Base) pre-trade safety, pre-sign transaction firewall and swap-routing API for autonomous Solana trading agents, plus an MCP server (viper402-mcp). No accounts, no API keys.
 
 - Website: https://viper402.dev/
 - API base URL: https://api.viper402.dev
@@ -8,8 +8,9 @@
 - Health: https://api.viper402.dev/health
 - x402 version: 2
 - Payment scheme: exact
-- Network (CAIP-2): solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp (Solana Mainnet)
-- Asset: USDC (Solana)
+- Networks (CAIP-2): solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp (Solana Mainnet) and eip155:8453 (Base Mainnet)
+- Assets: USDC on Solana (EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v) and USDC on Base (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, EIP-3009)
+- Each HTTP 402 challenge lists both options in its accepts array; pay with either one.
 - Facilitator: https://facilitator.payai.network
 - Payment headers: PAYMENT-REQUIRED (402 response), PAYMENT-SIGNATURE (paid retry), PAYMENT-RESPONSE
 - Default: unpaid /v1/* calls return HTTP 402 Payment Required

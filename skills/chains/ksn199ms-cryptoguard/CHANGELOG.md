@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
+### Added
+- Syntax-aware analysis module (`scripts/ast_analyzer.py`) using Python stdlib `ast` for import-alias resolution (`import hashlib as h`, `from Crypto.Cipher import AES as ...`) and comment-safe balanced parenthesis multi-line statement reconstruction across all code languages (`Cipher.getInstance(\n "AES/ECB/PKCS5Padding"\n)`).
+- `.jsx` scanning support alongside JSON config credential scanning (`cses.secret.json-hardcoded-credential`) and lockfile/unsupported-extension skip visibility (`files_discovered`, `skipped_files_breakdown`, `excluded_skill_dirs`).
+- Legacy TLS protocol probing (`SSLv3`, `TLSv1.0`, `TLSv1.1`) in `scripts/tls_scanner.py` with explicit `enabled` / `disabled` / `unsupported` / `not_tested` per-protocol status reporting.
+- Separate Executive Risk Posture vs Engineering Security Audit Markdown and HTML report layouts (`audience=executive|engineering|combined`) in `scripts/generate_risk_report.py`.
+- Expanded Semgrep CE rule pack (`rules/`) for parity with built-in JavaScript, TypeScript, JWT, static IV/nonce, short RSA key, weak KDF, hardcoded secret, and safe Nginx/Apache config exclusion handling.
+- Independent held-out detection benchmark suite (`tests/fixtures/independent-benchmark/`) and comprehensive Phase 1–4 regression tests.
+
+### Fixed
+- Centralized secret redaction (`scripts/redact_sensitive_output.py`) to scrub inline function secret literals (`jwt.sign`, `hmac.new`, `createHmac`), environment fallback defaults, and case/separator-normalized JSON keys (`dbPassword`, `db-password`, `jwtSecret`, `accessToken`, `token`, `credential`) across all outputs including CBOM CSV/JSON.
+- Fixed skip-directory checks to inspect paths relative to the scan root rather than parent directories named `build`, `dist`, or `venv`, and replaced substring path exclusions (`tests/**` skipping `contests.py`) with glob/path-segment matching.
+- Excluded nested CryptoGuard skill installations during host-application scans while preserving explicit scans of CryptoGuard itself.
+- Fixed `build_report_data` to evaluate scope manifests through `assess_scope_data` (reporting `not provided` or `expired` accurately instead of trusting raw `approved` flags) and added `nothing_scanned` status + CI failure on empty/unscanned targets.
+- Removed `--reference-time` clock-override flag from production CLIs so expired authorization manifests cannot be bypassed at runtime.
+- Fixed `normalize_findings.py` to reconstruct actual source snippets from disk (rejecting `"requires login"` placeholders as unverified evidence), reject mismatched SARIF/Semgrep formats, capture Semgrep `errors[]`, and handle SSLyze `"scan_result": null` as `not_tested` without crashing.
+- Fixed CBOM `algorithmFamily` (`ML-KEM`, `ML-DSA`, `SLH-DSA`) and populated CycloneDX 1.6 `nistQuantumSecurityLevel` for AES, SHA-2/SHA-3, and PQC assets; fixed approver name validation to permit names starting with `Example` while rejecting actual placeholders.
+- Replaced deprecated `returntocorp/semgrep-action` in `.github/workflows/optional-security-scan.yml` with explicit Semgrep CLI execution and error handling.
+
+## [0.2.0] - 2026-12-08
+
 ### Added
 - Built-in modular scanning engine (`scripts/scanner_engine.py`, `scripts/scanner_rules.py`) and unified CLI (`scripts/cryptoguard.py` with `scan`, `ci`, `tls-check`, `classify`, and `validate`).
 - Authoritative NIST-aligned cryptographic & PQC classification engine (`scripts/crypto_classifier.py`) separating ML-KEM-512/768/1024 NIST categories from classical key sizes and marking unknown algorithms for `manual_review`.
@@ -16,7 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Real-scanner E2E, integration, secret-leakage, CSV-injection, and accuracy benchmark tests (`tests/`).
 
 ### Fixed
-- Centralized secret redaction across DB URIs, `.env` unquoted variables, multiline/truncated PEM keys, cloud credentials, JWTs, and all report formats (`scripts/redact_sensitive_output.py`).
+- Initial secret redaction across DB URIs, `.env` unquoted variables, multiline/truncated PEM keys, cloud credentials, JWTs, and report formats (`scripts/redact_sensitive_output.py`).
 - Eliminated false verified `"TLS 1.3 not supported"` reporting on untested/errored SSLyze results (`scripts/normalize_findings.py`).
 - Fixed permission check port bypass in `scripts/validate_scope.py` and hard-coded review-step completion in `scripts/generate_risk_report.py`.
 
@@ -25,7 +47,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial architecture and canonical `SKILL.md` adhering to the open Agent Skills specification (`name` and `description` frontmatter) with `agents/openai.yaml` sidecar metadata.
 - Ten functional modules across 11 modular workflows in `workflows/` and 14 authoritative reference documents in `references/`.
-- Algorithm intelligence covering symmetric, asymmetric, hashing, key derivation, and post-quantum cryptography (NIST FIPS 203, FIPS 204, FIPS 205; NIST SP 800-227; NIST IR 8547; IETF RFC 9954 and RFC 10024).
 - Deterministic Python standard-library utilities in `scripts/` for skill validation, scope/authorization enforcement, finding normalization, inventory validation, CBOM generation (JSON/CSV), risk report generation (Markdown/HTML/JSON/CSV), and secret redaction.
 - JSON Schemas in `schemas/` and reusable templates in `templates/`.
 - Original Apache-2.0 Semgrep CE-compatible rule sets and language detection guides across 11 languages (`rules/`).

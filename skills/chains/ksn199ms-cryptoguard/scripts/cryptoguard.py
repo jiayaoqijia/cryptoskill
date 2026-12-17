@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from _common import REPO_ROOT, load_json, load_yaml_or_json, parse_iso_datetime, save_json, utc_now_iso
+from _common import CRYPTOGUARD_VERSION, REPO_ROOT, load_json, load_yaml_or_json, save_json, utc_now_iso
 from crypto_classifier import classify_algorithm
 from generate_cbom import build_cbom_from_inventory, write_inventory_csv
 from generate_risk_report import (
@@ -117,7 +117,11 @@ def _run_scan_command(args: argparse.Namespace, *, ci_mode: bool = False) -> int
         return 2
 
     scope_data: dict[str, Any] | None = None
-    perm_result: dict[str, Any] = {"status": "not_required_offline", "approved": True, "errors": []}
+    perm_result: dict[str, Any] = {
+        "status": "not provided",
+        "approved": False,
+        "errors": ["No authorization scope manifest was provided."],
+    }
     exclusions: list[str] = []
 
     if args.scope:
@@ -128,8 +132,7 @@ def _run_scan_command(args: argparse.Namespace, *, ci_mode: bool = False) -> int
         try:
             scope_data = load_yaml_or_json(scope_path)
             scope_schema = load_json(REPO_ROOT / "schemas" / "scope.schema.json")
-            ref_dt = parse_iso_datetime(args.reference_time) if args.reference_time else None
-            perm_result = assess_scope_data(scope_data, scope_schema, require_network=False, reference_time=ref_dt)
+            perm_result = assess_scope_data(scope_data, scope_schema, require_network=False)
         except Exception as exc:
             print(f"ERROR [status=invalid]: Failed to validate scope ({safe_exception_message(exc)})", file=sys.stderr)
             return 2
@@ -140,7 +143,7 @@ def _run_scan_command(args: argparse.Namespace, *, ci_mode: bool = False) -> int
                 print(f"  - {err}", file=sys.stderr)
             if args.output_dir:
                 ts = utc_now_iso()
-                empty_findings = {"schema_version": "1.0.0", "generated_at": ts, "assessment_id": args.assessment_id, "tool_versions": {"cryptoguard": "0.2.0"}, "findings": []}
+                empty_findings = {"schema_version": "1.0.0", "generated_at": ts, "assessment_id": args.assessment_id, "tool_versions": {"cryptoguard": CRYPTOGUARD_VERSION}, "findings": []}
                 empty_inv = {"schema_version": "1.0.0", "generated_at": ts, "assessment_id": args.assessment_id, "coverage_limitations": perm_result["errors"], "components": []}
                 _write_all_outputs(
                     out_dir=Path(args.output_dir),
@@ -159,7 +162,7 @@ def _run_scan_command(args: argparse.Namespace, *, ci_mode: bool = False) -> int
         "schema_version": "1.0.0",
         "generated_at": scan_res["generated_at"],
         "assessment_id": args.assessment_id,
-        "tool_versions": {"cryptoguard": "0.2.0"},
+        "tool_versions": {"cryptoguard": CRYPTOGUARD_VERSION},
         "findings": scan_res["findings"],
     }
 
@@ -195,7 +198,13 @@ def _run_scan_command(args: argparse.Namespace, *, ci_mode: bool = False) -> int
     if args.output_dir:
         print(f"Primary Markdown report: {Path(args.output_dir) / 'security-report.md'}")
 
-    if scan_res["scan_status"] in ("failed", "blocked", "inaccessible_files"):
+    if scan_res["scan_status"] in ("failed", "blocked", "inaccessible_files", "nothing_scanned"):
+        if scan_res["scan_status"] == "nothing_scanned":
+            print(
+                f"WARNING [status=nothing_scanned]: No eligible source files were scanned under {target}.",
+                file=sys.stderr,
+            )
+            return 2 if ci_mode else 0
         return 2
 
     if ci_mode:
@@ -221,7 +230,6 @@ def _run_tls_check_command(args: argparse.Namespace) -> int:
     try:
         scope_data = load_yaml_or_json(scope_path)
         scope_schema = load_json(REPO_ROOT / "schemas" / "scope.schema.json")
-        ref_dt = parse_iso_datetime(args.reference_time) if args.reference_time else None
     except Exception as exc:
         print(f"ERROR [status=invalid]: Could not load scope ({safe_exception_message(exc)})", file=sys.stderr)
         return 2
@@ -233,7 +241,6 @@ def _run_tls_check_command(args: argparse.Namespace) -> int:
         scope_schema=scope_schema,
         timeout=args.timeout,
         cafile=args.cafile,
-        reference_time=ref_dt,
     )
 
     if args.output_dir:
@@ -242,7 +249,7 @@ def _run_tls_check_command(args: argparse.Namespace) -> int:
             "schema_version": "1.0.0",
             "generated_at": res["timestamp"],
             "assessment_id": scope_data.get("assessment_id", "tls-check"),
-            "tool_versions": {"cryptoguard-tls": "0.2.0"},
+            "tool_versions": {"cryptoguard-tls": CRYPTOGUARD_VERSION},
             "findings": res["findings"],
         }
         inv_doc = {
@@ -265,14 +272,18 @@ def _run_tls_check_command(args: argparse.Namespace) -> int:
                 "files_skipped": 0,
                 "errors": res["errors"],
                 "tls_performed": res["scan_status"] not in ("blocked", "failed"),
+                "protocol_support": res.get("protocol_support", {}),
                 "require_network": True,
             },
             permission_result=res["permission_result"],
         )
 
+    proto_summary = ", ".join(
+        f"{p}={v['status']}" for p, v in (res.get("protocol_support") or {}).items()
+    )
     print(
         f"TLS Check [{res['endpoint']}]: status={res['scan_status']} "
-        f"negotiated={res['negotiated_protocol']} tls13={res['tls13_supported']} "
+        f"negotiated={res['negotiated_protocol']} protocols=[{proto_summary}] "
         f"findings={len(res['findings'])}"
     )
     if res["scan_status"] in ("blocked", "failed"):
@@ -295,7 +306,6 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--output-dir", "-o", help="Directory to write findings, inventory, CBOM, CSV, Markdown, and HTML reports.")
         p.add_argument("--assessment-id", default="cryptoguard-assessment", help="Assessment identifier.")
         p.add_argument("--audience", choices=["executive", "engineering", "combined"], default="combined")
-        p.add_argument("--reference-time", help="Override UTC ISO-8601 time for deterministic scope checks.")
 
     p_scan = sub.add_parser("scan", help="Scan a repository or file and generate inventory & reports.")
     _add_common_scan_args(p_scan)
@@ -328,7 +338,6 @@ def main(argv: list[str] | None = None) -> int:
     p_tls.add_argument("--output-dir", "-o", help="Directory to write TLS findings & reports.")
     p_tls.add_argument("--timeout", type=float, default=5.0, help="Socket timeout in seconds.")
     p_tls.add_argument("--cafile", help="Optional trusted CA PEM bundle path (for local test servers).")
-    p_tls.add_argument("--reference-time", help="Override UTC ISO-8601 time for deterministic scope checks.")
 
     p_cls = sub.add_parser("classify", help="Classify a cryptographic algorithm using NIST/IETF standards.")
     p_cls.add_argument("algorithm", help="Algorithm name (e.g., ML-KEM-768, AES-256-GCM, AES-ECB, RSA-2048).")

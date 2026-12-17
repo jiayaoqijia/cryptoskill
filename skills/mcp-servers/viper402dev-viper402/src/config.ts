@@ -6,6 +6,7 @@
  * keyless fallback is PublicNode (free public RPC). Set SOLANA_RPC_URL for production.
  */
 import type { RateLimiterDO } from "./durable/rateLimiter.js";
+import { getAddress } from "viem";
 import { CDP_FACILITATOR_URL, PAYAI_FACILITATOR_URL, facilitatorUrls, resolveProvider, type FacilitatorSettings } from "./facilitator.js";
 
 export const CAIP2 = {
@@ -19,13 +20,19 @@ export const USDC_MINT: Record<SolanaCaip2, string> = {
   [CAIP2.devnet]: "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
 };
 
+/** Base mainnet (EVM) CAIP-2 id; USDC there uses EIP-3009 transferWithAuthorization. */
+export const BASE_MAINNET = "eip155:8453" as const;
+export const BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+
 export const SERVICE_NAME = "Viper402";
-export const VERSION = "1.3.0";
+export const VERSION = "1.4.0";
 
 export interface Env {
   RATE_LIMITER: DurableObjectNamespace<RateLimiterDO>;
   SOLANA_NETWORK?: string;
   SOLANA_PAY_TO?: string;
+  /** Optional Base (EVM) address that receives Base USDC payments. Unset = Solana-only paywall. */
+  BASE_PAY_TO?: string;
   FACILITATOR_URL?: string;
   /** payai | cdp | dual. Unset: payai, or dual (CDP first, PayAI failover) when both CDP keys are set. */
   FACILITATOR_PROVIDER?: string;
@@ -51,6 +58,7 @@ export interface Env {
 }
 
 const BASE58_ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const EVM_ADDR = /^0x[0-9a-fA-F]{40}$/;
 
 function int(raw: string | undefined, def: number): number {
   const n = raw ? Number.parseInt(raw, 10) : NaN;
@@ -67,6 +75,8 @@ export interface Config {
   network: SolanaCaip2;
   usdcMint: string;
   payTo: string;
+  /** Base mainnet EVM payTo (checksummed), or "" when Base USDC payments are disabled. */
+  basePayTo: string;
   /** PayAI facilitator URL (FACILITATOR_URL). */
   facilitatorUrl: string;
   /** Facilitator selection; carries CDP secrets, never serialize it. */
@@ -99,6 +109,9 @@ export function loadConfig(env: Env, requestUrl?: string): Config {
   const network = resolveNetwork(env.SOLANA_NETWORK);
   const payTo = (env.SOLANA_PAY_TO ?? "").trim();
   if (payTo && !BASE58_ADDR.test(payTo)) throw new Error("SOLANA_PAY_TO is not a valid base58 Solana address");
+  const basePayToRaw = (env.BASE_PAY_TO ?? "").trim();
+  if (basePayToRaw && !EVM_ADDR.test(basePayToRaw)) throw new Error("BASE_PAY_TO is not a valid 0x-prefixed EVM address");
+  const basePayTo = basePayToRaw ? getAddress(basePayToRaw) : "";
   const key = (env.HELIUS_API_KEY ?? "").trim();
   const explicit = (env.SOLANA_RPC_URL ?? "").trim() || (env.HELIUS_RPC_URL ?? "").trim();
   const host = network === CAIP2.mainnet ? "mainnet.helius-rpc.com" : "devnet.helius-rpc.com";
@@ -122,6 +135,7 @@ export function loadConfig(env: Env, requestUrl?: string): Config {
     network,
     usdcMint: USDC_MINT[network],
     payTo,
+    basePayTo,
     facilitatorUrl: payaiUrl,
     facilitator,
     facilitatorUrls: facilitatorUrls(facilitator),

@@ -20,7 +20,7 @@ Modern software relies heavily on cryptographic primitives, TLS endpoints, PKI c
 
 ## 3. Main Capabilities
 
-- **Module 1 — Cryptographic Asset Discovery:** Inspect source code across 14 languages (**Python, JavaScript, TypeScript, Java, Go, Rust, C, C++, C#, PHP, Ruby, Kotlin, Swift, Dart**) and TLS/SSH/PKI/dependency configurations ([discovery.md](workflows/discovery.md)).
+- **Module 1 — Cryptographic Asset Discovery:** Inspect source code across 14 languages (**Python, JavaScript/JSX, TypeScript, Java, Go, Rust, C, C++, C#, PHP, Ruby, Kotlin, Swift, Dart**), JSON/YAML/config/env secrets, TLS/SSH/PKI configurations, and dependencies via syntax-aware AST/multi-line analysis ([discovery.md](workflows/discovery.md)).
 - **Module 2 — Algorithm Intelligence:** Context-aware guidance across AES, AES-GCM, ChaCha20-Poly1305, RSA, ECC/ECDH/ECDSA, Ed25519/X25519, SHA-2/3/1, MD5, HKDF, PBKDF2, scrypt, Argon2id, ML-KEM, ML-DSA, and SLH-DSA ([algorithm-reference.md](references/algorithm-reference.md)).
 - **Module 3 — TLS, SSL & Certificate Security:** Config vs. live handshake validation, cipher/downgrade checks, and X.509 audits ([tls-assessment.md](workflows/tls-assessment.md), [certificate-assessment.md](workflows/certificate-assessment.md)).
 - **Module 4 — Post-Quantum Cryptography Readiness:** NIST FIPS 203/204/205, SP 800-227, IR 8547, and IETF RFC 9954 / RFC 10024 (`X25519MLKEM768`) HNDL assessment and migration roadmaps ([pqc-readiness.md](workflows/pqc-readiness.md)).
@@ -118,8 +118,8 @@ No proprietary model API or specific LLM is required.
 
 ### Run CryptoGuard Scanner, TLS Check, and CI Mode
 ```bash
-# 1. Scan a local project (writes security-report.md, security-report.html, CSVs, CBOM, inventory)
-python scripts/cryptoguard.py scan examples/sample-vulnerable-code --output-dir out/reports/
+# 1. Scan a local project (supports --audience executive | engineering | combined)
+python scripts/cryptoguard.py scan examples/sample-vulnerable-code --audience combined --output-dir out/reports/
 
 # 2. Run in CI mode (exits 1 when blocking severity threshold is exceeded, 2 on scan/scope error)
 python scripts/cryptoguard.py ci examples/sample-secure-code --fail-on high --output-dir out/ci/
@@ -181,7 +181,7 @@ python scripts/validate_skill.py --root .
 python -m unittest discover -s tests -v
 ```
 
-Tests cover skill format & stdlib YAML parsing, scope/authorization enforcement, inventory schema validation, CBOM JSON/CSV generation, risk report generation, secret redaction, normalization adapters, and rule evaluation against the labeled dataset in [labeled-dataset.json](tests/fixtures/labeled-dataset.json).
+Tests cover skill format & stdlib YAML parsing, scope/authorization enforcement (including real-time expiry), secret redaction across reports/CBOMs, AST/multi-line & JSX/JSON scanning, TLS protocol probing & SSLyze null-result handling, inventory/CBOM quantum metadata, Semgrep YAML pack validation, and held-out benchmark evaluation in [labeled-dataset.json](tests/fixtures/labeled-dataset.json) and [benchmark-manifest.json](tests/fixtures/independent-benchmark/benchmark-manifest.json).
 
 ## 15. Known Limitations
 

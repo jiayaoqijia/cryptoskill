@@ -14,10 +14,34 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Semgrep CE against repository rules on sample fixtures
-        uses: returntocorp/semgrep-action@v1
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
         with:
-          config: rules/
+          python-version: "3.12"
+
+      - name: Install Semgrep CLI
+        run: python -m pip install --upgrade pip && pip install "semgrep>=1.95,<2.0"
+
+      - name: Validate Semgrep Rules Syntax
+        run: |
+          SEMGREP_SEND_METRICS=off semgrep --validate --config rules/
+
+      - name: Run Semgrep CLI on Vulnerable and Secure Fixtures & Check Normalization
         env:
           SEMGREP_SEND_METRICS: "off"
-        continue-on-error: true
+        run: |
+          set -e
+          rc=0
+          semgrep scan --config rules/ --json --output /tmp/semgrep-vuln.json examples/sample-vulnerable-code || rc=$?
+          if [ "$rc" -ge 2 ]; then
+            echo "Semgrep failed on vulnerable corpus (exit=${rc})"
+            exit "$rc"
+          fi
+          rc=0
+          semgrep scan --config rules/ --json --output /tmp/semgrep-safe.json examples/sample-secure-code || rc=$?
+          if [ "$rc" -ge 2 ]; then
+            echo "Semgrep failed on secure corpus (exit=${rc})"
+            exit "$rc"
+          fi
+          python scripts/normalize_findings.py --format semgrep --input /tmp/semgrep-vuln.json --source-root . --output /tmp/normalized-vuln.json
+          python scripts/normalize_findings.py --format semgrep --input /tmp/semgrep-safe.json --source-root . --output /tmp/normalized-safe.json

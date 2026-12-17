@@ -2,10 +2,11 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import { paymentMiddleware, x402ResourceServer } from "@x402/hono";
 import { ExactSvmScheme } from "@x402/svm/exact/server";
+import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { bazaarResourceServerExtension, declareDiscoveryExtension } from "@x402/extensions/bazaar";
 import { ZodError } from "zod";
 import { buildFacilitatorClients } from "./facilitator.js";
-import { loadConfig, VERSION, type Config, type Env } from "./config.js";
+import { BASE_MAINNET, BASE_USDC, loadConfig, VERSION, type Config, type Env } from "./config.js";
 import { batchExample, batchInputSchema, batchOutputSchema, discoveryDocument, holderRiskExample, holderRiskInputSchema, holderRiskOutputSchema, openApiDocument, simulateTxExample, simulateTxInputSchema, simulateTxOutputSchema, preflightExample, preflightInputSchema, preflightOutputSchema, swapExample, swapInputSchema, swapOutputSchema } from "./catalog.js";
 import { claimNonce, clientIp, freeTierKey, freeTierStub } from "./services/limiter.js";
 import { runPreflight } from "./services/preflight.js";
@@ -106,6 +107,7 @@ app.get("/health", (c) => {
     version: VERSION,
     uptime: Math.round((Date.now() - bootedAt) / 1000), // isolate uptime (Workers recycle isolates)
     network: cfg.network,
+    paymentNetworks: paymentNetworks(cfg),
     paywall: cfg.payTo ? "x402-v2" : "free-tier-only",
     facilitator: cfg.facilitator.provider,
     rpc: cfg.rpcProvider,
@@ -126,16 +128,30 @@ app.get("/openapi.json", (c) => c.json(openApiDocument(c.get("cfg"))));
 app.get("/favicon.ico", (c) => c.redirect("https://viper402.dev/favicon-192x192.png", 302));
 
 // ---------- x402 V2 paywall, memoized per config key ----------
+/** Payment rails advertised in 402 challenges: Solana USDC always (when payTo set), Base USDC when BASE_PAY_TO is set. */
+function paymentNetworks(cfg: Config) {
+  const nets: { network: string; asset: string; assetSymbol: string; payTo: string }[] = [];
+  if (cfg.payTo) nets.push({ network: cfg.network, asset: cfg.usdcMint, assetSymbol: "USDC", payTo: cfg.payTo });
+  if (cfg.payTo && cfg.basePayTo) nets.push({ network: BASE_MAINNET, asset: BASE_USDC, assetSymbol: "USDC", payTo: cfg.basePayTo });
+  return nets;
+}
+
 const paywalls = new Map<string, MiddlewareHandler>();
 function getPaywall(cfg: Config): MiddlewareHandler | null {
   if (!cfg.payTo) return null;
-  const key = [cfg.network, cfg.payTo, cfg.facilitator.provider, ...cfg.facilitatorUrls, cfg.facilitator.cdpApiKeyId ?? "", cfg.serviceName].join("|");
+  const key = [cfg.network, cfg.payTo, cfg.basePayTo, cfg.facilitator.provider, ...cfg.facilitatorUrls, cfg.facilitator.cdpApiKeyId ?? "", cfg.serviceName].join("|");
   const cached = paywalls.get(key);
   if (cached) return cached;
   const resourceServer = new x402ResourceServer(buildFacilitatorClients(cfg.facilitator))
-    .register(cfg.network, new ExactSvmScheme({ rpcUrl: cfg.rpcUrl }))
-    .registerExtension(bazaarResourceServerExtension);
-  const accept = (price: string) => ({ scheme: "exact", price, network: cfg.network, payTo: cfg.payTo, maxTimeoutSeconds: 60 });
+    .register(cfg.network, new ExactSvmScheme({ rpcUrl: cfg.rpcUrl }));
+  // Base USDC (eip155:8453): the EVM exact scheme fills asset (Base USDC) and extra { name: "USD Coin", version: "2" }.
+  if (cfg.basePayTo) resourceServer.register(BASE_MAINNET, new ExactEvmScheme());
+  resourceServer.registerExtension(bazaarResourceServerExtension);
+  // Solana stays the first accepts entry so existing Solana-only x402 clients keep working unchanged.
+  const accept = (price: string) => [
+    { scheme: "exact", price, network: cfg.network, payTo: cfg.payTo, maxTimeoutSeconds: 60 },
+    ...(cfg.basePayTo ? [{ scheme: "exact", price, network: BASE_MAINNET, payTo: cfg.basePayTo, maxTimeoutSeconds: 60 }] : []),
+  ];
   const mw = paymentMiddleware(
     {
       "POST /v1/preflight": {

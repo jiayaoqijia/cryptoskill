@@ -1,4 +1,4 @@
-import { type Config, VERSION } from "./config.js";
+import { BASE_MAINNET, BASE_USDC, type Config, VERSION } from "./config.js";
 
 export const preflightInputSchema = {
   type: "object",
@@ -361,7 +361,7 @@ export function discoveryDocument(config: Config) {
     x402Version: 2,
     name: config.serviceName,
     serviceVersion: VERSION,
-    description: "Headless pre-trade safety & swap-routing intelligence for autonomous Solana trading agents. Pay per call in USDC via x402 V2. No accounts, no API keys.",
+    description: "Headless pre-trade safety & swap-routing intelligence for autonomous Solana trading agents. " + (config.basePayTo ? "Pay per call in USDC on Solana or Base via x402 V2." : "Pay per call in USDC via x402 V2.") + " No accounts, no API keys.",
     resources: endpoints.map((e) => e.resource),
     payment: {
       scheme: "exact",
@@ -371,6 +371,11 @@ export function discoveryDocument(config: Config) {
       payTo: config.payTo || null,
       facilitator: config.facilitatorUrls[0],
       ...(config.facilitatorUrls.length > 1 ? { facilitators: config.facilitatorUrls } : {}),
+      // All accepted payment rails (Solana USDC first, then Base USDC when BASE_PAY_TO is configured).
+      networks: [
+        { network: config.network, asset: config.usdcMint, assetSymbol: "USDC", payTo: config.payTo || null },
+        ...(config.basePayTo ? [{ network: BASE_MAINNET, asset: BASE_USDC, assetSymbol: "USDC", payTo: config.basePayTo }] : []),
+      ],
       paymentHeader: "PAYMENT-SIGNATURE",
       paymentRequiredHeader: "PAYMENT-REQUIRED",
       paymentResponseHeader: "PAYMENT-RESPONSE",
@@ -424,7 +429,7 @@ export function openApiDocument(config: Config) {
       responses: {
         "200": { description: "Successful response", content: { "application/json": { schema: outputSchema, example } } },
         "400": { description: "Invalid request body" },
-        "402": { description: "Payment Required (x402 V2; challenge in the PAYMENT-REQUIRED header)" },
+        "402": { description: config.basePayTo ? "Payment Required (x402 V2; challenge in the PAYMENT-REQUIRED header, accepts Solana USDC or Base USDC)" : "Payment Required (x402 V2; challenge in the PAYMENT-REQUIRED header)" },
         ...extraResponses,
       },
     },
@@ -436,7 +441,7 @@ export function openApiDocument(config: Config) {
       version: VERSION,
       contact: { name: "Viper402", url: "https://viper402.dev", email: "hustle0x+viper402@mail.grokbot.com" },
       description:
-        "Headless pre-trade safety & swap-routing intelligence for autonomous Solana trading agents. Pay per call in USDC on Solana via x402 V2. No accounts, no API keys.",
+        "Headless pre-trade safety & swap-routing intelligence for autonomous Solana trading agents. " + (config.basePayTo ? "Pay per call in USDC on Solana or Base via x402 V2." : "Pay per call in USDC on Solana via x402 V2.") + " No accounts, no API keys.",
       "x-guidance":
         "POST /v1/preflight with a JSON body {\"mint\":\"<SPL or Token-2022 mint>\"} to get a SAFE/CAUTION/BLOCK verdict, risk score, flags, and recommended slippage and priority fee ($0.01 USDC). " +
         "POST /v1/batch-preflight with {\"mints\":[\"<mint>\", ...]} (1 to 10 mints) to preflight a whole watchlist in one call and get per-mint verdicts plus SAFE/CAUTION/BLOCK/ERROR counts ($0.04 USDC). " +

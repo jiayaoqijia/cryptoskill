@@ -2,8 +2,9 @@
 """Centralized secret detection and redaction utility for CryptoGuard.
 
 Scrubs private key blocks, database/URI credentials, cloud keys, JWTs, bearer
-tokens, environment variables, and sensitive assignments across text, JSON,
-Markdown, HTML, CSV, and log/exception outputs without printing raw secret values.
+tokens, environment fallbacks, inline secret arguments, normalized JSON keys,
+and unquoted/quoted credential assignments across text, JSON, Markdown, HTML,
+CSV, and log/exception outputs without printing raw secret values.
 """
 
 from __future__ import annotations
@@ -50,6 +51,27 @@ _AUTH_HEADER_RE = re.compile(
 )
 _BEARER_INLINE_RE = re.compile(r"(?i)\b(bearer\s+)([A-Za-z0-9._~+/=-]{12,})\b")
 
+# Env fallback defaults: process.env.JWT_SECRET || 'fallback', os.getenv('SECRET', 'fallback')
+_ENV_FALLBACK_RE = re.compile(
+    r"(?i)((?:process\.env\.[A-Z0-9_]+|os\.getenv\([^)]+\)|os\.environ\.get\([^)]+\)|System\.getenv\([^)]+\))"
+    r"\s*(?:\|\||\?\?|\?:|,)\s*b?)"
+    r"(['\"`])([^'\"`\r\n]{2,})\2"
+)
+
+# Inline secret literals passed into hmac / jwt / crypto / keyword args
+_INLINE_FIRST_ARG_SECRET_RE = re.compile(
+    r"(?i)(\b(?:hmac\.new|HMAC\.new|crypto\.hmac|HMAC)\s*\(\s*(?:key\s*=\s*)?b?)"
+    r"(['\"`])([^'\"`\r\n]{2,})\2"
+)
+_INLINE_SECOND_ARG_SECRET_RE = re.compile(
+    r"(?i)(\b(?:jwt\.(?:sign|encode|verify)|(?:crypto\.)?createHmac)\s*\([^,\n]+,\s*(?:(?:key|secret|secretOrPrivateKey|secretOrPublicKey)\s*=\s*)?b?)"
+    r"(['\"`])([^'\"`\r\n]{2,})\2"
+)
+_KEYWORD_SECRET_ARG_RE = re.compile(
+    r"(?i)(\b(?:secret|signing_key|hmac_key|private_key|api_key|password|passwd|pwd|access_token|refresh_token|auth_token|client_secret)\s*=\s*b?)"
+    r"(['\"`])([^'\"`\r\n]{2,})\2"
+)
+
 _SENSITIVE_VAR_PATTERN = (
     r"(?:"
     r"db_password|database_password|jwt_secret|jwt_key|secret_key|api_key|apikey|"
@@ -64,13 +86,11 @@ _SENSITIVE_VAR_PATTERN = (
     r")"
 )
 
-# Quoted assignments: KEY="val", KEY = 'val', "KEY": "val", KEY := `val`, b"val"
 _QUOTED_ASSIGN_RE = re.compile(
     rf"(?i)([\"']?{_SENSITIVE_VAR_PATTERN}[\"']?\s*(?::=|[:=]|=>)\s*b?)"
     r"(['\"`])([^'\"`\r\n]{4,})\2"
 )
 
-# Unquoted .env / YAML assignments (also matches line-numbered snippet excerpts like `1: DB_PASSWORD=...`)
 _UNQUOTED_ENV_ASSIGN_RE = re.compile(
     rf"(?im)^([ \t]*(?:[0-9]+:[ \t]+)?(?:export[ \t]+)?{_SENSITIVE_VAR_PATTERN}\s*[:=]\s*)"
     r"([^\s'\"`#{\[<][^\r\n#]*?)(?:[ \t]*(?:#.*)?)$"
@@ -81,35 +101,72 @@ _HEX_KEY_ASSIGN_RE = re.compile(
     r"([0-9a-fA-F]{32,}|\\x[0-9a-fA-F]{2}(?:\\x[0-9a-fA-F]{2}){15,})(['\"])"
 )
 
-_SENSITIVE_JSON_KEYS = {
+_STRING_LITERAL_RE = re.compile(r"(b?)(['\"`])((?:\\.|(?!\2)[^\\\r\n])*)\2")
+
+# Normalized JSON keys (lowercase, strip underscores/hyphens/spaces)
+_SENSITIVE_NORMALIZED_KEYS = {
     "password",
     "passwd",
     "pwd",
-    "db_password",
-    "database_password",
+    "dbpassword",
+    "databasepassword",
     "secret",
-    "secret_key",
-    "jwt_secret",
-    "jwt_key",
-    "client_secret",
-    "api_key",
+    "secretkey",
+    "jwtsecret",
+    "jwtkey",
+    "clientsecret",
     "apikey",
-    "private_key",
-    "private_key_pem",
-    "signing_key",
-    "encryption_key",
-    "aes_key",
-    "hmac_key",
-    "master_key",
-    "access_token",
-    "refresh_token",
-    "auth_token",
-    "bearer_token",
-    "aws_access_key_id",
-    "aws_secret_access_key",
-    "aws_session_token",
-    "session_secret",
-    "raw_key",
+    "privatekey",
+    "privatekeypem",
+    "signingkey",
+    "encryptionkey",
+    "aeskey",
+    "hmackey",
+    "masterkey",
+    "token",
+    "accesstoken",
+    "refreshtoken",
+    "authtoken",
+    "bearertoken",
+    "credential",
+    "credentials",
+    "awsaccesskeyid",
+    "awssecretaccesskey",
+    "awssessiontoken",
+    "sessionsecret",
+    "rawkey",
+}
+_SENSITIVE_NORMALIZED_SUFFIXES = (
+    "password",
+    "passwd",
+    "secret",
+    "token",
+    "credential",
+    "credentials",
+    "apikey",
+    "privatekey",
+    "signingkey",
+    "encryptionkey",
+    "masterkey",
+    "sessionkey",
+    "aeskey",
+    "hmackey",
+)
+_SAFE_METADATA_NORMALIZED_KEYS = {
+    "passwordpolicy",
+    "passwordkdf",
+    "tokenendpoint",
+    "secretpath",
+    "secretenvvar",
+    "apikeyheader",
+    "publickey",
+    "publickeyid",
+    "keysizebits",
+    "keylength",
+    "verificationstatus",
+    "verificationmethod",
+    "algorithm",
+    "ciphermode",
 }
 
 _NON_SECRET_LITERAL_PREFIXES = (
@@ -132,6 +189,32 @@ def _looks_like_non_secret_expr(val: str) -> bool:
     if stripped.lower() in _NON_SECRET_LITERALS:
         return True
     return False
+
+
+def _is_sensitive_json_key(key: str | None) -> bool:
+    if not key:
+        return False
+    norm = re.sub(r"[-_\s]+", "", key.strip().lower())
+    if not norm or norm in _SAFE_METADATA_NORMALIZED_KEYS:
+        return False
+    if norm in _SENSITIVE_NORMALIZED_KEYS:
+        return True
+    return norm.endswith(_SENSITIVE_NORMALIZED_SUFFIXES)
+
+
+def redact_secret_line_literals(line: str) -> str:
+    """Mask every string literal on a secret/key/token-flagged line, safe by default."""
+    line_redacted, _ = redact_text(line)
+
+    def _mask_lit(match: re.Match[str]) -> str:
+        prefix, quote, inner = match.group(1), match.group(2), match.group(3)
+        if not inner or inner.startswith("[REDACTED") or "://[REDACTED]" in inner or ":[REDACTED]@" in inner:
+            return match.group(0)
+        if inner.upper() in ("HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "ES256", "ES384", "EDDSA", "SHA256", "SHA-256", "SHA1", "SHA512", "MD5", "AES", "UTF-8", "UTF8"):
+            return match.group(0)
+        return f"{prefix}{quote}{REDACTED}{quote}"
+
+    return _STRING_LITERAL_RE.sub(_mask_lit, line_redacted)
 
 
 def redact_text(text: str) -> tuple[str, int]:
@@ -161,7 +244,7 @@ def redact_text(text: str) -> tuple[str, int]:
 
     result = _URI_CRED_RE.sub(_mask_uri, result)
 
-    # 3. Known cloud/service token prefixes & JWTs & auth headers
+    # 3. Known cloud/service token prefixes, JWTs & auth headers
     result = _subn(_KNOWN_TOKEN_RE, "[REDACTED_TOKEN]", result)
     result = _subn(_JWT_RE, "[REDACTED_JWT]", result)
     result = _subn(_AUTH_HEADER_RE, r"\1[REDACTED_CREDENTIAL]", result)
@@ -175,8 +258,8 @@ def redact_text(text: str) -> tuple[str, int]:
 
     result = _BEARER_INLINE_RE.sub(_mask_bearer, result)
 
-    # 4. Quoted sensitive variable/config/JSON assignments
-    def _mask_quoted(match: re.Match[str]) -> str:
+    # 4. Inline secret arguments and env fallbacks
+    def _mask_prefixed_lit(match: re.Match[str]) -> str:
         nonlocal count
         prefix, quote, val = match.group(1), match.group(2), match.group(3)
         if _looks_like_non_secret_expr(val):
@@ -184,15 +267,20 @@ def redact_text(text: str) -> tuple[str, int]:
         count += 1
         return f"{prefix}{quote}{REDACTED}{quote}"
 
-    result = _QUOTED_ASSIGN_RE.sub(_mask_quoted, result)
+    result = _ENV_FALLBACK_RE.sub(_mask_prefixed_lit, result)
+    result = _INLINE_FIRST_ARG_SECRET_RE.sub(_mask_prefixed_lit, result)
+    result = _INLINE_SECOND_ARG_SECRET_RE.sub(_mask_prefixed_lit, result)
+    result = _KEYWORD_SECRET_ARG_RE.sub(_mask_prefixed_lit, result)
 
-    # 5. Unquoted .env / YAML key=val assignments
+    # 5. Quoted sensitive variable/config/JSON assignments
+    result = _QUOTED_ASSIGN_RE.sub(_mask_prefixed_lit, result)
+
+    # 6. Unquoted .env / YAML assignments (including line-numbered report snippets)
     def _mask_unquoted(match: re.Match[str]) -> str:
         nonlocal count
         prefix, val = match.group(1), match.group(2).strip()
         if not val or _looks_like_non_secret_expr(val):
             return match.group(0)
-        # Skip language keyword/type annotations like `String password = getPassword()`
         if any(ch in val for ch in ("(", ")", ";", "{", "}")):
             return match.group(0)
         count += 1
@@ -200,7 +288,7 @@ def redact_text(text: str) -> tuple[str, int]:
 
     result = _UNQUOTED_ENV_ASSIGN_RE.sub(_mask_unquoted, result)
 
-    # 6. Long hex or raw-byte key assignments
+    # 7. Long hex or raw-byte key assignments
     def _mask_hex(match: re.Match[str]) -> str:
         nonlocal count
         if match.group(2).startswith("[REDACTED"):
@@ -225,12 +313,12 @@ def safe_exception_message(exc: BaseException) -> str:
 
 
 def redact_object(value: Any, parent_key: str | None = None) -> tuple[Any, int]:
-    """Recursively redact sensitive keys and secret patterns in JSON-compatible structures."""
+    """Recursively redact normalized sensitive keys and secret patterns in JSON-compatible structures."""
     if isinstance(value, dict):
         total = 0
         out: dict[str, Any] = {}
         for k, v in value.items():
-            redacted_v, hits = redact_object(v, parent_key=str(k).lower())
+            redacted_v, hits = redact_object(v, parent_key=str(k))
             out[k] = redacted_v
             total += hits
         return out, total
@@ -243,7 +331,7 @@ def redact_object(value: Any, parent_key: str | None = None) -> tuple[Any, int]:
             total += hits
         return out_list, total
     if isinstance(value, str):
-        if parent_key in _SENSITIVE_JSON_KEYS and value and not value.startswith("[REDACTED"):
+        if _is_sensitive_json_key(parent_key) and value and not value.startswith("[REDACTED"):
             return REDACTED, 1
         return redact_text(value)
     return value, 0

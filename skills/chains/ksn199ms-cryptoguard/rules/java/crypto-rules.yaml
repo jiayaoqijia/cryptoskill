@@ -17,11 +17,8 @@ rules:
   - id: cses.java.legacy-des-rc4
     languages: [java]
     severity: ERROR
-    message: "Obsolete symmetric cipher (DES, 3DES, or RC4) detected."
-    pattern-either:
-      - pattern: Cipher.getInstance("DES")
-      - pattern: Cipher.getInstance("DESede")
-      - pattern: Cipher.getInstance("RC4")
+    message: "Obsolete symmetric cipher (DES, 3DES, RC4, or Blowfish) detected."
+    pattern-regex: '(?i)Cipher\.getInstance\s*\(\s*"(?:DES|DESede|RC4|Blowfish)(?:/[^"]*)?"\s*\)'
     metadata:
       short_title: "Obsolete DES/3DES/RC4 Cipher (Java)"
       classification: verified_vulnerability

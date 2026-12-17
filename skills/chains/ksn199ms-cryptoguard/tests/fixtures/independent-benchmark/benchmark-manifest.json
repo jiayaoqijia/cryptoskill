@@ -1,0 +1,95 @@
+{
+  "benchmark_name": "cryptoguard-independent-benchmark-v1",
+  "description": "Held-out synthetic benchmark testing AST alias resolution, multi-line statements, safe Apache exclusions, comment immunity, JSON config credentials, and safe controls.",
+  "expected_findings": [
+    {
+      "id": "ind-py-alias-md5",
+      "file": "python_service.py",
+      "line": 9,
+      "rule_id": "cses.hash.legacy-md5-sha1",
+      "severity": "needs_investigation"
+    },
+    {
+      "id": "ind-py-multiline-rsa1024",
+      "file": "python_service.py",
+      "line": 14,
+      "rule_id": "cses.crypto.short-rsa-key",
+      "severity": "high"
+    },
+    {
+      "id": "ind-py-alias-multiline-verify-false",
+      "file": "python_service.py",
+      "line": 20,
+      "rule_id": "cses.tls.verification-disabled",
+      "severity": "critical"
+    },
+    {
+      "id": "ind-js-alias-sha1",
+      "file": "checkout_handler.js",
+      "line": 7,
+      "rule_id": "cses.hash.legacy-md5-sha1",
+      "severity": "high"
+    },
+    {
+      "id": "ind-js-alias-3des",
+      "file": "checkout_handler.js",
+      "line": 11,
+      "rule_id": "cses.js.deprecated-or-ecb-cipher",
+      "severity": "high"
+    },
+    {
+      "id": "ind-js-multiline-jwt-none",
+      "file": "checkout_handler.js",
+      "line": 19,
+      "rule_id": "cses.jwt.alg-none-or-disabled-verify",
+      "severity": "critical"
+    },
+    {
+      "id": "ind-js-weak-bcrypt",
+      "file": "checkout_handler.js",
+      "line": 25,
+      "rule_id": "cses.crypto.weak-bcrypt-cost",
+      "severity": "high"
+    },
+    {
+      "id": "ind-java-multiline-ecb",
+      "file": "CryptoBridge.java",
+      "line": 7,
+      "rule_id": "cses.java.aes-ecb-mode",
+      "severity": "high"
+    },
+    {
+      "id": "ind-java-fixed-iv",
+      "file": "CryptoBridge.java",
+      "line": 13,
+      "rule_id": "cses.crypto.fixed-iv-or-nonce",
+      "severity": "high"
+    },
+    {
+      "id": "ind-apache-tls10",
+      "file": "httpd_tls.conf",
+      "line": 8,
+      "rule_id": "cses.common.tls-deprecated-protocol",
+      "severity": "high"
+    },
+    {
+      "id": "ind-json-db-password",
+      "file": "app_config.json",
+      "line": 4,
+      "rule_id": "cses.secret.json-hardcoded-credential",
+      "severity": "high"
+    }
+  ],
+  "safe_lines_must_not_trigger": [
+    { "file": "python_service.py", "line": 25 },
+    { "file": "python_service.py", "line": 27 },
+    { "file": "checkout_handler.js", "line": 28 },
+    { "file": "checkout_handler.js", "line": 30 },
+    { "file": "CryptoBridge.java", "line": 16 },
+    { "file": "httpd_tls.conf", "line": 2 },
+    { "file": "httpd_tls.conf", "line": 3 },
+    { "file": "httpd_tls.conf", "line": 4 },
+    { "file": "httpd_tls.conf", "line": 5 },
+    { "file": "app_config.json", "line": 3 }
+  ]
+}

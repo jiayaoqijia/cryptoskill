@@ -1,6 +1,6 @@
 ---
 name: spectra-yields
-description: Find, compare and explain Spectra fixed-rate yields, liquidity pools and MetaVaults across chains, and read a wallet's Spectra positions. Use when the user asks about fixed rates, Principal Tokens (PT), Yield Tokens (YT), "best yield on USDC/ETH/XRP", stablecoin yields, Spectra markets or MetaVaults, or what they hold on Spectra.
+description: Find, compare and explain Spectra fixed-rate yields, liquidity pools and MetaVaults across chains, and read a wallet's Spectra positions. Use when the user asks about fixed rates, Principal Tokens (PT), Yield Tokens (YT), "best yield on USDC/ETH/XRP", stablecoin yields, Spectra markets or MetaVaults, what they hold on Spectra, or what is happening on Spectra (recent trades, limit-order usage, MetaVault flows).
 ---
 
 # Spectra yields
@@ -9,7 +9,7 @@ Spectra splits interest-bearing tokens into a **Principal Token (PT)**, which tr
 
 ## Get the data (in order of preference)
 
-1. **Spectra MCP tools**, if connected: `spectra_find_yields`, `spectra_get_market`, `spectra_get_market_history`, `spectra_get_metavault`, `spectra_get_portfolio`, `spectra_protocol_info`. The server is `https://mcp.spectra.finance/mcp` (no account or key).
+1. **Spectra MCP tools**, if connected: `spectra_find_yields`, `spectra_get_market`, `spectra_get_market_history`, `spectra_get_metavault`, `spectra_get_portfolio`, `spectra_get_activity`, `spectra_protocol_info`. The server is `https://mcp.spectra.finance/mcp` (no account or key).
 2. **REST API** directly, see [references/api.md](references/api.md).
 
 ## Workflow for "where should I earn yield on X?"
@@ -38,5 +38,9 @@ Fixed APY vs the market's `variable_apy_pct` tells the user what the market expe
 `spectra_get_portfolio` returns PT, YT (with claimable yield) and LP positions with USD values and suggested actions, and the wallet's open limit orders. Highlight matured PTs to redeem, claimable YT yield and positions maturing soon. Open orders keep their funds in the wallet until they fill and are not part of the total; an `issue` such as `insufficient_balance` means an order cannot fill as it stands.
 
 When the user asks what they locked in or paid, call it with `include_entry` (a few seconds more per network). A PT's `entry.apy_pct` is the fixed APY of its buys, held only if the PT is kept to maturity; `untracked` positions were minted, taken from liquidity or transferred in, and `partly_tracked` figures cover the part bought (`covers`). For any action, hand off to the `spectra-transactions` skill if it is installed; otherwise give the app link from the result.
+
+## Protocol activity
+
+`spectra_get_activity` answers "what is happening on Spectra". `view: "trades"` (default) covers the last 7 days of PT and YT trades on the pools and through limit-order fills, liquidity added and removed, and PT minted or redeemed, with totals by action, venue, network and market; `sort: "largest"` and `min_usd` find the big ones. `view: "limit_orders"` shows each book's open orders and best rates and how many orders were posted, filled and cancelled. `view: "metavaults"` shows deposits, withdrawals and net flows. Filter by `chain`, `market` or `metavault`. Rows carry transaction hashes and explorer links, never wallets: do not try to identify who traded. A row whose `market` is null is on a market the catalog no longer lists (usually matured). State the window and the `as_of` time, and repeat the `notes`.
 
 See [references/concepts.md](references/concepts.md) for definitions and edge cases.

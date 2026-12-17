@@ -104,7 +104,7 @@ curl -s -X POST https://api.viper402.dev/v1/preflight \
 ```
 
 Paid calls: without the free-tier header the API answers **HTTP 402** with an x402 V2 `PAYMENT-REQUIRED` header
-(scheme `exact`, USDC on Solana mainnet `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`). Retry with a `PAYMENT-SIGNATURE` header,
+(scheme `exact`, USDC on Solana mainnet `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` or USDC on Base mainnet `eip155:8453`). Retry with a `PAYMENT-SIGNATURE` header,
 for example via `wrapFetchWithPayment` from `@x402/fetch` with an `ExactSvmScheme` signer from `@x402/svm`.
 Failed calls (4xx/5xx, including a 422 BLOCK) are not settled, so you are not charged for them.
 

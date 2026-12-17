@@ -6,7 +6,7 @@
 
 <p align="center"><a href="https://viper402.dev">viper402.dev</a> · <a href="https://api.viper402.dev/health">API health</a></p>
 
-Pay-per-call (x402 V2, Solana USDC) pre-trade safety, pre-sign transaction firewall & swap-routing API for autonomous Solana trading agents, running on **Cloudflare Workers**, plus an installable MCP server.
+Pay-per-call (x402 V2, Solana USDC or Base USDC) pre-trade safety, pre-sign transaction firewall & swap-routing API for autonomous Solana trading agents, running on **Cloudflare Workers**, plus an installable MCP server.
 
 Default URL: **https://api.viper402.dev**
 
@@ -20,12 +20,12 @@ Default URL: **https://api.viper402.dev**
 | POST /v1/simulate-tx | $0.02 | fail-closed pre-sign tx firewall: decodes a base64 legacy / v0 tx (ALTs resolved), flags drainer & takeover instructions (System Assign, SPL SetAuthority, delegate approvals, foreign CloseAccount, burns, unknown / unexpected programs), mainnet `simulateTransaction` with exact signer SOL & token deltas and post-sim owner / delegate changes; any simulation error => BLOCK |
 | POST /v1/build-safe-swap | $0.015 | preflight gate (422 on BLOCK) -> Jupiter swap -> Helius simulation -> unsigned tx |
 
-- Unpaid `/v1/*` calls return HTTP 402 by default, with x402 V2 headers (PAYMENT-REQUIRED / PAYMENT-SIGNATURE / PAYMENT-RESPONSE), settled by PayAI (https://facilitator.payai.network) by default on solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp (devnet: solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1). Optional: Coinbase CDP Facilitator, see [Coinbase CDP Facilitator](#coinbase-cdp-facilitator-optional).
+- Unpaid `/v1/*` calls return HTTP 402 by default, with x402 V2 headers (PAYMENT-REQUIRED / PAYMENT-SIGNATURE / PAYMENT-RESPONSE), settled by PayAI (https://facilitator.payai.network) by default. Each 402 challenge lists Solana USDC on solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp (devnet: solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1) first, plus Base USDC on eip155:8453 (asset 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913) when BASE_PAY_TO is set, so clients can pay on either chain. Optional: Coinbase CDP Facilitator, see [Coinbase CDP Facilitator](#coinbase-cdp-facilitator-optional).
 - Optional free tier, **opt-in**: send header `X-Viper402-Free-Tier: 1` (or `true`) or query `?free=1` (or `?free=true`) to get 15 free calls/day per IP (Durable Object RateLimiterDO, SQLite, UTC-day reset). Once used up, those calls also get HTTP 402. `viper402-mcp` 0.1.2+ sends the opt-in header automatically when no `SOLANA_PRIVATE_KEY` is set.
 - IPv6 clients are bucketed per /64 (FREE_TIER_IPV6_PREFIX) so rotating privacy-relay addresses can't reset the free tier.
 - Hot mints cached 15s with the Workers Cache API. Replayed payment payloads get 409.
 - Failed calls (4xx/5xx) are not settled, so callers aren't charged for them.
-- Only the **public** treasury address (SOLANA_PAY_TO) is configured. No private key ever touches the Worker.
+- Only the **public** treasury addresses (SOLANA_PAY_TO, and BASE_PAY_TO for Base USDC) are configured. No private key ever touches the Worker.
 
 ## Layout
 ```
@@ -97,6 +97,15 @@ Installs [`SKILL.md`](SKILL.md), which teaches the agent to run a Viper402 prefl
 claude mcp add viper402 -e VIPER402_API_URL=https://api.viper402.dev -e SOLANA_PRIVATE_KEY=... -- npx -y viper402-mcp
 ```
 Tools: `preflight_token` ($0.01), `batch_preflight_tokens` ($0.04, up to 10 mints), `holder_risk` ($0.025), `simulate_tx` ($0.02, pre-sign firewall) and `build_safe_swap` ($0.015). Live on npm: [`viper402-mcp`](https://www.npmjs.com/package/viper402-mcp) (`npx -y viper402-mcp`). Source: https://github.com/viper402dev/viper402. See mcp-server/README.md; to run from source: cd mcp-server && npm ci && npm run build && node dist/index.js
+
+## Try it on Glama
+
+[![viper402dev/viper402 MCP server](https://glama.ai/mcp/servers/viper402dev/viper402/badges/score.svg)](https://glama.ai/mcp/servers/viper402dev/viper402)
+
+Viper402 is listed in the [Glama MCP directory](https://glama.ai/mcp/servers). There you can:
+
+- browse the server's tools and check its quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ## TypeScript SDK
 

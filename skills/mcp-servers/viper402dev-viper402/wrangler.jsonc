@@ -16,6 +16,8 @@
     "PUBLIC_BASE_URL": "https://api.viper402.dev",
     "SOLANA_NETWORK": "mainnet",
     "SOLANA_PAY_TO": "3ZgozBEjwvHKdDQPvZicG9Nwzr64iamB6iaZzmm3wfpF",
+    // Base mainnet (eip155:8453) USDC payTo; advertised alongside Solana USDC on all 5 paid endpoints.
+    "BASE_PAY_TO": "0x45E1fF583b212444f95bce73aCd1F6ec33EC7FCB",
     "FACILITATOR_URL": "https://facilitator.payai.network",
     "JUPITER_API_URL": "https://lite-api.jup.ag/swap/v1",
     "FREE_TIER_DAILY_LIMIT": "15",

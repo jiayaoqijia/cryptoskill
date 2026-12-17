@@ -31,7 +31,7 @@
     "audience": { "type": "string", "enum": ["executive", "engineering", "combined"] },
     "scan_status": {
       "type": "string",
-      "enum": ["completed_clean", "completed_with_findings", "partial", "failed", "blocked", "inaccessible_files"]
+      "enum": ["completed_clean", "completed_with_findings", "partial", "failed", "blocked", "inaccessible_files", "nothing_scanned"]
     },
     "permission_validation": { "type": "object" },
     "review_steps": { "type": "array" },

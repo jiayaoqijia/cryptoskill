@@ -2,25 +2,23 @@ rules:
   - id: cses.typescript.deprecated-createcipher
     languages: [typescript]
     severity: ERROR
-    message: "Deprecated crypto.createCipher() uses weak MD5 key derivation and omits authentication."
-    pattern: crypto.createCipher(...)
+    message: "Deprecated crypto.createCipher(), ECB mode, or legacy DES/3DES/RC4 cipher detected."
+    pattern-regex: '(?i)(?:crypto\.createCipher\s*\(|createCipher(?:iv)?\s*\(\s*[''"](?:aes-(?:128|192|256)-ecb|des-ede3(?:-cbc|-ecb)?|des(?:x)?(?:-cbc|-ecb)?|rc4|bf-cbc)[''"])'
     metadata:
-      short_title: "Deprecated crypto.createCipher (TypeScript)"
+      short_title: "Deprecated createCipher, ECB, or Legacy Cipher (TypeScript)"
       classification: verified_vulnerability
       crypto_severity: high
       confidence: high
       cwe: "CWE-327"
-      algorithm: "Legacy Cipher"
-      recommended_fix: "Use crypto.createCipheriv('aes-256-gcm', key, crypto.randomBytes(12))."
-      safer_example: "const cipher = crypto.createCipheriv('aes-256-gcm', key, crypto.randomBytes(12));"
+      algorithm: "AES-ECB/3DES/RC4"
+      recommended_fix: "Use crypto.createCipheriv('aes-256-gcm', key32, crypto.randomBytes(12))."
+      safer_example: "const cipher = crypto.createCipheriv('aes-256-gcm', key32, crypto.randomBytes(12));"
 
   - id: cses.typescript.weak-hash
     languages: [typescript]
     severity: WARNING
     message: "MD5 or SHA-1 hash invoked; confirm whether used on security-sensitive inputs."
-    pattern-either:
-      - pattern: crypto.createHash("md5")
-      - pattern: crypto.createHash("sha1")
+    pattern-regex: '(?i)crypto\.createHash\s*\(\s*[''"](?:md5|sha1)[''"]\s*\)'
     metadata:
       short_title: "Legacy MD5/SHA-1 Hash (TypeScript)"
       classification: suspected_pattern
@@ -31,11 +29,26 @@ rules:
       recommended_fix: "Use sha256/sha384 for digests, hmac-sha256 for MACs, or argon2 for passwords."
       safer_example: "crypto.createHash('sha256').update(data).digest('hex')"
 
+  - id: cses.typescript.math-random
+    languages: [typescript]
+    severity: WARNING
+    message: "Math.random() is not cryptographically secure; verify it is not used for tokens or keys."
+    pattern: Math.random()
+    metadata:
+      short_title: "Non-Cryptographic Math.random() (TypeScript)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: low
+      cwe: "CWE-338"
+      algorithm: "PRNG"
+      recommended_fix: "Use crypto.randomBytes() or crypto.getRandomValues()."
+      safer_example: "crypto.randomBytes(32)"
+
   - id: cses.typescript.tls-reject-unauthorized-false
     languages: [typescript]
     severity: ERROR
-    message: "TLS certificate verification disabled via rejectUnauthorized: false."
-    pattern-regex: 'rejectUnauthorized\s*:\s*false'
+    message: "TLS certificate verification disabled via rejectUnauthorized: false or NODE_TLS_REJECT_UNAUTHORIZED='0'."
+    pattern-regex: '(?:rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*[''"]?0[''"]?)'
     metadata:
       short_title: "TLS Verification Disabled (TypeScript)"
       classification: verified_vulnerability
