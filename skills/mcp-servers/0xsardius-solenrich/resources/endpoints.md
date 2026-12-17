@@ -79,10 +79,17 @@ Test fixtures used throughout SolEnrich's own tests:
 |---|---|---|---|
 | `perps-market-structure` | $0.012 | none | Jupiter Perps OI, utilization, borrow APR, skew, health per market |
 | `perps-trader-profile` | $0.01 | `address` | Open positions across Jupiter Perps and Adrena, leverage, PnL, classification |
-| `perps-cross-venue-funding` | $0.015 | `market` (SOL/BTC/ETH/BONK) | Funding and OI across Jupiter, Adrena, Flash, Phoenix, Hyperliquid, dYdX; best entry per side; arbitrage |
+| `perps-cross-venue-funding` | $0.015 | `market` (SOL/BTC/ETH/BONK) | Funding and OI across Jupiter, Adrena, Flash, Phoenix, Pacifica, Hyperliquid, dYdX; best entry per side; arbitrage |
 | `perps-venue-comparison` | $0.02 | `market`, `side`, `size_usd` | Slippage, fees, OI headroom, total entry cost per venue, recommendation |
 | `perps-basis-signal` | $0.015 | `asset` (`min_yield_apr_pct`) | Net-of-borrow basis yield per venue, best trade |
 | `xstock-basis` | $0.015 | `symbol` (`size_usd`) | xStock vs Phoenix stock perp: funding APR, round-trip cost at size, breakeven days, TRADE / MARGINAL / NO_TRADE / TOO_THIN |
+
+## Concentrated LP (Meteora DLMM & Raydium CLMM)
+
+| Key | Price | Required input | Returns |
+|---|---|---|---|
+| `lp-pool-scanner` | $0.015 | none (`venue`, `category`, `mint`, `min_tvl_usd`, `limit`) | Meteora DLMM + Raydium CLMM pools ranked by realized 24h fee APR vs wash-volume traps and IL drag: ENTER / WATCH / AVOID |
+| `lp-position-health` | $0.020 | `pool_address`, `lower_price`, `upper_price` (`venue`, `position_usd`, `check_token_risk`) | In-range status, distance to band edges, concentration, daily fees vs IL risk, underlying token exit/rug risk: HOLD / REBALANCE / EXIT |
 
 ## StonkFun reward coins (Token-2022 transfer-tax coins paired to xStocks, pre-stocks, ZEC)
 

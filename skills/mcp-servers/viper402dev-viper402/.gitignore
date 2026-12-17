@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.dev.vars
+.wrangler/
+.wrangler-dry-run/
+*.tar.gz
+.env
+.env.*
+!.env.example
+!.dev.vars.example
+*.log
+.DS_Store
+*.bak*
+.test-build/

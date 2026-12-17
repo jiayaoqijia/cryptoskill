@@ -2508,18 +2508,18 @@
     "exchanges/bybit-official-skills": {
       "repo": "bybit-exchange/skills",
       "path": "SKILL.md",
-      "revision": "cb60cd3fa2335dfa91d7ed9f744b62b6c8edac79",
+      "revision": "d4bcf4531d9517c3e5a9712017d48221e1de44e3",
       "files": {
-        ".claude-plugin/plugin.json": "4c4222cb5b9db808b677bcbb3a0cb12a6ba36a0ee0ba15888c2dff6157db024f",
+        ".claude-plugin/plugin.json": "cbeef87f2c6c46afe2129954289a6ced54775827f97f722bb084f3d2899f547f",
         ".gitignore": "f8ba36885737024239dd19aa29999932ec3fc25bd04bb7b0fa22e72949fa2b86",
         "LICENSE": "aaaed664f33c52eb0b5bfa94b77a6fa2f1856204bbb7a85ffe691fc725fd3263",
         "MANIFEST": "43b136abf00c501dc0df44cfcab57e67dab185b711aa7f62d6377aeba6a4b390",
-        "README.md": "cf463bd4c4593379c8ce9bf0bfd5ff8f616d7c1f3d424e4d0e81346ffda35f35",
-        "SKILL.md": "b2b74a02cc6702828fd85df42cdd27076f1f59395d4353d2218f41fc973ed48f",
-        "VERSION": "bac6cb3546d77bc3762e21af4715dac2cb96df13d86df68ed94cf92a92742183",
+        "README.md": "e1d59b7e58e51c678a6f045efa2c06b752b2681759c85daace2d5f423645642d",
+        "SKILL.md": "3eda748d10bd940d5d371b9771355ca091fca08ae992c477b42760594a0d4939",
+        "VERSION": "aca6fd73aee55b2a0b2b53cfa1ad67254adf9b501417ff348b11f4f3b76261c5",
         "modules/account.md": "20fdddd4f98bfd1fca23a495997759d2b45e369da2c1a74b05c219882cde3efd",
         "modules/activity.md": "e7bb0865ab08b8a6fbe42be585f41f4f99aabb8874a3a563620a1514edac8fab",
-        "modules/advanced.md": "33edeae406d079d5093e87093e19cf50342397662a1e8221a7d9dd7db801d3e0",
+        "modules/advanced.md": "2150f105ea72f9ee08c53e75585412407af535075ff60cccd9e5d6c75b93e9b7",
         "modules/alpha-trade.md": "04f56eeb73bdcff035b4aeb176719cecb67e3c16afaffbe6f48bbeec3114f141",
         "modules/card.md": "e553261fa41fb72900f199b2f71c1c86f0d672375e9854641605d681ada7ce47",
         "modules/copy-trading.md": "52086b93b6fb061a1c0e32e04d64bd30964a990ff7d0e85e518ad84648732553",
@@ -2532,7 +2532,11 @@
         "modules/spot.md": "44d7f45ec76c7adc2987e7ea3b021211c8d4f4233962c6c6f8dcc78fcf40e7a1",
         "modules/strategy.md": "88ce71af6626839a33e3a4420e95c4810c3d4bb614addcecfc6cf0c930a60b58",
         "modules/tradfi.md": "0138a4f51be0b03620caa54f5bfba9732fde58347c3ed5f1d1914b067210a2a9",
-        "modules/trading-bot.md": "e278af58f2aa4cdd021e8e30e183f6615d0164ce5c20182b225db0bc6353ab6a"
+        "modules/trading-bot.md": "e278af58f2aa4cdd021e8e30e183f6615d0164ce5c20182b225db0bc6353ab6a",
+        "tests/fixtures/contracts-v1.7.15.json": "08302d782d8e3f731f29195e5c04f0697593bc7ec2bdfb9d388aaf31bfd7864e",
+        "tests/fixtures/manifest-v1.7.15.json": "efeb5f83f1ad6b0f9cbbf7b7e7a95daf5dd3b8025cf3da55ab4687a00e4f10e9",
+        "tests/security-contract-cases.md": "5849b2570ed4508fe80f637ad5cffb740b97df4bb16563941448b8690aaf0eed",
+        "tests/verify-v1.7.15.py": "8ead9c9081a3f59c74494c1a3753f638a65ac5ddd41e22ce0515daa4e09ddd11"
       },
       "modes": {
         ".claude-plugin/plugin.json": 420,
@@ -2557,7 +2561,11 @@
         "modules/spot.md": 420,
         "modules/strategy.md": 420,
         "modules/tradfi.md": 420,
-        "modules/trading-bot.md": 420
+        "modules/trading-bot.md": 420,
+        "tests/fixtures/contracts-v1.7.15.json": 420,
+        "tests/fixtures/manifest-v1.7.15.json": 420,
+        "tests/security-contract-cases.md": 420,
+        "tests/verify-v1.7.15.py": 420
       }
     },
     "exchanges/crypto-com-crypto-com-app": {
@@ -3690,12 +3698,12 @@
     "exchanges/okx-official-cex-bot": {
       "repo": "okx/agent-skills",
       "path": "skills/okx-cex-bot/SKILL.md",
-      "revision": "7b938410c6470495e64e2e6d4c75c0a4a8d124c6",
+      "revision": "63f2b7ab2aeafc28e53bcef4d4a2db0d12ac846b",
       "files": {
-        "SKILL.md": "b0301411d1ce8c5df2fcccfaac9d36f06b9c9e97edd074af2f0fdbdaa0ee7b1b",
+        "SKILL.md": "90eff3f2481fc0693af4770e8979978feef68d628d5cfdab5268d4e828cf46bd",
         "references/dca-commands.md": "62586176f7df406318ba09d40b54bc4d90102a0b1695b970c55d919d61a7b0ed",
         "references/grid-commands.md": "4db3bd814a692cdb52c9045e62920993bb3a72eb663181c877ab0d48b5b66c4d",
-        "references/recurring-commands.md": "0e203f71cbe23a8256ab33629e35858a2cf89f9e100d486f67af72db56c94d91",
+        "references/recurring-commands.md": "149e53c5ad1d5b7e3454e5778bec937064befafe54b2af132a109633c51e5ff6",
         "references/smart-portfolio-commands.md": "eaa291944b7a0647450b9bc2827893c7e7107d3cb3a766a77b5bac5f13125564",
         "references/workflows.md": "923f9ce365ac4397afe8c26b306a7cda16f6015fa3024b9a7bb6a1fbb748016e",
         "LICENSE": "556e49cb4da10df28ca7b8069145a71ac4f20d44c158dc38f487c075927401a1"
@@ -3713,9 +3721,9 @@
     "exchanges/okx-official-cex-earn": {
       "repo": "okx/agent-skills",
       "path": "skills/okx-cex-earn/SKILL.md",
-      "revision": "7b938410c6470495e64e2e6d4c75c0a4a8d124c6",
+      "revision": "63f2b7ab2aeafc28e53bcef4d4a2db0d12ac846b",
       "files": {
-        "SKILL.md": "4e41bd8845c5c77be58c65a339762fb6efcd47795cc98d5bb04882a02e977b83",
+        "SKILL.md": "6e305bc15771c783b4dd6f5cf8af58803ddb174cd9d6c490981605d32fadfda1",
         "references/autoearn-commands.md": "353cd77b73553adf595749eb5b8188e19d0711ba4cafb248c18819035bfa849c",
         "references/dcd-commands.md": "cf03e3ec9a05d1058cdb483868f6fa2bbe16a61d5d23c01d5f66e940b13043d2",
         "references/flash-earn-commands.md": "c4a3e42678da9a8d699c94643a9f023822f2d44ffbf1febf65db1d514a5003a2",
@@ -3740,9 +3748,9 @@
     "exchanges/okx-official-cex-market": {
       "repo": "okx/agent-skills",
       "path": "skills/okx-cex-market/SKILL.md",
-      "revision": "7b938410c6470495e64e2e6d4c75c0a4a8d124c6",
+      "revision": "63f2b7ab2aeafc28e53bcef4d4a2db0d12ac846b",
       "files": {
-        "SKILL.md": "b52f8f8dd46129f1cc561433b7e6a6e9090ade3c81556cef1e1deed04ef90d69",
+        "SKILL.md": "ad81a3714ada283e37d99683933d70e76d271a186abbe0c728504091d3f67bc0",
         "references/derivatives-commands.md": "1a1698408e56bb869e8aaedd2b370c0c2022e9e61d8cbaeb18c18f3dc7b24ae2",
         "references/indicator-commands.md": "6d3036374bf53e8118ec73ca987fd7011db7b05adf4eb87cad2dbeae512d8d72",
         "references/instrument-commands.md": "5854da12fdd79a4aa702faf07629c15d24df499b8132f56a3ff8299288a98d5d",
@@ -3763,9 +3771,9 @@
     "exchanges/okx-official-cex-portfolio": {
       "repo": "okx/agent-skills",
       "path": "skills/okx-cex-portfolio/SKILL.md",
-      "revision": "7b938410c6470495e64e2e6d4c75c0a4a8d124c6",
+      "revision": "63f2b7ab2aeafc28e53bcef4d4a2db0d12ac846b",
       "files": {
-        "SKILL.md": "dd6c48bc61b6a64a9f639290db6316aae11149b356f33b7cb7bd4075086461eb",
+        "SKILL.md": "68ecc2832ef504c1a2a5a03a0aa61e913a99e1ccfc3489c1ee2a8643635ed4f0",
         "LICENSE": "556e49cb4da10df28ca7b8069145a71ac4f20d44c158dc38f487c075927401a1"
       },
       "modes": {
@@ -3776,9 +3784,9 @@
     "exchanges/okx-official-earn-hunter": {
       "repo": "okx/agent-skills",
       "path": "skills/earn-hunter/SKILL.md",
-      "revision": "7b938410c6470495e64e2e6d4c75c0a4a8d124c6",
+      "revision": "63f2b7ab2aeafc28e53bcef4d4a2db0d12ac846b",
       "files": {
-        "SKILL.md": "32d35ea2d0ea32480281afc55eef28aadebadbef52e9c28d38ed9c434195fc20",
+        "SKILL.md": "b8ef085c41cac3a33480bcd1c9d6b9cd5c012e7dfd86faa21365d4108cc418a3",
         "config/claude-code.default.json": "e64ff74c1bf305bef9b785a5218449f5bf48bf5cadc752e98549b43f9af7e18e",
         "config/default.json": "d8207e7648ab9f576188e9360bf804d8f669a8ec05f4b362eb75077cf6a63854",
         "config/openclaw.default.json": "dddf48c74ea8748ae207f1ab8c2e1ddbbbacafb3cf2513ba321880788bfab734",
@@ -3819,9 +3827,9 @@
     "exchanges/okx-official-okx-cex-auth": {
       "repo": "okx/agent-skills",
       "path": "skills/okx-cex-auth/SKILL.md",
-      "revision": "7b938410c6470495e64e2e6d4c75c0a4a8d124c6",
+      "revision": "63f2b7ab2aeafc28e53bcef4d4a2db0d12ac846b",
       "files": {
-        "SKILL.md": "ac14a105a52a8210b8aa2ca8e3b8d5d5dee55b9db6a0634794a5750b9dff7537",
+        "SKILL.md": "3fe81303284db9823ab7beb6ee10e7747e580ae57e0c61d1241cd066757f6326",
         "LICENSE": "556e49cb4da10df28ca7b8069145a71ac4f20d44c158dc38f487c075927401a1"
       },
       "modes": {
@@ -3832,9 +3840,9 @@
     "exchanges/okx-official-okx-cex-skill-mp": {
       "repo": "okx/agent-skills",
       "path": "skills/okx-cex-skill-mp/SKILL.md",
-      "revision": "7b938410c6470495e64e2e6d4c75c0a4a8d124c6",
+      "revision": "63f2b7ab2aeafc28e53bcef4d4a2db0d12ac846b",
       "files": {
-        "SKILL.md": "2132938160d5dcbb7f1243cefeed5b9bf38be0346319e2ce2ef3e05617bdf9e3",
+        "SKILL.md": "cca7cbd37d4b9971b1e04ba0a1bec486a7429f84551f233c06e835320b9e6372",
         "LICENSE": "556e49cb4da10df28ca7b8069145a71ac4f20d44c158dc38f487c075927401a1"
       },
       "modes": {
@@ -3845,9 +3853,9 @@
     "exchanges/okx-official-okx-cex-smartmoney": {
       "repo": "okx/agent-skills",
       "path": "skills/okx-cex-smartmoney/SKILL.md",
-      "revision": "7b938410c6470495e64e2e6d4c75c0a4a8d124c6",
+      "revision": "63f2b7ab2aeafc28e53bcef4d4a2db0d12ac846b",
       "files": {
-        "SKILL.md": "80b16bd5233722576a085b84ed01e78ba1b25eb2f4b98e9aaf979966bfc50fd9",
+        "SKILL.md": "d034107d3143a0d629ac8d0c11fcc9b34aec72e02879d5dc97eb6f57b5f74a28",
         "references/signal-commands.md": "537ea755bbeec9087082e1df472d52c40214dc9d50f1e4a32f39611a5b3f30b8",
         "references/templates.md": "efd85edadd3a35fe3120987a5f19ad48b0ca5abc123b3e4713d6ac0ddbc9adeb",
         "references/trader-commands.md": "0295cfebd770624ab2192cc044805070484e13a04f69b9e2f6363ede249a4ff6",
@@ -3866,9 +3874,9 @@
     "exchanges/okx-official-okx-sentiment-tracker": {
       "repo": "okx/agent-skills",
       "path": "skills/okx-sentiment-tracker/SKILL.md",
-      "revision": "7b938410c6470495e64e2e6d4c75c0a4a8d124c6",
+      "revision": "63f2b7ab2aeafc28e53bcef4d4a2db0d12ac846b",
       "files": {
-        "SKILL.md": "e94127dc92e8aa4ef730404a3b98e8dcfe65052c4f70483d7c42fafe490ea2da",
+        "SKILL.md": "b1cd51e6c4fea8fca13858d3ce018a3b8672d06d0c14372831456c3e59f196b9",
         "references/workflows.md": "05989b72fe08ccbc9f8d8594b0da52d0fd0e49ebb9964712a8e5cf9888022e9a",
         "LICENSE": "556e49cb4da10df28ca7b8069145a71ac4f20d44c158dc38f487c075927401a1"
       },
@@ -17510,7 +17518,7 @@
     "dev-tools/eth2-quickstart": {
       "repo": "chimera-defi/eth2-quickstart",
       "path": "skills/eth2-quickstart/SKILL.md",
-      "revision": "0b5f50290d703d54fa5931711be7673f42562fca",
+      "revision": "7089c4d633ecad1abec8b4be31a330823843e481",
       "files": {
         "SKILL.md": "25ed67128f0ffabed71ea3095a6111b5efad181b0498dd31effa200e2aae06e9",
         "evals/evals.json": "24af89da13714e05dbeee8eb97198468ce5bdc7e9e686941aa8c54fe376f29ac",
@@ -17545,9 +17553,9 @@
     "exchanges/okx-official-cex-trade": {
       "repo": "okx/agent-skills",
       "path": "skills/okx-cex-trade/SKILL.md",
-      "revision": "7b938410c6470495e64e2e6d4c75c0a4a8d124c6",
+      "revision": "63f2b7ab2aeafc28e53bcef4d4a2db0d12ac846b",
       "files": {
-        "SKILL.md": "9254cddc0c604b73e6455d91cf08a50ae4683276512da12663376d55ca72a970",
+        "SKILL.md": "6860b6e6b40c9904361cd055cda4ac18cb503bd00caa0c55af2a0bf1cab35c86",
         "references/event-commands.md": "b005ad1087d98ef24dd68ec27de09b6ef80e9ac14b7f64c3b5a162811c4c45e2",
         "references/event-workflows.md": "8cef0c2350db6d3778daa91c18b7cc0556061379c58a6abf3c4b56494d9f8c27",
         "references/futures-commands.md": "4f0a5525dc9c4181050ad89415008b8bd853e36c4e5e27c4047f94ba2bfec5a1",
@@ -23275,7 +23283,7 @@
     "dev-tools/ljagiello-ctf-ai-ml": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-ai-ml/SKILL.md",
-      "revision": "b616f89fcc3ffe8a40fbb086429a3db2a3df0b32",
+      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
       "files": {
         "SKILL.md": "5b9911c99ff161de1b584251824b9cccc31c02f6a3e467cae5e503032f55c1a4",
         "adversarial-ml.md": "075dc01a0d8993eaffca7e55c75e0fe23c886ef722406540cc9309136bd1caf3",
@@ -23294,11 +23302,11 @@
     "dev-tools/ljagiello-ctf-forensics": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-forensics/SKILL.md",
-      "revision": "b616f89fcc3ffe8a40fbb086429a3db2a3df0b32",
+      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
       "files": {
         "3d-printing.md": "692cbb9502427693aab97be70a06cb84b7db7c777e9f37d9554dd9ffa595d3f8",
         "SKILL.md": "73178aea93d958dab713805c88cd52501c3140b74780821356bc3294741a8a5d",
-        "disk-advanced.md": "3ac76f151c22a99ed59acf82681d49c1a3b024e612e05701e26c58edce1f2018",
+        "disk-advanced.md": "0072a24ae3d9911c7d5e083e4c8204f42cf15fde39de93dd1d48539eba2855be",
         "disk-and-memory.md": "210cb5b49305e08ba54a083c8052cf5b9bbe11a1ca295152102a9f50db3fd4ad",
         "disk-recovery.md": "5ec827477b486c3ebe07e07cd49b01c7806330486f6f025696527691e4763c6c",
         "field-notes.md": "14d8247a4ba22fdca23c86714dc4f13584a68ea6fd0be49dd1a94562bcfff27c",
@@ -23337,7 +23345,7 @@
     "dev-tools/ljagiello-ctf-malware": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-malware/SKILL.md",
-      "revision": "b616f89fcc3ffe8a40fbb086429a3db2a3df0b32",
+      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
       "files": {
         "SKILL.md": "3ed9ee9fe58097957021adfbf18bcca73ff6214fdedacc5cc13a2687583a74b3",
         "c2-and-protocols.md": "99531543f925c5681ad123747f0f92e1a3680229652e46800a0169fa65015cf0",
@@ -23358,7 +23366,7 @@
     "dev-tools/ljagiello-ctf-misc": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-misc/SKILL.md",
-      "revision": "b616f89fcc3ffe8a40fbb086429a3db2a3df0b32",
+      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
       "files": {
         "SKILL.md": "9ca4f2e3178c01cb16c8b1472b9f54a9adf03a7d0b341d35d23c208a69f46e40",
         "audio.md": "58d5caebffb5450353e6a8faeb513f9aab26fff96a76add9352b9872a1ea1a6a",
@@ -23399,7 +23407,7 @@
     "dev-tools/ljagiello-ctf-osint": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-osint/SKILL.md",
-      "revision": "b616f89fcc3ffe8a40fbb086429a3db2a3df0b32",
+      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
       "files": {
         "SKILL.md": "465ff8c0537b23edbc1f1d63a9588b2e181cc3a6369a309929690f0a31c90a3c",
         "geolocation-and-media.md": "506ac15a6f395f50b5919db213cc8208ddc63513a8b225c9adadb937393e499a",
@@ -23420,7 +23428,7 @@
     "dev-tools/ljagiello-ctf-pwn": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-pwn/SKILL.md",
-      "revision": "b616f89fcc3ffe8a40fbb086429a3db2a3df0b32",
+      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
       "files": {
         "SKILL.md": "ca3b7254d973c18d2b30fd1f07db1ea30a2a032560031589786d1a3cfa0d4237",
         "advanced-exploits-2.md": "519ab81fe6ba6203b7f1ad5fa6ed34cc82f1060cf6775933ce1eb39d765bea25",
@@ -23492,7 +23500,7 @@
         "scripts/shellcraft_asm.py": "09336b716cc828f419682f12e878c09bb466acbcc26340507c3ad101ef2a2f90",
         "scripts/srop_execve.py": "2e49a795cde316ae5c648e419b425bf8b9b25a85f7700ca1d58c4b5101b335d9",
         "static-signals.md": "3d70c0953f39baa6a4dbb245b1f940a37b3e9053ec2befe2f4de302545191745",
-        "tools-mcp.md": "c9285f623464a2064739dff4d0f8bf2ae91906ef5caada6ddf1470d09614049d",
+        "tools-mcp.md": "84a5438d7dd640b1dc207e37db91adf68deef88c44857435fc16fda85d5eea7b",
         "LICENSE": "25fb2cfc684b4f1e510e8ecf2deeeedfe9ee80ebae4c41b806baa439857a394b"
       },
       "modes": {
@@ -23573,16 +23581,16 @@
     "dev-tools/ljagiello-ctf-reverse": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-reverse/SKILL.md",
-      "revision": "b616f89fcc3ffe8a40fbb086429a3db2a3df0b32",
+      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
       "files": {
         "SKILL.md": "f8df1575e6e0d2452058de2529901a60755e03d2ab8b65cb89bd68cb840229a0",
         "anti-analysis-ctf.md": "765391aea65cc073bf805622c5b6e77b18f130501865f73e4592224087bdc22c",
-        "anti-analysis.md": "bceec4e7337f12ca7b86577b43f4854b2aa2189ba9a012646753082a5d2053c4",
+        "anti-analysis.md": "6d1dce9c2e5d7ca0c54efe2754cc60a82a96463b0652e8d1151325f38f309d27",
         "field-notes.md": "735d774e7fd8bff0e0fd637ae33f43eee15b488c7d996ff9c24275dda21b7655",
         "languages-compiled.md": "e3a4c9412630ec1f3d7d6d075c66df9634be3ecf3bdcef9589f204c7ef2f0da4",
         "languages-platforms.md": "98ee43b6c250c4c189bcabbc4408a0c63cdd9b3541308019db1078e7ea436b93",
         "languages.md": "f065b7bbab7f269c0b1c4238cdf6424134930f32904ab480319c2d7f58a2deaa",
-        "mba-simplification.md": "614b22413d600e4dec19e31904ea7758fcd88953db2c843a96600b9ba5af4a38",
+        "mba-simplification.md": "b2448403065b8c5495fce6208c172b2d07f5d528f70f5db22aac82e836e510eb",
         "patterns-ctf-2.md": "8f5d39380a11b26cfba08f72e796c284464931eac33c761b2608557706d2735c",
         "patterns-ctf-3.md": "c08339c6e0d4a3f3803e91cea906e78c37352c3e7d99e101900af7f6f74f36cf",
         "patterns-ctf.md": "fdc7f03538336bba962ccb84ad51af3d208e8ebe53536f97cae2080eece9ced1",
@@ -23592,10 +23600,10 @@
         "platforms.md": "e7592cabda16bfce9ab57c8f1f57bcc03ac1d68a725fe420643d8d3c54ca64f3",
         "radare2-r2pipe.md": "2fe48f34d4025a93e33356ef8ee22f692a9a8d56413deaf9cf11370b752e9dbe",
         "tools-advanced-2.md": "8726578c630285df6f9c149faffb108abfd9d73fdc1bece88797d37737ddb0e5",
-        "tools-advanced.md": "8ac3db030d0d6daf366de53005d12d9720b952ae8aa6216c97926111d8fa0b36",
+        "tools-advanced.md": "cb905d4ff369754bd636adde03bf81719ec2e6ee53f73630f4a0e6afdb4f1970",
         "tools-dynamic.md": "098357a640253fbe6650173467ab82a2c2487ac8fabd06faed1849fe0824012e",
         "tools-emulation.md": "c299a210a35d96b7d6a1840f2e4f771abea060e220fc0728e7fe411c9683e8be",
-        "tools-mcp.md": "35a18caa225131c35938343ac294022a2e6577a272aa1da2f91b087da37a7db1",
+        "tools-mcp.md": "26319fb5a8195eb2a9c57cc648482e92e9102c2c7ddf4c2a503580a90f834e43",
         "tools.md": "18cca05f20ab6b687c9236281ea1040f51d37b64454605e594df29ed15b12799",
         "unicorn-emulation.md": "58f4cdf288285c02ebf7d1ec6705cbc2f036249c8e0f9750dae6a6b633d05b7b",
         "LICENSE": "25fb2cfc684b4f1e510e8ecf2deeeedfe9ee80ebae4c41b806baa439857a394b"
@@ -23630,7 +23638,7 @@
     "dev-tools/ljagiello-ctf-writeup": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-writeup/SKILL.md",
-      "revision": "b616f89fcc3ffe8a40fbb086429a3db2a3df0b32",
+      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
       "files": {
         "SKILL.md": "09633dc2d75f6c4dc3377337391844ac883041c739d80fe4b72d90d73bc4fa23",
         "LICENSE": "25fb2cfc684b4f1e510e8ecf2deeeedfe9ee80ebae4c41b806baa439857a394b"
@@ -23643,7 +23651,7 @@
     "dev-tools/ljagiello-solve-challenge": {
       "repo": "ljagiello/ctf-skills",
       "path": "solve-challenge/SKILL.md",
-      "revision": "b616f89fcc3ffe8a40fbb086429a3db2a3df0b32",
+      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
       "files": {
         "SKILL.md": "a18d5aa7cee44bfdfb9d9b6cbf9e464595cca546162101405471f625fec077aa",
         "difficulty-routing.md": "9dd234b05cedd48158a083f7e50f5a3b63ad010119bd674dd2fa2b3ca2d741d2",
@@ -29033,12 +29041,12 @@
     "mcp-servers/0xsardius-solenrich": {
       "repo": "0xsardius/solenrich",
       "path": "skills/solenrich/SKILL.md",
-      "revision": "08d55513eaba6c7259d1baa3a42e85c56183fbe5",
+      "revision": "534feeb827290b666fc947ed017b834d27c1e33e",
       "files": {
-        "SKILL.md": "fb974518fe39c2fe50cc49770d22921eaddd43c1291e2480ce6a7070b63a65f3",
+        "SKILL.md": "567c647560043d596c152f34e0c518eaa019e43b1e8b787ec3af38b8fbc90f0e",
         "examples/trade-lifecycle.md": "1d2628363bae1a9b1f5bea6bb21adf81d2a1faa483674267e8ff59bc9e1b6d30",
         "examples/x402/pay-per-request.ts": "e591e979dfe265e264ed63f6243c8ee5001e0f8daa46b34ed88e3618ac1a2d8a",
-        "resources/endpoints.md": "d212d0ac9aae9fafe7aa819c04556fc7c852124a4c429b9b5890afcbedc8c964",
+        "resources/endpoints.md": "7a735960f82dd90efeb3c83ad67ec7420e88fb31d5ee50a0d3659ebbdcf251a1",
         "resources/x402.md": "87585804ffaa577fef4d01b1036f96486b434166042736c78b64d466630f0fa2"
       },
       "modes": {
@@ -30843,7 +30851,7 @@
     "mcp-servers/priors-agents-priors": {
       "repo": "priors-agents/priors",
       "path": "skills/priors/SKILL.md",
-      "revision": "f91c3a5c161e6be1b6578b8af1640c8884c4dbaf",
+      "revision": "4e477dd1b3d1b89a35ddbe689132145f32928aa2",
       "files": {
         "SKILL.md": "af277cf77071ffbdc94448a31f5a49b0244595ff685cfb5fdac8da6306ad3354",
         "LICENSE": "8c3d1e9e897b0fd0890bc7d1f05a73f822934c6439368b2e57d6f1707e9d1981"
@@ -45831,9 +45839,9 @@
     "dev-tools/ljagiello-ctf-similar-search": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-similar-search/SKILL.md",
-      "revision": "b616f89fcc3ffe8a40fbb086429a3db2a3df0b32",
+      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
       "files": {
-        "SKILL.md": "cfeb99deb4cdbce64a4a528f9ef2007085f21821739451c77b0b4b2d41dadfb1",
+        "SKILL.md": "4155f71827a004111dec13a13e090ce9094f94c4e237c3d81b992382a4cf5f39",
         "search.py": "dceba9fee01a8bd06a259f2d5d9d0fc4d890ab390b528457ed7a5a9043165f12",
         "search.sh": "5fdd3270c0f24ee0f35017d947d1a6fe07112c22330324f52d35e3b5705a336d",
         "LICENSE": "25fb2cfc684b4f1e510e8ecf2deeeedfe9ee80ebae4c41b806baa439857a394b"
@@ -70313,7 +70321,7 @@
     "mcp-servers/hristovdimitri2-hub-verify-x402-seller": {
       "repo": "hristovdimitri2-hub/kristo-intelligence-6",
       "path": "skills/verify-x402-seller/SKILL.md",
-      "revision": "8266bd61a56eb585e1cf28f78be39ebc692f99b8",
+      "revision": "081b217b075ef6c2f837c9f2ed6a0013ae7b08a1",
       "files": {
         "SKILL.md": "8c316ae76f2ce21e3da9f034721d52e57df6d33830e0656755703bb42dd80b19",
         "LICENSE": "7b1470b58a8c1208b43d06c29bda25025001dba92934eb697d6d8bfffda3c5ea"
@@ -70648,7 +70656,7 @@
     "mcp-servers/btb-finance-add-liquidity": {
       "repo": "btb-finance/btbfrontend",
       "path": "plugins/btb-finance/skills/add-liquidity/SKILL.md",
-      "revision": "2a75c307b340983ffdadbbfa53fa584560f84334",
+      "revision": "fd743574f040ce84ba266d1ce9580340fe240806",
       "files": {
         "SKILL.md": "12fc133ea546c638e59eb8d526c5eda1d8f0157517a77f1a6aeffaab0229aa55",
         "LICENSE": "86c5d24ed3efc011abcd12757fba4da2da6398af0cdad7f7f8fef36fa0f5103f"
@@ -70661,7 +70669,7 @@
     "mcp-servers/btb-finance-compare-pools": {
       "repo": "btb-finance/btbfrontend",
       "path": "plugins/btb-finance/skills/compare-pools/SKILL.md",
-      "revision": "2a75c307b340983ffdadbbfa53fa584560f84334",
+      "revision": "fd743574f040ce84ba266d1ce9580340fe240806",
       "files": {
         "SKILL.md": "3a072f4b2fe71f5113f256f75729d2e7e49802a1eae2b5c2b5081e6d70e9354c",
         "LICENSE": "86c5d24ed3efc011abcd12757fba4da2da6398af0cdad7f7f8fef36fa0f5103f"
@@ -70674,7 +70682,7 @@
     "mcp-servers/btb-finance-manage-lps": {
       "repo": "btb-finance/btbfrontend",
       "path": "plugins/btb-finance/skills/manage-lps/SKILL.md",
-      "revision": "2a75c307b340983ffdadbbfa53fa584560f84334",
+      "revision": "fd743574f040ce84ba266d1ce9580340fe240806",
       "files": {
         "SKILL.md": "1ca3c3af8109c30cfcdccfd797bc93b62c09e80d0f2dbcfc58e9c705f6754c67",
         "LICENSE": "86c5d24ed3efc011abcd12757fba4da2da6398af0cdad7f7f8fef36fa0f5103f"
@@ -75791,6 +75799,165 @@
         "SKILL.md": 420,
         "LICENSE": 420
       }
+    },
+    "mcp-servers/viper402dev-viper402": {
+      "repo": "viper402dev/viper402",
+      "path": "SKILL.md",
+      "revision": "3906b13eaa96e6749e7af5bc76a281ec3ef0a5aa",
+      "files": {
+        ".dev.vars.example": "6aead9d25f743e2fc5e62a2e5ffc8cac7a7113f020eaf1c9d6893d079d5705ba",
+        ".dockerignore": "3f61e3a4c6e95f1718801c86fe8a5609d05abda4516c857cff2d84d215595df4",
+        ".gitignore": "dfd23758e7c280aba9a60c57e412c2c71578847711ffb61e34dcb0fd8c112a57",
+        "Dockerfile": "e8bfecd352fe4ed19451fdddd291c6b28e912412eb2db591d3b6a95ea4db9b74",
+        "README.md": "7529b8953cf34ef0b9a2ed16d202c2ae38e2ecc5c0fc11a3a7e5badc3d4edfa7",
+        "SKILL.md": "b56ca2b64843148c9c926bdaa593593dae6dad4aeae6c8470fdd92609826aa09",
+        "assets/og-image.png": "e265b12dfc8629e1e1ded38d83ec9878b57e9a988baf05288360829ff57cee8e",
+        "assets/viper402-logo.png": "20d352eae8d35441f763561c624f6bb87f1ce29c1b9cf93eb47b04498c61daaf",
+        "deploy-cf.sh": "1ab52ac0d4a01463c84217e34202bebe21ed93a4eea2353dd5a683eb751493c8",
+        "mcp-server/.gitignore": "790e3169bc19b046fe55ba1da6d13b976c28363c8c00462a2195fe5faf260910",
+        "mcp-server/README.md": "c596d96f90562a19c57355deb5ac0825adef82a88fd41cbaca7375599f3adfa2",
+        "mcp-server/package-lock.json": "1ee8294ba6f99bc819f6c41007ac0f49cf6d022d098db8aa96d01feb5fd98311",
+        "mcp-server/package.json": "e506cc8b2ef10093d721256d8654942a513a7f2044235dff2d57a691e17bba59",
+        "mcp-server/src/index.ts": "f5b1bd42fb5b59f6f0a84ec19cf9f23caf581316e48337b34b71111050fef778",
+        "mcp-server/src/rpc.ts": "c80d4f96bcf3d315c8e9d8e0c5ac1c84e3dc98177bc1f41b8622458cc19f4085",
+        "mcp-server/src/tools.ts": "b9a1c76e2aa12388d253e3d883853c83d8f1db62133064514790b1c54f4aaab5",
+        "mcp-server/tsconfig.json": "9089c7167b5ce262f863a18395c6c9fae4543c48439576ff2405468d49b9d9b3",
+        "package-lock.json": "dfbc1c2ff5fe5ec4612d01be58535a8cb53742354ceabfe1422e7fdd1ceeb444",
+        "package.json": "d1751c39ac21fdaff93a01101480fd5862eb24496cb4c4f331a6ac0f1912f2e1",
+        "sdk/.gitignore": "16bbfd7f3e1a641b5efd9e5df53eefdb0556c7ffeebec2b6c82dfec4e6411cbd",
+        "sdk/LICENSE": "9cbb139e21db55d546902fad24bd855e8302e7001d57db0029bf7d05460e8767",
+        "sdk/README.md": "4dd668666f383c62c33b28a532575e6fda096bd234bdc8c3920ebc09b08b3f9f",
+        "sdk/package-lock.json": "37d32c23a21b0995deadff14e9a111eefbf38c6e97983e4eabf96941a503d012",
+        "sdk/package.json": "f7bc7823f77c463376a9d10543854e99fb61381f4f86aa8ec7c2591cc335f008",
+        "sdk/smoke.mjs": "92539e96e11ec85b116d0926ac2a085925e7d0bd8b1c1e037421f93cbda461f7",
+        "sdk/src/eliza.ts": "c91afd3cb460750778a06bfa9e2a281e79957a995f31470d8fff4bd6a5b1a6e3",
+        "sdk/src/index.ts": "567c4c414572199ffe0a8951f6b8ee0e7cba41a375417b8b5f05c012564868b6",
+        "sdk/src/tools.ts": "de5e5fb95b4b41844cb39707510daed4e7b29a4cb97fcf6097f6a5616ee60b7f",
+        "sdk/tsconfig.json": "2b3b084b7b0bce76eb9b605630d282e9f6fe03682d45e38e30fb903e2ef3d0c3",
+        "server.json": "b5bbf3a69b0722f0bd1b434a0d03cc0e8be53d03f519a4c358aa4c575011e978",
+        "src/catalog.ts": "11c9163f8afce8b9848b8125228baa23314a92388fbee99135da02616352de08",
+        "src/config.ts": "b875f69d370b9bdeac7f4617f094c5fcf4ca0e6e963ba18d1f0be3e41b00ddc9",
+        "src/durable/rateLimiter.ts": "3c9ae16917a0fefd7f56531ebf15c606208d45a7bb59784491fbabb6c2d125dc",
+        "src/facilitator.ts": "07da58738360953807f92653e72aa451d3f8e4d076cd3d3b131d6545b0498569",
+        "src/index.ts": "8a928f70d5b840e8a4dc7af33245390570964da8c34b1bd86da7809aca8c4d17",
+        "src/services/batchPreflight.ts": "2308a711d2e6d3da79256909508a3c175697b43b46cff1c36a07c66218309d49",
+        "src/services/cache.ts": "e90a0f8456b4e99fd05b828aa0eca452639c99919d93fe68f8a991b6b32c214e",
+        "src/services/holderRisk.ts": "af6cb1800cc8a6c06015d66a5aa9a6431bbbac782a2353318147c2b44f1632fc",
+        "src/services/limiter.ts": "66cb202c932c907a9d7009e2465aa5f635533879c63d5ea15a81a3d019ddf5b4",
+        "src/services/preflight.ts": "d3182dd9721e476bee0eb2e1eb59a884db2f9d2c5a1d3f3de5b98dcf5ddf7167",
+        "src/services/simulateTx.ts": "55a643950a0f4ce6bbac9af085e27065d29c7ca0b6b7f0daff0ddf1049bbb293",
+        "src/services/swapBuilder.ts": "122f2a39990200e9be4c53a4b17519fc1d859267bf2bbfce72d02b71c95c1fd3",
+        "src/services/upstream.ts": "c6b2b7e17a986db39cffa6cf9675bdcc54f08511dad405f2e34f0774e249979a",
+        "test/holderRisk.test.ts": "3759b48fbb122f24bcde86760aff998c8541fba34b21187c494e9af0c51b4f20",
+        "test/simulateTx.test.ts": "e64b19085dd777d170f1853df9034c71aec375ad1e2b19bbe9f64611225dfc02",
+        "test/stubs/cloudflare-workers.ts": "9fce7fec41456df56e90c099be0052e727f1574786bade1429f36139803f36b1",
+        "test/txBuilder.ts": "0e9faf7b1dbed7baae8ee3ea4be16ced341c720b9d0c25bc1af26b2aa439870d",
+        "tsconfig.json": "5b84220e870c7001b3c4f30cb664697be92554a5b4e6d65607ef8239e887e182",
+        "web/public/.well-known/mcp-registry-auth": "c0753826f40d2bdb9d59c758bb4f24b119c52b7c56a8bc2a0369eb99dc4ae4c3",
+        "web/public/404.html": "cace18149c4cc8182aeb3da94f1768298da9a5a0b5e821fcd3b8c048f5804930",
+        "web/public/_headers": "747070bb58d5ad524b71d48587f9049d2a110500aff71a80464fff45d0863efe",
+        "web/public/app.js": "b5070825e0e4e2f0461916f5e2740dcb4d3abefaca69be011cf55a0a3bed0ff4",
+        "web/public/apple-touch-icon.png": "424688341b04cc808e34b30369e4677d0a52b83d2f628c8408c99cdbfc3537da",
+        "web/public/assets/fonts/jetbrains-mono.woff": "ca04e191910f7b664041fe930531e1fd437dbfb5f8a5685ce2159fa1c5c60dfb",
+        "web/public/assets/fonts/orbitron.woff": "ccd314cebf19edbeecca37581367aab19ee85cd1f0ea619df51b6ed4d51d800c",
+        "web/public/assets/fonts/space-grotesk.woff": "fbab83ae5b91f71f33546f4c8aa674d04915d6cb59a00cb6b141790c28a571ab",
+        "web/public/assets/og-banner.jpg": "97fcfa8a381e968921d461d6710dfc40d40a185d5f609380b01b53cc31089627",
+        "web/public/assets/viper402-banner.webp": "aaed966bde44c63860d117c7f41fca8726f71b75114c7f1a0a1fcfb7d7f552ba",
+        "web/public/assets/viper402-logo.webp": "4398a5e155d06649a04b66dc03d84d681010588ddecb11100d8d82994a3e9588",
+        "web/public/favicon-192x192.png": "3313ff04c950f57f73cc555e61abab095ac6f758718760dc69575bb6ebdede44",
+        "web/public/favicon-32x32.png": "3be771daaae9aeb9230476c2749f379c18b0242e48bbe14de1613952818366f0",
+        "web/public/favicon.ico": "7a47f15ab8482bb2cc5a3ce62abb83700ec254303202dc88d363d8c83c2b6434",
+        "web/public/favicon.png": "3313ff04c950f57f73cc555e61abab095ac6f758718760dc69575bb6ebdede44",
+        "web/public/index.html": "c7b59b2a9ce65b447390f4832429c966aa1d79c4e0f56b11a399e8dd8787bab3",
+        "web/public/llms.txt": "e31595f46e0704cece80692993c9090bab5242b347180cd2b644ef5c1257391b",
+        "web/public/logo.png": "001ab2c04a0568d561a3da2b931f9a6688b22274ad893cac56eeded17992c0fe",
+        "web/public/logo.webp": "4398a5e155d06649a04b66dc03d84d681010588ddecb11100d8d82994a3e9588",
+        "web/public/og-image.png": "e265b12dfc8629e1e1ded38d83ec9878b57e9a988baf05288360829ff57cee8e",
+        "web/public/robots.txt": "8e11e598ffd8c8b5b434dfa77411ac652bac02022ba635fd91eed6af88ee7361",
+        "web/public/site.webmanifest": "a9c5f47cbd84ceedaa143b018146527a04a5b8994a6c87bf32d5cd0ab0d8fdd7",
+        "web/public/sitemap.xml": "2457f3cdd1c959628f7a5a98355d65ae151344ed866dcd665f5bc22ee8a9d460",
+        "web/public/styles.css": "fa9afb14eb35fe6cd7c1fd7b1a4aa02bc0d6217f6ef28de8026101e54269cc80",
+        "web/src/index.js": "fc396be553584b8654bf1694ac93797bcaa68bf4a9b9855fe4e17e58c1227aad",
+        "web/wrangler.jsonc": "222d44f5dd0fa3571fd22035e571f02d82c99116d6480c37b8a4825b08260de5",
+        "wrangler.jsonc": "4e127989508a9d069af69db1cc3128a4da104ad64c785cbba13f66243db22dc4"
+      },
+      "modes": {
+        ".dev.vars.example": 420,
+        ".dockerignore": 420,
+        ".gitignore": 420,
+        "Dockerfile": 420,
+        "README.md": 420,
+        "SKILL.md": 420,
+        "assets/og-image.png": 420,
+        "assets/viper402-logo.png": 420,
+        "deploy-cf.sh": 493,
+        "mcp-server/.gitignore": 420,
+        "mcp-server/README.md": 420,
+        "mcp-server/package-lock.json": 420,
+        "mcp-server/package.json": 420,
+        "mcp-server/src/index.ts": 420,
+        "mcp-server/src/rpc.ts": 420,
+        "mcp-server/src/tools.ts": 420,
+        "mcp-server/tsconfig.json": 420,
+        "package-lock.json": 420,
+        "package.json": 420,
+        "sdk/.gitignore": 420,
+        "sdk/LICENSE": 420,
+        "sdk/README.md": 420,
+        "sdk/package-lock.json": 420,
+        "sdk/package.json": 420,
+        "sdk/smoke.mjs": 420,
+        "sdk/src/eliza.ts": 420,
+        "sdk/src/index.ts": 420,
+        "sdk/src/tools.ts": 420,
+        "sdk/tsconfig.json": 420,
+        "server.json": 420,
+        "src/catalog.ts": 420,
+        "src/config.ts": 420,
+        "src/durable/rateLimiter.ts": 420,
+        "src/facilitator.ts": 420,
+        "src/index.ts": 420,
+        "src/services/batchPreflight.ts": 420,
+        "src/services/cache.ts": 420,
+        "src/services/holderRisk.ts": 420,
+        "src/services/limiter.ts": 420,
+        "src/services/preflight.ts": 420,
+        "src/services/simulateTx.ts": 420,
+        "src/services/swapBuilder.ts": 420,
+        "src/services/upstream.ts": 420,
+        "test/holderRisk.test.ts": 420,
+        "test/simulateTx.test.ts": 420,
+        "test/stubs/cloudflare-workers.ts": 420,
+        "test/txBuilder.ts": 420,
+        "tsconfig.json": 420,
+        "web/public/.well-known/mcp-registry-auth": 420,
+        "web/public/404.html": 420,
+        "web/public/_headers": 420,
+        "web/public/app.js": 420,
+        "web/public/apple-touch-icon.png": 420,
+        "web/public/assets/fonts/jetbrains-mono.woff": 420,
+        "web/public/assets/fonts/orbitron.woff": 420,
+        "web/public/assets/fonts/space-grotesk.woff": 420,
+        "web/public/assets/og-banner.jpg": 420,
+        "web/public/assets/viper402-banner.webp": 420,
+        "web/public/assets/viper402-logo.webp": 420,
+        "web/public/favicon-192x192.png": 420,
+        "web/public/favicon-32x32.png": 420,
+        "web/public/favicon.ico": 420,
+        "web/public/favicon.png": 420,
+        "web/public/index.html": 420,
+        "web/public/llms.txt": 420,
+        "web/public/logo.png": 420,
+        "web/public/logo.webp": 420,
+        "web/public/og-image.png": 420,
+        "web/public/robots.txt": 420,
+        "web/public/site.webmanifest": 420,
+        "web/public/sitemap.xml": 420,
+        "web/public/styles.css": 420,
+        "web/src/index.js": 420,
+        "web/wrangler.jsonc": 420,
+        "wrangler.jsonc": 420
+      }
     }
   },
   "repositories": {
@@ -75822,13 +75989,13 @@
     "crytic/building-secure-contracts": "0e679905ce336d81b1eade9cfe924011e9073339",
     "stanleythegoat/aegis": "56e1b884df0599aaccd4bce65bd1d0f92f62f917",
     "foreztgump/apify-crypto-skill": "327de7c8e4a5335898bc3e0b957a739ce28ed4a1",
-    "bybit-exchange/skills": "cb60cd3fa2335dfa91d7ed9f744b62b6c8edac79",
+    "bybit-exchange/skills": "d4bcf4531d9517c3e5a9712017d48221e1de44e3",
     "crypto-com/cdcx-cli": "4d1112e86b061f8bdd8a6d92c3fd9aeb55b3b7bc",
     "jiayaoqijia/cryptoskill": "410a361361c524a997ad27be58cde809b67ae0fa",
     "kucoin/kucoin-skills-hub": "a9bda62ce7f6cbf1d848b48eb489781fe874f962",
     "mshehzadkhan93-web/trade-forensics-agent": "c0225990a99e4d0a02bc9e46a4356c201cbee790",
     "chimera-defi/eth2-quickstart": "66a0be4249ef6686abe7c8413a0985ddb236ec11",
-    "okx/agent-skills": "7b938410c6470495e64e2e6d4c75c0a4a8d124c6",
+    "okx/agent-skills": "63f2b7ab2aeafc28e53bcef4d4a2db0d12ac846b",
     "hypurrquant/perp-cli": "c1a5e1964a904fe2df2c3dc1a3684a93ff68994e",
     "aibtcdev/aibtc-mcp-server": "480d06e8f90daee3baa94616a5d688995c75ed3e",
     "cumpsd/broker-as-a-service": "890029c51731cfed899d9216f03ef9cfcee1f3be",
@@ -75859,7 +76026,7 @@
     "portkey-wallet/ca-agent-skills": "c0c982a5b5eff5ecfb8ca616fe2db85272519a74",
     "bitget-ai/agent-mcp": "486a7c5b2769e452bc7d3b39337cb6d3f9b1a0d3",
     "bnmbnmai/mcp-proxy": "7cd1eb4bbaacdcbd28926d3d11950568d85597a7",
-    "scutuatua-crypto/whaletrucker-ecosystem": "0e98fdffca2b9357a89aeff6293bccd76bd47007",
+    "scutuatua-crypto/whaletrucker-ecosystem": "5ddc73a757ba0b8d74a43594364ac2efc5293984",
     "eschatological-cpi959/finance-mcp": "c0f17fc3a76367ffbee3a1b037d58bdbf396adf1",
     "fibrous-finance/fibx": "7a56f5fe91a750f03309ba79210e67774b117989",
     "danny-397/rl-for-crypto-and-stocks-": "00d10dd840bcc2a4105363f042d35ea9c4e357fa",
@@ -75872,7 +76039,7 @@
     "ton-blockchain/skills": "35ddd7f67836e18b9bbce265e82a281980ecb920",
     "ton-blockchain/ton-triage-skill": "7412797497c49ea9f38fdef7938d5abda6a70b4e",
     "ethereum/beaconrunner": "04a607f072c5fbc461bc50529cdb94c21528d4e5",
-    "0xsardius/solenrich": "08d55513eaba6c7259d1baa3a42e85c56183fbe5",
+    "0xsardius/solenrich": "534feeb827290b666fc947ed017b834d27c1e33e",
     "riaomike/crypto-research-agent-skills": "91ec0860e2dd21a5a82b24d38d8107c477efc1b6",
     "udotcash/agents": "fd067dd1368f26bf5f3acdecb4c7b8369c6c810d",
     "farseensh/earnforge": "30e153f309a09481b60ffb9e3dc5810f202b14da",
@@ -75949,10 +76116,10 @@
     "gemachdao/gdex-skill": "536e90ff1c30bd38d72dd9ecc13d5d1e6011ce12",
     "blockchains/blockchainlab-mcp": "4d7ff1b1934c02cbca347d4e3d597d0c1c00668a",
     "kant19801201behax5/silicon-dna-release": "7527693f4e27e38f5f319433fc7b3f531b26d46c",
-    "priors-agents/priors": "f91c3a5c161e6be1b6578b8af1640c8884c4dbaf",
+    "priors-agents/priors": "4e477dd1b3d1b89a35ddbe689132145f32928aa2",
     "ox31461/gasless-anygas-robyn-relay": "b2ac270d6f7e55a685db3efa987684e2e2913f04",
     "pokiehead/sic-crypto-kit": "40608e3ed0286b32596aa6c5704c63a643971cb5",
-    "hristovdimitri2-hub/kristo-intelligence-6": "8266bd61a56eb585e1cf28f78be39ebc692f99b8",
+    "hristovdimitri2-hub/kristo-intelligence-6": "081b217b075ef6c2f837c9f2ed6a0013ae7b08a1",
     "loomdesk-hq/agents": "ac16b1d8a37acf2f3c7b39c781031d3299c5bcd0",
     "abhi15724/quantforge-ai": "bcae9b2d00ece4449d5ccdf202300cb49ee92973",
     "aveetechapp/avee-skills": "fe4b9338c4f341043b3115ab07bf72664f0005c0",
@@ -76179,7 +76346,7 @@
     "unitxfi/unitx-mcp": "f65d255906209d3e543aed4f9272c9e1989eb7b5",
     "buibuibui9527/b2b-x402-mcp-gateway": "628db6de92e3c9568d11552b2f60c0d992fd89b1",
     "terragent/mcp": "c8a7c0ffbd2f9da3d74e72d51d90faa4b7abf2b7",
-    "btb-finance/btbfrontend": "2a75c307b340983ffdadbbfa53fa584560f84334",
+    "btb-finance/btbfrontend": "fd743574f040ce84ba266d1ce9580340fe240806",
     "xgbtxy/solana-perps-funding-guard": "ff738a11d883ac3339b3a641a70192fa439d2b75",
     "zxzinn/financial-intelligence-mcp": "44958dd7f147b30a4958b388c810d889a624d25f",
     "x402lab/aegis-402-mcp": "7ad31b02061d0499d54b525b1b92f65a87a69c39",
@@ -76192,6 +76359,7 @@
     "adityawirawan002/agentroute": "2f128fb9dd6aa1487418c311c8688e6534bb606b",
     "dextradingapp/dextrading-skills": "8b52f24e8c7c6b97685707b9be51038449005058",
     "cryptuon/polybot": "1fa2a2236e7fd9db2069dfc89d3132be3c6423df",
-    "5xbb/exitreality-mcp": "c2dc07693c5ec515601bda1393ddc75264c1f57c"
+    "5xbb/exitreality-mcp": "c2dc07693c5ec515601bda1393ddc75264c1f57c",
+    "viper402dev/viper402": "3906b13eaa96e6749e7af5bc76a281ec3ef0a5aa"
   }
 }

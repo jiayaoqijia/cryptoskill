@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "viper402",
+  // Account: set via the CLOUDFLARE_ACCOUNT_ID env var (or "wrangler login"). Deploy with CLOUDFLARE_API_TOKEN.
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+
+  // Public, non-secret config. Secrets: SOLANA_RPC_URL (primary), optional HELIUS_API_KEY, optional JUPITER_API_KEY,
+  // optional CDP_API_KEY_ID + CDP_API_KEY_SECRET (Coinbase CDP Facilitator; PayAI stays the default when unset; see README)
+  // via "wrangler secret put"; locally via .dev.vars (which can override any var below).
+  "vars": {
+    "SERVICE_NAME": "Viper402",
+    "PUBLIC_BASE_URL": "https://api.viper402.dev",
+    "SOLANA_NETWORK": "mainnet",
+    "SOLANA_PAY_TO": "3ZgozBEjwvHKdDQPvZicG9Nwzr64iamB6iaZzmm3wfpF",
+    "FACILITATOR_URL": "https://facilitator.payai.network",
+    "JUPITER_API_URL": "https://lite-api.jup.ag/swap/v1",
+    "FREE_TIER_DAILY_LIMIT": "15",
+    "FREE_TIER_IPV6_PREFIX": "64",
+    "CACHE_TTL_SECONDS": "15",
+    "PREFLIGHT_BUDGET_MS": "900",
+    "SWAP_TIMEOUT_MS": "4000"
+  },
+
+  "durable_objects": {
+    "bindings": [{ "name": "RATE_LIMITER", "class_name": "RateLimiterDO" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimiterDO"] }],
+
+  // Custom domain: viper402.dev must be an active zone on the deploying Cloudflare account.
+  // Cloudflare creates the DNS record and TLS certificate for api.viper402.dev automatically.
+  "routes": [{ "pattern": "api.viper402.dev", "custom_domain": true }]
+}

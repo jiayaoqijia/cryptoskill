@@ -1,0 +1,18 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "viper402-web",
+  // Account: set via the CLOUDFLARE_ACCOUNT_ID env var (or "wrangler login"). Deploy with CLOUDFLARE_API_TOKEN.
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "viper402.dev", "custom_domain": true },
+    { "pattern": "www.viper402.dev", "custom_domain": true }
+  ]
+}

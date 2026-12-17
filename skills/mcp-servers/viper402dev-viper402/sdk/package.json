@@ -1,0 +1,75 @@
+{
+  "name": "viper402-sdk",
+  "version": "0.3.0",
+  "description": "Lightweight TypeScript client for the Viper402 x402 Solana pre-trade safety, holder-risk, pre-sign transaction firewall & safe-swap API, with Solana Agent Kit / Vercel AI SDK / LangChain tools and an ElizaOS plugin. Zero dependencies.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./tools": {
+      "types": "./dist/tools.d.ts",
+      "import": "./dist/tools.js",
+      "default": "./dist/tools.js"
+    },
+    "./eliza": {
+      "types": "./dist/eliza.d.ts",
+      "import": "./dist/eliza.js",
+      "default": "./dist/eliza.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "license": "MIT",
+  "homepage": "https://viper402.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/viper402dev/viper402.git",
+    "directory": "sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/viper402dev/viper402/issues"
+  },
+  "keywords": [
+    "solana",
+    "x402",
+    "sdk",
+    "token-safety",
+    "rug-check",
+    "pre-trade",
+    "jupiter",
+    "ai-agents",
+    "solana-agent-kit",
+    "elizaos",
+    "langchain",
+    "vercel-ai-sdk",
+    "holder-concentration",
+    "whales",
+    "transaction-simulation",
+    "wallet-security",
+    "drainer-detection"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

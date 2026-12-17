@@ -1,0 +1,101 @@
+# Viper402
+
+> Pay-per-call (x402 V2, USDC on Solana) pre-trade safety, pre-sign transaction firewall and swap-routing API for autonomous Solana trading agents, plus an MCP server (viper402-mcp). No accounts, no API keys.
+
+- Website: https://viper402.dev/
+- API base URL: https://api.viper402.dev
+- Discovery catalog (schemas, pricing, payment details): https://api.viper402.dev/.well-known/x402
+- Health: https://api.viper402.dev/health
+- x402 version: 2
+- Payment scheme: exact
+- Network (CAIP-2): solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp (Solana Mainnet)
+- Asset: USDC (Solana)
+- Facilitator: https://facilitator.payai.network
+- Payment headers: PAYMENT-REQUIRED (402 response), PAYMENT-SIGNATURE (paid retry), PAYMENT-RESPONSE
+- Default: unpaid /v1/* calls return HTTP 402 Payment Required
+- Free tier (opt-in): send header X-Viper402-Free-Tier: 1 (or true) or query ?free=1 (or ?free=true) for 15 calls/day per IP, resets 00:00 UTC; then HTTP 402
+- Failed calls (4xx/5xx) are not settled.
+
+## Endpoints
+
+### POST /v1/preflight — $0.01 USDC per call
+Pre-execution token safety + execution check: SAFE / CAUTION / BLOCK verdict, 0-100 risk score, flags, Token-2022 extensions, mint/freeze authority, top-10 holder concentration (LP vaults excluded), creation-slot bundle signal, Jupiter price impact, recommended slippage and priority fee. 15-second edge cache.
+
+Input (application/json):
+- mint (string, required): SPL or Token-2022 mint address (base58)
+- amountSol (number, default 1.0): trade size in SOL used for the live quote
+- side ("buy" | "sell", default "buy")
+
+Output fields: mint, verdict, riskScore, flags[], token2022Extensions[], holderMetrics{top10ConcentrationPct, slot0BundleDetected}, execution{priceImpactPct, recommendedSlippageBps, recommendedPriorityFeeMicroLamports, liquidityDepthSolEst, routeLabels[]}, cached, latencyMs
+
+Example:
+curl -s -X POST https://api.viper402.dev/v1/preflight -H 'content-type: application/json' -d '{"mint":"JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN","amountSol":1,"side":"buy"}'
+
+### POST /v1/batch-preflight — $0.04 USDC per call
+Batch version of /v1/preflight for up to 10 mints in one call. Mints run in parallel with bounded concurrency; a mint that fails is returned with verdict "ERROR" (error, message) without failing the batch. Shares the 15-second edge cache with /v1/preflight.
+
+Input (application/json):
+- mints (string[], required): 1 to 10 SPL or Token-2022 mint addresses (base58); duplicates are removed
+- amountSol (number, default 1.0): trade size in SOL used for each live quote
+- side ("buy" | "sell", default "buy")
+
+Output fields: count, safeCount, cautionCount, blockCount, errorCount, amountSol, side, results[] (one /v1/preflight result per mint, in request order), latencyMs
+
+Example:
+curl -s -X POST https://api.viper402.dev/v1/batch-preflight -H 'content-type: application/json' -d '{"mints":["JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN","DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"]}'
+
+### POST /v1/holder-risk — $0.025 USDC per call
+Top-holder, whale and LP concentration for one mint. Resolves the top 20 token accounts to their owner wallets on-chain (3 batched RPC round trips), labels DEX pools / bonding curves / protocol vaults (Raydium, Orca, Meteora, Pump.fun, PumpSwap, Jupiter, Kamino, Marinade, Sanctum, Wormhole, ...) and unrecognized PDAs, and scores only EOA (wallet) concentration so pools aren't treated as whales. 15-second edge cache.
+
+Input (application/json):
+- mint (string, required): SPL or Token-2022 mint address (base58); HTTP 400 if missing / invalid / not a mint
+
+Output fields: mint, verdict, riskScore, flags[], tokenProgram, mintAuthority, freezeAuthority, supply{raw, uiAmount, decimals}, concentration{top1Pct, top5Pct, top10Pct, top20Pct, top1EoaPct, top5EoaPct, top10EoaPct, hhiEoa}, whales{eoaOver2Pct, eoaOver5Pct, eoaOver10Pct}, lp{detectedInTop20, totalLpPct, accounts[]}, topHolders[]{tokenAccount, owner, uiAmount, pct, isPoolOrProgram, label}, holdersAnalyzed, cached, latencyMs
+Flags include SINGLE_EOA_OVER_50PCT, SINGLE_EOA_OVER_25PCT, SINGLE_EOA_OVER_10PCT, EXTREME_TOP5_EOA_CONCENTRATION, HIGH_TOP10_EOA_CONCENTRATION, ELEVATED_TOP10_EOA_CONCENTRATION, MULTIPLE_WHALES_OVER_5PCT, LARGE_UNRECOGNIZED_PDA_HOLDER, HIGH_UNRECOGNIZED_PDA_CONCENTRATION, NO_RECOGNIZED_LP_IN_TOP20, LP_DETECTED, MINT_AUTHORITY_ACTIVE, FREEZE_AUTHORITY_ACTIVE, ZERO_SUPPLY, NATIVE_SOL_MINT, VERIFIED_LST_MINT, ISSUER_STABLECOIN.
+
+Example:
+curl -s -X POST https://api.viper402.dev/v1/holder-risk -H 'content-type: application/json' -d '{"mint":"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"}'
+
+### POST /v1/simulate-tx — $0.02 USDC per call
+Fail-closed pre-sign transaction firewall. Send the base64 transaction your agent is about to sign; Viper402 decodes it (legacy or v0, Address Lookup Tables resolved via getMultipleAccounts), inspects every instruction for wallet-drainer and takeover patterns, labels every invoked program, and simulates it on Solana mainnet (simulateTransaction, sigVerify off, blockhash replaced) to compute the signer's exact SOL and token balance changes plus post-simulation owner / delegate / close-authority changes. Any simulation error returns BLOCK. Invalid base64, undecodable or oversized (>1232 bytes) transactions return HTTP 400 and are not charged.
+
+Input (application/json):
+- transaction (string, required): base64 unsigned or partially-signed Solana transaction (legacy or v0)
+- signer (string, optional): base58 wallet to evaluate impact for (default: fee payer)
+- expectedProgramIds (string[], optional): programs you expect; any other program except ComputeBudget / Memo => UNEXPECTED_PROGRAM (BLOCK)
+- maxSolOut (number, optional): max SOL the signer may lose; above it => EXCEEDS_MAX_SOL_OUT (BLOCK)
+
+Output fields: verdict, riskScore, flags[], txVersion ("legacy" | 0), feePayer, signer, programIds[]{programId, label, known}, instructionCount, altCount, dangerousInstructions[]{index, programId, program, type, flag, severity, details}, solTransfers[], simulation{ok, err, unitsConsumed, solDeltaLamports, solDelta, tokenDeltas[]{tokenAccount, mint, owner, preAmount, postAmount, delta}, logsPreview[]}, latencyMs
+Flags include SYSTEM_ASSIGN_OWNER, SPL_SET_AUTHORITY, SPL_DELEGATE_APPROVAL, SPL_CLOSE_ACCOUNT_FOREIGN_DEST, SPL_BURN, PROGRAM_UPGRADE_AUTHORITY_CHANGE, SYSTEM_NONCE_AUTHORIZE, STAKE_AUTHORIZE, SIGNER_OWNER_CHANGED, TOKEN_ACCOUNT_OWNER_CHANGED, TOKEN_CLOSE_AUTHORITY_CHANGED, TOKEN_DELEGATE_SET, SOL_BALANCE_DRAIN, SOL_OUTFLOW_OVER_50PCT_BALANCE, TOKEN_BALANCE_DRAINED, TOKEN_OUTFLOW, SIMULATION_FAILED, EXCEEDS_MAX_SOL_OUT, UNEXPECTED_PROGRAM, UNKNOWN_PROGRAM_INVOKED, ALT_UNRESOLVED, SIGNER_NOT_IN_TX.
+
+Example:
+curl -s -X POST https://api.viper402.dev/v1/simulate-tx -H 'content-type: application/json' -d '{"transaction":"<base64 unsigned tx>","maxSolOut":0.5}'
+
+### POST /v1/build-safe-swap — $0.015 USDC per call
+Runs the preflight gate (rejects BLOCK tokens with HTTP 422), builds a Jupiter swap with computed slippage and priority fee, simulates it via Solana RPC simulateTransaction, and returns the unsigned versioned transaction. Non-custodial: the agent signs and sends it.
+
+Input (application/json):
+- userPublicKey (string, required): agent wallet public key (fee payer and signer)
+- inputMint (string, required)
+- outputMint (string, required)
+- amountLamports (string, required): input amount in base units
+- Optional header: Idempotency-Key
+
+Output fields: verdict, swapTransactionBase64, lastValidBlockHeight, simulationUnitsConsumed, slippageBps, quote, preflight[], latencyMs
+
+### Free
+- GET /health
+- GET /.well-known/x402
+- GET /openapi.json
+
+## MCP
+- Package: viper402-mcp (stdio). Live on npm: npx -y viper402-mcp (https://www.npmjs.com/package/viper402-mcp). Source: https://github.com/viper402dev/viper402
+- TypeScript SDK: viper402-sdk (zero dependencies). npm i viper402-sdk (https://www.npmjs.com/package/viper402-sdk). Viper402Client with preflight, batchPreflight, holderRisk, simulateTx, buildSafeSwap, health; Solana Agent Kit / Vercel AI SDK / LangChain tools (viper402-sdk/tools) and an ElizaOS plugin (viper402-sdk/eliza).
+- Tools: preflight_token ($0.01), batch_preflight_tokens ($0.04, up to 10 mints), holder_risk ($0.025), simulate_tx ($0.02, pre-sign transaction firewall), build_safe_swap ($0.015)
+- Env: VIPER402_API_URL=https://api.viper402.dev, SOLANA_PRIVATE_KEY (optional; without it the server opts in to the free tier via X-Viper402-Free-Tier: 1), VIPER402_MAX_PRICE_USDC (default 0.05)
+
+## Verdicts
+- SAFE: no major risk flags found
+- CAUTION: risks such as high holder concentration or mutable metadata
+- BLOCK: critical risk such as an active Token-2022 permanent delegate
+Verdicts are risk signals, not financial advice.

@@ -1,0 +1,61 @@
+{
+  "name": "viper402-mcp",
+  "version": "0.4.0",
+  "mcpName": "dev.viper402/viper402-mcp",
+  "type": "module",
+  "description": "MCP server for the Viper402 x402 Solana pre-trade safety, holder-risk, pre-sign transaction firewall & safe-swap API",
+  "bin": {
+    "viper402-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@solana/kit": "^8.6.0",
+    "@x402/core": "^2.34.0",
+    "@x402/fetch": "^2.34.0",
+    "@x402/svm": "^2.34.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.0.2"
+  },
+  "license": "MIT",
+  "homepage": "https://viper402.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/viper402dev/viper402.git",
+    "directory": "mcp-server"
+  },
+  "bugs": {
+    "url": "https://github.com/viper402dev/viper402/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "solana",
+    "x402",
+    "trading",
+    "token-safety",
+    "jupiter",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "holder-concentration",
+    "whales",
+    "transaction-simulation",
+    "wallet-security"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

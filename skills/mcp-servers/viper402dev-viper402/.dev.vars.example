@@ -1,0 +1,26 @@
+# Local secrets/overrides for "wrangler dev" - copy to .dev.vars (git-ignored). Never commit real values.
+
+# Primary: any standard Solana JSON-RPC endpoint (Alchemy, QuickNode, Shyft, Helius, ...).
+# RPC URLs usually embed an API key, so treat this as a secret.
+SOLANA_RPC_URL=
+
+# Optional upgrade: Helius API key. Used to build https://mainnet.helius-rpc.com/?api-key=... only
+# when SOLANA_RPC_URL is empty. Helius-only APIs (DAS getAsset, getPriorityFeeEstimate) are used when
+# this key is set or SOLANA_RPC_URL points at helius-rpc.com; otherwise standard RPC is used.
+HELIUS_API_KEY=
+
+# JUPITER_API_KEY=
+
+# Use the local origin in the discovery catalog while developing:
+PUBLIC_BASE_URL=http://localhost:8787
+# Public address only (optional locally; leave empty for free-tier-only mode)
+# SOLANA_PAY_TO=
+# Note: api.mainnet-beta.solana.com rejects requests from Cloudflare Workers (HTTP 403), so the keyless
+# fallback uses https://solana-rpc.publicnode.com. Use your own provider URL for production.
+
+# Optional: Coinbase CDP Facilitator (Coinbase x402 Bazaar / Agentic Market). PayAI stays the default when unset.
+# Production (2 steps): npx wrangler secret put CDP_API_KEY_ID  &&  npx wrangler secret put CDP_API_KEY_SECRET
+# With both set (and FACILITATOR_PROVIDER unset) the Worker runs "dual": CDP first, PayAI failover.
+# CDP_API_KEY_ID=
+# CDP_API_KEY_SECRET=
+# FACILITATOR_PROVIDER=payai   # payai | cdp | dual

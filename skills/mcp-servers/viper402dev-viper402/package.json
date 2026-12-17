@@ -1,0 +1,34 @@
+{
+  "name": "viper402-api",
+  "version": "1.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Viper402 - x402 V2 pay-per-call Solana pre-trade safety & swap routing API (Cloudflare Worker)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "./deploy-cf.sh",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc --noEmit -p tsconfig.json && wrangler deploy --dry-run --outdir .wrangler-dry-run",
+    "cf-typegen": "wrangler types",
+    "test": "esbuild test/holderRisk.test.ts --bundle --platform=node --format=esm --alias:cloudflare:workers=./test/stubs/cloudflare-workers.ts --outfile=.test-build/holderRisk.test.mjs --log-level=warning && esbuild test/simulateTx.test.ts --bundle --platform=node --format=esm --alias:cloudflare:workers=./test/stubs/cloudflare-workers.ts --outfile=.test-build/simulateTx.test.mjs --log-level=warning && node --test .test-build/holderRisk.test.mjs .test-build/simulateTx.test.mjs"
+  },
+  "dependencies": {
+    "@solana/kit": "^8.6.0",
+    "@x402/core": "^2.34.0",
+    "@x402/extensions": "^2.34.0",
+    "@x402/fetch": "^2.34.0",
+    "@x402/hono": "^2.34.0",
+    "@x402/svm": "^2.34.0",
+    "hono": "^4.13.27",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.175.0"
+  }
+}
