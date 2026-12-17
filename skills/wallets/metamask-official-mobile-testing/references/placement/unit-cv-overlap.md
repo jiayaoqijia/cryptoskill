@@ -2,7 +2,7 @@
 
 Reuse when shallow `ComponentName.test.tsx` and/or `ComponentName.view.test.tsx` exist for screen UI. Prefer loading personal Cursor skill `test-layer-overlap-audit` if present; otherwise follow this condensed Approach A.
 
-**Goal:** Prefer **CV** for screen UI driven by Redux; keep **unit** for pure functions, selectors, utils, toast *copy builders*. Remove shallow screen units that only re-assert what CV covers.
+**Goal:** Prefer **CV** for screen UI driven by Redux; keep **unit** for pure functions, selectors, reducers, utils, hooks (`renderHook`), and toast *copy builders*. Remove shallow screen units that only re-assert what CV covers.
 
 ## Reason → best layer
 

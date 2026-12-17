@@ -1,4 +1,4 @@
-# Secure Cryptographic Implementation Patterns (11 Languages)
+# Secure Cryptographic Implementation Patterns (14 Languages)
 
 ## 1. Cross-Language Rules
 
@@ -12,19 +12,21 @@
 
 | Language | Recommended Standard/Vetted Libraries | Secure Randomness | Common Anti-Patterns to Flag |
 |---|---|---|---|
-| **Python** | `cryptography` (pyca), `argon2-cffi`, `PyNaCl` | `secrets.token_bytes()` / `os.urandom()` | `random.*` for secrets; `AES.MODE_ECB`; `hashlib.md5`/`sha1` for passwords/auth; `requests(..., verify=False)`; `ssl._create_unverified_context` |
-| **JavaScript / TypeScript** | Built-in `node:crypto` / Web Crypto API (`crypto.subtle`), `argon2` | `crypto.randomBytes()` / `crypto.getRandomValues()` | `Math.random()` for tokens/keys; `crypto.createCipher` (deprecated/weak KDF); `aes-128-ecb`; `NODE_TLS_REJECT_UNAUTHORIZED=0` / `rejectUnauthorized: false` |
-| **Java** | Standard JCA (`SunJCE` / BouncyCastle LTS), Tink | `SecureRandom.getInstanceStrong()` / default `new SecureRandom()` | `Cipher.getInstance("AES")` (defaults to ECB in SunJCE!); `"DES"`, `"DESede"`, `"RC4"`; `java.util.Random`; permissive `X509TrustManager` / `HostnameVerifier` returning `true` |
+| **Python** | `cryptography` (pyca), `argon2-cffi`, `PyNaCl` | `secrets.token_bytes()` / `os.urandom()` | `random.*` for secrets; `AES.MODE_ECB`; `hashlib.md5`/`sha1` for passwords/auth; `requests(..., verify=False)`; `ssl._create_unverified_context`; `verify_signature=False` JWTs |
+| **JavaScript / TypeScript** | Built-in `node:crypto` / Web Crypto API (`crypto.subtle`), `argon2` | `crypto.randomBytes()` / `crypto.getRandomValues()` | `Math.random()` for tokens/keys; `crypto.createCipher` (deprecated/weak KDF); `aes-128-ecb`; `rejectUnauthorized: false` |
+| **Java** | Standard JCA (`SunJCE` / BouncyCastle LTS), Tink | `new SecureRandom()` | `Cipher.getInstance("AES")` (defaults to ECB!) or `"AES/ECB/..."`; `"DES"`, `"DESede"`, `"RC4"`; `java.util.Random`; static `IvParameterSpec`; `RSA < 2048` |
+| **Kotlin** | JCA (`AES/GCM/NoPadding`), Jetpack `EncryptedSharedPreferences`, Tink | `SecureRandom()` | `Cipher.getInstance("AES/ECB/...")`; static `IvParameterSpec(byteArrayOf(...))`; `parseClaimsJwt()`; hardcoded secrets |
+| **Swift** | Apple `CryptoKit` (`AES.GCM`, `ChaChaPoly`, `SHA256`) | `SecRandomCopyBytes` / `SymmetricKey(size: .bits256)` | CommonCrypto `kCCOptionECBMode` / `kCCAlgorithmDES`; `Insecure.MD5`/`SHA1`; fixed `AES.GCM.Nonce`; unconditional `URLCredential(trust: ...)` |
+| **Dart / Flutter** | `cryptography` package (`AesGcm`), PointyCastle `GCMBlockCipher`, `encrypt` (`AESMode.gcm`) | `Random.secure()`, `IV.fromSecureRandom(12)` | `AESMode.ecb`, `ECBBlockCipher`, `IV.fromLength(16)` (all-zero IV!), `IV.fromUtf8(...)`, `JWT.decode(...)`, `badCertificateCallback => true` |
 | **Go** | `crypto/*`, `golang.org/x/crypto`, `crypto/mlkem` (Go 1.24+) | `crypto/rand.Read()` | `math/rand` for keys/nonces; `InsecureSkipVerify: true`; `MinVersion: tls.VersionTLS10`; `crypto/md5` or `crypto/des` |
-| **Rust** | `ring`, `RustCrypto` (`aes-gcm`, `chacha20poly1305`, `sha2`, `argon2`, `ml-kem`), `rustls` | `rand::rngs::OsRng` / `getrandom` | Custom `unsafe` crypto; `rand::thread_rng` vs explicit `OsRng` for keys (verify); `danger_accept_invalid_certs(true)`; weak `ecb` crates |
-| **C** | OpenSSL 3.x+ (`EVP_*`), libsodium (`crypto_aead_*`), mbedTLS | `RAND_bytes()` (OpenSSL), `randombytes_buf()` (libsodium), `getrandom()` | `rand()`/`srand()`; deprecated OpenSSL `AES_encrypt()` / `DES_*`; `EVP_aes_128_ecb()`; `SSL_CTX_set_verify(SSL_VERIFY_NONE)`; `memcmp` on MACs (`CRYPTO_memcmp`) |
-| **C++** | OpenSSL 3.x+, libsodium, Botan 3.x, Crypto++ (carefully vetted) | Same as C / Botan `AutoSeeded_RNG` | `std::rand()`, `mt19937` for keys/IVs; raw C pointers leaking key buffers without `OPENSSL_cleanse` / `sodium_memzero` |
-| **C# (.NET)** | `System.Security.Cryptography` (`AesGcm`, `ChaCha20Poly1305`, `RandomNumberGenerator`, `Rfc2898DeriveBytes` with SHA256+) | `RandomNumberGenerator.Fill()` | `System.Random` for tokens; `Aes.Create()` with `CipherMode.ECB`; `MD5.Create()` / `SHA1.Create()` for security; `ServerCertificateCustomValidationCallback = (_, _, _, _) => true` |
-| **PHP** | `sodium_*` (libsodium built-in since PHP 7.2), `password_hash(..., PASSWORD_ARGON2ID)`, `openssl_*` (carefully parameterized) | `random_bytes()` / `random_int()` | `rand()`/`mt_rand()`/`uniqid()`; `md5()`/`sha1()` for passwords; `openssl_encrypt(..., 'aes-128-ecb')`; `CURLOPT_SSL_VERIFYPEER => false` |
-| **Ruby** | `OpenSSL::Cipher` (GCM mode), `RbNaCl`, `BCrypt` / `Argon2` | `SecureRandom.random_bytes()` | `Random.rand` for secrets; `OpenSSL::Cipher.new('AES-128-ECB')`; `Digest::MD5`/`SHA1` for auth; `OpenSSL::SSL::VERIFY_NONE` |
+| **Rust** | `ring`, `RustCrypto` (`aes-gcm`, `chacha20poly1305`, `sha2`, `argon2`, `ml-kem`), `rustls` | `rand::rngs::OsRng` / `getrandom` | Custom `unsafe` crypto; `danger_accept_invalid_certs(true)`; weak `ecb`/`des` crates |
+| **C / C++** | OpenSSL 3.x+ (`EVP_*`), libsodium (`crypto_aead_*`), Botan 3.x | `RAND_bytes()`, `randombytes_buf()` | `rand()`/`std::rand()`; `EVP_aes_*_ecb()`; `EVP_des_*`; `SSL_CTX_set_verify(SSL_VERIFY_NONE)` |
+| **C# (.NET)** | `System.Security.Cryptography` (`AesGcm`, `ChaCha20Poly1305`) | `RandomNumberGenerator.Fill()` | `System.Random`; `CipherMode.ECB`; `MD5.Create()` / `SHA1.Create()`; `ServerCertificateCustomValidationCallback = ... => true` |
+| **PHP** | `sodium_*`, `password_hash(..., PASSWORD_ARGON2ID)` | `random_bytes()` / `random_int()` | `rand()`/`mt_rand()`; `md5()`/`sha1()` for passwords; `aes-128-ecb`; `CURLOPT_SSL_VERIFYPEER => false` |
+| **Ruby** | `OpenSSL::Cipher` (GCM mode), `RbNaCl`, `Argon2` | `SecureRandom.random_bytes()` | `Random.rand`; `OpenSSL::Cipher.new('aes-128-ecb')`; `Digest::MD5`/`SHA1`; `OpenSSL::SSL::VERIFY_NONE` |
 
 ## 3. Unsupported Languages and Limitations
 
-Languages outside the 11 above (for example: **Kotlin, Swift, Scala, Elixir/Erlang, Haskell, Dart, Solidity/Move, Assembly, COBOL, Terraform/Bicep HCL beyond basic TLS settings**) currently have **no automated rule packs in `rules/`**. When auditing unsupported languages:
+Languages outside the 14 above (for example: **Scala, Elixir/Erlang, Haskell, Solidity/Move, Assembly, COBOL**) currently have **no automated rule packs in `rules/`**. When auditing unsupported languages:
 - Explicitly disclose the gap in `coverage_limitations` in inventories and reports.
-- Perform cautious manual inspection using universal cryptographic principles (`cryptography-fundamentals.md`) or recommend language-native analyzers without claiming automated rule coverage.
+- Perform cautious manual inspection using universal cryptographic principles (`cryptography-fundamentals.md`) without claiming automated rule coverage.

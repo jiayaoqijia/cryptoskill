@@ -1,5 +1,7 @@
 # Component View Testing Guidelines
 
+> Bugbot in `metamask-mobile` reviews with a condensed copy of these rules in `.cursor/bugbot/component-view.md`. When you change a rule here, update that copy too.
+
 Create, update, and fix component view tests (`*.view.test.tsx`) using the `tests/component-view/` framework.
 
 ## When to use

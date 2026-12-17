@@ -1,0 +1,3 @@
+finding_id,rule_id,severity,confidence,verification_status,file,line,title,detected_implementation,evidence,recommended_fix
+CRYPTO-SEMGREP-001,cses.python.ecb-mode,high,high,needs_investigation,examples/sample-vulnerable-code/vulnerable_app.py,12,Insecure ECB Cipher Mode (Python),cses.python.ecb-mode,"cipher = AES.new(SYNTHETIC_AES_KEY, AES.MODE_ECB)",Migrate to AES-256-GCM (AESGCM) with unique 96-bit CSPRNG nonces.
+CRYPTO-SEMGREP-002,cses.python.tls-verify-disabled,critical,high,needs_investigation,examples/sample-vulnerable-code/vulnerable_app.py,25,TLS Certificate Verification Disabled (Python),cses.python.tls-verify-disabled,"return requests.get(url, verify=False, timeout=5)",Remove verify=False and trust explicit CA bundle if internal.

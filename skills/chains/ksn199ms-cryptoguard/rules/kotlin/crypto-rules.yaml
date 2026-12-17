@@ -1,0 +1,45 @@
+rules:
+  - id: cses.kotlin.aes-ecb-mode
+    languages: [kotlin]
+    severity: ERROR
+    message: "Kotlin/JCA Cipher.getInstance(\"AES\") or explicit AES/ECB mode leaks plaintext structure without authentication."
+    pattern-regex: '(?i)Cipher\.getInstance\s*\(\s*"AES(?:/ECB/(?:PKCS5Padding|PKCS7Padding|NoPadding|[A-Za-z0-9_-]+))?"\s*\)'
+    metadata:
+      short_title: "Insecure AES-ECB Cipher Mode (Kotlin)"
+      classification: misconfiguration
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-327"
+      algorithm: "AES-ECB"
+      recommended_fix: "Use Cipher.getInstance(\"AES/GCM/NoPadding\") with a 12-byte SecureRandom IV."
+      safer_example: "Cipher.getInstance(\"AES/GCM/NoPadding\")"
+
+  - id: cses.kotlin.fixed-iv-or-weak-key
+    languages: [kotlin]
+    severity: ERROR
+    message: "Static IV literal passed to IvParameterSpec/GCMParameterSpec or weak RSA key size (<2048) in Kotlin."
+    pattern-regex: '(?i)(?:(?:Iv|GCM)ParameterSpec\s*\([^)]*(?:byteArrayOf|"[^"]+"\.toByteArray)|initialize\s*\(\s*(?:512|768|1024)\b)'
+    metadata:
+      short_title: "Static IV or Weak RSA Key (Kotlin)"
+      classification: misconfiguration
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-329"
+      algorithm: "IV/RSA"
+      recommended_fix: "Generate 12-byte IVs via SecureRandom and use >= 2048/3072-bit RSA or ECDSA P-256."
+      safer_example: "val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }"
+
+  - id: cses.kotlin.jwt-unsigned
+    languages: [kotlin]
+    severity: ERROR
+    message: "Unsigned JWT parsing (.parseClaimsJwt) or Algorithm.none() disables signature validation."
+    pattern-regex: '(?i)(?:\.parseClaimsJwt\s*\(|Algorithm\.none\s*\(\s*\))'
+    metadata:
+      short_title: "Unsigned JWT Accepted (Kotlin)"
+      classification: verified_vulnerability
+      crypto_severity: critical
+      confidence: high
+      cwe: "CWE-347"
+      algorithm: "JWT"
+      recommended_fix: "Use parseClaimsJws() / parseSignedClaims() with explicit signature verification."
+      safer_example: "Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token)"

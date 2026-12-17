@@ -30,7 +30,7 @@ before writing any test. `references/layers.md` is only a redirect stub.
 | Pure logic / helpers / selectors / CV fallback | [`references/unit.md`](references/unit.md) |
 | Screen UI via real Redux / `*.view.test.tsx` | [`references/component-view.md`](references/component-view.md) |
 | App↔controller seam / `*.integration.test.ts` | [`references/integration.md`](references/integration.md) |
-| Justified device/native journey / run Appium locally (after layer gate) | [`references/appium-e2e.md`](references/appium-e2e.md) → mobile `docs/testing/appium-smoke-testing.md` |
+| Justified device/native journey / run Appium locally (after layer gate) | [`references/appium-e2e.md`](references/appium-e2e.md) → mobile `tests/docs/appium-smoke-testing.md` |
 | Area / Jira / PR coverage audit across layers | [`references/placement.md`](references/placement.md) |
 | Reuse / duplicated-code check before writing or when reviewing a test PR (every layer) | [`references/reuse.md`](references/reuse.md) |
 

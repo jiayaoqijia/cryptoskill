@@ -1,21 +1,46 @@
 # GitHub Actions CI/CD Integration Guide
 
-## Separation of Mandatory vs. Optional Checks
+## Running CryptoGuard in Project CI
 
-This repository separates **mandatory skill validation** from **optional external security tooling**:
+Projects can integrate CryptoGuard directly into GitHub Actions using only Python 3.10+ (zero external binary dependencies):
 
-1. **Mandatory (`test.yml`):** Zero third-party tools required—runs on standard `ubuntu-latest` Python:
-   - `python scripts/validate_skill.py --root .`
-   - `python -m unittest discover -s tests -v`
-   - Secret-leakage check across `examples/` and `scripts/` using `scripts/redact_sensitive_output.py --check`
-   - Rule YAML validity checks
+```yaml
+name: CryptoGuard Security Gate
 
-2. **Optional (`optional-security-scan.yml`):** Manually triggered or non-blocking optional integrations for users who wish to run third-party tools in CI:
-   - **Semgrep CE** scanning against `rules/` (`semgrep scan --config rules/ --sarif --sarif-output crypto.sarif`)
-   - **OSV-Scanner** lockfile dependency check (`osv-scanner scan source . --format json`)
+on: [pull_request, push]
+
+jobs:
+  cryptoguard-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run CryptoGuard CI Gate
+        run: |
+          python path/to/cryptoguard/scripts/cryptoguard.py ci src/ \
+            --fail-on high \
+            --output-dir reports/
+      - name: Upload CryptoGuard Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cryptoguard-reports
+          path: reports/
+```
+
+### CI Policy Flags
+- `--fail-on critical` — Fail build only on critical findings.
+- `--fail-on high` — Fail build on critical and high findings (default).
+- `--fail-on confirmed` — Fail on any confirmed/verified vulnerability.
+- `--allow-needs-review` (default) / `--strict-review` — Control whether ambiguous `needs_investigation` items fail CI.
+- **Exit codes:** `0` = passed, `1` = findings exceeded threshold, `2` = scan failed, blocked by permissions, or inaccessible files.
+
+## Separation of Mandatory vs. Optional Checks in This Repository
+
+1. **Mandatory ([test.yml](../.github/workflows/test.yml)):** Runs `validate_skill.py`, unit/integration/E2E/accuracy tests, CI self-check on safe samples, and secret-leakage verification.
+2. **Optional ([optional-security-scan.yml](../.github/workflows/optional-security-scan.yml)):** Manually dispatched Semgrep CE check against `rules/`.
 
 ## Policy Guardrails
-
-- **Never auto-merge or auto-deploy:** CI workflows produce SARIF/CBOM/report artifacts and fail PR gates when regressions are found; human review approves every cryptographic fix.
-- **Never scan external production URLs from CI** unless explicitly scoped and authorized via an approved scope manifest.
-- **Example workflow files:** See [.github/workflows/test.yml](../.github/workflows/test.yml) and [.github/workflows/optional-security-scan.yml](../.github/workflows/optional-security-scan.yml).
+- CI workflows fail PR checks and publish artifacts rather than auto-merging security edits or scanning unauthorized external URLs.

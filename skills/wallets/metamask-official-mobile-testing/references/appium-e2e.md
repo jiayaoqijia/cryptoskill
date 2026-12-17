@@ -9,10 +9,13 @@ can be driven in the CV framework. Controller seams belong in integration.
 
 Live source of truth in the mobile repo (read these when details change):
 
-- `docs/testing/appium-smoke-testing.md`
+- `tests/docs/appium-smoke-testing.md`
 - `docs/testing/e2e-testing.md` (Appium org, cross-framework POM)
 - `tests/docs/UNIFIED_E2E_ARCHITECTURE.md`
 - Nearby examples under `tests/smoke-appium/<feature>/`
+
+Bugbot in `metamask-mobile` reviews with a condensed copy of these rules in
+`tests/.cursor/BUGBOT.md`. When you change a rule here, update that copy too.
 
 ## Before writing
 
@@ -31,7 +34,8 @@ Live source of truth in the mobile repo (read these when details change):
    `tests/api-mocking/mock-responses/` before adding a selector, step sequence,
    or mock ([`reuse.md`](reuse.md)).
 3. Prefer shared `Gestures` / `Assertions` / `Matchers` — avoid
-   raw `device.*` calls.
+   raw `device.*` calls and never import `AppiumMatchers`, `AppiumGestures`,
+   `AppiumAssertions`, or `AppiumWebMatchers`.
 4. POM methods must **not** use `try/catch`.
 5. When a tap, list, toggle, or alert flakes, apply
    [Stabilize interactions](#stabilize-interactions) in the shared page object
@@ -54,9 +58,10 @@ Place new coverage under `tests/smoke-appium/`.
 ```typescript
 import { test as appiumTest } from "../../framework/fixtures/playwright/index.js";
 import { SmokeAccounts } from "../../tags.js";
-import { withFixtures } from "../../framework"; // or feature helper
+import { withFixtures } from "../../framework/fixtures/FixtureHelper"; // or feature helper
 import FixtureBuilder from "../../framework/fixtures/FixtureBuilder";
-import { loginToAppPlaywright } from "../../viewHelper"; // or flows helper
+import { loginToAppPlaywright } from "../../flows/wallet.flow";
+import { Assertions } from "../../framework";
 import SomePage from "../../page-objects/...";
 
 appiumTest.describe(SmokeAccounts("My feature"), () => {
@@ -93,18 +98,21 @@ Required Appium patterns:
 Always check nearby specs for the exact imports used in that feature (some use
 identity/`withIdentityFixtures` helpers).
 
-## Cross-framework page objects
+## Platform differences in page objects
 
-`Gestures`, `Assertions`, and common `Matchers` methods route at runtime.
+`Gestures`, `Assertions`, and common `Matchers` methods work on both platforms.
 Prefer them.
 
-When selectors or flows must differ by runtime:
+When selectors or flows must differ by platform, use the least branching that
+works:
 
-| Need                               | API                                                     |
-| ---------------------------------- | ------------------------------------------------------- |
-| Different testIDs per runtime      | `resolve({ detoxTestID, appiumTestID, ... })`           |
-| Different selector strategy        | `encapsulated({ detox: () => ..., appium: () => ... })` |
-| Structurally different action flow | `encapsulatedAction({ detox: ..., appium: ... })`       |
+| Need                               | API                                                                                           |
+| ---------------------------------- | --------------------------------------------------------------------------------------------- |
+| Same selector on both platforms    | The same `Matchers` call, or a plain `resolve({ testID })` / `{ text }` / `{ label }`         |
+| Only the testID differs            | `resolve({ testID, iosAppiumTestID })` or `resolve({ androidAppiumTestID, iosAppiumTestID })` |
+| iOS needs an XPath                 | `resolve({ androidAppiumTestID, iosAppiumXPath })`                                            |
+| Different selector type            | A different `Matchers` method per platform                                                    |
+| Structurally different action flow | `PlatformDetector` branching inside the page object                                           |
 
 Only branch when the flow genuinely differs. See
 `docs/testing/e2e-testing.md` and `tests/docs/UNIFIED_E2E_ARCHITECTURE.md`.
@@ -115,7 +123,8 @@ Only branch when the flow genuinely differs. See
 2. Always use Page Object Model — no raw selectors in specs.
 3. Import framework utilities from the shared framework entrypoints used by
    neighboring specs — not one-off deep imports unless examples do.
-4. Add `description` to every `Gestures.*` and `Assertions.*` call.
+4. Add `elemDescription` to every `Gestures.*` call and `description` to every
+   `Assertions.*` call.
 5. Never use `TestHelpers.delay()` / arbitrary `setTimeout` waits.
 6. Use `FixtureBuilder` (or the feature’s fixture helper) for state — do not
    build prerequisites through UI when fixtures can set them.
@@ -123,7 +132,7 @@ Only branch when the flow genuinely differs. See
 8. Tag correctly via `tests/tags.js` and match existing feature tags.
 9. Descriptive test names — no `should` prefix.
 10. Spec helpers that perform UI steps belong in a **page object** (one page) or
-    a **flow** (`tests/flows/*.flow.ts` / `e2e/flows/`) when spanning pages —
+    a **flow** (`tests/flows/*.flow.ts`) when spanning pages —
     never inline multi-step helpers in the spec.
 11. Fix lint/tsc before running.
 12. No `try/catch` in POM methods.
@@ -170,7 +179,7 @@ shared framework or CI helper used by the suite.
 
 ## Build and run
 
-**Source of truth:** `docs/testing/appium-smoke-testing.md` (download, prep,
+**Source of truth:** `tests/docs/appium-smoke-testing.md` (download, prep,
 Android ABI/arm64, troubleshooting). Do not copy recipes into the skill.
 
 Local run rules:

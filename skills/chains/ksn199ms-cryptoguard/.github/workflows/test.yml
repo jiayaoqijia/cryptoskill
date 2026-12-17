@@ -27,8 +27,11 @@ jobs:
       - name: Validate Skill Structure, Frontmatter, Schemas, and Links
         run: python scripts/validate_skill.py --root .
 
-      - name: Run Unit and Fixture Test Suite
+      - name: Run Unit, Integration, E2E, and Accuracy Test Suite
         run: python -m unittest discover -s tests -v
+
+      - name: Run CryptoGuard CI Self-Check on Safe Sample Corpus
+        run: python scripts/cryptoguard.py ci examples/sample-secure-code --fail-on high --output-dir /tmp/cg-ci-check
 
       - name: Check Generated Reports and Sample Inventories for Secret Leakage
         run: |
@@ -36,3 +39,4 @@ jobs:
           python scripts/redact_sensitive_output.py --check --input examples/sample-inventory/sample-cbom.json
           python scripts/redact_sensitive_output.py --check --input examples/sample-findings/normalized-findings.json
           python scripts/redact_sensitive_output.py --check --input examples/sample-reports/sample-security-report.md
+          python scripts/redact_sensitive_output.py --check --input /tmp/cg-ci-check/security-report.md

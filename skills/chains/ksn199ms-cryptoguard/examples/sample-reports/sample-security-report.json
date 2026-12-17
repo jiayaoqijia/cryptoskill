@@ -1,9 +1,52 @@
 {
   "schema_version": "1.0.0",
   "report_id": "report-sample-checkout-api-001",
-  "generated_at": "2026-12-08T15:04:33Z",
+  "generated_at": "2026-12-17T07:23:07Z",
   "audience": "combined",
-  "executive_summary": "Assessment sample-checkout-api-001 recorded 2 cryptographic finding(s): 1 critical, 1 high, 0 medium, 0 low, and 0 needing investigation. 0 finding(s) are verified and 2 remain suspected/unconfirmed patterns.",
+  "scan_status": "completed_with_findings",
+  "scan_metadata": {
+    "assessment_id": "sample-checkout-api-001",
+    "target": "supplied-artifacts",
+    "files_scanned": "unknown",
+    "files_skipped": "unknown",
+    "inaccessible_files": []
+  },
+  "permission_validation": {
+    "status": "approved",
+    "approved": true,
+    "errors": []
+  },
+  "review_steps": [
+    {
+      "step": "Permission & Scope Validation",
+      "status": "completed",
+      "reason": "Approved scope manifest validated (host, port, protocol, expiry)."
+    },
+    {
+      "step": "Source Code & Config Crypto Audit",
+      "status": "completed",
+      "reason": "Static scan finished with status=completed_with_findings."
+    },
+    {
+      "step": "Cryptographic Usage Inventory",
+      "status": "completed",
+      "reason": "Recorded 4 cryptographic usage item(s)."
+    },
+    {
+      "step": "Authorized TLS / Server Verification",
+      "status": "not_tested",
+      "reason": "No authorized live TLS endpoint scan was executed."
+    },
+    {
+      "step": "Post-Remediation Verification",
+      "status": "not_tested",
+      "reason": "Post-remediation verification was not executed."
+    }
+  ],
+  "rules_executed": [],
+  "rules_skipped": [],
+  "errors": [],
+  "executive_summary": "Assessment sample-checkout-api-001 completed (status=completed_with_findings) with 2 finding(s): 1 critical, 1 high, 0 medium, 0 low, and 0 needing review. 0 finding(s) are confirmed/verified and 2 require manual review.",
   "assessment_scope": {
     "schema_version": "1.0.0",
     "assessment_id": "fixture-offline-001",
@@ -38,18 +81,144 @@
     }
   },
   "methodology": [
-    "Scope & authorization verification",
-    "Cryptographic asset discovery and inventory modeling",
-    "Contextual code/TLS/PKI security analysis",
-    "Multi-axis risk scoring without fabricated CVSS values",
-    "Post-quantum cryptography (PQC) six-domain readiness review"
+    "Permission & Scope Validation: completed (Approved scope manifest validated (host, port, protocol, expiry).)",
+    "Source Code & Config Crypto Audit: completed (Static scan finished with status=completed_with_findings.)",
+    "Cryptographic Usage Inventory: completed (Recorded 4 cryptographic usage item(s).)",
+    "Authorized TLS / Server Verification: not_tested (No authorized live TLS endpoint scan was executed.)",
+    "Post-Remediation Verification: not_tested (Post-remediation verification was not executed.)"
   ],
   "tools_and_versions": {
     "semgrep": "1.99.0-synthetic"
   },
   "cryptographic_inventory_summary": {
     "total_components": 4,
-    "cbom_validation_note": "Structured internal inventory; verify against official CycloneDX bom-1.6.schema.json before claiming formal CycloneDX conformance."
+    "components": [
+      {
+        "component_id": "inv-001",
+        "component_name": "Legacy Session Cipher (AES-ECB)",
+        "algorithm": "AES-128-ECB",
+        "cryptographic_purpose": "encryption",
+        "implementation_library": "pycryptodome",
+        "library_version": "3.20.0",
+        "programming_language": "python",
+        "source_file": "examples/sample-vulnerable-code/vulnerable_app.py",
+        "location": {
+          "line": 12,
+          "column": 14,
+          "symbol": "encrypt_ecb_insecure"
+        },
+        "configuration": {
+          "mode": "ECB"
+        },
+        "parameters": {
+          "key_size_bits": 128,
+          "mode": "ecb"
+        },
+        "associated_asset": "checkout-session-token",
+        "evidence": {
+          "snippet_redacted": "AES.new([REDACTED], AES.MODE_ECB)",
+          "matched_pattern": "cses.python.ecb-mode"
+        },
+        "discovery_method": "semgrep-ce",
+        "confidence": "high",
+        "assessment_status": "weak",
+        "timestamp": "2026-12-08T12:00:00Z"
+      },
+      {
+        "component_id": "inv-002",
+        "component_name": "Encrypted Record Envelope (AES-256-GCM)",
+        "algorithm": "AES-256-GCM",
+        "cryptographic_purpose": "authenticated-encryption",
+        "implementation_library": "cryptography",
+        "library_version": "44.0.0",
+        "programming_language": "python",
+        "source_file": "examples/sample-secure-code/secure_app.py",
+        "location": {
+          "line": 24,
+          "column": 18,
+          "symbol": "encrypt_aead"
+        },
+        "configuration": {
+          "nonce_source": "secrets.token_bytes(12)"
+        },
+        "parameters": {
+          "key_size_bits": 256,
+          "mode": "gcm"
+        },
+        "associated_asset": "payment-audit-payload",
+        "evidence": {
+          "snippet_redacted": "AESGCM(key).encrypt(nonce, plaintext, associated_data)",
+          "matched_pattern": "manual.python.aesgcm"
+        },
+        "discovery_method": "manual-review",
+        "confidence": "high",
+        "assessment_status": "compliant",
+        "timestamp": "2026-12-08T12:00:00Z"
+      },
+      {
+        "component_id": "inv-003",
+        "component_name": "Go ML-KEM-768 Key Encapsulation",
+        "algorithm": "ML-KEM-768",
+        "cryptographic_purpose": "key-encapsulation",
+        "implementation_library": "stdlib crypto/mlkem",
+        "library_version": "go1.24",
+        "programming_language": "go",
+        "source_file": "examples/sample-secure-code/secure_pqc_tls.go",
+        "location": {
+          "line": 22,
+          "column": 12,
+          "symbol": "MLKEM768RoundTrip"
+        },
+        "configuration": {
+          "standard": "NIST FIPS 203"
+        },
+        "parameters": {
+          "parameter_set": "ML-KEM-768"
+        },
+        "associated_asset": "pqc-key-exchange-prototype",
+        "evidence": {
+          "snippet_redacted": "mlkem.GenerateKey768()",
+          "matched_pattern": "manual.go.mlkem"
+        },
+        "discovery_method": "manual-review",
+        "confidence": "high",
+        "assessment_status": "compliant",
+        "timestamp": "2026-12-08T12:00:00Z"
+      },
+      {
+        "component_id": "inv-004",
+        "component_name": "Edge Ingress TLS Protocol Profile",
+        "algorithm": "TLS 1.3 + X25519MLKEM768",
+        "cryptographic_purpose": "transport-protocol",
+        "implementation_library": "nginx-openssl",
+        "library_version": "3.5.0",
+        "programming_language": "nginx",
+        "source_file": "examples/sample-secure-code/nginx-secure-pqc-tls.conf",
+        "location": {
+          "line": 7,
+          "column": 5,
+          "symbol": "ssl_protocols"
+        },
+        "configuration": {
+          "protocol_type": "tls",
+          "version": "1.3",
+          "hybrid_group": "X25519MLKEM768"
+        },
+        "parameters": {
+          "protocol_version": "1.3"
+        },
+        "associated_asset": "api.example.test:443",
+        "evidence": {
+          "snippet_redacted": "ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;",
+          "matched_pattern": "manual.nginx.tls"
+        },
+        "discovery_method": "manual-review",
+        "confidence": "medium",
+        "assessment_status": "needs_investigation",
+        "timestamp": "2026-12-08T12:00:00Z"
+      }
+    ],
+    "cbom_validation_note": "Structured internal inventory; validate against official CycloneDX bom-1.6.schema.json before claiming full CycloneDX conformance."
   },
   "security_findings": [
     {
@@ -113,7 +282,7 @@
   ],
   "risk_prioritization": {
     "schema_version": "1.0.0",
-    "generated_at": "2026-12-08T15:04:33Z",
+    "generated_at": "2026-12-17T07:23:07Z",
     "assessment_id": "sample-checkout-api-001",
     "summary_counts": {
       "total": 2,
@@ -161,7 +330,7 @@
       "Edge Ingress TLS Protocol Profile"
     ],
     "high_hndl_finding_ids": [],
-    "overall_statement": "Partial hybrid/PQC support detected; full organizational quantum-safety requires upgrading remaining key establishment, certificates, signatures, and dependencies."
+    "overall_statement": "Standardized PQC / hybrid algorithms detected (e.g., FIPS 203 ML-KEM / RFC 10024); continue migrating remaining classical asymmetric key exchanges, certificates, and signatures for full organizational readiness."
   },
   "remediation_recommendations": [
     {
@@ -197,7 +366,7 @@
     "Offline assessment only; live TLS handshakes and remote endpoints were NOT TESTED."
   ],
   "residual_risks": [
-    "Suspected static findings require contextual reachability confirmation.",
+    "Manual-review findings require contextual reachability confirmation.",
     "Classical asymmetric primitives remain vulnerable to future CRQC capabilities until migrated per NIST IR 8547."
   ],
   "references": [

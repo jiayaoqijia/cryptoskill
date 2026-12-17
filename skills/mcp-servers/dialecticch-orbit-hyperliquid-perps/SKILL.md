@@ -2,7 +2,7 @@
 name: orbit-hyperliquid-perps
 description: Explain trading perpetual futures on Hyperliquid from a Safe. Load when the user asks about perps, moving funds between the Safe on HyperEVM and its HyperCore trading account, cross or isolated margin, funding payments, minimum order sizes, slippage, maker and taker fees, leverage or order types. Guidance only; execution stays in orbit-portfolio.
 metadata:
-  version: 0.1.17-rc.1
+  version: 0.1.17-rc.2
   reviewed_against: 0.1.6
 ---
 # Orbit Hyperliquid Perps
@@ -59,7 +59,7 @@ With no one in the chat, the owner's signed limits and recorded instructions ans
 - **Getting money in and out.** Base USDC reaches a position in four steps: the USDC bridge to HyperEVM (amounts in token units, "10" is 10 USDC), the deposit into the trading account (`usdc_amount` in base units, "10000000" is 10 USDC), `prepare_perp_order`, then the simulate and send steps. Coming back is `transfer_usdc_perp_to_spot` (6 decimals), then `withdraw_usdc_to_evm` (8 decimals, even where the name ends in "wei"). Exact calls and units: orbit-portfolio. The small HYPE balance on the trading account's spot side pays Hyperliquid's fee for moving funds back to HyperEVM (native HYPE in the Safe is not needed for it, and a small spot amount is enough): it is not dust, and with none left Orbit refuses the move back, so never sell all of it, `sell_spot` included. The first send out of a trading account also pays a one-time activation fee in USDC from the spot balance; Orbit refuses a send that would leave too little for it and says the most you can send.
 <!-- /write-build-only -->
 - **Orders are queued, not filled.** An executed order is queued; check the position afterwards. While a transfer into the trading account settles, new positions are refused: wait and retry.
-- **Leverage cap.** The mandate cap (`max_perp_leverage`, else `max_group_leverage`) (its value is in the active mandate) is checked on every risk-adding order: gross exposure (positions, resting non-reduce-only orders and this order) divided by the trading account's value. The exchange's per-market setting is not a permission. Liquidation follows Hyperliquid's rules, which Orbit does not model: size with the exchange's liquidation price in mind. Switching any market to isolated margin blocks every new perp position.
+- **Leverage cap.** The mandate cap (`max_perp_leverage`, else `max_group_leverage`) (its value is in the active mandate) is checked on every risk-adding order: gross exposure (positions, resting non-reduce-only orders and this order) divided by the trading account's value. The exchange's per-market setting is not a permission. Liquidation follows Hyperliquid's rules, which Orbit does not model: size with the exchange's liquidation price in mind. Isolated positions count toward the cap and the value limits like any other position; switching a market to isolated margin does not pause new orders.
 <!-- write-build-only -->
 - **Without a registered signer** you cannot change leverage or margin mode, and cannot place stop-loss or take-profit triggers. A resting reduce-only limit order at a target price works like a take-profit (`prepare_perp_order` with `reduce_only` true and order type limit, not the close option, which fills or cancels at once). There is no stop: to limit a loss, close or reduce yourself. Before you rely on whether a signer is registered, check it with `get_hyperliquid_signer_status`, and never keep its answer as a lasting fact: it changes when the owner approves or removes a signer.
 <!-- /write-build-only -->

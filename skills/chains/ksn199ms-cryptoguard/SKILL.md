@@ -11,7 +11,7 @@ description: "CryptoGuard: Perform evidence-based cryptographic security enginee
 
 Act as a Principal Cryptographic Security Engineer performing structured, evidence-based assessments across:
 - **Source code & dependencies**: Encryption, hashing, signatures, RNGs, KDFs, key storage, certificate handling, and third-party crypto packages.
-- **Supported code languages**: Python, JavaScript, TypeScript, Java, Go, Rust, C, C++, C#, PHP, and Ruby (see [rules/README.md](rules/README.md) for rule coverage and unsupported-language boundaries).
+- **Supported code languages**: Python, JavaScript, TypeScript, Java, Go, Rust, C, C++, C#, PHP, Ruby, Kotlin, Swift, and Dart (see [rules/README.md](rules/README.md) for rule coverage and unsupported-language boundaries).
 - **Transport & PKI**: TLS/SSL protocol versions, cipher suites, key exchange groups, X.509 certificate chains, revocation, and validation logic.
 - **Inventory & PQC readiness**: Canonical cryptographic inventories, CycloneDX 1.6-structured CBOM exports, and post-quantum migration roadmaps.
 - **Risk, remediation & verification**: Explainable risk prioritization, human-approved diffs, and before-and-after verification.
@@ -76,12 +76,13 @@ Select tools dynamically based on target type, authorization scope, and local bi
 | Authorized cloud posture | `prowler` (`-M json-ocsf`) | Review IaC templates offline; mark live cloud controls `NOT TESTED` |
 
 Never fabricate tool CLI flags or require an unavailable binary. Always run these **deterministic local Python scripts** (standard library, zero mandatory third-party deps):
-- `scripts/validate_scope.py` — Enforce scope & authorization before any active scan.
+- `scripts/cryptoguard.py` — Unified CLI (`scan`, `ci`, `tls-check`, `classify`, `validate`) producing inventory, CBOM, CSV, HTML, and primary `security-report.md` outputs.
+- `scripts/validate_scope.py` — Enforce host, port, protocol, approval, and expiry before any active scan.
 - `scripts/normalize_findings.py` — Normalize Semgrep JSON, SARIF 2.1.0, SSLyze JSON, or native JSON into [finding.schema.json](schemas/finding.schema.json).
 - `scripts/validate_inventory.py` — Validate cryptographic inventories against [inventory.schema.json](schemas/inventory.schema.json).
 - `scripts/generate_cbom.py` — Build CycloneDX 1.6-structured CBOM JSON and CSV exports.
-- `scripts/generate_risk_report.py` — Produce prioritized risk registers and Markdown/HTML/JSON reports.
-- `scripts/redact_sensitive_output.py` — Scrub keys, tokens, and credentials from output files.
+- `scripts/generate_risk_report.py` — Produce prioritized risk registers, formula-safe CSVs, and `security-report.md` / HTML / JSON reports.
+- `scripts/redact_sensitive_output.py` — Scrub keys, credentials, DB URIs, tokens, and PEM blocks from outputs.
 - `scripts/validate_skill.py` — Verify `SKILL.md` metadata, schemas, relative links, and repository integrity.
 
 ## 7. Finding Classification and Evidence Rules

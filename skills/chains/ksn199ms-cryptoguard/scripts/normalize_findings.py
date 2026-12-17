@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from _common import REPO_ROOT, load_json, save_json, utc_now_iso, validate_against_schema
+from crypto_classifier import classify_algorithm
 from redact_sensitive_output import redact_object
 
 
@@ -45,15 +46,14 @@ _BUSINESS_PRIORITY_FOR_SEVERITY = {
 
 
 def _infer_quantum_exposure(text: str) -> str:
+    cls = classify_algorithm(text)
+    if cls.family != "unknown":
+        return cls.quantum_exposure
     lowered = text.lower()
-    if any(k in lowered for k in ("ml-kem", "ml-dsa", "slh-dsa", "x25519mlkem768")):
-        return "none"
-    if any(k in lowered for k in ("ecdh", "x25519", "rsa_with", "key exchange", "key-exchange", "diffie-hellman")):
+    if any(k in lowered for k in ("key exchange", "key-exchange", "diffie-hellman")):
         return "high_hndl"
-    if any(k in lowered for k in ("ecdsa", "ed25519", "rsa", "signature")):
+    if "signature" in lowered:
         return "medium_signature_migration"
-    if "aes-128" in lowered or "aes128" in lowered:
-        return "low_symmetric_halving"
     return "none"
 
 
@@ -331,32 +331,37 @@ def adapt_sslyze(raw: dict[str, Any], assessment_id: str, timestamp: str) -> dic
                 quantum_exposure="high_hndl",
             )
 
-        tls13 = scan.get("tls_1_3_cipher_suites", {}).get("result", {}).get("accepted_cipher_suites", [])
-        if not tls13:
-            _add_tls_finding(
-                title="TLS 1.3 not supported on endpoint",
-                classification="deprecation",
-                verification_status="verified",
-                file_path=endpoint,
-                line=0,
-                symbol="tls_1_3_cipher_suites",
-                detected_implementation="TLS 1.3 absent",
-                algorithm="TLS 1.2",
-                why_it_matters="TLS 1.3 eliminates legacy handshake pitfalls and is required for standardized PQ/T hybrid key exchange (RFC 9954 / RFC 10024).",
-                evidence=f"{endpoint} accepted 0 TLS 1.3 cipher suites.",
-                severity="medium",
-                confidence="high",
-                remediation_complexity="medium",
-                assessment_rationale="Verified TLS 1.3 failure during SSLyze enumeration.",
-                recommended_fix="Enable TLS 1.3 and configure PQ/T hybrid key exchange (X25519MLKEM768) where runtime allows.",
-                safer_example="ssl_protocols TLSv1.2 TLSv1.3; ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;",
-                verification_method=f"openssl s_client -connect {endpoint} -tls1_3",
-                source_tool="sslyze",
-                rule_id="sslyze.tls_1_3_missing",
-                cwe_ids=["CWE-326"],
-                standards_references=["RFC 8446", "RFC 10024"],
-                quantum_exposure="high_hndl",
-            )
+        tls13_entry = scan.get("tls_1_3_cipher_suites", {})
+        tls13_status = tls13_entry.get("status")
+        tls13_result = tls13_entry.get("result")
+        # Only report TLS 1.3 not supported when a real TLS 1.3 scan completed cleanly without error
+        if isinstance(tls13_result, dict) and "accepted_cipher_suites" in tls13_result and tls13_status in (None, "COMPLETED"):
+            tls13 = tls13_result.get("accepted_cipher_suites", [])
+            if not tls13:
+                _add_tls_finding(
+                    title="TLS 1.3 not supported on endpoint",
+                    classification="deprecation",
+                    verification_status="verified",
+                    file_path=endpoint,
+                    line=0,
+                    symbol="tls_1_3_cipher_suites",
+                    detected_implementation="TLS 1.3 absent",
+                    algorithm="TLS 1.2",
+                    why_it_matters="TLS 1.3 eliminates legacy handshake pitfalls and is required for standardized PQ/T hybrid key exchange (RFC 9954 / RFC 10024).",
+                    evidence=f"{endpoint} accepted 0 TLS 1.3 cipher suites.",
+                    severity="medium",
+                    confidence="high",
+                    remediation_complexity="medium",
+                    assessment_rationale="Verified TLS 1.3 failure during completed SSLyze enumeration.",
+                    recommended_fix="Enable TLS 1.3 and configure PQ/T hybrid key exchange (X25519MLKEM768) where runtime allows.",
+                    safer_example="ssl_protocols TLSv1.2 TLSv1.3; ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;",
+                    verification_method=f"openssl s_client -connect {endpoint} -tls1_3",
+                    source_tool="sslyze",
+                    rule_id="sslyze.tls_1_3_missing",
+                    cwe_ids=["CWE-326"],
+                    standards_references=["RFC 8446", "RFC 10024"],
+                    quantum_exposure="high_hndl",
+                )
 
         certinfo = scan.get("certificate_info", {}).get("result", {})
         for dep in certinfo.get("certificate_deployments", []):

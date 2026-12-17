@@ -29,6 +29,15 @@
     "report_id": { "type": "string", "minLength": 3 },
     "generated_at": { "type": "string", "format": "date-time" },
     "audience": { "type": "string", "enum": ["executive", "engineering", "combined"] },
+    "scan_status": {
+      "type": "string",
+      "enum": ["completed_clean", "completed_with_findings", "partial", "failed", "blocked", "inaccessible_files"]
+    },
+    "permission_validation": { "type": "object" },
+    "review_steps": { "type": "array" },
+    "rules_executed": { "type": "array", "items": { "type": "string" } },
+    "rules_skipped": { "type": "array" },
+    "errors": { "type": "array", "items": { "type": "string" } },
     "executive_summary": { "type": "string", "minLength": 10 },
     "assessment_scope": { "type": "object" },
     "methodology": { "type": "array", "items": { "type": "string" } },

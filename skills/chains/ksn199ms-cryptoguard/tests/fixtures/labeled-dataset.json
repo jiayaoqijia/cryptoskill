@@ -66,11 +66,60 @@
       "code": "Cipher cipher = Cipher.getInstance(\"AES\");"
     },
     {
+      "id": "java-aes-ecb-pkcs5-pos",
+      "language": "java",
+      "expected_vulnerable": true,
+      "pattern_family": "ecb",
+      "code": "Cipher cipher = Cipher.getInstance(\"AES/ECB/PKCS5Padding\");"
+    },
+    {
       "id": "java-aes-gcm-neg",
       "language": "java",
       "expected_vulnerable": false,
       "pattern_family": "aead",
       "code": "Cipher cipher = Cipher.getInstance(\"AES/GCM/NoPadding\");"
+    },
+    {
+      "id": "kotlin-ecb-pos",
+      "language": "kotlin",
+      "expected_vulnerable": true,
+      "pattern_family": "ecb",
+      "code": "val cipher = Cipher.getInstance(\"AES/ECB/PKCS5Padding\")"
+    },
+    {
+      "id": "kotlin-gcm-neg",
+      "language": "kotlin",
+      "expected_vulnerable": false,
+      "pattern_family": "aead",
+      "code": "val cipher = Cipher.getInstance(\"AES/GCM/NoPadding\")"
+    },
+    {
+      "id": "swift-ecb-pos",
+      "language": "swift",
+      "expected_vulnerable": true,
+      "pattern_family": "ecb",
+      "code": "let opts = CCOptions(kCCOptionECBMode)"
+    },
+    {
+      "id": "swift-gcm-neg",
+      "language": "swift",
+      "expected_vulnerable": false,
+      "pattern_family": "aead",
+      "code": "let sealed = try AES.GCM.seal(data, using: key)"
+    },
+    {
+      "id": "dart-ecb-pos",
+      "language": "dart",
+      "expected_vulnerable": true,
+      "pattern_family": "ecb",
+      "code": "final enc = Encrypter(AES(key, mode: AESMode.ecb));"
+    },
+    {
+      "id": "dart-gcm-neg",
+      "language": "dart",
+      "expected_vulnerable": false,
+      "pattern_family": "aead",
+      "code": "final enc = Encrypter(AES(key, mode: AESMode.gcm));"
     },
     {
       "id": "go-skip-verify-pos",

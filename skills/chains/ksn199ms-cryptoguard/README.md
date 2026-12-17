@@ -20,7 +20,7 @@ Modern software relies heavily on cryptographic primitives, TLS endpoints, PKI c
 
 ## 3. Main Capabilities
 
-- **Module 1 — Cryptographic Asset Discovery:** Inspect source code (11 languages) and TLS/SSH/PKI/dependency configurations ([discovery.md](workflows/discovery.md)).
+- **Module 1 — Cryptographic Asset Discovery:** Inspect source code across 14 languages (**Python, JavaScript, TypeScript, Java, Go, Rust, C, C++, C#, PHP, Ruby, Kotlin, Swift, Dart**) and TLS/SSH/PKI/dependency configurations ([discovery.md](workflows/discovery.md)).
 - **Module 2 — Algorithm Intelligence:** Context-aware guidance across AES, AES-GCM, ChaCha20-Poly1305, RSA, ECC/ECDH/ECDSA, Ed25519/X25519, SHA-2/3/1, MD5, HKDF, PBKDF2, scrypt, Argon2id, ML-KEM, ML-DSA, and SLH-DSA ([algorithm-reference.md](references/algorithm-reference.md)).
 - **Module 3 — TLS, SSL & Certificate Security:** Config vs. live handshake validation, cipher/downgrade checks, and X.509 audits ([tls-assessment.md](workflows/tls-assessment.md), [certificate-assessment.md](workflows/certificate-assessment.md)).
 - **Module 4 — Post-Quantum Cryptography Readiness:** NIST FIPS 203/204/205, SP 800-227, IR 8547, and IETF RFC 9954 / RFC 10024 (`X25519MLKEM768`) HNDL assessment and migration roadmaps ([pqc-readiness.md](workflows/pqc-readiness.md)).
@@ -29,7 +29,7 @@ Modern software relies heavily on cryptographic primitives, TLS endpoints, PKI c
 - **Module 7 — Cryptographic Code Review:** 13 flaw classes with redacted 10-field findings ([source-code-audit.md](workflows/source-code-audit.md)).
 - **Module 8 — Remediation Engineering:** Root-cause diffs, compatibility/migration dependency checks, rollback plans, and mandatory human approval ([remediation.md](workflows/remediation.md)).
 - **Module 9 — Independent Verification:** Before-and-after evidence tracking with explicit `NOT TESTED` discipline ([verification.md](workflows/verification.md)).
-- **Module 10 — Security Reporting:** Executive and engineering reports in Markdown, HTML, JSON, and CSV ([generate_risk_report.py](scripts/generate_risk_report.py)).
+- **Module 10 — Security Reporting & Inventory:** Primary human-readable **`security-report.md`**, responsive evidence-rich HTML report, formula-safe CSV exports (`findings.csv`, `risk-register.csv`), JSON, and automated cryptographic usage inventory ([generate_risk_report.py](scripts/generate_risk_report.py)).
 
 ## 4. Architecture Diagram
 
@@ -116,28 +116,26 @@ No proprietary model API or specific LLM is required.
 
 ## 9. Usage Instructions
 
-### Run Deterministic Helpers Directly
+### Run CryptoGuard Scanner, TLS Check, and CI Mode
 ```bash
-# 1. Validate scope & authorization before any active scan
+# 1. Scan a local project (writes security-report.md, security-report.html, CSVs, CBOM, inventory)
+python scripts/cryptoguard.py scan examples/sample-vulnerable-code --output-dir out/reports/
+
+# 2. Run in CI mode (exits 1 when blocking severity threshold is exceeded, 2 on scan/scope error)
+python scripts/cryptoguard.py ci examples/sample-secure-code --fail-on high --output-dir out/ci/
+
+# 3. Inspect algorithm & NIST PQC classification
+python scripts/cryptoguard.py classify ML-KEM-768
+
+# 4. Run an authorized TLS handshake check (requires host, port, protocol, approval, non-expiry)
+python scripts/cryptoguard.py tls-check --host staging-api.example.test --port 443 \
+  --scope tests/fixtures/scope-valid-network.yaml --output-dir out/tls/
+
+# 5. Validate scope & authorization standalone
 python scripts/validate_scope.py --scope tests/fixtures/scope-valid-offline.yaml
-
-# 2. Normalize scanner output (semgrep | sarif | sslyze | canonical)
-python scripts/normalize_findings.py --format semgrep \
-  --input examples/sample-findings/semgrep-sample.json \
-  --output out/findings.json
-
-# 3. Validate canonical inventory and export CycloneDX-structured CBOM JSON + CSV
-python scripts/validate_inventory.py --inventory examples/sample-inventory/sample-inventory.json
-python scripts/generate_cbom.py --inventory examples/sample-inventory/sample-inventory.json \
-  --output-dir out/ --format both
-
-# 4. Generate prioritized risk register & Markdown/HTML/JSON reports
-python scripts/generate_risk_report.py \
-  --findings out/findings.json \
-  --inventory examples/sample-inventory/sample-inventory.json \
-  --scope tests/fixtures/scope-valid-offline.yaml \
-  --output-dir out/reports/
 ```
+
+Inspect **`out/reports/security-report.md`** as the primary human-readable report (with `security-report.html`, `findings.csv`, `risk-register.csv`, `cbom.json`, and `inventory.json` alongside it).
 
 ## 10. Example Prompts
 
@@ -188,10 +186,11 @@ Tests cover skill format & stdlib YAML parsing, scope/authorization enforcement,
 ## 15. Known Limitations
 
 1. **CBOM validation boundary:** `generate_cbom.py` validates against `schemas/cbom.schema.json` (a local structural subset of CycloneDX 1.6); full CycloneDX standard conformance requires external validation against `http://cyclonedx.org/schema/bom-1.6.schema.json`.
-2. **Language boundaries:** Automated rule packs cover 11 languages (`rules/README.md`). Other languages (Kotlin, Swift, Dart, Solidity, etc.) require manual review and explicit limitation disclosure.
-3. **Adapter boundaries:** `normalize_findings.py` currently implements tested adapters for `semgrep`, `sarif`, `sslyze`, and `canonical`. Adapters for `cbomkit-theia`, `testssl.sh`, `prowler`, and `osv-scanner` are planned ([ROADMAP.md](ROADMAP.md)).
-4. **No live proprietary agent harness execution in repo CI:** Compatibility with Claude Code, Cursor, and Codex follows their documented filesystem specifications; end-to-end live testing inside each commercial client is environment-dependent.
-5. **No guarantee of security:** Provided "AS IS" without warranty ([SECURITY.md](SECURITY.md)).
+2. **Language boundaries:** Automated rules and scanner analyzers cover 14 languages (`rules/README.md`). Other languages (Elixir, Scala, Solidity, etc.) require manual review and explicit limitation disclosure.
+3. **Static vs. network/external checks:** Code, config, secret, JWT, IV, and key-size checks run statically offline; `tls-check` requires authorized network reachability (`host`, `port`, `protocol`, `approved`, valid dates) and records `failed` or `blocked` rather than inventing results when unreachable.
+4. **Adapter boundaries:** `normalize_findings.py` currently implements tested adapters for `semgrep`, `sarif`, `sslyze`, and `canonical`. Adapters for `cbomkit-theia`, `testssl.sh`, `prowler`, and `osv-scanner` are planned ([ROADMAP.md](ROADMAP.md)).
+5. **No live proprietary agent harness execution in repo CI:** Compatibility with Claude Code, Cursor, and Codex follows their documented filesystem specifications; end-to-end live testing inside each commercial client is environment-dependent.
+6. **No guarantee of security:** Provided "AS IS" without warranty ([SECURITY.md](SECURITY.md)).
 
 ## 16. Contribution Guidelines
 

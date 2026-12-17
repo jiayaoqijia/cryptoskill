@@ -5,7 +5,7 @@
   "serialNumber": "urn:uuid:39be9622-045c-5263-b0b6-98029e7e2370",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-08T15:16:26Z",
+    "timestamp": "2026-12-17T07:23:07Z",
     "tools": {
       "components": [
         {
@@ -40,7 +40,6 @@
             "encrypt",
             "decrypt"
           ],
-          "nistQuantumSecurityLevel": 0,
           "parameterSetIdentifier": "128",
           "mode": "ecb",
           "classicalSecurityLevel": 128
@@ -110,7 +109,6 @@
             "encrypt",
             "decrypt"
           ],
-          "nistQuantumSecurityLevel": 1,
           "parameterSetIdentifier": "256",
           "mode": "gcm",
           "classicalSecurityLevel": 256

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from _common import REPO_ROOT, load_json, save_json, utc_now_iso, validate_against_schema
+from crypto_classifier import classify_algorithm
 from redact_sensitive_output import redact_object
 from validate_inventory import validate_inventory_data
 
@@ -28,51 +29,19 @@ _PURPOSE_TO_PRIMITIVE = {
     "message-authentication": ("mac", ["tag", "verify"]),
 }
 
-_QUANTUM_SECURITY_LEVEL_HINTS = {
-    "ML-KEM-512": 1,
-    "ML-KEM-768": 3,
-    "ML-KEM-1024": 5,
-    "ML-DSA-44": 2,
-    "ML-DSA-65": 3,
-    "ML-DSA-87": 5,
-    "SLH-DSA": 1,
-    "AES-256": 1,
-    "SHA-384": 2,
-    "SHA-512": 3,
-}
 
-
-def _infer_nist_quantum_level(algorithm: str, key_bits: int | None) -> int:
-    upper = algorithm.upper()
-    for prefix, lvl in _QUANTUM_SECURITY_LEVEL_HINTS.items():
-        if prefix in upper:
-            return lvl
-    if "AES" in upper and key_bits == 256:
-        return 1
-    if any(a in upper for a in ("RSA", "ECDSA", "ECDH", "ED25519", "X25519", "DSA", "DH")):
+def _infer_nist_quantum_level(algorithm: str, key_bits: int | None, mode: str | None = None) -> int | None:
+    cls = classify_algorithm(algorithm, key_size_bits=key_bits, mode=mode)
+    if cls.nist_quantum_category is not None:
+        return cls.nist_quantum_category
+    if cls.quantum_vulnerable is True:
         return 0
-    return 0
+    return None
 
 
-def _infer_classical_level(algorithm: str, key_bits: int | None) -> int | None:
-    upper = algorithm.upper()
-    if "MD5" in upper or "DES" in upper and "3DES" not in upper:
-        return 0
-    if "SHA-1" in upper or "SHA1" in upper:
-        return 80
-    if "256" in upper or key_bits == 256:
-        return 128 if any(x in upper for x in ("EC", "25519", "SHA-256")) else 256
-    if "384" in upper or key_bits == 384:
-        return 192
-    if "512" in upper or key_bits == 512:
-        return 256
-    if "RSA" in upper and key_bits:
-        if key_bits < 2048:
-            return 80
-        if key_bits < 3072:
-            return 112
-        return 128
-    return key_bits
+def _infer_classical_level(algorithm: str, key_bits: int | None, mode: str | None = None) -> int | None:
+    cls = classify_algorithm(algorithm, key_size_bits=key_bits, mode=mode)
+    return cls.classical_security_bits
 
 
 def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | None = None) -> dict[str, Any]:
@@ -121,15 +90,17 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
                 "primitive": primitive,
                 "algorithmFamily": algo.split("-")[0],
                 "cryptoFunctions": functions,
-                "nistQuantumSecurityLevel": _infer_nist_quantum_level(algo, key_bits),
             }
+            q_lvl = _infer_nist_quantum_level(algo, key_bits, params.get("mode"))
+            if q_lvl is not None:
+                alg_props["nistQuantumSecurityLevel"] = q_lvl
             if key_bits:
                 alg_props["parameterSetIdentifier"] = str(key_bits)
             elif params.get("parameter_set"):
                 alg_props["parameterSetIdentifier"] = str(params["parameter_set"])
             if params.get("mode"):
                 alg_props["mode"] = str(params["mode"])
-            classical_lvl = _infer_classical_level(algo, key_bits)
+            classical_lvl = _infer_classical_level(algo, key_bits, params.get("mode"))
             if classical_lvl is not None:
                 alg_props["classicalSecurityLevel"] = classical_lvl
             crypto_props = {

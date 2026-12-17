@@ -1,0 +1,30 @@
+rules:
+  - id: cses.swift.commoncrypto-ecb-or-des
+    languages: [swift]
+    severity: ERROR
+    message: "CommonCrypto ECB mode (kCCOptionECBMode) or legacy DES/3DES cipher used in Swift."
+    pattern-regex: '\b(?:kCCOptionECBMode|kCCAlgorithmDES|kCCAlgorithm3DES|kCCAlgorithmRC4)\b'
+    metadata:
+      short_title: "Insecure CommonCrypto ECB or DES (Swift)"
+      classification: misconfiguration
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-327"
+      algorithm: "AES-ECB/DES"
+      recommended_fix: "Use CryptoKit AES.GCM.seal(_:using:) or ChaChaPoly.seal(_:using:)."
+      safer_example: "let sealed = try AES.GCM.seal(plaintext, using: key)"
+
+  - id: cses.swift.weak-hash-or-tls-bypass
+    languages: [swift]
+    severity: ERROR
+    message: "CryptoKit Insecure.MD5/SHA1 or unconditional URLCredential trust acceptance detected."
+    pattern-regex: '(?:Insecure\.(?:MD5|SHA1)|URLCredential\s*\(\s*trust\s*:\s*challenge\.protectionSpace\.serverTrust)'
+    metadata:
+      short_title: "Weak Hash or Unconditional TLS Trust (Swift)"
+      classification: suspected_pattern
+      crypto_severity: high
+      confidence: medium
+      cwe: "CWE-328"
+      algorithm: "MD5/SHA-1/TLS"
+      recommended_fix: "Use CryptoKit SHA256/SHA512 and perform proper SecTrustEvaluateWithError validation."
+      safer_example: "let digest = SHA256.hash(data: payload)"

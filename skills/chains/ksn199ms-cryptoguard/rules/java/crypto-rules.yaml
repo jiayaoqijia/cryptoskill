@@ -2,10 +2,8 @@ rules:
   - id: cses.java.aes-default-or-ecb
     languages: [java]
     severity: ERROR
-    message: "Cipher.getInstance(\"AES\") defaults to insecure ECB mode in SunJCE, or explicit ECB mode is used."
-    pattern-either:
-      - pattern: Cipher.getInstance("AES")
-      - pattern: Cipher.getInstance("AES/ECB/...")
+    message: "Cipher.getInstance(\"AES\") defaults to insecure ECB mode in SunJCE, or explicit AES/ECB transformation (PKCS5Padding/NoPadding/PKCS7Padding) is used."
+    pattern-regex: '(?i)Cipher\.getInstance\s*\(\s*"AES(?:/ECB/(?:PKCS5Padding|PKCS7Padding|NoPadding|[A-Za-z0-9_-]+))?"\s*\)'
     metadata:
       short_title: "Implicit or Explicit AES-ECB Mode (Java)"
       classification: misconfiguration

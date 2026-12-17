@@ -75,3 +75,8 @@ scope.local.json
 *.gpg
 !examples/**
 !tests/**
+
+# Python bytecode caches (keep ignored everywhere including examples/ and tests/)
+__pycache__/
+*.py[cod]
+*$py.class

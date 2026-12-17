@@ -2,6 +2,8 @@ Reference: [MetaMask Unit Testing Guidelines](https://github.com/MetaMask/contri
 
 # Unit Testing Guidelines
 
+> Bugbot in `metamask-mobile` reviews with a condensed copy of these rules in `.cursor/BUGBOT.md`. When you change a rule here, update that copy too.
+
 Part of **mobile-testing**. Choose the layer first via installed `knowledge/testing-layers.md`; unit tests are not the default for screen/view UI behavior or app-to-controller flows.
 
 ## When to use

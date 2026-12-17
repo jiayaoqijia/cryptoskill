@@ -73,6 +73,19 @@
         },
         "notes": {
           "type": "string"
+        },
+        "allowed_operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "static-code-scan",
+              "inventory-export",
+              "tls-handshake-check",
+              "certificate-inspect",
+              "cloud-posture-read"
+            ]
+          }
         }
       }
     },

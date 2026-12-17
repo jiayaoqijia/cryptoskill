@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Generate prioritized risk registers and evidence-backed security reports.
 
-Reads validated findings, optional inventory, optional scope manifest, and
-optional verification results. Never invents findings or unverified CVSS scores.
+Produces consistent Markdown (security-report.md), HTML (security-report.html),
+JSON (security-report.json, risk-register.json), and formula-safe CSV exports
+(risk-register.csv, findings.csv). Centrally redacts all outputs and tracks
+explicit scan status, permission validation status, and review-step states.
 """
 
 from __future__ import annotations
@@ -15,7 +17,8 @@ from pathlib import Path
 from typing import Any
 
 from _common import REPO_ROOT, load_json, load_yaml_or_json, save_json, utc_now_iso, validate_against_schema
-from redact_sensitive_output import redact_object
+from crypto_classifier import classify_algorithm
+from redact_sensitive_output import redact_object, redact_text
 
 
 _SEVERITY_WEIGHT = {
@@ -40,6 +43,21 @@ _PRIORITY_WEIGHT = {
     "p3_monitor": 3,
     "informational": 4,
 }
+
+_FORMULA_PREFIXES = ("=", "+", "-", "@")
+
+
+def sanitize_csv_cell(value: Any) -> str:
+    """Redact secrets and neutralize spreadsheet formula-injection payloads."""
+    raw = "" if value is None else str(value)
+    redacted, _ = redact_text(raw)
+    if not redacted:
+        return ""
+    stripped = redacted.lstrip(" \t\r\n\x00\x0b\x0c")
+    first_ord = ord(redacted[0])
+    if first_ord < 0x20 or stripped.startswith(_FORMULA_PREFIXES):
+        return "'" + redacted
+    return redacted
 
 
 def build_risk_register(findings_doc: dict[str, Any], *, timestamp: str | None = None) -> dict[str, Any]:
@@ -101,9 +119,21 @@ def build_risk_register(findings_doc: dict[str, Any], *, timestamp: str | None =
 
 def _summarize_pqc_readiness(inventory: dict[str, Any] | None, findings: list[dict[str, Any]]) -> dict[str, Any]:
     components = inventory.get("components", []) if inventory else []
-    ke_vulnerable = [c["component_name"] for c in components if c.get("cryptographic_purpose") == "key-exchange" and "MLKEM" not in c.get("algorithm", "").upper()]
-    sig_vulnerable = [c["component_name"] for c in components if c.get("cryptographic_purpose") == "digital-signature" and "ML-DSA" not in c.get("algorithm", "").upper() and "SLH-DSA" not in c.get("algorithm", "").upper()]
-    pqc_present = [c["component_name"] for c in components if any(k in c.get("algorithm", "").upper() for k in ("ML-KEM", "MLKEM", "ML-DSA", "SLH-DSA"))]
+    ke_vulnerable: list[str] = []
+    sig_vulnerable: list[str] = []
+    pqc_present: list[str] = []
+
+    for c in components:
+        algo = c.get("algorithm", "")
+        purpose = c.get("cryptographic_purpose", "")
+        cls = classify_algorithm(algo, purpose=purpose)
+        if cls.family in ("ML-KEM", "ML-DSA", "SLH-DSA") or "MLKEM" in algo.upper():
+            pqc_present.append(c["component_name"])
+        elif purpose in ("key-exchange", "key-encapsulation") and cls.quantum_vulnerable is True:
+            ke_vulnerable.append(c["component_name"])
+        elif purpose == "digital-signature" and cls.quantum_vulnerable is True:
+            sig_vulnerable.append(c["component_name"])
+
     hndl_findings = [f["finding_id"] for f in findings if f.get("quantum_exposure") == "high_hndl"]
 
     return {
@@ -112,11 +142,77 @@ def _summarize_pqc_readiness(inventory: dict[str, Any] | None, findings: list[di
         "pqc_or_hybrid_detected": pqc_present,
         "high_hndl_finding_ids": hndl_findings,
         "overall_statement": (
-            "Partial hybrid/PQC support detected; full organizational quantum-safety requires upgrading remaining key establishment, certificates, signatures, and dependencies."
+            "Standardized PQC / hybrid algorithms detected (e.g., FIPS 203 ML-KEM / RFC 10024); continue migrating remaining classical asymmetric key exchanges, certificates, and signatures for full organizational readiness."
             if pqc_present
             else "No standardized PQC algorithms observed in supplied inventory; prioritize hybrid key exchange (RFC 10024 X25519MLKEM768) for long-lived confidential transit."
         ),
     }
+
+
+def _default_review_steps(
+    *,
+    scan_status: str,
+    perm_result: dict[str, Any],
+    findings_doc: dict[str, Any],
+    inventory: dict[str, Any] | None,
+    verification_doc: dict[str, Any] | None,
+    tls_performed: bool = False,
+) -> list[dict[str, str]]:
+    """Compute evidence-driven execution statuses rather than hard-coding completion."""
+    perm_status = perm_result.get("status", "not_required_offline")
+    if perm_status in ("expired", "rejected", "missing", "invalid", "incomplete"):
+        perm_step_state = "failed"
+        perm_reason = "; ".join(perm_result.get("errors", [])) or f"Scope status: {perm_status}"
+    elif perm_status == "approved":
+        perm_step_state = "completed"
+        perm_reason = "Approved scope manifest validated (host, port, protocol, expiry)."
+    else:
+        perm_step_state = "not_applicable"
+        perm_reason = "Offline local code scan; no remote target manifest supplied."
+
+    static_ok = scan_status in ("completed_clean", "completed_with_findings", "partial")
+    code_step_state = (
+        "failed" if scan_status in ("failed", "inaccessible_files") else
+        "blocked" if scan_status == "blocked" else
+        "completed"
+    )
+    code_reason = (
+        f"Static scan finished with status={scan_status}."
+        if static_ok
+        else f"Static scan did not complete cleanly (status={scan_status})."
+    )
+
+    inv_state = "completed" if inventory is not None else "skipped"
+    inv_reason = (
+        f"Recorded {len(inventory.get('components', []))} cryptographic usage item(s)."
+        if inventory is not None
+        else "No inventory supplied or generated."
+    )
+
+    if perm_status in ("expired", "rejected", "invalid", "incomplete"):
+        tls_state = "blocked"
+        tls_reason = f"Live TLS check blocked by permission validation ({perm_status})."
+    elif tls_performed:
+        tls_state = "completed"
+        tls_reason = "Authorized live/mock TLS handshake probe executed."
+    else:
+        tls_state = "not_tested"
+        tls_reason = "No authorized live TLS endpoint scan was executed."
+
+    ver_state = "completed" if verification_doc is not None else "not_tested"
+    ver_reason = (
+        f"Executed {len(verification_doc.get('checks', []))} post-remediation check(s)."
+        if verification_doc is not None
+        else "Post-remediation verification was not executed."
+    )
+
+    return [
+        {"step": "Permission & Scope Validation", "status": perm_step_state, "reason": perm_reason},
+        {"step": "Source Code & Config Crypto Audit", "status": code_step_state, "reason": code_reason},
+        {"step": "Cryptographic Usage Inventory", "status": inv_state, "reason": inv_reason},
+        {"step": "Authorized TLS / Server Verification", "status": tls_state, "reason": tls_reason},
+        {"step": "Post-Remediation Verification", "status": ver_state, "reason": ver_reason},
+    ]
 
 
 def build_report_data(
@@ -128,24 +224,44 @@ def build_report_data(
     verification_doc: dict[str, Any] | None = None,
     audience: str = "combined",
     timestamp: str | None = None,
+    scan_metadata: dict[str, Any] | None = None,
+    permission_result: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Assemble structured evidence-backed report conforming to report.schema.json."""
     ts = timestamp or utc_now_iso()
     findings = findings_doc.get("findings", [])
     counts = register["summary_counts"]
-    verified_count = sum(1 for f in findings if f.get("verification_status") == "verified")
-    suspected_count = sum(1 for f in findings if f.get("verification_status") in ("suspected", "needs_investigation"))
-
-    exec_summary = (
-        f"Assessment {findings_doc.get('assessment_id')} recorded {counts['total']} cryptographic finding(s): "
-        f"{counts['critical']} critical, {counts['high']} high, {counts['medium']} medium, {counts['low']} low, "
-        f"and {counts['needs_investigation']} needing investigation. "
-        f"{verified_count} finding(s) are verified and {suspected_count} remain suspected/unconfirmed patterns."
+    meta = scan_metadata or {}
+    scan_status = meta.get("scan_status") or ("completed_with_findings" if findings else "completed_clean")
+    perm_res = permission_result or (
+        {"status": "approved", "approved": True, "errors": []}
+        if (scope and scope.get("authorization", {}).get("approved") is True)
+        else {"status": "not_required_offline", "approved": True, "errors": []}
     )
+    if perm_res.get("status") in ("expired", "rejected", "invalid", "incomplete") and meta.get("require_network"):
+        scan_status = "blocked"
+
+    verified_count = sum(1 for f in findings if f.get("verification_status") == "verified")
+    review_count = sum(1 for f in findings if f.get("verification_status") in ("suspected", "needs_investigation"))
+
+    if scan_status in ("failed", "blocked", "inaccessible_files"):
+        exec_summary = (
+            f"Assessment {findings_doc.get('assessment_id')} did NOT complete normally (scan_status={scan_status}). "
+            f"Recorded {counts['total']} finding(s) prior to/during failure; zero findings does NOT indicate a clean codebase when scan_status != completed_clean."
+        )
+    else:
+        exec_summary = (
+            f"Assessment {findings_doc.get('assessment_id')} completed (status={scan_status}) with {counts['total']} finding(s): "
+            f"{counts['critical']} critical, {counts['high']} high, {counts['medium']} medium, {counts['low']} low, "
+            f"and {counts['needs_investigation']} needing review. "
+            f"{verified_count} finding(s) are confirmed/verified and {review_count} require manual review."
+        )
 
     limitations = list(inventory.get("coverage_limitations", [])) if inventory else []
     if not scope:
-        limitations.append("No scope manifest supplied; coverage restricted to supplied static artifacts.")
+        limitations.append("No remote network scope manifest supplied; live TLS checks were NOT TESTED.")
+    elif perm_res.get("status") in ("expired", "rejected", "invalid", "incomplete"):
+        limitations.append(f"Permission validation status={perm_res['status']}; active server scans blocked.")
     elif not scope.get("constraints", {}).get("allow_network_scanning", False):
         limitations.append("Offline assessment only; live TLS handshakes and remote endpoints were NOT TESTED.")
 
@@ -159,24 +275,41 @@ def build_report_data(
         for f in findings
     ]
 
+    review_steps = meta.get("review_steps") or _default_review_steps(
+        scan_status=scan_status,
+        perm_result=perm_res,
+        findings_doc=findings_doc,
+        inventory=inventory,
+        verification_doc=verification_doc,
+        tls_performed=bool(meta.get("tls_performed")),
+    )
+
     report = {
         "schema_version": "1.0.0",
         "report_id": f"report-{findings_doc.get('assessment_id', 'crypto')}",
         "generated_at": ts,
         "audience": audience,
+        "scan_status": scan_status,
+        "scan_metadata": {
+            "assessment_id": findings_doc.get("assessment_id", "crypto-assessment"),
+            "target": meta.get("target", "supplied-artifacts"),
+            "files_scanned": meta.get("files_scanned", "unknown"),
+            "files_skipped": meta.get("files_skipped", "unknown"),
+            "inaccessible_files": meta.get("inaccessible_files", []),
+        },
+        "permission_validation": perm_res,
+        "review_steps": review_steps,
+        "rules_executed": meta.get("rules_executed", []),
+        "rules_skipped": meta.get("rules_skipped", []),
+        "errors": meta.get("errors", []),
         "executive_summary": exec_summary,
-        "assessment_scope": scope or {"mode": "artifact-only", "notes": "No external scope manifest provided."},
-        "methodology": [
-            "Scope & authorization verification",
-            "Cryptographic asset discovery and inventory modeling",
-            "Contextual code/TLS/PKI security analysis",
-            "Multi-axis risk scoring without fabricated CVSS values",
-            "Post-quantum cryptography (PQC) six-domain readiness review",
-        ],
-        "tools_and_versions": findings_doc.get("tool_versions", {"skill_scripts": "0.1.0"}),
+        "assessment_scope": scope or {"mode": "offline-local", "notes": "No external scope manifest provided."},
+        "methodology": [f"{s['step']}: {s['status']} ({s['reason']})" for s in review_steps],
+        "tools_and_versions": findings_doc.get("tool_versions", {"cryptoguard": "0.2.0"}),
         "cryptographic_inventory_summary": {
             "total_components": len(inventory.get("components", [])) if inventory else 0,
-            "cbom_validation_note": "Structured internal inventory; verify against official CycloneDX bom-1.6.schema.json before claiming formal CycloneDX conformance.",
+            "components": inventory.get("components", []) if inventory else [],
+            "cbom_validation_note": "Structured internal inventory; validate against official CycloneDX bom-1.6.schema.json before claiming full CycloneDX conformance.",
         },
         "security_findings": findings,
         "risk_prioritization": register,
@@ -193,7 +326,7 @@ def build_report_data(
         "verification_results": verification_results,
         "coverage_limitations": limitations or ["None explicitly recorded; verify language and runtime boundaries."],
         "residual_risks": [
-            "Suspected static findings require contextual reachability confirmation.",
+            "Manual-review findings require contextual reachability confirmation.",
             "Classical asymmetric primitives remain vulnerable to future CRQC capabilities until migrated per NIST IR 8547.",
         ],
         "references": [
@@ -209,55 +342,94 @@ def build_report_data(
 
 
 def render_markdown_report(report: dict[str, Any]) -> str:
-    """Render structured report JSON to clean Markdown."""
+    """Render structured report JSON to primary Markdown report (security-report.md)."""
     counts = report["risk_prioritization"]["summary_counts"]
+    meta = report.get("scan_metadata", {})
+    perm = report.get("permission_validation", {})
+    inv_summary = report["cryptographic_inventory_summary"]
+
     lines = [
-        "# Cryptographic Security Assessment Report",
+        "# CryptoGuard Security Assessment Report",
         "",
-        f"**Report ID:** `{report['report_id']}`  ",
-        f"**Generated At:** `{report['generated_at']}`  ",
-        f"**Audience:** `{report['audience']}`",
+        "## 1. Project and Scan Information",
+        f"- **Report ID:** `{report['report_id']}`",
+        f"- **Assessment ID:** `{meta.get('assessment_id', 'unknown')}`",
+        f"- **Target:** `{meta.get('target', 'supplied-artifacts')}`",
+        f"- **Generated At:** `{report['generated_at']}`",
+        f"- **Audience:** `{report['audience']}`",
+        f"- **Files Scanned / Skipped:** `{meta.get('files_scanned', 'unknown')}` / `{meta.get('files_skipped', 'unknown')}`",
         "",
-        "## 1. Executive Summary",
-        report["executive_summary"],
+        "## 2. Scan Status",
+        f"- **Overall Scan Status:** `{report.get('scan_status', 'unknown')}`",
         "",
-        f"- **Severity Counts:** Critical={counts['critical']}, High={counts['high']}, Medium={counts['medium']}, Low={counts['low']}, Needs Investigation={counts['needs_investigation']}",
-        "",
-        "## 2. Assessment Scope",
+        "## 3. Scan Scope",
         f"- **Environment / Mode:** `{report['assessment_scope'].get('environment', report['assessment_scope'].get('mode', 'unspecified'))}`",
         "",
-        "## 3. Methodology",
-        *[f"- {step}" for step in report["methodology"]],
-        "",
-        "## 4. Tools and Versions",
-        *[f"- `{tool}`: `{ver}`" for tool, ver in report["tools_and_versions"].items()],
-        "",
-        "## 5. Cryptographic Inventory Summary",
-        f"- **Total Inventoried Components:** {report['cryptographic_inventory_summary']['total_components']}",
-        f"- **Schema Note:** {report['cryptographic_inventory_summary']['cbom_validation_note']}",
-        "",
-        "## 6. Security Findings",
+        "## 4. Permission Validation Status",
+        f"- **Authorization Status:** `{perm.get('status', 'unknown')}` (`approved={perm.get('approved', False)}`)",
     ]
+    for perr in perm.get("errors", []):
+        lines.append(f"  - Validation note: {perr}")
 
+    lines.extend([
+        "",
+        "## 5. Review Step Execution Tracking",
+        "| Review Step | Status | Details |",
+        "|---|---|---|",
+        *[
+            f"| {s['step']} | `{s['status']}` | {s['reason']} |"
+            for s in report.get("review_steps", [])
+        ],
+        "",
+        "## 6. Executive Summary",
+        report["executive_summary"],
+        "",
+        "## 7. Finding Counts by Severity",
+        f"- **Total:** {counts['total']} (Critical={counts['critical']}, High={counts['high']}, Medium={counts['medium']}, Low={counts['low']}, Needs Review={counts['needs_investigation']}, Informational={counts['informational']})",
+        "",
+        "## 8. Cryptographic Usage Inventory",
+        f"- **Total Inventoried Usages:** {inv_summary['total_components']}",
+        f"- **Schema Note:** {inv_summary['cbom_validation_note']}",
+    ])
+    inv_items = inv_summary.get("components", [])
+    if inv_items:
+        lines.extend([
+            "",
+            "| File | Line | Language | Algorithm | Library/API | Status |",
+            "|---|---:|---|---|---|---|",
+            *[
+                f"| `{c['source_file']}` | {c.get('location', {}).get('line', 0)} | {c['programming_language']} | {c['algorithm']} | {c['implementation_library']} | `{c['assessment_status']}` |"
+                for c in inv_items[:100]
+            ],
+        ])
+
+    lines.extend(["", "## 9. Detailed Findings and Source-Code Evidence"])
     if not report["security_findings"]:
-        lines.append("_No findings recorded in supplied dataset._")
+        if report.get("scan_status") in ("failed", "blocked", "inaccessible_files"):
+            lines.append(f"_Scan did not complete cleanly (`{report['scan_status']}`); 0 findings does NOT mean no issues exist._")
+        else:
+            lines.append("_No findings detected in scanned files._")
     else:
         for f in report["security_findings"]:
             lines.extend([
                 f"### {f['finding_id']}: {f['title']}",
-                f"- **Classification / Status:** `{f['classification']}` (`{f['verification_status']}`)",
-                f"- **Location:** `{f['file']}:{f['line']}`",
-                f"- **Severity / Priority / Confidence:** `{f['severity']}` / `{f['business_priority']}` / `{f['confidence']}`",
+                f"- **Rule ID:** `{f.get('rule_id', 'manual')}`",
+                f"- **Classification / Verification Status:** `{f['classification']}` (`{f['verification_status']}`)",
+                f"- **File & Line:** `{f['file']}:{f['line']}`",
+                f"- **Severity / Confidence / Priority:** `{f['severity']}` / `{f['confidence']}` / `{f['business_priority']}`",
                 f"- **Quantum Exposure:** `{f['quantum_exposure']}`",
-                f"- **Why It Matters:** {f['why_it_matters']}",
-                f"- **Evidence (Redacted):** `{f['evidence']}`",
-                f"- **Recommended Fix:** {f['recommended_fix']}",
+                f"- **Description & Technical Explanation:** {f['why_it_matters']}",
+                "- **Source-Code Evidence (Redacted):**",
+                "```text",
+                f"{f['evidence']}",
+                "```",
+                f"- **Recommended Remediation:** {f['recommended_fix']}",
                 f"- **Verification Method:** {f['verification_method']}",
                 "",
             ])
 
     lines.extend([
-        "## 7. Prioritized Risk Register",
+        "## 10. Prioritized Risk Register",
         "| Rank | ID | Title | Severity | Status | Quantum | Complexity |",
         "|---:|---|---|---|---|---|---|",
         *[
@@ -265,18 +437,17 @@ def render_markdown_report(report: dict[str, Any]) -> str:
             for r in report["risk_prioritization"]["prioritized_risks"]
         ],
         "",
-        "## 8. Post-Quantum Cryptography (PQC) Readiness Assessment",
+        "## 11. Post-Quantum Cryptography (PQC) Readiness Assessment",
         f"- **Assessment:** {report['pqc_readiness_assessment']['overall_statement']}",
+        f"- **Standardized PQC / Hybrid Observed:** {', '.join(report['pqc_readiness_assessment']['pqc_or_hybrid_detected']) or 'None observed'}",
         f"- **Exposed Key Establishment:** {', '.join(report['pqc_readiness_assessment']['key_establishment_exposed']) or 'None observed in inventory'}",
         f"- **Exposed Digital Signatures:** {', '.join(report['pqc_readiness_assessment']['digital_signatures_exposed']) or 'None observed in inventory'}",
         "",
-        "## 9. Remediation Recommendations",
-        *[
-            f"{rec['priority_rank']}. **{rec['finding_id']}** ({rec['complexity']}): {rec['recommended_action']}"
-            for rec in report["remediation_recommendations"]
-        ],
+        "## 12. Rules Executed and Rules Skipped",
+        f"- **Rules Executed ({len(report.get('rules_executed', []))}):** {', '.join(report.get('rules_executed', [])) or 'N/A (imported findings)'}",
+        f"- **Rules Skipped ({len(report.get('rules_skipped', []))}):** {len(report.get('rules_skipped', []))} rule(s) skipped due to unmatched file languages",
         "",
-        "## 10. Verification Results",
+        "## 13. Verification Results, Limitations, Errors, and References",
         "| Check ID | Status | Command / Procedure | Notes |",
         "|---|---|---|---|",
         *[
@@ -284,24 +455,64 @@ def render_markdown_report(report: dict[str, Any]) -> str:
             for v in report["verification_results"]
         ],
         "",
-        "## 11. Coverage Limitations",
+        "### Errors & Inaccessible Files",
+        *([f"- {err}" for err in report.get("errors", [])] or ["- None recorded."]),
+        "",
+        "### Scan Limitations",
         *[f"- {lim}" for lim in report["coverage_limitations"]],
         "",
-        "## 12. Residual Risks",
-        *[f"- {rr}" for rr in report["residual_risks"]],
-        "",
-        "## 13. References",
+        "### References",
         *[f"- {ref}" for ref in report["references"]],
         "",
     ])
-    return "\n".join(lines)
+    md_text = "\n".join(lines)
+    redacted_md, _ = redact_text(md_text)
+    return redacted_md
 
 
 def render_html_report(report: dict[str, Any]) -> str:
-    """Render clean self-contained HTML report with escaped dynamic fields."""
+    """Render comprehensive, escaped, responsive HTML report with file/line/snippet evidence."""
     esc = html.escape
     counts = report["risk_prioritization"]["summary_counts"]
-    rows = "".join(
+    meta = report.get("scan_metadata", {})
+    perm = report.get("permission_validation", {})
+
+    verified_findings = [
+        f for f in report["security_findings"]
+        if f.get("verification_status") not in ("suspected", "needs_investigation")
+    ]
+    review_findings = [
+        f for f in report["security_findings"]
+        if f.get("verification_status") in ("suspected", "needs_investigation")
+    ]
+
+    def _render_cards(items: list[dict[str, Any]], empty_msg: str) -> str:
+        if not items:
+            return f"<p class=\"muted\">{esc(empty_msg)}</p>"
+        cards = []
+        for f in items:
+            sev = esc(f["severity"])
+            cards.append(
+                f"<article class=\"card sev-{sev}\">"
+                f"<div class=\"card-hdr\"><strong>{esc(f['finding_id'])}: {esc(f['title'])}</strong>"
+                f"<span class=\"badge sev-{sev}\">{sev.upper()}</span>"
+                f"<span class=\"badge\">conf: {esc(f['confidence'])}</span>"
+                f"<span class=\"badge\">status: {esc(f['verification_status'])}</span></div>"
+                f"<p class=\"loc\"><strong>File:</strong> <code>{esc(f['file'])}</code> | "
+                f"<strong>Line:</strong> <code>{f['line']}</code> | "
+                f"<strong>Rule:</strong> <code>{esc(f.get('rule_id', 'manual'))}</code></p>"
+                f"<p>{esc(f['why_it_matters'])}</p>"
+                f"<pre><code>{esc(f['evidence'])}</code></pre>"
+                f"<p><strong>Remediation:</strong> {esc(f['recommended_fix'])}</p>"
+                "</article>"
+            )
+        return "".join(cards)
+
+    step_rows = "".join(
+        f"<tr><td>{esc(s['step'])}</td><td><code>{esc(s['status'])}</code></td><td>{esc(s['reason'])}</td></tr>"
+        for s in report.get("review_steps", [])
+    )
+    risk_rows = "".join(
         "<tr>"
         f"<td>{r['priority_rank']}</td>"
         f"<td>{esc(r['finding_id'])}</td>"
@@ -313,28 +524,65 @@ def render_html_report(report: dict[str, Any]) -> str:
         "</tr>"
         for r in report["risk_prioritization"]["prioritized_risks"]
     )
-    return (
+    inv_rows = "".join(
+        "<tr>"
+        f"<td><code>{esc(c['source_file'])}</code></td>"
+        f"<td>{c.get('location', {}).get('line', 0)}</td>"
+        f"<td>{esc(c['programming_language'])}</td>"
+        f"<td>{esc(c['algorithm'])}</td>"
+        f"<td>{esc(c['implementation_library'])}</td>"
+        f"<td><code>{esc(c['assessment_status'])}</code></td>"
+        "</tr>"
+        for c in report["cryptographic_inventory_summary"].get("components", [])[:100]
+    )
+    empty_inv_row = '<tr><td colspan="6">No inventory items recorded.</td></tr>'
+
+    html_doc = (
         "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
-        f"<title>{esc(report['report_id'])}</title>\n"
-        "<style>body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#111}"
-        "table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{border:1px solid #ccc;padding:.5rem;text-align:left}"
-        "th{background:#f3f4f6}.meta{color:#444}</style>\n</head>\n<body>\n"
-        f"<h1>Cryptographic Security Assessment Report</h1>\n"
-        f"<p class=\"meta\">Report ID: <code>{esc(report['report_id'])}</code> | Generated: <code>{esc(report['generated_at'])}</code></p>\n"
+        "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
+        f"<title>{esc(report['report_id'])} — CryptoGuard Report</title>\n"
+        "<style>"
+        "body{font-family:system-ui,-apple-system,sans-serif;max-width:1080px;margin:2rem auto;padding:0 1.2rem;color:#111827;line-height:1.5}"
+        "h1,h2{border-bottom:1px solid #e5e7eb;padding-bottom:.35rem}pre{background:#111827;color:#f9fafb;padding:.8rem;border-radius:6px;overflow-x:auto}"
+        "table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem}th,td{border:1px solid #d1d5db;padding:.5rem;text-align:left}"
+        "th{background:#f3f4f6}.meta{color:#4b5563}.muted{color:#6b7280}.card{border:1px solid #d1d5db;border-left:5px solid #6b7280;border-radius:6px;padding:1rem;margin:1rem 0;background:#fff}"
+        ".card.sev-critical{border-left-color:#b91c1c}.card.sev-high{border-left-color:#d97706}.card.sev-medium{border-left-color:#2563eb}"
+        ".card-hdr{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.4rem}"
+        ".badge{background:#e5e7eb;color:#111827;padding:.15rem .45rem;border-radius:4px;font-size:.8rem;font-weight:600}"
+        ".badge.sev-critical{background:#fee2e2;color:#991b1b}.badge.sev-high{background:#fef3c7;color:#92400e}"
+        ".loc{margin:.25rem 0;font-size:.9rem;color:#374151}"
+        "</style>\n</head>\n<body>\n"
+        f"<h1>CryptoGuard Security Assessment Report</h1>\n"
+        f"<p class=\"meta\">Report ID: <code>{esc(report['report_id'])}</code> | "
+        f"Target: <code>{esc(str(meta.get('target', 'supplied-artifacts')))}</code> | "
+        f"Scan Status: <code>{esc(report.get('scan_status', 'unknown'))}</code> | "
+        f"Permission Status: <code>{esc(str(perm.get('status', 'unknown')))}</code> | "
+        f"Generated: <code>{esc(report['generated_at'])}</code></p>\n"
         f"<h2>Executive Summary</h2><p>{esc(report['executive_summary'])}</p>\n"
-        f"<p><strong>Counts:</strong> Critical={counts['critical']}, High={counts['high']}, Medium={counts['medium']}, Low={counts['low']}, Needs Investigation={counts['needs_investigation']}</p>\n"
+        f"<p><strong>Counts:</strong> Critical={counts['critical']}, High={counts['high']}, Medium={counts['medium']}, Low={counts['low']}, Needs Review={counts['needs_investigation']}</p>\n"
+        "<h2>Review Step Execution Status</h2>\n"
+        f"<table><thead><tr><th>Step</th><th>Status</th><th>Details</th></tr></thead><tbody>{step_rows}</tbody></table>\n"
+        "<h2>Confirmed / Verified Findings</h2>\n"
+        f"{_render_cards(verified_findings, 'No verified findings in this category.')}\n"
+        "<h2>Manual Review Recommendations (Needs Investigation)</h2>\n"
+        f"{_render_cards(review_findings, 'No items queued for manual review.')}\n"
         "<h2>Prioritized Risk Register</h2>\n"
         "<table><thead><tr><th>Rank</th><th>ID</th><th>Title</th><th>Severity</th><th>Status</th><th>Quantum</th><th>Recommended Action</th></tr></thead>"
-        f"<tbody>{rows}</tbody></table>\n"
+        f"<tbody>{risk_rows}</tbody></table>\n"
+        "<h2>Cryptographic Usage Inventory</h2>\n"
+        "<table><thead><tr><th>File</th><th>Line</th><th>Language</th><th>Algorithm</th><th>Library/API</th><th>Status</th></tr></thead>"
+        f"<tbody>{inv_rows or empty_inv_row}</tbody></table>\n"
         f"<h2>PQC Readiness</h2><p>{esc(report['pqc_readiness_assessment']['overall_statement'])}</p>\n"
-        "<h2>Coverage Limitations</h2><ul>"
-        + "".join(f"<li>{esc(x)}</li>" for x in report["coverage_limitations"])
+        "<h2>Coverage Limitations &amp; Errors</h2><ul>"
+        + "".join(f"<li>{esc(x)}</li>" for x in (report["coverage_limitations"] + report.get("errors", [])))
         + "</ul>\n</body>\n</html>\n"
     )
+    redacted_html, _ = redact_text(html_doc)
+    return redacted_html
 
 
 def write_risk_register_csv(register: dict[str, Any], csv_path: Path) -> None:
-    """Write prioritized risk register CSV."""
+    """Write prioritized risk register CSV with formula-injection protection."""
     csv_path.parent.mkdir(parents=True, exist_ok=True)
     fieldnames = [
         "priority_rank",
@@ -353,7 +601,30 @@ def write_risk_register_csv(register: dict[str, Any], csv_path: Path) -> None:
         writer = csv.DictWriter(fh, fieldnames=fieldnames)
         writer.writeheader()
         for row in register.get("prioritized_risks", []):
-            writer.writerow({k: row[k] for k in fieldnames})
+            writer.writerow({k: sanitize_csv_cell(row.get(k)) for k in fieldnames})
+
+
+def write_findings_csv(findings_doc: dict[str, Any], csv_path: Path) -> None:
+    """Write detailed findings CSV (file, line, snippet, severity, remediation) with CSV-injection protection."""
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+    fieldnames = [
+        "finding_id",
+        "rule_id",
+        "severity",
+        "confidence",
+        "verification_status",
+        "file",
+        "line",
+        "title",
+        "detected_implementation",
+        "evidence",
+        "recommended_fix",
+    ]
+    with csv_path.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fieldnames)
+        writer.writeheader()
+        for f in findings_doc.get("findings", []):
+            writer.writerow({k: sanitize_csv_cell(f.get(k)) for k in fieldnames})
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -408,11 +679,12 @@ def main(argv: list[str] | None = None) -> int:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     save_json(args.output_dir / "risk-register.json", register)
     write_risk_register_csv(register, args.output_dir / "risk-register.csv")
+    write_findings_csv(findings_doc, args.output_dir / "findings.csv")
     save_json(args.output_dir / "security-report.json", report)
     (args.output_dir / "security-report.md").write_text(render_markdown_report(report), encoding="utf-8")
     (args.output_dir / "security-report.html").write_text(render_html_report(report), encoding="utf-8")
 
-    print(f"Generated risk register and MD/HTML/JSON reports in {args.output_dir}")
+    print(f"Generated risk register and MD/HTML/CSV/JSON reports in {args.output_dir}")
     return 0
 
 

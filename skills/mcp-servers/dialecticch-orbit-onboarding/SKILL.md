@@ -2,7 +2,7 @@
 name: orbit-onboarding
 description: Set up Dialectic Orbit, or resume setup from its onboarding status. Use for installation, onboarding, or adding a Safe or chain. Billing, upgrades and day-to-day operation have their own guides.
 metadata:
-  version: 0.1.17-rc.1
+  version: 0.1.17-rc.2
   reviewed_against: 0.1.6
   author: Dialectic Atelier AG
 ---
