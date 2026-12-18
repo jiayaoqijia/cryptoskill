@@ -1,4 +1,4 @@
-import type { Viper402Client, BuildSafeSwapParams, BatchPreflightParams, PreflightParams, SimulateTxParams } from "./index.js";
+import type { Viper402Client, BuildSafeSwapParams, BatchPreflightParams, PreflightParams, SimulateTxParams, BasePreflightParams } from "./index.js";
 
 export type JsonSchema = Record<string, unknown>;
 
@@ -18,7 +18,7 @@ const mint = { type: "string", description: "Base58 Solana SPL or Token-2022 min
 const amountSol = { type: "number", exclusiveMinimum: 0, maximum: 100000, description: "Trade size in SOL used for the price-impact quote (default 1)" };
 const side = { type: "string", enum: ["buy", "sell"], description: "Trade direction (default buy)" };
 
-/** Create the five Viper402 tools bound to a client. */
+/** Create the six Viper402 tools (5 Solana + 1 Base) bound to a client. */
 export function createViper402Tools(client: Viper402Client): Viper402Tool[] {
   const preflight: Viper402Tool<PreflightParams> = {
     name: "viper402_preflight",
@@ -72,5 +72,19 @@ export function createViper402Tools(client: Viper402Client): Viper402Tool[] {
     },
     execute: (args) => client.buildSafeSwap(args),
   };
-  return [preflight, batch, holders, simulate, swap];
+  const basePreflight: Viper402Tool<BasePreflightParams> = {
+    name: "viper402_base_preflight_token",
+    description: "Pre-trade safety check for one Base (eip155:8453) ERC-20 token before buying or selling it (Uniswap, Aerodrome, Clanker, Virtuals, Base memecoins). Returns a SAFE / CAUTION / BLOCK verdict, 0-100 risk score, flags (honeypot, buy/sell tax, proxy, mintable, blacklist, pausable, owner balance control), Base DEX liquidity, holder concentration and an optional price-impact / slippage hint. Do not buy BLOCK tokens.",
+    parameters: {
+      type: "object",
+      properties: {
+        address: { type: "string", pattern: "^0x[0-9a-fA-F]{40}$", description: "Base ERC-20 contract address (0x + 40 hex)" },
+        amountUsd: { type: "number", exclusiveMinimum: 0, description: "Optional trade size in USD for the price-impact estimate" },
+      },
+      required: ["address"],
+      additionalProperties: false,
+    },
+    execute: (args) => client.basePreflight(args),
+  };
+  return [preflight, batch, holders, simulate, swap, basePreflight];
 }

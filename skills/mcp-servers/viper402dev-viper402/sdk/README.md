@@ -1,9 +1,9 @@
 # viper402-sdk
 
-Lightweight TypeScript client for **[Viper402](https://viper402.dev)**: x402 pre-trade token safety and safety-gated swap building for autonomous Solana agents.
+Lightweight TypeScript client for **[Viper402](https://viper402.dev)**: x402 pre-trade token safety and safety-gated swap building for autonomous Solana agents, plus Base ERC-20 pre-trade safety.
 
 - Zero runtime dependencies, ESM with `.d.ts` types, Node 18+ / Bun / Deno / Workers / browsers
-- `preflight`, `batchPreflight`, `holderRisk`, `simulateTx` (pre-sign transaction firewall), `buildSafeSwap`, `health`
+- `preflight`, `batchPreflight`, `holderRisk`, `simulateTx` (pre-sign transaction firewall), `buildSafeSwap`, `basePreflight` (Base ERC-20 honeypot / tax / liquidity), `health`
 - Bring your own payment fetch (`@x402/fetch` `wrapFetchWithPayment`) for automatic USDC x402 V2 payments
 - Drop-in tool definitions for Solana Agent Kit, Vercel AI SDK and LangChain, plus an ElizaOS plugin
 
@@ -67,6 +67,7 @@ const swap = await viper.buildSafeSwap({
 | `holderRisk(mint)` | `POST /v1/holder-risk` | $0.025 USDC |
 | `simulateTx(txBase64 \| { transaction, signer?, expectedProgramIds?, maxSolOut? })` | `POST /v1/simulate-tx` | $0.02 USDC |
 | `buildSafeSwap({ userPublicKey, inputMint, outputMint, amountLamports, slippageBps?, maxRiskScore?, idempotencyKey? })` | `POST /v1/build-safe-swap` | $0.015 USDC |
+| `basePreflight(address \| { address, amountUsd? })` (Base ERC-20) | `POST /v1/base/preflight` | $0.01 USDC |
 | `health()` | `GET /health` | free |
 
 ### Options
@@ -91,7 +92,7 @@ new Viper402Client({
 
 ### Solana Agent Kit / Vercel AI SDK / LangChain
 
-`createViper402Tools(client)` returns `{ name, description, parameters (JSON Schema), execute }` for `viper402_preflight`, `viper402_batch_preflight`, `viper402_holder_risk`, `viper402_simulate_tx` and `viper402_build_safe_swap`.
+`createViper402Tools(client)` returns `{ name, description, parameters (JSON Schema), execute }` for `viper402_preflight`, `viper402_batch_preflight`, `viper402_holder_risk`, `viper402_simulate_tx`, `viper402_build_safe_swap` and `viper402_base_preflight_token` (Base ERC-20). The ElizaOS plugin adds `VIPER402_BASE_PREFLIGHT`, triggered by any 0x address in the message.
 
 ```ts
 import { Viper402Client } from "viper402-sdk";

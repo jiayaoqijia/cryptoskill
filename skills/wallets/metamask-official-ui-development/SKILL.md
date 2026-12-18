@@ -21,7 +21,7 @@ adds platform paths, the styling surface, and platform-only rules.
 ## When to use
 
 Use this skill when you create, change, restyle, or review UI in a MetaMask
-client: components, screens, sheets, modals, stories, styles, tokens, themes,
+client: components, screens, sheets, modals, styles, tokens, themes,
 and UI behavior. Use it to decide between an MMDS component, a legacy
 component-library component, a feature component, and custom UI.
 
@@ -68,7 +68,7 @@ Brain step uses a Notion connector when one can reach the MetaMask workspace.
    `@metamask/<package>@<version>`. The package `CHANGELOG.md` compare links
    use the same tag names. Never hard-code a release in code comments or
    skills.
-5. **Existing repository usage and stories.** Search the consumer repo for the
+5. **Existing repository usage.** Search the consumer repo for the
    component or token. Treat examples as usage evidence, not as the contract.
 6. **Figma MCP and Code Connect, when connected.** Use them to read the design
    and its component mapping. If they are not connected, carry on without them.

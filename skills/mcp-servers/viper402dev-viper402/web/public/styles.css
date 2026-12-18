@@ -314,3 +314,6 @@ pre code{font-size:inherit;color:inherit}
 .bt-table .st-neg{color:#FFB3C1}
 .st-table code{font-size:.76rem}
 .st-table:has(#st-danger) th{text-align:left}
+.fields-bp{grid-template-columns:minmax(0,1fr) 150px auto}
+@media (max-width:640px){.fields-bp{grid-template-columns:1fr}}
+.card-head h3 .tag{font-size:.7rem;vertical-align:middle;margin-left:6px}

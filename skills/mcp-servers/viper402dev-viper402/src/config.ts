@@ -25,7 +25,7 @@ export const BASE_MAINNET = "eip155:8453" as const;
 export const BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 
 export const SERVICE_NAME = "Viper402";
-export const VERSION = "1.4.0";
+export const VERSION = "1.5.0";
 
 export interface Env {
   RATE_LIMITER: DurableObjectNamespace<RateLimiterDO>;
@@ -55,6 +55,9 @@ export interface Env {
   SERVICE_NAME?: string;
   PREFLIGHT_BUDGET_MS?: string;
   SWAP_TIMEOUT_MS?: string;
+  /** Optional GoPlus Security API credentials (Wrangler secrets) for authenticated, higher-limit token_security calls. */
+  GOPLUS_APP_KEY?: string;
+  GOPLUS_APP_SECRET?: string;
 }
 
 const BASE58_ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -97,7 +100,9 @@ export interface Config {
   serviceName: string;
   preflightBudgetMs: number;
   swapTimeoutMs: number;
-  priceUsd: { preflight: string; buildSafeSwap: string; batchPreflight: string; holderRisk: string; simulateTx: string };
+  /** Optional GoPlus credentials; secret, never serialize. */
+  goplus?: { appKey: string; appSecret: string };
+  priceUsd: { preflight: string; buildSafeSwap: string; batchPreflight: string; holderRisk: string; simulateTx: string; basePreflight: string };
 }
 
 const memo = new WeakMap<object, Config>();
@@ -151,7 +156,8 @@ export function loadConfig(env: Env, requestUrl?: string): Config {
     serviceName: env.SERVICE_NAME?.trim() || SERVICE_NAME,
     preflightBudgetMs: int(env.PREFLIGHT_BUDGET_MS, 900),
     swapTimeoutMs: int(env.SWAP_TIMEOUT_MS, 4000),
-    priceUsd: { preflight: "$0.01", buildSafeSwap: "$0.015", batchPreflight: "$0.04", holderRisk: "$0.025", simulateTx: "$0.02" },
+    goplus: env.GOPLUS_APP_KEY?.trim() && env.GOPLUS_APP_SECRET?.trim() ? { appKey: env.GOPLUS_APP_KEY.trim(), appSecret: env.GOPLUS_APP_SECRET.trim() } : undefined,
+    priceUsd: { preflight: "$0.01", buildSafeSwap: "$0.015", batchPreflight: "$0.04", holderRisk: "$0.025", simulateTx: "$0.02", basePreflight: "$0.01" },
   };
   if (env.PUBLIC_BASE_URL) memo.set(env, cfg); // only memoize when base URL doesn't depend on the request
   return cfg;

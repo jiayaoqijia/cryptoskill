@@ -1,6 +1,6 @@
 # Viper402
 
-> Pay-per-call (x402 V2, USDC on Solana or Base) pre-trade safety, pre-sign transaction firewall and swap-routing API for autonomous Solana trading agents, plus an MCP server (viper402-mcp). No accounts, no API keys.
+> Pay-per-call (x402 V2, USDC on Solana or Base) pre-trade safety, pre-sign transaction firewall and swap-routing API for autonomous Solana and Base trading agents (6 paid endpoints: 5 Solana + 1 Base ERC-20 preflight), plus an MCP server (viper402-mcp). No accounts, no API keys.
 
 - Website: https://viper402.dev/
 - API base URL: https://api.viper402.dev
@@ -84,6 +84,20 @@ Input (application/json):
 
 Output fields: verdict, swapTransactionBase64, lastValidBlockHeight, simulationUnitsConsumed, slippageBps, quote, preflight[], latencyMs
 
+### POST /v1/base/preflight — $0.01 USDC per call
+Base (eip155:8453) ERC-20 pre-trade safety preflight. Combines GoPlus Security (honeypot, buy/sell tax, verified source, proxy, mintable, blacklist, pausable, owner balance control, selfdestruct, hidden owner, holders, LP holders), Honeypot.is (live buy/sell simulation, taxes, main pair) and DexScreener (Base pairs only: liquidity, 24h volume, FDV, price, primary DEX, pair age) into a SAFE / CAUTION / BLOCK verdict and 0-100 risk score. Canonical Base assets (USDC, WETH, cbBTC, USDbC, DAI, cbETH, wstETH, EURC) are recognized so issuer controls don't trip flags. 15-second edge cache. If both security sources are down: HTTP 502 (not charged).
+
+Input (application/json):
+- address (string, required, ^0x[0-9a-fA-F]{40}$): Base ERC-20 contract address (alias: token)
+- amountUsd (number, optional): intended trade size in USD for a price-impact estimate and recommended slippage
+
+BLOCK: HONEYPOT, CANNOT_SELL_ALL, OWNER_CAN_CHANGE_BALANCE, SELFDESTRUCT, CANNOT_BUY, BUY_TAX_GTE_15, SELL_TAX_GTE_15, NO_LIQUIDITY / LIQUIDITY_LT_1K (< $1,000), TOKEN_NOT_FOUND
+CAUTION: UPGRADEABLE_PROXY, MINTABLE, TRANSFER_PAUSABLE, BLACKLIST, UNVERIFIED_SOURCE, HIDDEN_OWNER, MODERATE_TAX (3-15%), LOW_LIQUIDITY (< $25k), HIGH_HOLDER_CONCENTRATION (top-10 EOA > 40%), NEW_PAIR_LT_24H, HIGH_PRICE_IMPACT, INCOMPLETE_COVERAGE
+
+Output fields: verdict, riskScore, chain ("base"), chainId (8453), address, token{name, symbol, decimals, totalSupply, priceUsd, fdvUsd, marketCapUsd, canonical}, flags[], notes[], taxes{buyPct, sellPct, transferPct, source}, contract{verified, proxy, mintable, ownerAddress, ownershipRenounced, hiddenOwner, ownerChangeBalance, selfdestruct, blacklist, transferPausable, ...}, liquidity{totalUsd, topPairUsd, volume24hUsd, pairCount, primaryDex, topPair, lpLockedOrBurnedPct}, holders{count, top10Pct, top10EoaPct, top[]}, execution{simulationSuccess, honeypot, buyGas, sellGas, amountUsd, estPriceImpactPct, recommendedSlippageBps}, sources{goplus, honeypotIs, dexscreener}, latencyMs, cached
+
+Example: curl -s -X POST https://api.viper402.dev/v1/base/preflight -H 'content-type: application/json' -H 'X-Viper402-Free-Tier: 1' -d '{"address":"0x940181a94A35A4569E4529A3CDfB74e38FD98631","amountUsd":500}'
+
 ### Free
 - GET /health
 - GET /.well-known/x402
@@ -91,8 +105,8 @@ Output fields: verdict, swapTransactionBase64, lastValidBlockHeight, simulationU
 
 ## MCP
 - Package: viper402-mcp (stdio). Live on npm: npx -y viper402-mcp (https://www.npmjs.com/package/viper402-mcp). Source: https://github.com/viper402dev/viper402
-- TypeScript SDK: viper402-sdk (zero dependencies). npm i viper402-sdk (https://www.npmjs.com/package/viper402-sdk). Viper402Client with preflight, batchPreflight, holderRisk, simulateTx, buildSafeSwap, health; Solana Agent Kit / Vercel AI SDK / LangChain tools (viper402-sdk/tools) and an ElizaOS plugin (viper402-sdk/eliza).
-- Tools: preflight_token ($0.01), batch_preflight_tokens ($0.04, up to 10 mints), holder_risk ($0.025), simulate_tx ($0.02, pre-sign transaction firewall), build_safe_swap ($0.015)
+- TypeScript SDK: viper402-sdk (zero dependencies). npm i viper402-sdk (https://www.npmjs.com/package/viper402-sdk). Viper402Client with preflight, batchPreflight, holderRisk, simulateTx, buildSafeSwap, basePreflight (Base ERC-20), health; Solana Agent Kit / Vercel AI SDK / LangChain tools (viper402-sdk/tools) and an ElizaOS plugin (viper402-sdk/eliza).
+- Tools: preflight_token ($0.01), batch_preflight_tokens ($0.04, up to 10 mints), holder_risk ($0.025), simulate_tx ($0.02, pre-sign transaction firewall), build_safe_swap ($0.015), base_preflight_token ($0.01, Base ERC-20)
 - Env: VIPER402_API_URL=https://api.viper402.dev, SOLANA_PRIVATE_KEY (optional; without it the server opts in to the free tier via X-Viper402-Free-Tier: 1), VIPER402_MAX_PRICE_USDC (default 0.05)
 
 ## Verdicts

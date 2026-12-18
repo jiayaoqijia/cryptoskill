@@ -7,7 +7,7 @@ description: >-
   spending cap, Secret Recovery Phrase, and errors. Use when writing or
   reviewing locale files (en.json,
   messages.json), buttons, toasts, empty states, errors, confirmations, or
-  the same standards in stories, constants, and README examples.
+  the same standards in constants and README examples.
   Also use when changing an existing user-facing string, including a
   one-word typo or spelling fix in `en.json` or `messages.json`.
   Also use before writing, suggesting, or reviewing any MetaMask
@@ -36,7 +36,7 @@ Component READMEs are background. When they disagree with this file, follow this
 ## When to use
 
 - Writing or reviewing user-facing product strings in locale files
-- Checking the same standards in stories, constants, README examples, and accessibility text a person can read
+- Checking the same standards in constants, README examples, and accessibility text a person can read
 - Choosing a term (wallet, account, network fee, spending cap, Secret Recovery Phrase)
 
 ## Out of scope
@@ -92,7 +92,7 @@ Do not apologize in a routine error. Do not use "sorry" or "unfortunately" there
 | sorry, unfortunately | State what happened, then the action |
 | click here | Name the control. "Tap to…" is allowed on mobile only |
 | fiat | The currency name (USD, EUR). "Local currency" only for the setting that picks one |
-| cashback, cash back for an mUSD payout | mUSD back. See [Glossary](#glossary) |
+| cashback; cash back for an mUSD payout | mUSD back. "cash back" (two words) only when the payout is in local currency. See [Glossary](#glossary) |
 | gas, gas fee, transaction fee in a default flow | network fee. See [Fees](#fees). Leadership confirmed this |
 | dApp, DAPP, ÐApps | site in consumer UI. A technical audience may say "dapp" |
 | native currency | network currency |
@@ -157,7 +157,7 @@ Sentence case for titles, buttons, menus, settings labels, section headers, tags
 
 "Rewards" is the product. "rewards" is the generic noun. Keep three meanings apart: Rewards (the product), points, and redeemed rewards. Do not describe network rewards with yield, ROI, or securities analogies.
 
-This is the MetaMask Card benefit, not a Rewards payout. When the payout is in mUSD, say "mUSD back", for example "Get 3% mUSD back". Never "cashback" or "cash back" for that payout. The benefit is paid in mUSD, not cash. "Cash back" is correct when the payout is in local currency. "back" stays lowercase, including in titles and labels ("mUSD back", not "mUSD Back").
+"mUSD back" is the MetaMask Card benefit, not a Rewards payout. When the payout is in mUSD, say "mUSD back", for example "Earn 1% mUSD back with MetaMask Card". Never "cashback" or "cash back" for that payout. The benefit is paid in mUSD, not cash. "Cash back" is correct when the payout is in local currency. "back" stays lowercase, including in titles and labels ("mUSD back", not "mUSD Back").
 
 On the first mention in a page or flow, write "MetaMask Snaps". After that, "Snaps" is fine. "Snaps" is the platform. "A Snap" is one installed instance. Do not write "snap" for the platform.
 

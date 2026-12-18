@@ -57,7 +57,7 @@ Before/after snippets for every rule: [references/examples.md](references/exampl
 - **Why.** A component declared in the body is a new type on every render, so React remounts it and drops its state. A module-level sibling does not remount, but its logic cannot be found, tested or reused on its own.
 - **Detect.** More than one component (exported or module-level) in a `.tsx` file. A function returning JSX declared inside a component (`renderX`, `const Row = () => <...>`), including an inline render prop (`renderIcon={() => <Icon />}`). A custom hook declared in the component's file is the same signal: move it to `use<Name>.ts`.
 - **Fix.** First check whether an MMDS component already covers it (`mms-ui-development`); if so, use it instead of a new file. Otherwise move the sub-component to `components/<Name>/<Name>.tsx` with its own types and test. Pass data as props. Move a same-file hook to its own `use<Name>.ts`.
-- **Exceptions.** Private render helpers at module scope with no state and no hooks, under 20 lines. An inline `.map` callback that renders list items inside the JSX. Story and test files. A thin default-export wrapper that only adds a provider or router around the main component.
+- **Exceptions.** Private render helpers at module scope with no state and no hooks, under 20 lines. An inline `.map` callback that renders list items inside the JSX. Test files. A thin default-export wrapper that only adds a provider or router around the main component.
 
 ### R2 — Fixed body order
 

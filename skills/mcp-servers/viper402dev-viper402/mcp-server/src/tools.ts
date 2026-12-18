@@ -41,6 +41,7 @@ export function validateAgainst(schema: ObjSchema, args: Record<string, unknown>
 }
 
 const B58 = "^[1-9A-HJ-NP-Za-km-z]{32,44}$";
+const EVM = "^0x[0-9a-fA-F]{40}$";
 const addr = (description: string): Prop => ({ type: "string", pattern: B58, description });
 const amountSol: Prop = { type: "number", exclusiveMinimum: 0, description: "Trade size in SOL used for the quote (default 1.0)" };
 const side: Prop = { type: "string", enum: ["buy", "sell"], description: "Trade direction (default buy)" };
@@ -103,6 +104,21 @@ const SPECS: Spec[] = [
         amountLamports: { type: "string", pattern: "^[1-9][0-9]{0,19}$", description: "Input amount in base units (lamports for SOL)" },
       },
       required: ["userPublicKey", "inputMint", "outputMint", "amountLamports"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "base_preflight_token",
+    title: "Base ERC-20 token preflight safety check",
+    description: "Before buying or selling a Base (eip155:8453) ERC-20 token, get a SAFE/CAUTION/BLOCK verdict and 0-100 risk score from GoPlus contract permissions (honeypot, buy/sell tax, proxy, mintable, blacklist, pausable, owner balance control, selfdestruct), Honeypot.is live buy/sell simulation and DexScreener Base liquidity, plus holder concentration and an optional price-impact / slippage hint for amountUsd. Never buy BLOCK. Costs $0.01 USDC per call via x402 (15 free/day).",
+    path: "/v1/base/preflight",
+    schema: {
+      type: "object",
+      properties: {
+        address: { type: "string", pattern: EVM, description: "Base ERC-20 contract address (0x + 40 hex characters)" },
+        amountUsd: { type: "number", exclusiveMinimum: 0, description: "Optional intended trade size in USD for the price-impact estimate" },
+      },
+      required: ["address"],
       additionalProperties: false,
     },
   },

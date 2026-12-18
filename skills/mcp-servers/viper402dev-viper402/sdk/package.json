@@ -1,7 +1,7 @@
 {
   "name": "viper402-sdk",
-  "version": "0.3.0",
-  "description": "Lightweight TypeScript client for the Viper402 x402 Solana pre-trade safety, holder-risk, pre-sign transaction firewall & safe-swap API, with Solana Agent Kit / Vercel AI SDK / LangChain tools and an ElizaOS plugin. Zero dependencies.",
+  "version": "0.4.0",
+  "description": "Lightweight TypeScript client for the Viper402 x402 Solana + Base pre-trade safety, Base ERC-20 honeypot/tax preflight, holder-risk, pre-sign transaction firewall & safe-swap API, with Solana Agent Kit / Vercel AI SDK / LangChain tools and an ElizaOS plugin. Zero dependencies.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -67,7 +67,11 @@
     "whales",
     "transaction-simulation",
     "wallet-security",
-    "drainer-detection"
+    "drainer-detection",
+    "base",
+    "erc20",
+    "honeypot",
+    "evm"
   ],
   "publishConfig": {
     "access": "public"

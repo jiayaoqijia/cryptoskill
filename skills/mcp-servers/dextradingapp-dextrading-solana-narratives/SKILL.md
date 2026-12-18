@@ -1,6 +1,6 @@
 ---
 name: dextrading-solana-narratives
-description: "Solana meme coin narratives, the Solana trenches and the story behind any coin, from DexTrading's live pages. Says which narratives lead Solana's trending tokens right now and why, the hot new narratives that started in the last 24 hours with each one's main mover, the trenches (new Solana coins from the last 24 hours, launch curve or pool, launchers that sell their own coins fast, trench traders to copy), and for one coin its story: its narrative, why it trends with the news source, the coins named like it and the proven wallets that bought it. Use when the user asks what narratives are trending on Solana (or BNB Chain, Base, Ethereum, Robinhood Chain), what is hot in the Solana trenches, which new launchpad or pump.fun coins are moving, why a coin is pumping, what a coin's story or narrative is, or whether a coin is the original or a copycat."
+description: "Solana meme coin narratives, the proven wallets to copy in each, the Solana trenches and the story behind any coin, from DexTrading's MCP server and live pages. Says which narratives lead Solana's trending tokens right now and why, which proven wallets are buying a narrative (with copy links), the hot new narratives that started in the last 24 hours with each one's main mover, the trenches (new Solana coins from the last 24 hours, launch curve or pool, launchers that sell their own coins fast, trench traders to copy), and for one coin its story: its narrative, why it trends with the news source, the coins named like it and the proven wallets that bought it. Use when the user asks what narratives are trending on Solana (or BNB Chain, Base, Ethereum, Robinhood Chain), who to copy in a narrative, what is hot in the Solana trenches, which new launchpad or pump.fun coins are moving, why a coin is pumping, what a coin's story or narrative is, or whether a coin is the original or a copycat."
 ---
 
 # DexTrading Solana narratives, trenches and coin stories
@@ -11,9 +11,20 @@ answer ("As of <date> UTC, …"), names coins by full contract address and is re
 
 ## Where the answers come from
 
-DexTrading's MCP server has no narratives tool, so read DexTrading's public pages (web fetch). For a quick overview,
-read https://dextrading.com/llms.txt first: its sections "Live crypto narratives" and "Hot new crypto narratives" sum
-up every network with their own "as of" time. Then open the page:
+If DexTrading's MCP server is connected (https://dextrading.com/api/mcp), call its narrative tools first:
+
+- `narratives_now` (`chain`: `solana` by default, or `bsc`, `base`, `eth`, `robinhood`): a dated answer, the leading
+  narratives with their 24-hour volume and top coins (full contract addresses, why each trends now, proven wallets
+  that bought it, copycats launched), the day's biggest driver, and the narratives that started in the last 24 hours
+  with each one's main mover.
+- `narrative_traders_to_copy` (`chain`: `solana`, `bsc`, `base` or `robinhood`; `narrative`: a theme such as `ai`,
+  `dogs`, `cats`, `frogs`, `politics`, or a story's name from `narratives_now`; leave it out for the narrative proven
+  wallets bought most): the proven wallets buying that narrative's coins, each with its 30-day profit, win rate and a
+  copy link, and a link that copies them as a group.
+
+Without the MCP server, and for the trenches and one coin's story, read DexTrading's public pages (web fetch). For a
+quick overview, read https://dextrading.com/llms.txt first: its sections "Live crypto narratives" and "Hot new crypto
+narratives" sum up every network with their own "as of" time. Then open the page:
 
 | Question | Page |
 |---|---|
@@ -62,7 +73,8 @@ and give these links. Never invent coins, numbers or stories.
 6. Never call a coin launcher a top trader or a proven buyer: the pages leave launchers out of those lists and mark
    the coins whose launcher sells fast.
 7. To act on a narrative, offer copying the proven wallets behind it as a copy group, which buys only when several of
-   them agree (https://dextrading.com/copy-trade), rather than chasing one coin. Building a group is free. Nothing is
+   them agree (`narrative_traders_to_copy` gives the group's link; without it https://dextrading.com/copy-trade), rather
+   than chasing one coin. Building a group is free. Nothing is
    bought until the user confirms on DexTrading.
 8. **Always add this notice:** Not personal investment advice: these are general results from DexTrading's narratives
    tracking and on-chain smart-money data, the same for every user, made without knowing anyone's finances, goals or
@@ -72,6 +84,8 @@ and give these links. Never invent coins, numbers or stories.
 
 ## DexTrading MCP tools that help (if connected)
 
+- `narratives_now`: the narratives leading a chain now, with why each coin trends and the new narratives of 24 hours.
+- `narrative_traders_to_copy`: the proven wallets buying one narrative, with copy links and a copy-group link.
 - `smart_money_buying_now` with `chain` `solana`: what proven wallets are buying now, to set beside the narratives.
 - `trader_report_card`: check a wallet a page names before anyone copies it.
 - `build_copy_squad` with `chain` `solana`: a copy group of proven Solana wallets.

@@ -1,9 +1,9 @@
 {
   "name": "viper402-mcp",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "mcpName": "dev.viper402/viper402-mcp",
   "type": "module",
-  "description": "MCP server for the Viper402 x402 Solana pre-trade safety, holder-risk, pre-sign transaction firewall & safe-swap API",
+  "description": "MCP server for the Viper402 x402 Solana + Base pre-trade safety API: Solana preflight, holder-risk, pre-sign transaction firewall & safe-swap, plus Base ERC-20 honeypot/tax/liquidity preflight",
   "bin": {
     "viper402-mcp": "./dist/index.js"
   },
@@ -53,7 +53,10 @@
     "holder-concentration",
     "whales",
     "transaction-simulation",
-    "wallet-security"
+    "wallet-security",
+    "base",
+    "erc20",
+    "honeypot"
   ],
   "publishConfig": {
     "access": "public"

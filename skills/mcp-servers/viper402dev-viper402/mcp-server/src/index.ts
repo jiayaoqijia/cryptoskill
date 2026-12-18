@@ -19,7 +19,7 @@ import { createKeyPairSignerFromBytes, getBase58Encoder } from "@solana/kit";
 import { createMcpServer, type ToolResult } from "./rpc.js";
 import { buildTools } from "./tools.js";
 
-const VERSION = "0.4.0";
+const VERSION = "0.5.0";
 
 const API = (process.env.VIPER402_API_URL ?? "https://api.viper402.dev").replace(/\/+$/, "");
 const MAX_ATOMIC = BigInt(Math.round(Number(process.env.VIPER402_MAX_PRICE_USDC ?? "0.05") * 1e6));

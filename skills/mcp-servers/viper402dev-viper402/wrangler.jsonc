@@ -5,10 +5,12 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true,
+  "workers_dev": false,
+  "preview_urls": false,
   "observability": { "enabled": true },
 
   // Public, non-secret config. Secrets: SOLANA_RPC_URL (primary), optional HELIUS_API_KEY, optional JUPITER_API_KEY,
+  // optional GOPLUS_APP_KEY + GOPLUS_APP_SECRET (authenticated GoPlus for /v1/base/preflight),
   // optional CDP_API_KEY_ID + CDP_API_KEY_SECRET (Coinbase CDP Facilitator; PayAI stays the default when unset; see README)
   // via "wrangler secret put"; locally via .dev.vars (which can override any var below).
   "vars": {

@@ -26,3 +26,6 @@ PUBLIC_BASE_URL=http://localhost:8787
 # CDP_API_KEY_ID=
 # CDP_API_KEY_SECRET=
 # FACILITATOR_PROVIDER=payai   # payai | cdp | dual
+# Optional: GoPlus Security API credentials for authenticated /v1/base/preflight lookups (higher limits than anonymous).
+GOPLUS_APP_KEY=
+GOPLUS_APP_SECRET=

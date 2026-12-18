@@ -34,7 +34,7 @@ Do **not** default to broad RTL unit tests that render a whole screen and mock h
 
 ```
 ComponentName/
-├── ComponentName.{constants,stories,styles,types}.ts(x)
+├── ComponentName.{constants,styles,types}.ts(x)
 ├── ComponentName.tsx
 ├── ComponentName.view.test.tsx   # preferred for screen/view behavior
 ├── ComponentName.integration.test.ts # app-to-controller flow (see testing-layers)
@@ -45,7 +45,7 @@ ComponentName/
 
 ## Documentation Quick Reference
 
-**Core**: `/docs/readme/` (architecture, testing, debugging, performance, environment, expo-environment, storybook, troubleshooting, expo-e2e-testing, reassure, release-build-profiler)
+**Core**: `/docs/readme/` (architecture, testing, debugging, performance, environment, expo-environment, troubleshooting, expo-e2e-testing, reassure, release-build-profiler)
 
 **Features**: `/docs/` (deeplinks, animations, tailwind, confirmations, confirmation-refactoring) • `app/component-library/README.md` • `tests/MOCKING.md` • `CHANGELOG.md` • `app/core/{Analytics,Engine}/README.md`
 

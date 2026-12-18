@@ -1,11 +1,11 @@
 /**
- * viper402-sdk: lightweight client for the Viper402 x402 Solana pre-trade safety & safe-swap API.
+ * viper402-sdk: lightweight client for the Viper402 x402 Solana + Base pre-trade safety & safe-swap API.
  * Zero runtime dependencies. Pass a payment-wrapped fetch (e.g. @x402/fetch wrapFetchWithPayment)
  * for automatic USDC x402 V2 payments, or use the opt-in free tier for development.
  */
 
 export const DEFAULT_BASE_URL = "https://api.viper402.dev";
-export const SDK_VERSION = "0.3.0";
+export const SDK_VERSION = "0.4.0";
 
 export type Side = "buy" | "sell";
 export type Verdict = "SAFE" | "CAUTION" | "BLOCK";
@@ -154,6 +154,41 @@ export interface SimulateTxResult {
   };
   latencyMs: number;
 }
+export interface BasePreflightParams {
+  /** Base (eip155:8453) ERC-20 contract address, 0x + 40 hex characters. */
+  address: string;
+  /** Optional intended trade size in USD for a price-impact estimate and recommended slippage. */
+  amountUsd?: number;
+}
+export type BaseSourceStatus = "ok" | "not_found" | "error" | "timeout" | "rate_limited";
+export interface BasePreflightResult {
+  verdict: Verdict;
+  riskScore: number;
+  chain: "base";
+  chainId: 8453;
+  address: string;
+  token: { name: string | null; symbol: string | null; decimals: number | null; totalSupply: string | null; priceUsd: number | null; fdvUsd: number | null; marketCapUsd: number | null; canonical: boolean; canonicalNote?: string };
+  flags: string[];
+  notes: string[];
+  taxes: { buyPct: number | null; sellPct: number | null; transferPct: number | null; source: string | null; goplus?: { buyPct: number | null; sellPct: number | null }; honeypotIs?: { buyPct: number | null; sellPct: number | null; transferPct: number | null } };
+  contract: {
+    verified: boolean | null; proxy: boolean | null; mintable: boolean | null; ownerAddress: string | null; ownershipRenounced: boolean | null;
+    hiddenOwner: boolean | null; canTakeBackOwnership: boolean | null; ownerChangeBalance: boolean | null; selfdestruct: boolean | null;
+    blacklist: boolean | null; transferPausable: boolean | null; tradingCooldown: boolean | null; antiWhale: boolean | null;
+    cannotSellAll: boolean | null; [k: string]: boolean | string | null;
+  };
+  liquidity: {
+    totalUsd: number | null; topPairUsd: number | null; volume24hUsd: number | null; pairCount: number; primaryDex: string | null;
+    topPair: { dex: string | null; pairAddress: string | null; quoteSymbol: string | null; url: string | null; createdAt: string | null; ageDays: number | null } | null;
+    lpHolderCount: number | null; lpLockedOrBurnedPct: number | null; source: string | null;
+  };
+  holders: { source?: string | null; count: number | null; top10Pct: number | null; top10EoaPct: number | null; ownerPct: number | null; creatorPct: number | null; top: { address: string; pct: number; isContract: boolean; isLocked: boolean; tag: string | null }[] };
+  execution: { simulationSuccess: boolean | null; honeypot: boolean | null; honeypotReason: string | null; buyGas: string | null; sellGas: string | null; router: string | null; amountUsd: number | null; estPriceImpactPct: number | null; recommendedSlippageBps: number | null };
+  sources: Record<"goplus" | "honeypotIs" | "dexscreener", { status: BaseSourceStatus; ms: number }>;
+  latencyMs: number;
+  cached: boolean;
+}
+
 export interface HealthResult { status: string; service?: string; version?: string; network?: string; paywall?: string; [k: string]: unknown; }
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
@@ -208,6 +243,9 @@ export class Viper402RiskError extends Viper402Error {
 }
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+/** Base / EVM contract address (0x + 40 hex). */
+export const EVM_ADDRESS = /^0x[0-9a-fA-F]{40}$/;
+
 function assertMint(v: string, field: string): void {
   if (typeof v !== "string" || !BASE58.test(v.trim())) throw new TypeError(field + " must be a base58 Solana address");
 }
@@ -291,6 +329,19 @@ export class Viper402Client {
       throw new Viper402RiskError("Required slippage " + res.slippageBps + " bps exceeds slippageBps " + params.slippageBps + "; transaction discarded.", 0, { slippageBps: res.slippageBps });
     }
     return res;
+  }
+
+  /**
+   * Base (eip155:8453) ERC-20 pre-trade safety preflight ($0.01 USDC, or free tier): honeypot / live buy-sell simulation,
+   * buy/sell tax, contract permissions, Base DEX liquidity and holder concentration. Accepts the address or { address, amountUsd }.
+   * Never buy a token whose verdict is BLOCK.
+   */
+  basePreflight(params: string | BasePreflightParams): Promise<BasePreflightResult> {
+    const p: BasePreflightParams = typeof params === "string" ? { address: params } : params;
+    const address = typeof p?.address === "string" ? p.address.trim() : "";
+    if (!EVM_ADDRESS.test(address)) throw new TypeError("address must be a 0x-prefixed 40-hex-character Base (EVM) contract address");
+    if (p.amountUsd !== undefined && !(typeof p.amountUsd === "number" && Number.isFinite(p.amountUsd) && p.amountUsd > 0)) throw new RangeError("amountUsd must be a positive number");
+    return this.post<BasePreflightResult>("/v1/base/preflight", { address, amountUsd: p.amountUsd });
   }
 
   /** Free health check. */

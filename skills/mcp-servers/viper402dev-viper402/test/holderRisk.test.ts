@@ -131,17 +131,17 @@ test("free tier: invalid / missing mint => HTTP 400", async () => {
   assert.equal(r2.status, 400);
 });
 
-test("discovery: /openapi.json, /.well-known/x402 and /health list all 5 paid endpoints", async () => {
+test("discovery: /openapi.json, /.well-known/x402 and /health list all 6 paid endpoints (5 Solana + 1 Base)", async () => {
   const get = (p: string) => app.fetch(new Request("https://api.viper402.dev" + p), env, ctx);
   const oa = (await (await get("/openapi.json")).json()) as { paths: Record<string, { post?: { "x-payment-info": { price: { amount: string } } } }> };
   assert.equal(oa.paths["/v1/holder-risk"].post?.["x-payment-info"].price.amount, "0.025");
   const paid = Object.values(oa.paths).filter((p) => p.post).length;
-  assert.equal(paid, 5);
+  assert.equal(paid, 6);
   const wk = (await (await get("/.well-known/x402")).json()) as { resources: string[] };
-  assert.equal(wk.resources.length, 5);
+  assert.equal(wk.resources.length, 6);
   assert.ok(wk.resources.includes("https://api.viper402.dev/v1/holder-risk"));
   const h = (await (await get("/health")).json()) as { paidEndpoints: { path: string }[] };
-  assert.equal(h.paidEndpoints.length, 5);
+  assert.equal(h.paidEndpoints.length, 6);
 });
 
 test("x402: unpaid POST /v1/holder-risk => 402 with V2 PAYMENT-REQUIRED (25000 atomic USDC, payTo, bazaar)", { skip: process.env.SKIP_NETWORK_TESTS === "1" }, async () => {

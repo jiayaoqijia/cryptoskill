@@ -307,6 +307,61 @@ export const simulateTxExample = {
   latencyMs: 180,
 };
 
+// ---------- POST /v1/base/preflight (Base ERC-20) ----------
+export const basePreflightInputSchema = {
+  type: "object",
+  required: ["address"],
+  properties: {
+    address: { type: "string", pattern: "^0x[0-9a-fA-F]{40}$", description: "Base (eip155:8453) ERC-20 token contract address. Alias: token." },
+    token: { type: "string", pattern: "^0x[0-9a-fA-F]{40}$", description: "Alias of address." },
+    amountUsd: { type: "number", exclusiveMinimum: 0, description: "Optional intended trade size in USD; adds estimated price impact and a recommended slippage." },
+  },
+  additionalProperties: false,
+} as const;
+
+const numOrNull = { type: ["number", "null"] } as const;
+export const basePreflightOutputSchema = {
+  type: "object",
+  required: ["verdict", "riskScore", "chain", "address", "token", "flags", "taxes", "contract", "liquidity", "holders", "execution", "sources", "latencyMs", "cached"],
+  properties: {
+    verdict: { type: "string", enum: ["SAFE", "CAUTION", "BLOCK"] },
+    riskScore: { type: "integer", minimum: 0, maximum: 100 },
+    chain: { type: "string", const: "base" },
+    chainId: { type: "integer", const: 8453 },
+    address: { type: "string" },
+    token: { type: "object", properties: { name: { type: ["string", "null"] }, symbol: { type: ["string", "null"] }, decimals: { type: ["integer", "null"] }, totalSupply: { type: ["string", "null"] }, priceUsd: numOrNull, fdvUsd: numOrNull, marketCapUsd: numOrNull, canonical: { type: "boolean" } } },
+    flags: { type: "array", items: { type: "string" }, description: "BLOCK flags first (HONEYPOT, CANNOT_SELL_ALL, OWNER_CAN_CHANGE_BALANCE, SELFDESTRUCT, BUY_TAX_GTE_15, SELL_TAX_GTE_15, NO_LIQUIDITY, LIQUIDITY_LT_1K, TOKEN_NOT_FOUND), then CAUTION flags (UPGRADEABLE_PROXY, MINTABLE, TRANSFER_PAUSABLE, BLACKLIST, UNVERIFIED_SOURCE, MODERATE_TAX, LOW_LIQUIDITY, HIGH_HOLDER_CONCENTRATION, INCOMPLETE_COVERAGE, ...)" },
+    notes: { type: "array", items: { type: "string" } },
+    taxes: { type: "object", description: "Percent (0-100). Effective value is the max of GoPlus and Honeypot.is.", properties: { buyPct: numOrNull, sellPct: numOrNull, transferPct: numOrNull, source: { type: ["string", "null"] } } },
+    contract: { type: "object", description: "GoPlus contract permission flags (true / false / null when unknown)." },
+    liquidity: { type: "object", properties: { totalUsd: numOrNull, topPairUsd: numOrNull, volume24hUsd: numOrNull, pairCount: { type: "integer" }, primaryDex: { type: ["string", "null"] }, topPair: { type: ["object", "null"] }, lpLockedOrBurnedPct: numOrNull } },
+    holders: { type: "object", properties: { count: numOrNull, top10Pct: numOrNull, top10EoaPct: numOrNull, top: { type: "array" } } },
+    execution: { type: "object", properties: { simulationSuccess: { type: ["boolean", "null"] }, honeypot: { type: ["boolean", "null"] }, amountUsd: numOrNull, estPriceImpactPct: numOrNull, recommendedSlippageBps: { type: ["integer", "null"] } } },
+    sources: { type: "object", description: "Per-source status (ok / not_found / error / timeout / rate_limited) and latency." },
+    latencyMs: { type: "integer" },
+    cached: { type: "boolean" },
+  },
+} as const;
+
+export const basePreflightExample = {
+  verdict: "SAFE",
+  riskScore: 0,
+  chain: "base",
+  chainId: 8453,
+  address: "0x532f27101965dd16442e59d40670faf5ebb142e4",
+  token: { name: "Brett", symbol: "BRETT", decimals: 18, totalSupply: "9999997543.97", priceUsd: 0.0026, fdvUsd: 25676914, marketCapUsd: 25676914, canonical: false },
+  flags: [],
+  notes: [],
+  taxes: { buyPct: 0, sellPct: 0, transferPct: 0, source: "max(goplus, honeypot.is)" },
+  contract: { verified: true, proxy: false, mintable: false, ownershipRenounced: true, hiddenOwner: false, ownerChangeBalance: false, selfdestruct: false, blacklist: false, transferPausable: false, cannotSellAll: false },
+  liquidity: { totalUsd: 1350000, topPairUsd: 674810, volume24hUsd: 57962, pairCount: 30, primaryDex: "uniswap", topPair: { dex: "uniswap", pairAddress: "0xBA3F945812a83471d709BCe9C3CA699A19FB46f7", quoteSymbol: "WETH", ageDays: 1025 }, lpLockedOrBurnedPct: 0 },
+  holders: { count: 909951, top10Pct: 31.2, top10EoaPct: 19.8, top: [] },
+  execution: { simulationSuccess: true, honeypot: false, amountUsd: 100, estPriceImpactPct: 0.03, recommendedSlippageBps: 55 },
+  sources: { goplus: { status: "ok", ms: 410 }, honeypotIs: { status: "ok", ms: 620 }, dexscreener: { status: "ok", ms: 180 } },
+  latencyMs: 640,
+  cached: false,
+};
+
 export function discoveryDocument(config: Config) {
   const base = config.publicBaseUrl;
   const endpoints = [
@@ -355,13 +410,23 @@ export function discoveryDocument(config: Config) {
       outputSchema: swapOutputSchema,
       example: { output: swapExample },
     },
+    {
+      resource: base + "/v1/base/preflight",
+      method: "POST",
+      chain: "base",
+      description: "Base (eip155:8453) ERC-20 pre-trade safety preflight: GoPlus contract permissions (honeypot, buy/sell tax, proxy, mintable, blacklist, pausable, owner balance control, selfdestruct, hidden owner), Honeypot.is live buy/sell simulation, DexScreener Base liquidity / 24h volume / FDV / pair age, top-holder concentration and LP lock info, with a SAFE/CAUTION/BLOCK verdict. Canonical blue chips (USDC, WETH, cbBTC, USDbC, DAI, ...) are recognized.",
+      price: config.priceUsd.basePreflight,
+      inputSchema: basePreflightInputSchema,
+      outputSchema: basePreflightOutputSchema,
+      example: { input: { address: basePreflightExample.address, amountUsd: 100 }, output: basePreflightExample },
+    },
   ];
   return {
     version: 1,
     x402Version: 2,
     name: config.serviceName,
     serviceVersion: VERSION,
-    description: "Headless pre-trade safety & swap-routing intelligence for autonomous Solana trading agents. " + (config.basePayTo ? "Pay per call in USDC on Solana or Base via x402 V2." : "Pay per call in USDC via x402 V2.") + " No accounts, no API keys.",
+    description: "Headless pre-trade safety & swap-routing intelligence for autonomous Solana and Base trading agents. " + (config.basePayTo ? "Pay per call in USDC on Solana or Base via x402 V2." : "Pay per call in USDC via x402 V2.") + " No accounts, no API keys.",
     resources: endpoints.map((e) => e.resource),
     payment: {
       scheme: "exact",
@@ -441,12 +506,13 @@ export function openApiDocument(config: Config) {
       version: VERSION,
       contact: { name: "Viper402", url: "https://viper402.dev", email: "hustle0x+viper402@mail.grokbot.com" },
       description:
-        "Headless pre-trade safety & swap-routing intelligence for autonomous Solana trading agents. " + (config.basePayTo ? "Pay per call in USDC on Solana or Base via x402 V2." : "Pay per call in USDC on Solana via x402 V2.") + " No accounts, no API keys.",
+        "Headless pre-trade safety & swap-routing intelligence for autonomous Solana and Base trading agents. " + (config.basePayTo ? "Pay per call in USDC on Solana or Base via x402 V2." : "Pay per call in USDC on Solana via x402 V2.") + " No accounts, no API keys.",
       "x-guidance":
         "POST /v1/preflight with a JSON body {\"mint\":\"<SPL or Token-2022 mint>\"} to get a SAFE/CAUTION/BLOCK verdict, risk score, flags, and recommended slippage and priority fee ($0.01 USDC). " +
         "POST /v1/batch-preflight with {\"mints\":[\"<mint>\", ...]} (1 to 10 mints) to preflight a whole watchlist in one call and get per-mint verdicts plus SAFE/CAUTION/BLOCK/ERROR counts ($0.04 USDC). " +
         "POST /v1/holder-risk with {\"mint\":\"<mint>\"} to get top-holder, whale and LP concentration (raw and excluding DEX pools / protocol vaults), top 10 holders with labels, and a SAFE/CAUTION/BLOCK verdict ($0.025 USDC). " +
         "POST /v1/simulate-tx with {\"transaction\":\"<base64 unsigned Solana tx>\"} (optional signer, expectedProgramIds, maxSolOut) BEFORE signing any transaction to get a fail-closed SAFE/CAUTION/BLOCK verdict: drainer / takeover instruction flags, invoked programs with labels, and mainnet-simulated signer SOL and token deltas ($0.02 USDC). " +
+        "POST /v1/base/preflight with {\"address\":\"0x<Base ERC-20 contract>\"} (optional amountUsd) to get a Base token SAFE/CAUTION/BLOCK verdict: honeypot and live buy/sell simulation, buy/sell tax, proxy / mintable / blacklist / pausable / owner-balance-control flags, Base DEX liquidity, volume and pair age, and holder concentration ($0.01 USDC). " +
         "POST /v1/build-safe-swap with {\"userPublicKey\",\"inputMint\",\"outputMint\",\"amountLamports\"} to get a preflight-gated, simulated unsigned Jupiter swap transaction ($0.015 USDC). " +
         "By default, unpaid /v1/* calls receive HTTP 402 with a base64 x402 V2 challenge in the PAYMENT-REQUIRED header. Retry with the signed payment in the PAYMENT-SIGNATURE header. " +
         "An optional free tier of 15 calls/day per IP is opt-in: send the header X-Viper402-Free-Tier: 1 (or true), or add ?free=1 (or ?free=true); once it is used up, those calls also receive HTTP 402. " +
@@ -503,6 +569,16 @@ export function openApiDocument(config: Config) {
         swapOutputSchema,
         swapExample,
         { "422": { description: "Token rejected by the preflight gate (verdict BLOCK)" } },
+      ),
+      "/v1/base/preflight": paid(
+        "base_preflight",
+        "Base ERC-20 pre-trade safety preflight",
+        "Base (eip155:8453) ERC-20 safety check combining GoPlus contract permissions, Honeypot.is live buy/sell simulation and DexScreener Base liquidity into a SAFE/CAUTION/BLOCK verdict with risk score, taxes, contract flags, liquidity, holder concentration and optional price-impact estimate.",
+        config.priceUsd.basePreflight,
+        basePreflightInputSchema,
+        basePreflightOutputSchema,
+        basePreflightExample,
+        { "502": { description: "Both security sources (GoPlus and Honeypot.is) unavailable; not charged" } },
       ),
     },
   };

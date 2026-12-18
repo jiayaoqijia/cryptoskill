@@ -6,7 +6,7 @@
 
 <p align="center"><a href="https://viper402.dev">viper402.dev</a> · <a href="https://api.viper402.dev/health">API health</a></p>
 
-Pay-per-call (x402 V2, Solana USDC or Base USDC) pre-trade safety, pre-sign transaction firewall & swap-routing API for autonomous Solana trading agents, running on **Cloudflare Workers**, plus an installable MCP server.
+Pay-per-call (x402 V2, Solana USDC or Base USDC) pre-trade safety, pre-sign transaction firewall & swap-routing API for autonomous **Solana and Base** trading agents (6 paid endpoints: 5 Solana + 1 Base ERC-20), running on **Cloudflare Workers**, plus an installable MCP server.
 
 Default URL: **https://api.viper402.dev**
 
@@ -19,6 +19,7 @@ Default URL: **https://api.viper402.dev**
 | POST /v1/holder-risk | $0.025 | top-holder, whale & LP concentration: top 20 token accounts resolved to owners on-chain (3 batched RPC round trips), DEX pools / protocol vaults / PDAs labeled and excluded from EOA metrics, top1/5/10/20 (raw + EOA), HHI, whale counts, LP %, top 10 holders, SAFE/CAUTION/BLOCK |
 | POST /v1/simulate-tx | $0.02 | fail-closed pre-sign tx firewall: decodes a base64 legacy / v0 tx (ALTs resolved), flags drainer & takeover instructions (System Assign, SPL SetAuthority, delegate approvals, foreign CloseAccount, burns, unknown / unexpected programs), mainnet `simulateTransaction` with exact signer SOL & token deltas and post-sim owner / delegate changes; any simulation error => BLOCK |
 | POST /v1/build-safe-swap | $0.015 | preflight gate (422 on BLOCK) -> Jupiter swap -> Helius simulation -> unsigned tx |
+| POST /v1/base/preflight | $0.01 | **Base (eip155:8453) ERC-20** pre-trade safety: GoPlus contract permissions (honeypot, buy/sell tax, proxy, mintable, blacklist, pausable, owner-balance control, selfdestruct, hidden owner), Honeypot.is live buy/sell simulation, DexScreener Base liquidity / 24h volume / FDV / pair age, top-10 EOA holder concentration and LP lock %, canonical blue-chip recognition (USDC, WETH, cbBTC, USDbC, DAI, ...), optional `amountUsd` price-impact + slippage hint -> SAFE/CAUTION/BLOCK |
 
 - Unpaid `/v1/*` calls return HTTP 402 by default, with x402 V2 headers (PAYMENT-REQUIRED / PAYMENT-SIGNATURE / PAYMENT-RESPONSE), settled by PayAI (https://facilitator.payai.network) by default. Each 402 challenge lists Solana USDC on solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp (devnet: solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1) first, plus Base USDC on eip155:8453 (asset 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913) when BASE_PAY_TO is set, so clients can pay on either chain. Optional: Coinbase CDP Facilitator, see [Coinbase CDP Facilitator](#coinbase-cdp-facilitator-optional).
 - Optional free tier, **opt-in**: send header `X-Viper402-Free-Tier: 1` (or `true`) or query `?free=1` (or `?free=true`) to get 15 free calls/day per IP (Durable Object RateLimiterDO, SQLite, UTC-day reset). Once used up, those calls also get HTTP 402. `viper402-mcp` 0.1.2+ sends the opt-in header automatically when no `SOLANA_PRIVATE_KEY` is set.
@@ -39,6 +40,7 @@ src/services/preflight.ts    Solana RPC + Jupiter parallel risk & quote engine
 src/services/batchPreflight.ts  /v1/batch-preflight: up to 10 mints, bounded concurrency, per-mint error isolation
 src/services/holderRisk.ts   /v1/holder-risk: owner resolution, LP / protocol / PDA labeling, concentration scoring
 src/services/simulateTx.ts   /v1/simulate-tx: wire decoder (legacy + v0, ALTs), drainer / takeover inspection, mainnet simulation diff, scoring
+src/services/basePreflight.ts  /v1/base/preflight: GoPlus + Honeypot.is + DexScreener (parallel, 4.5s timeouts), Base ERC-20 scoring
 src/services/swapBuilder.ts  Jupiter swap build + simulateTransaction via the configured RPC
 src/services/cache.ts        caches.default wrapper
 src/services/limiter.ts      client IP + DO helpers
@@ -80,6 +82,8 @@ curl -s -X POST https://api.viper402.dev/v1/holder-risk -H 'content-type: applic
   -d '{"mint":"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"}' | jq
 curl -s -X POST https://api.viper402.dev/v1/simulate-tx -H 'content-type: application/json' \
   -d '{"transaction":"<base64 unsigned tx>","maxSolOut":0.5}' | jq   # signer, expectedProgramIds optional
+curl -s -X POST https://api.viper402.dev/v1/base/preflight -H 'content-type: application/json' -H 'X-Viper402-Free-Tier: 1' \
+  -d '{"address":"0x940181a94A35A4569E4529A3CDfB74e38FD98631","amountUsd":500}' | jq   # Base ERC-20 (AERO); alias: token
 curl -s -X POST https://api.viper402.dev/v1/build-safe-swap -H 'content-type: application/json' \
   -d '{"userPublicKey":"<WALLET>","inputMint":"So11111111111111111111111111111111111111112","outputMint":"JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN","amountLamports":"100000000"}' | jq
 ```
@@ -96,7 +100,7 @@ Installs [`SKILL.md`](SKILL.md), which teaches the agent to run a Viper402 prefl
 ```bash
 claude mcp add viper402 -e VIPER402_API_URL=https://api.viper402.dev -e SOLANA_PRIVATE_KEY=... -- npx -y viper402-mcp
 ```
-Tools: `preflight_token` ($0.01), `batch_preflight_tokens` ($0.04, up to 10 mints), `holder_risk` ($0.025), `simulate_tx` ($0.02, pre-sign firewall) and `build_safe_swap` ($0.015). Live on npm: [`viper402-mcp`](https://www.npmjs.com/package/viper402-mcp) (`npx -y viper402-mcp`). Source: https://github.com/viper402dev/viper402. See mcp-server/README.md; to run from source: cd mcp-server && npm ci && npm run build && node dist/index.js
+Tools: `preflight_token` ($0.01), `batch_preflight_tokens` ($0.04, up to 10 mints), `holder_risk` ($0.025), `simulate_tx` ($0.02, pre-sign firewall), `build_safe_swap` ($0.015) and `base_preflight_token` ($0.01, Base ERC-20). Live on npm: [`viper402-mcp`](https://www.npmjs.com/package/viper402-mcp) (`npx -y viper402-mcp`). Source: https://github.com/viper402dev/viper402. See mcp-server/README.md; to run from source: cd mcp-server && npm ci && npm run build && node dist/index.js
 
 ## Try it on Glama
 
@@ -119,9 +123,10 @@ const viper = new Viper402Client(); // free tier; pass { fetch: wrapFetchWithPay
 const r = await viper.batchPreflight({ mints: ["So11111111111111111111111111111111111111112", "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So"] });
 const h = await viper.holderRisk("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"); // h.concentration.top10EoaPct, h.lp.totalLpPct, h.whales
 const fw = await viper.simulateTx({ transaction: unsignedTxBase64, maxSolOut: 0.5 }); // never sign when fw.verdict === "BLOCK"
+const b = await viper.basePreflight({ address: "0x940181a94A35A4569E4529A3CDfB74e38FD98631", amountUsd: 500 }); // Base ERC-20: b.verdict, b.taxes, b.liquidity
 ```
 
-[`viper402-sdk`](https://www.npmjs.com/package/viper402-sdk) has zero runtime dependencies and exposes `preflight`, `batchPreflight`, `holderRisk`, `simulateTx`, `buildSafeSwap` and `health`, plus `createViper402Tools` (`viper402-sdk/tools`, for Solana Agent Kit / Vercel AI SDK / LangChain) and `createViper402ElizaPlugin` (`viper402-sdk/eliza`). See sdk/README.md.
+[`viper402-sdk`](https://www.npmjs.com/package/viper402-sdk) has zero runtime dependencies and exposes `preflight`, `batchPreflight`, `holderRisk`, `simulateTx`, `buildSafeSwap`, `basePreflight` and `health`, plus `createViper402Tools` (`viper402-sdk/tools`, for Solana Agent Kit / Vercel AI SDK / LangChain) and `createViper402ElizaPlugin` (`viper402-sdk/eliza`). See sdk/README.md.
 
 ## Coinbase CDP Facilitator (optional)
 
@@ -164,3 +169,14 @@ or set `FACILITATOR_PROVIDER=payai`.
 - RPC selection: SOLANA_RPC_URL (any standard provider) > HELIUS_API_KEY (builds the Helius URL) > free PublicNode RPC (keyless fallback). api.mainnet-beta.solana.com returns HTTP 403 to Cloudflare Workers, and PublicNode refuses getTokenLargestAccounts / getTokenSupply, so holder concentration shows HOLDER_SCAN_UNAVAILABLE there. Set SOLANA_RPC_URL to a free-tier Alchemy/QuickNode/Shyft URL for full results.
 - Helius-only APIs (DAS getAsset, getPriorityFeeEstimate) are used only when the RPC is Helius. Otherwise: mutable metadata comes from Token-2022 metadata extensions or the Metaplex metadata PDA, and priority fees from getRecentPrioritizationFees (~75th percentile, clamped 10k-250k micro-lamports).
 - lite-api.jup.ag is Jupiter's free tier; set JUPITER_API_URL=https://api.jup.ag/swap/v1 + secret JUPITER_API_KEY for higher limits.
+
+## Base ERC-20 preflight (`POST /v1/base/preflight`, $0.01)
+
+- Request: `{"address":"0x<40 hex>","amountUsd"?:number}` (`token` is accepted as an alias). Invalid addresses return 400 `INVALID_ADDRESS` (never settled).
+- Sources fetched in parallel (4.5 s timeout each, 15 s edge cache): GoPlus Security `token_security/8453`, Honeypot.is `v2/IsHoneypot?chainID=8453`, DexScreener `latest/dex/tokens` filtered to `chainId == "base"`.
+- **BLOCK**: confirmed honeypot (GoPlus or Honeypot.is), `cannot_sell_all`, `owner_change_balance`, `selfdestruct`, `cannot_buy`, buy or sell tax >= 15% (max of both sources), Base DEX liquidity < $1,000 (non-canonical), or an address no source recognizes (`TOKEN_NOT_FOUND`).
+- **CAUTION**: upgradeable proxy, mintable, transfer-pausable, blacklist, unverified source, hidden owner / reclaimable ownership, modifiable tax, moderate tax (3-15%), liquidity < $25k, top-10 EOA holder concentration > 40% (contracts, LP pairs, locked and burn addresses excluded), pair < 24h old, est. price impact >= 5% for `amountUsd`, or incomplete upstream coverage.
+- Canonical Base assets (USDC, WETH, cbBTC, USDbC, DAI, cbETH, wstETH, EURC) keep issuer controls as notes instead of flags, so USDC's proxy / blacklist doesn't trip CAUTION.
+- GoPlus (code 4029) and DexScreener / GeckoTerminal (Cloudflare 1015) throttle shared Cloudflare Worker egress IPs. The Worker retries GoPlus once, falls back DexScreener -> DexScreener chain endpoint -> GeckoTerminal, and serves a last-good copy (< 1 h, status "stale") before degrading to INCOMPLETE_COVERAGE. Set the optional Wrangler secrets GOPLUS_APP_KEY / GOPLUS_APP_SECRET to use authenticated GoPlus access.
+- If both GoPlus and Honeypot.is are unavailable the call returns 502 (not charged) instead of an empty verdict.
+- Response: `{ verdict, riskScore, chain: "base", address, token, flags, notes, taxes, contract, liquidity, holders, execution, sources, latencyMs, cached }`.

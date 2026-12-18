@@ -1,4 +1,4 @@
-import type { HolderRiskResult, Viper402Client, PreflightResult, BatchPreflightResult, Side, SimulateTxResult } from "./index.js";
+import type { BasePreflightResult, HolderRiskResult, Viper402Client, PreflightResult, BatchPreflightResult, Side, SimulateTxResult } from "./index.js";
 
 /** Minimal structural types compatible with ElizaOS (@elizaos/core) Plugin / Action, so no peer dependency is needed. */
 export interface ElizaMemoryLike { content?: { text?: string; [k: string]: unknown }; [k: string]: unknown; }
@@ -13,11 +13,16 @@ export interface ElizaAction {
 }
 export interface ElizaPlugin { name: string; description: string; actions: ElizaAction[]; providers: unknown[]; evaluators: unknown[]; }
 
+const EVM_GLOBAL = /\b0x[0-9a-fA-F]{40}\b/g;
+function evmAddressesIn(message: ElizaMemoryLike, options?: Record<string, unknown>): string[] {
+  if (typeof options?.address === "string") return [options.address];
+  return Array.from(new Set(String(message?.content?.text ?? "").match(EVM_GLOBAL) ?? []));
+}
 const B58_GLOBAL = /\b[1-9A-HJ-NP-Za-km-z]{32,44}\b/g;
 function mintsIn(message: ElizaMemoryLike, options?: Record<string, unknown>): string[] {
   const fromOpts = options?.mints ?? (options?.mint ? [options.mint] : undefined);
   if (Array.isArray(fromOpts)) return fromOpts.map(String);
-  const text = String(message?.content?.text ?? "");
+  const text = String(message?.content?.text ?? "").replace(EVM_GLOBAL, " ");
   return Array.from(new Set(text.match(B58_GLOBAL) ?? []));
 }
 function sideIn(message: ElizaMemoryLike, options?: Record<string, unknown>): Side | undefined {
@@ -50,7 +55,7 @@ function txIn(message: ElizaMemoryLike, options?: Record<string, unknown>): stri
   return m ? m[0] : undefined;
 }
 
-/** ElizaOS plugin with VIPER402_PREFLIGHT, VIPER402_BATCH_PREFLIGHT, VIPER402_HOLDER_RISK, VIPER402_SIMULATE_TX and VIPER402_BUILD_SAFE_SWAP actions. */
+/** ElizaOS plugin with VIPER402_PREFLIGHT, VIPER402_BATCH_PREFLIGHT, VIPER402_HOLDER_RISK, VIPER402_SIMULATE_TX, VIPER402_BUILD_SAFE_SWAP and VIPER402_BASE_PREFLIGHT actions. */
 export function createViper402ElizaPlugin(client: Viper402Client): ElizaPlugin {
   const preflight: ElizaAction = {
     name: "VIPER402_PREFLIGHT",
@@ -155,10 +160,34 @@ export function createViper402ElizaPlugin(client: Viper402Client): ElizaPlugin {
       { name: "{{agent}}", content: { text: "Running it through the Viper402 pre-sign firewall.", actions: ["VIPER402_SIMULATE_TX"] } },
     ]],
   };
+  const basePreflight: ElizaAction = {
+    name: "VIPER402_BASE_PREFLIGHT",
+    similes: ["BASE_TOKEN_SAFETY", "BASE_RUG_CHECK", "BASE_HONEYPOT_CHECK", "IS_BASE_TOKEN_SAFE", "CHECK_ERC20"],
+    description: "Check whether a Base (eip155:8453) ERC-20 token is safe to trade (SAFE / CAUTION / BLOCK): honeypot simulation, buy/sell tax, contract permissions, liquidity and holder concentration. Never buy BLOCK.",
+    validate: async (_r, message, _s) => evmAddressesIn(message).length >= 1,
+    handler: async (_r, message, _s, options, callback) => {
+      try {
+        const [address] = evmAddressesIn(message, options);
+        if (!address) return fail(callback, new Error("no 0x Base token address found in the message"), "VIPER402_BASE_PREFLIGHT");
+        const amt = Number(options?.amountUsd);
+        const r: BasePreflightResult = await client.basePreflight({ address, amountUsd: Number.isFinite(amt) && amt > 0 ? amt : undefined });
+        const name = r.token.symbol ?? short(r.address);
+        const text = "Base " + name + ": " + r.verdict + " (risk " + r.riskScore + "/100)" +
+          (r.taxes.buyPct !== null || r.taxes.sellPct !== null ? ", tax " + (r.taxes.buyPct ?? "?") + "% / " + (r.taxes.sellPct ?? "?") + "%" : "") +
+          (r.liquidity.totalUsd !== null ? ", liquidity $" + Math.round(r.liquidity.totalUsd).toLocaleString("en-US") : "") +
+          (r.flags.length ? " - " + r.flags.slice(0, 6).join(", ") : "") + (r.verdict === "BLOCK" ? ". Do NOT buy." : "");
+        return respond(callback, text, r, "VIPER402_BASE_PREFLIGHT");
+      } catch (e) { return fail(callback, e, "VIPER402_BASE_PREFLIGHT"); }
+    },
+    examples: [[
+      { name: "{{user1}}", content: { text: "Is 0x940181a94A35A4569E4529A3CDfB74e38FD98631 on Base safe to buy?" } },
+      { name: "{{agent}}", content: { text: "Running a Viper402 Base preflight first.", actions: ["VIPER402_BASE_PREFLIGHT"] } },
+    ]],
+  };
   return {
     name: "viper402",
-    description: "Viper402 pre-trade token safety (SAFE / CAUTION / BLOCK), pre-sign transaction firewall and safety-gated Jupiter swap building for Solana agents, paid per call in USDC over x402.",
-    actions: [preflight, batch, holders, simulate, swap],
+    description: "Viper402 pre-trade token safety (SAFE / CAUTION / BLOCK), pre-sign transaction firewall and safety-gated Jupiter swap building for Solana agents, plus Base ERC-20 pre-trade safety, paid per call in USDC (Solana or Base) over x402.",
+    actions: [preflight, batch, holders, simulate, swap, basePreflight],
     providers: [],
     evaluators: [],
   };

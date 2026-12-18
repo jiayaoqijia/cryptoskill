@@ -675,4 +675,139 @@
     sForm.addEventListener("submit", function (e) { e.preventDefault(); runSim(); });
     if (location.hash === "#simulate-tx" || location.hash === "#simulate") { var stt = document.getElementById("tab-simulate"); if (stt) selectTab(stt, false); }
   }
+  // ---- base erc-20 preflight tester ----
+  var bpForm = document.getElementById("bp-form");
+  if (bpForm) {
+    var bpAddr = document.getElementById("bp-addr");
+    var bpAmt = document.getElementById("bp-amount");
+    var bpRun = document.getElementById("bp-run");
+    var bpChips = Array.prototype.slice.call(document.querySelectorAll("#bp-form .chip"));
+    var bpEmpty = document.getElementById("bp-empty");
+    var bpBody = document.getElementById("bp-body");
+    var bpErr = document.getElementById("bp-error");
+    var bpInflight = null;
+    var BP_BAD = /HONEYPOT|CANNOT_SELL|CANNOT_BUY|OWNER_CAN_CHANGE|SELFDESTRUCT|TAX_GTE|NO_LIQUIDITY|LIQUIDITY_LT_1K|NOT_FOUND/;
+    var BP_WARN = /PROXY|MINTABLE|PAUSABLE|BLACKLIST|UNVERIFIED|HIDDEN|TAKE_BACK|MODERATE|LOW_LIQ|CONCENTRATION|NEW_PAIR|IMPACT|INCOMPLETE|COOLDOWN|MODIFIABLE|CREATOR|SIMULATION|UNKNOWN|EXTERNAL/;
+    var bpFlagClass = function (f) { return BP_BAD.test(f) ? "bad" : BP_WARN.test(f) ? "warn" : ""; };
+    var usd = function (n) {
+      if (typeof n !== "number" || !isFinite(n)) return "n/a";
+      var a = Math.abs(n);
+      if (a >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+      if (a >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+      if (a >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+      return "$" + (Math.round(n * 100) / 100);
+    };
+    var pctOr = function (n) { return typeof n === "number" && isFinite(n) ? (Math.round(n * 100) / 100) + "%" : "?"; };
+    var bpSync = function () {
+      var v = bpAddr.value.trim().toLowerCase();
+      bpChips.forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-addr").toLowerCase() === v ? "true" : "false"); });
+    };
+    var bpShowError = function (msg) {
+      bpEmpty.hidden = true; bpBody.hidden = true; bpErr.hidden = false;
+      bpErr.textContent = "";
+      var p = document.createElement("p");
+      p.textContent = msg;
+      bpErr.appendChild(p);
+    };
+    var CONTRACT_LABELS = [
+      ["verified", "Verified source", false], ["proxy", "Upgradeable proxy", true], ["mintable", "Mintable", true],
+      ["ownershipRenounced", "Ownership renounced", false], ["hiddenOwner", "Hidden owner", true], ["canTakeBackOwnership", "Can reclaim ownership", true],
+      ["ownerChangeBalance", "Owner can change balances", true], ["selfdestruct", "Selfdestruct", true], ["blacklist", "Blacklist", true],
+      ["transferPausable", "Transfers pausable", true], ["tradingCooldown", "Trading cooldown", true], ["cannotSellAll", "Cannot sell all", true],
+      ["slippageModifiable", "Tax modifiable", true]
+    ];
+    var bpRender = function (d, roundTripMs, headers) {
+      bpEmpty.hidden = true; bpErr.hidden = true; bpBody.hidden = false;
+      var v = $("bp-verdict");
+      v.textContent = d.verdict || "—";
+      v.className = "verdict " + (d.verdict || "");
+      var score = Math.max(0, Math.min(100, Number(d.riskScore) || 0));
+      $("bp-score-num").textContent = String(score);
+      $("bp-score-bar").style.width = score + "%";
+      $("bp-score-meter").setAttribute("aria-valuenow", String(score));
+      var rem = headers && headers.get ? headers.get("X-RateLimit-Remaining") : null;
+      $("bp-latency").textContent = (typeof d.latencyMs === "number" ? d.latencyMs + " ms server" : "") +
+        (d.cached ? " · cached" : "") + " · " + Math.round(roundTripMs) + " ms round trip" + (rem !== null ? " · " + rem + " free calls left" : "");
+      var t = d.token || {}, tx = d.taxes || {}, L = d.liquidity || {}, H = d.holders || {}, E = d.execution || {};
+      $("bp-token").textContent = (t.symbol || "?") + (t.name ? " · " + t.name : "") + (t.canonical ? " · canonical" : "") + (typeof t.priceUsd === "number" ? " · $" + t.priceUsd : "");
+      $("bp-tax").textContent = pctOr(tx.buyPct) + " / " + pctOr(tx.sellPct) + (typeof tx.transferPct === "number" && tx.transferPct > 0 ? " · transfer " + pctOr(tx.transferPct) : "");
+      $("bp-sim").textContent = E.honeypot === true ? "HONEYPOT" : E.simulationSuccess === true ? "buy + sell OK" : E.simulationSuccess === false ? "simulation failed" : "n/a";
+      $("bp-liq").textContent = usd(L.totalUsd) + " total · " + usd(L.topPairUsd) + " top pair" + (L.pairCount ? " · " + L.pairCount + " pairs" : "");
+      var tp = L.topPair || {};
+      $("bp-pair").textContent = (tp.quoteSymbol ? "vs " + tp.quoteSymbol + " · " : "") + (L.primaryDex || tp.dex || "n/a") + (typeof tp.ageDays === "number" ? " · " + Math.round(tp.ageDays) + " d" : "");
+      $("bp-vol").textContent = (L.volume24hUsd ? usd(L.volume24hUsd) : "n/a") + " · " + usd(t.fdvUsd);
+      $("bp-holders").textContent = (typeof H.count === "number" ? H.count.toLocaleString("en-US") : "n/a") + " · " + (typeof H.top10EoaPct === "number" ? pctOr(H.top10EoaPct) : "n/a");
+      $("bp-impact").textContent = (typeof E.estPriceImpactPct === "number" ? pctOr(E.estPriceImpactPct) : "n/a") + " · " + (typeof E.recommendedSlippageBps === "number" ? E.recommendedSlippageBps + " bps" : "n/a");
+      var src = d.sources || {};
+      $("bp-sources").textContent = ["goplus", "honeypotIs", "dexscreener"].map(function (k) {
+        var s = src[k] || {};
+        var name = k === "honeypotIs" ? "Honeypot.is" : k === "goplus" ? "GoPlus" : (s.servedBy && s.servedBy !== "dexscreener" ? "DEX (" + s.servedBy + ")" : "DexScreener");
+        return name + " " + (s.status || "n/a");
+      }).join(" · ");
+      fillList($("bp-flags"), d.flags, bpFlagClass);
+      var c = d.contract || {};
+      var ul = $("bp-contract");
+      ul.textContent = "";
+      CONTRACT_LABELS.forEach(function (x) {
+        var val = c[x[0]];
+        if (val !== true && val !== false) return;
+        var li = document.createElement("li");
+        li.textContent = x[1] + ": " + (val ? "yes" : "no");
+        var risky = x[2] ? val === true : val === false;
+        li.className = risky ? (t.canonical ? "" : "warn") : "good";
+        ul.appendChild(li);
+      });
+      if (!ul.children.length) { var li0 = document.createElement("li"); li0.textContent = "not available (GoPlus did not answer)"; li0.className = "warn"; ul.appendChild(li0); }
+      fillList($("bp-notes"), d.notes, null);
+      $("bp-addr-out").textContent = d.address || "";
+      $("bp-raw-json").textContent = JSON.stringify(d, null, 2);
+    };
+    var runBase = function () {
+      var addr = bpAddr.value.trim();
+      if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) { bpShowError("Enter a valid Base contract address: 0x followed by 40 hex characters."); return; }
+      var amt = Number(bpAmt.value);
+      var body = { address: addr };
+      if (bpAmt.value !== "" && isFinite(amt) && amt > 0) body.amountUsd = amt;
+      if (bpInflight) bpInflight.abort();
+      bpInflight = typeof AbortController !== "undefined" ? new AbortController() : null;
+      bpRun.disabled = true;
+      bpRun.textContent = "Checking…";
+      var t0 = performance.now();
+      fetch(API + "/v1/base/preflight", {
+        method: "POST",
+        headers: { "content-type": "application/json", "X-Viper402-Free-Tier": "1" },
+        body: JSON.stringify(body),
+        signal: bpInflight ? bpInflight.signal : undefined
+      })
+        .then(function (r) {
+          return r.text().then(function (txt) {
+            var data = null;
+            try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+            return { status: r.status, data: data, headers: r.headers, ms: performance.now() - t0 };
+          });
+        })
+        .then(function (res) {
+          if (res.status === 200 && res.data && res.data.verdict) { bpRender(res.data, res.ms, res.headers); return; }
+          if (res.status === 402 || res.status === 429) {
+            bpShowError("The free tier for your IP is used up for today (15 calls/day, resets 00:00 UTC). Paid Base preflights cost $0.01 USDC via x402 V2, in Solana or Base USDC.");
+            return;
+          }
+          var d = res.data || {};
+          var detail = d.message || d.error || "";
+          bpShowError("Base preflight failed (HTTP " + res.status + ")" + (detail ? ": " + detail : "") + ".");
+        })
+        .catch(function (e) {
+          if (e && e.name === "AbortError") return;
+          bpShowError("Could not reach api.viper402.dev from your browser. Check your connection and try again.");
+        })
+        .then(function () { bpRun.disabled = false; bpRun.textContent = "Run Base Preflight"; });
+    };
+    bpChips.forEach(function (c) {
+      c.addEventListener("click", function () { bpAddr.value = c.getAttribute("data-addr"); bpSync(); runBase(); });
+    });
+    bpAddr.addEventListener("input", bpSync);
+    bpSync();
+    bpForm.addEventListener("submit", function (e) { e.preventDefault(); runBase(); });
+    if (location.hash === "#base" || location.hash === "#base-preflight") { var btb = document.getElementById("tab-base"); if (btb) selectTab(btb, false); }
+  }
 })();

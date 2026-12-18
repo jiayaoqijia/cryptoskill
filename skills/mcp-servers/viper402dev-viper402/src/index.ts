@@ -7,12 +7,13 @@ import { bazaarResourceServerExtension, declareDiscoveryExtension } from "@x402/
 import { ZodError } from "zod";
 import { buildFacilitatorClients } from "./facilitator.js";
 import { BASE_MAINNET, BASE_USDC, loadConfig, VERSION, type Config, type Env } from "./config.js";
-import { batchExample, batchInputSchema, batchOutputSchema, discoveryDocument, holderRiskExample, holderRiskInputSchema, holderRiskOutputSchema, openApiDocument, simulateTxExample, simulateTxInputSchema, simulateTxOutputSchema, preflightExample, preflightInputSchema, preflightOutputSchema, swapExample, swapInputSchema, swapOutputSchema } from "./catalog.js";
+import { basePreflightExample, basePreflightInputSchema, basePreflightOutputSchema, batchExample, batchInputSchema, batchOutputSchema, discoveryDocument, holderRiskExample, holderRiskInputSchema, holderRiskOutputSchema, openApiDocument, simulateTxExample, simulateTxInputSchema, simulateTxOutputSchema, preflightExample, preflightInputSchema, preflightOutputSchema, swapExample, swapInputSchema, swapOutputSchema } from "./catalog.js";
 import { claimNonce, clientIp, freeTierKey, freeTierStub } from "./services/limiter.js";
 import { runPreflight } from "./services/preflight.js";
 import { runBatchPreflight } from "./services/batchPreflight.js";
 import { HolderRiskInputError, runHolderRisk } from "./services/holderRisk.js";
 import { runSimulateTx, SimulateTxInputError } from "./services/simulateTx.js";
+import { BasePreflightInputError, runBasePreflight } from "./services/basePreflight.js";
 import { buildSafeSwap, SwapBlockedError } from "./services/swapBuilder.js";
 import { UpstreamError } from "./services/upstream.js";
 
@@ -118,7 +119,9 @@ app.get("/health", (c) => {
       { method: "POST", path: "/v1/holder-risk", price: cfg.priceUsd.holderRisk },
       { method: "POST", path: "/v1/simulate-tx", price: cfg.priceUsd.simulateTx },
       { method: "POST", path: "/v1/build-safe-swap", price: cfg.priceUsd.buildSafeSwap },
+      { method: "POST", path: "/v1/base/preflight", price: cfg.priceUsd.basePreflight, chain: "base" },
     ],
+    scannedChains: ["solana", "base"],
   });
 });
 app.get("/", (c) => c.json(discoveryDocument(c.get("cfg"))));
@@ -219,6 +222,19 @@ function getPaywall(cfg: Config): MiddlewareHandler | null {
           output: { example: swapExample, schema: swapOutputSchema as unknown as Record<string, unknown> },
         }),
       },
+      "POST /v1/base/preflight": {
+        accepts: accept(cfg.priceUsd.basePreflight),
+        description: "Base (eip155:8453) ERC-20 pre-trade safety preflight: GoPlus contract permissions (proxy, mint, blacklist, pause, owner balance control, selfdestruct), Honeypot.is live buy/sell simulation and taxes, DexScreener Base liquidity / volume / pair age, holder concentration, SAFE/CAUTION/BLOCK verdict",
+        mimeType: "application/json",
+        serviceName: cfg.serviceName,
+        tags: ["base", "evm", "erc20", "trading", "safety", "honeypot", "agents"],
+        extensions: declareDiscoveryExtension({
+          bodyType: "json",
+          input: { address: basePreflightExample.address, amountUsd: 100 },
+          inputSchema: basePreflightInputSchema as unknown as Record<string, unknown>,
+          output: { example: basePreflightExample, schema: basePreflightOutputSchema as unknown as Record<string, unknown> },
+        }),
+      },
     },
     resourceServer,
   );
@@ -305,6 +321,12 @@ app.post("/v1/build-safe-swap", async (c) => {
   return c.json(await buildSafeSwap(c.get("cfg"), body));
 });
 
+app.post("/v1/base/preflight", async (c) => {
+  const body = await c.req.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) return c.json({ error: "INVALID_JSON" }, 400);
+  return c.json(await runBasePreflight(c.get("cfg"), body));
+});
+
 app.notFound((c) => c.json({ error: "NOT_FOUND", catalog: new URL(c.req.url).origin + "/.well-known/x402" }, 404));
 
 // Errors return 4xx/5xx; the x402 middleware only settles on 2xx, so failed calls aren't charged.
@@ -312,6 +334,7 @@ app.onError((err, c) => {
   if (err instanceof ZodError) return c.json({ error: "INVALID_REQUEST", issues: err.issues.map((i) => ({ path: i.path.join("."), message: i.message })) }, 400);
   if (err instanceof SwapBlockedError) return c.json(err.body, err.status);
   if (err instanceof SimulateTxInputError) return c.json({ error: err.code, message: err.message }, 400);
+  if (err instanceof BasePreflightInputError) return c.json({ error: err.code, message: err.message }, 400);
   if (err instanceof HolderRiskInputError) return c.json({ error: err.code, message: err.message }, 400);
   if (err instanceof UpstreamError) {
     console.warn("[upstream]", err.source, err.status ?? "");

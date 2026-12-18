@@ -340,7 +340,6 @@ component-name/
 ├── component-name.tsx          # Main component file
 ├── component-name.types.ts     # TypeScript types/interfaces
 ├── component-name.test.tsx     # Unit tests
-├── component-name.stories.tsx  # Storybook stories
 ├── component-name.scss         # Component styles
 ├── __snapshots__/              # Jest snapshots
 │   └── component-name.test.tsx.snap
