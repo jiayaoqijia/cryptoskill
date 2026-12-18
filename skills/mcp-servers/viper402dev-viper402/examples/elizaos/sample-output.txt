@@ -1,0 +1,27 @@
+ElizaOS AgentRuntime ready, plugin registered: viper402
+Registered actions: VIPER402_PREFLIGHT, VIPER402_BATCH_PREFLIGHT, VIPER402_HOLDER_RISK, VIPER402_SIMULATE_TX, VIPER402_BUILD_SAFE_SWAP, VIPER402_BASE_PREFLIGHT
+
+=== User asks: "Buy BONK (DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263) on Solana." ===
+Agent -> runs action VIPER402_PREFLIGHT before swapping
+Viper402 -> DezX…B263: SAFE (risk 22/100) - MINT_REVOKED, FREEZE_REVOKED, METADATA_MUTABLE, BUNDLE_SCAN_SKIPPED_MATURE, TOP10_CONCENTRATION_ELEVATED
+           verdict SAFE, risk score 22, flags [MINT_REVOKED, FREEZE_REVOKED, METADATA_MUTABLE, BUNDLE_SCAN_SKIPPED_MATURE, TOP10_CONCENTRATION_ELEVATED]
+Agent -> WOULD SWAP: SAFE passed the safety gate (simulated only, nothing signed)
+
+=== User asks: "Buy JUP (JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN) on Solana." ===
+Agent -> runs action VIPER402_PREFLIGHT before swapping
+Viper402 -> JUPy…DvCN: CAUTION (risk 35/100) - MINT_REVOKED, FREEZE_REVOKED, METADATA_MUTABLE, BUNDLE_SCAN_SKIPPED_MATURE, TOP10_CONCENTRATION_HIGH
+           verdict CAUTION, risk score 35, flags [MINT_REVOKED, FREEZE_REVOKED, METADATA_MUTABLE, BUNDLE_SCAN_SKIPPED_MATURE, TOP10_CONCENTRATION_HIGH]
+Agent -> HELD: CAUTION needs confirmation (re-run with --allow-caution)
+
+=== User asks: "Buy VIRTUAL (0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b) on Base." ===
+Agent -> runs action VIPER402_BASE_PREFLIGHT before swapping
+Viper402 -> Base VIRTUAL: BLOCK (risk 100/100), tax 0% / 0%, liquidity $4,722,569 - OWNER_CAN_CHANGE_BALANCE, MINTABLE, HIDDEN_OWNER. Do NOT buy.
+           verdict BLOCK, risk score 100, flags [OWNER_CAN_CHANGE_BALANCE, MINTABLE, HIDDEN_OWNER]
+Agent -> REFUSED: agent will not buy (BLOCK)
+
+=== Summary ===
+BONK       solana  SAFE     WOULD SWAP: SAFE passed the safety gate (simulated only, nothing signed)
+JUP        solana  CAUTION  HELD: CAUTION needs confirmation (re-run with --allow-caution)
+VIRTUAL    base    BLOCK    REFUSED: agent will not buy (BLOCK)
+
+No transactions were signed or sent, and no USDC was spent (free tier, no wallet).

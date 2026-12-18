@@ -9,6 +9,7 @@ MCP server for the [Viper402](https://viper402.dev) x402 Solana + Base pre-trade
 ## Try it on Glama
 
 [![viper402dev/viper402 MCP server](https://glama.ai/mcp/servers/viper402dev/viper402/badges/score.svg)](https://glama.ai/mcp/servers/viper402dev/viper402)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-viper402dev-viper402-bf8f42bd/badge.svg)](https://www.tensorblock.co/mcp/servers/github-viper402dev-viper402-bf8f42bd)
 
 Viper402 is listed in the [Glama MCP directory](https://glama.ai/mcp/servers). There you can:
 

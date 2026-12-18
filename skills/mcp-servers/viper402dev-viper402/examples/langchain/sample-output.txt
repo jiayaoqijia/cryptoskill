@@ -1,0 +1,24 @@
+LangChain createAgent with tools: viper402_preflight, viper402_base_preflight_token
+Model: FakeToolCallingModel (no LLM API key)
+
+=== Agent wants to buy AR7p...UP3Q (AR7pbWyfRg22TDKrmzLkuDUxLk5HMSfJEZdc2vXGUP3Q) on Solana ===
+Model -> calls viper402_preflight({"mint":"AR7pbWyfRg22TDKrmzLkuDUxLk5HMSfJEZdc2vXGUP3Q","amountSol":1}) before swapping
+Viper402 -> AR7p...UP3Q: verdict SAFE, risk score 12, flags [MINT_REVOKED, FREEZE_REVOKED, TOKEN_2022, METADATA_IMMUTABLE, LP_VAULTS_EXCLUDED, TOP10_CONCENTRATION_ELEVATED], top10 holders 47.39%, price impact 0%, recommended slippage 50 bps
+Agent -> WOULD SWAP: SAFE passed the safety gate (simulated only, nothing signed)
+
+=== Agent wants to buy BRETT (0x532f27101965dd16442E59d40670FaF5eBB142E4) on Base ===
+Model -> calls viper402_base_preflight_token({"address":"0x532f27101965dd16442E59d40670FaF5eBB142E4","amountUsd":100}) before swapping
+Viper402 -> BRETT: verdict SAFE, risk score 0, flags [], honeypot false, sell tax 0%, liquidity $877,789
+Agent -> WOULD SWAP: SAFE passed the safety gate (simulated only, nothing signed)
+
+=== Agent wants to buy VIRTUAL (0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b) on Base ===
+Model -> calls viper402_base_preflight_token({"address":"0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b","amountUsd":100}) before swapping
+Viper402 -> VIRTUAL: verdict BLOCK, risk score 100, flags [OWNER_CAN_CHANGE_BALANCE, MINTABLE, HIDDEN_OWNER], honeypot false, sell tax 0%, liquidity $4,722,569
+Agent -> REFUSED: agent will not buy (BLOCK)
+
+=== Summary ===
+AR7p...UP3Q            solana  SAFE     WOULD SWAP: SAFE passed the safety gate (simulated only, nothing signed)
+BRETT                  base    SAFE     WOULD SWAP: SAFE passed the safety gate (simulated only, nothing signed)
+VIRTUAL                base    BLOCK    REFUSED: agent will not buy (BLOCK)
+
+No transactions were signed or sent, and no USDC was spent (free tier, no wallet).

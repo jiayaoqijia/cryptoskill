@@ -45,6 +45,8 @@ export interface Env {
   HELIUS_RPC_URL?: string;
   /** Any standard Solana JSON-RPC endpoint (Alchemy, QuickNode, Shyft, Helius, ...). */
   SOLANA_RPC_URL?: string;
+  /** Optional Base (eip155:8453) JSON-RPC endpoint for on-chain bridge permission checks. */
+  BASE_RPC_URL?: string;
   JUPITER_API_URL?: string;
   JUPITER_API_KEY?: string;
   FREE_TIER_DAILY_LIMIT?: string;
@@ -88,6 +90,8 @@ export interface Config {
   facilitatorUrls: string[];
   /** Resolved Solana JSON-RPC URL (never exposed in responses). */
   rpcUrl: string;
+  /** Resolved Base JSON-RPC URL (never exposed in responses). */
+  baseRpcUrl: string;
   rpcProvider: "custom" | "helius" | "public";
   /** True when Helius-only APIs (DAS getAsset, getPriorityFeeEstimate) are expected to work. */
   hasHeliusDas: boolean;
@@ -145,6 +149,7 @@ export function loadConfig(env: Env, requestUrl?: string): Config {
     facilitator,
     facilitatorUrls: facilitatorUrls(facilitator),
     rpcUrl,
+    baseRpcUrl: (env.BASE_RPC_URL?.trim() || "https://mainnet.base.org").replace(/\/+$/, ""),
     rpcProvider,
     hasHeliusDas: isHeliusHost || (Boolean(key) && !explicit),
     jupiterApiUrl: (env.JUPITER_API_URL?.trim() || "https://lite-api.jup.ag/swap/v1").replace(/\/+$/, ""),

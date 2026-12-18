@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T00:43:09.326872+00:00",
+  "generated_at": "2026-12-18T06:30:53.614673+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -180255,6 +180255,68 @@
       },
       "hosted_operators": []
     },
+    "mcp-servers/parmasanandgarlic-farmdash-research": {
+      "name": "farmdash-research",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "mcp-servers/parmasanandgarlic-farmdash-signal-architect": {
       "name": "farmdash-signal-architect",
       "execution_model": "read_only",
@@ -296409,11 +296471,11 @@
     }
   },
   "summary": {
-    "discovered": 4763,
-    "processed": 4763,
+    "discovered": 4764,
+    "processed": 4764,
     "skipped_no_skill_md": 0,
     "execution_models": {
-      "read_only": 3275,
+      "read_only": 3276,
       "router_orchestrator": 259,
       "unknown": 599,
       "analysis_only": 296,

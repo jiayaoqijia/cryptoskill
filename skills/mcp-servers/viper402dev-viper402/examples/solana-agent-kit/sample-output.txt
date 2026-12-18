@@ -1,0 +1,25 @@
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+Solana Agent Kit ready with read-only wallet: 11111111111111111111111111111111
+Registered actions: VIPER402_PREFLIGHT, VIPER402_BASE_PREFLIGHT_TOKEN
+
+=== Agent wants to buy BONK (DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263) on Solana ===
+Agent -> calls VIPER402_PREFLIGHT before swapping
+Viper402 -> BONK: verdict SAFE, risk score 22, flags [MINT_REVOKED, FREEZE_REVOKED, METADATA_MUTABLE, BUNDLE_SCAN_SKIPPED_MATURE, TOP10_CONCENTRATION_ELEVATED], top10 holders 40.6%, price impact 0%, recommended slippage 50 bps
+Agent -> WOULD SWAP: SAFE passed the safety gate (simulated only, nothing signed)
+
+=== Agent wants to buy AR7p...UP3Q (AR7pbWyfRg22TDKrmzLkuDUxLk5HMSfJEZdc2vXGUP3Q) on Solana ===
+Agent -> calls VIPER402_PREFLIGHT before swapping
+Viper402 -> AR7p...UP3Q: verdict SAFE, risk score 12, flags [MINT_REVOKED, FREEZE_REVOKED, TOKEN_2022, METADATA_IMMUTABLE, LP_VAULTS_EXCLUDED, TOP10_CONCENTRATION_ELEVATED], top10 holders 47.39%, price impact 0%, recommended slippage 50 bps
+Agent -> WOULD SWAP: SAFE passed the safety gate (simulated only, nothing signed)
+
+=== Agent wants to buy VIRTUAL (Base) (0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b) on Base ===
+Agent -> calls VIPER402_BASE_PREFLIGHT_TOKEN before swapping
+Viper402 -> VIRTUAL: verdict BLOCK, risk score 100, flags [OWNER_CAN_CHANGE_BALANCE, MINTABLE, HIDDEN_OWNER], honeypot false, sell tax 0%, liquidity $4,722,569
+Agent -> REFUSED: agent will not buy (BLOCK)
+
+=== Summary ===
+BONK                   solana  SAFE     WOULD SWAP: SAFE passed the safety gate (simulated only, nothing signed)
+AR7p...UP3Q            solana  SAFE     WOULD SWAP: SAFE passed the safety gate (simulated only, nothing signed)
+VIRTUAL (Base)         base    BLOCK    REFUSED: agent will not buy (BLOCK)
+
+No transactions were signed or sent, and no USDC was spent (free tier, read-only wallet).

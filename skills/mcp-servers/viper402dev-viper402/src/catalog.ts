@@ -22,7 +22,44 @@ export const preflightOutputSchema = {
     token2022Extensions: { type: "array", items: { type: "string" } },
     holderMetrics: {
       type: "object",
-      properties: { top10ConcentrationPct: { type: ["number", "null"] }, slot0BundleDetected: { type: "boolean" } },
+      properties: {
+        top10ConcentrationPct: { type: ["number", "null"], description: "Top-10 holder concentration used for scoring. Liquidity-pool / bonding-curve vaults and known treasury holdings are excluded; multisig (including Squads v4), vesting, governance, staking, bridge and other protocol holdings are counted like ordinary holders. >50% => TOP10_CONCENTRATION_HIGH (+25), >30% => TOP10_CONCENTRATION_ELEVATED (+12)." },
+        rawTop10ConcentrationPct: { type: ["number", "null"], description: "Top-10 concentration of the largest token accounts with nothing excluded." },
+        excludedHoldingsPct: { type: "number", description: "Combined share of holdings left out of top10ConcentrationPct (LP / bonding-curve vaults and known treasury holdings)." },
+        excludedHoldings: {
+          type: "array",
+          description: "Holdings left out of top10ConcentrationPct: LP / bonding-curve vaults and known treasury holdings.",
+          items: {
+            type: "object",
+            properties: {
+              tokenAccount: { type: "string" },
+              owner: { type: ["string", "null"] },
+              pct: { type: "number" },
+              category: { type: "string", enum: ["lp", "treasury"] },
+              label: { type: "string" },
+              source: { type: "string" },
+            },
+          },
+        },
+        knownHoldingsPct: { type: "number", description: "Combined share of labeled known multisig, vesting, protocol and treasury holdings among the largest token accounts." },
+        knownHoldings: {
+          type: "array",
+          description: "Labeled known multisig (including Squads v4), vesting, governance, staking, bridge, protocol and treasury holdings. Informational: these are counted in top10ConcentrationPct except known treasury holdings, as indicated by excludedFromConcentration.",
+          items: {
+            type: "object",
+            properties: {
+              tokenAccount: { type: "string" },
+              owner: { type: ["string", "null"] },
+              pct: { type: "number" },
+              category: { type: "string", enum: ["vesting", "staking", "governance", "bridge", "multisig", "treasury", "protocol"] },
+              label: { type: "string" },
+              source: { type: "string" },
+              excludedFromConcentration: { type: "boolean" },
+            },
+          },
+        },
+        slot0BundleDetected: { type: "boolean" },
+      },
     },
     execution: {
       type: "object",
@@ -330,10 +367,11 @@ export const basePreflightOutputSchema = {
     chainId: { type: "integer", const: 8453 },
     address: { type: "string" },
     token: { type: "object", properties: { name: { type: ["string", "null"] }, symbol: { type: ["string", "null"] }, decimals: { type: ["integer", "null"] }, totalSupply: { type: ["string", "null"] }, priceUsd: numOrNull, fdvUsd: numOrNull, marketCapUsd: numOrNull, canonical: { type: "boolean" } } },
-    flags: { type: "array", items: { type: "string" }, description: "BLOCK flags first (HONEYPOT, CANNOT_SELL_ALL, OWNER_CAN_CHANGE_BALANCE, SELFDESTRUCT, BUY_TAX_GTE_15, SELL_TAX_GTE_15, NO_LIQUIDITY, LIQUIDITY_LT_1K, TOKEN_NOT_FOUND), then CAUTION flags (UPGRADEABLE_PROXY, MINTABLE, TRANSFER_PAUSABLE, BLACKLIST, UNVERIFIED_SOURCE, MODERATE_TAX, LOW_LIQUIDITY, HIGH_HOLDER_CONCENTRATION, INCOMPLETE_COVERAGE, ...)" },
+    flags: { type: "array", items: { type: "string" }, description: "BLOCK flags first (HONEYPOT, CANNOT_SELL_ALL, OWNER_CAN_CHANGE_BALANCE, SELFDESTRUCT, BUY_TAX_GTE_15, SELL_TAX_GTE_15, NO_LIQUIDITY, LIQUIDITY_LT_1K, TOKEN_NOT_FOUND), then CAUTION flags (STANDARD_BRIDGE_MINT_BURN, UPGRADEABLE_PROXY, MINTABLE, TRANSFER_PAUSABLE, BLACKLIST, UNVERIFIED_SOURCE, MODERATE_TAX, LOW_LIQUIDITY, HIGH_HOLDER_CONCENTRATION, INCOMPLETE_COVERAGE, ...)" },
     notes: { type: "array", items: { type: "string" } },
     taxes: { type: "object", description: "Percent (0-100). Effective value is the max of GoPlus and Honeypot.is.", properties: { buyPct: numOrNull, sellPct: numOrNull, transferPct: numOrNull, source: { type: ["string", "null"] } } },
     contract: { type: "object", description: "GoPlus contract permission flags (true / false / null when unknown)." },
+    bridge: { type: "object", description: "On-chain Base bridge permission classification when owner_change_balance is checked." },
     liquidity: { type: "object", properties: { totalUsd: numOrNull, topPairUsd: numOrNull, volume24hUsd: numOrNull, pairCount: { type: "integer" }, primaryDex: { type: ["string", "null"] }, topPair: { type: ["object", "null"] }, lpLockedOrBurnedPct: numOrNull } },
     holders: { type: "object", properties: { count: numOrNull, top10Pct: numOrNull, top10EoaPct: numOrNull, top: { type: "array" } } },
     execution: { type: "object", properties: { simulationSuccess: { type: ["boolean", "null"] }, honeypot: { type: ["boolean", "null"] }, amountUsd: numOrNull, estPriceImpactPct: numOrNull, recommendedSlippageBps: { type: ["integer", "null"] } } },

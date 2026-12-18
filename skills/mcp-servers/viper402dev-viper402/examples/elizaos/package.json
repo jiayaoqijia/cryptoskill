@@ -1,0 +1,23 @@
+{
+  "name": "viper402-elizaos-example",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ElizaOS plugin using Viper402 pre-trade safety checks before a swap",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@elizaos/core": "^1.7.2",
+    "viper402-sdk": "^0.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

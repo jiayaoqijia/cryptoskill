@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import app from "../src/index.js";
-import { runBasePreflight, scoreBaseToken } from "../src/services/basePreflight.js";
+import { BASE_LZ_ENDPOINT_V2, BASE_STANDARD_BRIDGE, runBasePreflight, scoreBaseToken } from "../src/services/basePreflight.js";
 import { createHash } from "node:crypto";
 
 const SOL_PAY_TO = "3ZgozBEjwvHKdDQPvZicG9Nwzr64iamB6iaZzmm3wfpF";
@@ -58,12 +58,23 @@ const dsPairs = (liq: number[] = [600000, 400000], addr = TOKEN) => liq.map((usd
   priceUsd: "0.0026", volume: { h24: 50000 }, liquidity: { usd }, fdv: 26000000, marketCap: 26000000, pairCreatedAt: 1709041137000,
 }));
 
-type Upstream = { gp?: unknown; gpCode?: number; gpCodeOnce?: number; hp?: unknown; hpStatus?: number; ds?: unknown; ds429?: boolean; gt?: unknown; hpPairs?: unknown; hpHolders?: unknown; fail?: ("gp" | "hp" | "ds" | "gt")[] };
+type Upstream = { gp?: unknown; gpCode?: number; gpCodeOnce?: number; hp?: unknown; hpStatus?: number; ds?: unknown; ds429?: boolean; gt?: unknown; hpPairs?: unknown; hpHolders?: unknown; baseRpc?: RpcResponder; fallbackRpc?: RpcResponder; fail?: ("gp" | "hp" | "ds" | "gt")[] };
+type RpcCall = { id: number; params: [{ to: string; data: string }, string] };
+/** Returns a JSON body, or a Response to simulate an HTTP / body failure. */
+type RpcResponder = (calls: RpcCall[]) => unknown;
 function mockUpstreams(u: Upstream) {
   const real = globalThis.fetch;
   const seen: string[] = [];
-  globalThis.fetch = (async (input: RequestInfo | URL) => {
+  const rpcCalls: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (url.startsWith("https://mainnet.base.org") || url.startsWith("https://base-rpc.publicnode.com")) {
+      rpcCalls.push(url);
+      const responder = url.startsWith("https://base-rpc.publicnode.com") ? u.fallbackRpc : u.baseRpc;
+      if (!responder) return new Response("rpc unavailable", { status: 503 });
+      const out = responder(JSON.parse(String(init?.body ?? "[]")));
+      return out instanceof Response ? out : Response.json(out);
+    }
     if (/gopluslabs|honeypot\.is|dexscreener|geckoterminal/.test(url)) seen.push(url);
     if (url.startsWith("https://api.gopluslabs.io/")) {
       if (u.fail?.includes("gp")) throw new TypeError("network");
@@ -91,14 +102,20 @@ function mockUpstreams(u: Upstream) {
     }
     throw new Error("unexpected fetch in test: " + url);
   }) as typeof fetch;
-  return { seen, restore: () => { globalThis.fetch = real; } };
+  return { seen, rpcCalls, restore: () => { globalThis.fetch = real; } };
 }
-async function run(u: Upstream, body: unknown = { address: TOKEN }) {
+async function run(u: Upstream, body: unknown = { address: TOKEN }, env: Record<string, unknown> = {}) {
   const m = mockUpstreams(u);
+  const logs: string[] = [];
+  const ow = console.warn, oe = console.error;
+  console.warn = (...a: unknown[]) => { logs.push(a.map(String).join(" ")); };
+  console.error = (...a: unknown[]) => { logs.push(a.map(String).join(" ")); };
   try {
-    const r = await post(body);
-    return { status: r.status, json: (await r.json()) as Record<string, any>, seen: m.seen, headers: r.headers };
-  } finally { m.restore(); }
+    const r = Object.keys(env).length
+      ? await app.fetch(new Request("https://api.viper402.dev/v1/base/preflight", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.9", "X-Viper402-Free-Tier": "1" }, body: JSON.stringify(body) }), mkEnv(env), ctx)
+      : await post(body);
+    return { status: r.status, json: (await r.json()) as Record<string, any>, seen: m.seen, rpcCalls: m.rpcCalls, logs, headers: r.headers };
+  } finally { console.warn = ow; console.error = oe; m.restore(); }
 }
 
 // ---------- input validation ----------
@@ -408,4 +425,241 @@ test("discovery: 6 paid endpoints across /health, /.well-known/x402 and /openapi
   assert.equal(oa.info.version, "1.5.0");
   assert.equal(oa.paths["/v1/base/preflight"].post["x-payment-info"].price.amount, "0.01");
   assert.equal(Object.keys(oa.paths).filter((p) => p.startsWith("/v1/")).length, 6);
+});
+
+const VIRTUAL = "0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b";
+const padAddr = (a: string) => "0x" + a.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+const padBool = (b: boolean) => "0x" + (b ? "1" : "0").padStart(64, "0");
+
+test("base preflight: VIRTUAL standard Base bridge (OptimismMintableERC20 + LZ OFT) downgrades OWNER_CAN_CHANGE_BALANCE to CAUTION", async () => {
+  const r = await run({
+    gp: gpClean({
+      token_name: "Virtual Protocol", token_symbol: "VIRTUAL",
+      owner_change_balance: "1", is_mintable: "1", hidden_owner: "1",
+      owner_address: "0x0000000000000000000000000000000000000000",
+    }),
+    ds: dsPairs([5_000_000], VIRTUAL),
+    baseRpc: (calls) => calls.map((c) => {
+      switch (c.id) {
+        case 1: return { jsonrpc: "2.0", id: c.id, result: padAddr(BASE_STANDARD_BRIDGE) }; // BRIDGE()
+        case 2: return { jsonrpc: "2.0", id: c.id, error: { code: 3, message: "execution reverted" } }; // l2Bridge()
+        case 3: return { jsonrpc: "2.0", id: c.id, result: padAddr("0x44ff8620b8ca30902395a7bd3f2407e1a091bf73") }; // REMOTE_TOKEN()
+        case 4: return { jsonrpc: "2.0", id: c.id, result: padAddr("0x44ff8620b8ca30902395a7bd3f2407e1a091bf73") }; // l1Token()
+        case 5: return { jsonrpc: "2.0", id: c.id, result: padAddr("0x0000000000000000000000000000000000000000") }; // owner() renounced
+        case 6: return { jsonrpc: "2.0", id: c.id, result: padBool(true) }; // supportsInterface(IOptimismMintableERC20)
+        case 7: return { jsonrpc: "2.0", id: c.id, result: padBool(true) }; // supportsInterface(ILegacyMintableERC20)
+        case 8: return { jsonrpc: "2.0", id: c.id, result: padAddr(BASE_LZ_ENDPOINT_V2) }; // endpoint()
+        default: return { jsonrpc: "2.0", id: c.id, error: { code: 3, message: "reverted" } };
+      }
+    }),
+  }, { address: VIRTUAL });
+
+  assert.equal(r.status, 200);
+  assert.equal(r.json.verdict, "CAUTION");
+  assert.equal(r.json.riskScore, 37); // STANDARD_BRIDGE_MINT_BURN (10) + MINTABLE (12) + HIDDEN_OWNER (15)
+  assert.ok(r.json.flags.includes("STANDARD_BRIDGE_MINT_BURN"));
+  assert.ok(r.json.flags.includes("MINTABLE"));
+  assert.ok(r.json.flags.includes("HIDDEN_OWNER"));
+  assert.ok(!r.json.flags.includes("OWNER_CAN_CHANGE_BALANCE"));
+  assert.equal(r.json.bridge.standard, "optimism-mintable-erc20");
+  assert.equal(r.json.bridge.bridgeAddress, BASE_STANDARD_BRIDGE);
+  assert.equal(r.json.bridge.bridgeLabel, "Base L2StandardBridge");
+  assert.equal(r.json.bridge.layerZeroEndpoint, BASE_LZ_ENDPOINT_V2);
+  assert.equal(r.json.bridge.layerZeroLabel, "LayerZero V2 Endpoint");
+  assert.equal(r.json.bridge.mintBurnRestrictedToStandardBridge, true);
+});
+
+test("base preflight: non-bridge owner_change_balance stays BLOCK", async () => {
+  const nonBridge = "0x1111111111111111111111111111111111111112";
+  const r = await run({
+    gp: gpClean({ owner_change_balance: "1", owner_address: "0x9999999999999999999999999999999999999999" }),
+    ds: dsPairs([500_000], nonBridge),
+    baseRpc: (calls) => calls.map((c) => (
+      c.id === 5
+        ? { jsonrpc: "2.0", id: c.id, result: padAddr("0x9999999999999999999999999999999999999999") }
+        : { jsonrpc: "2.0", id: c.id, error: { code: 3, message: "execution reverted" } }
+    )),
+  }, { address: nonBridge });
+
+  assert.equal(r.status, 200);
+  assert.equal(r.json.verdict, "BLOCK");
+  assert.ok(r.json.flags.includes("OWNER_CAN_CHANGE_BALANCE"));
+  assert.ok(!r.json.flags.includes("STANDARD_BRIDGE_MINT_BURN"));
+  assert.equal(r.json.bridge.mintBurnRestrictedToStandardBridge, false);
+});
+
+test("base preflight: contract claiming standard bridge with active owner or proxy still fails closed to BLOCK", () => {
+  const bridge = {
+    standard: "optimism-mintable-erc20" as const,
+    bridgeAddress: BASE_STANDARD_BRIDGE,
+    bridgeLabel: "Base L2StandardBridge",
+    remoteToken: "0x44ff8620b8ca30902395a7bd3f2407e1a091bf73",
+    onChainOwner: "0x9999999999999999999999999999999999999999",
+    ownerRenouncedOrAbsent: false,
+    layerZeroEndpoint: null,
+    layerZeroLabel: null,
+    mintBurnRestrictedToStandardBridge: false,
+  };
+  const rActive = scoreBaseToken(
+    VIRTUAL,
+    gpClean({ owner_change_balance: "1", owner_address: "0x9999999999999999999999999999999999999999" }),
+    "ok", hpClean(), "ok", dsPairs([500_000], VIRTUAL), "ok", "dexscreener", null, bridge,
+  );
+  assert.equal(rActive.verdict, "BLOCK");
+  assert.ok(rActive.flags.includes("OWNER_CAN_CHANGE_BALANCE"));
+
+  // Even if on-chain owner is zero, an upgradeable proxy must stay BLOCK
+  const bridgeZero = { ...bridge, onChainOwner: "0x0000000000000000000000000000000000000000", ownerRenouncedOrAbsent: true, mintBurnRestrictedToStandardBridge: true };
+  const rProxy = scoreBaseToken(
+    VIRTUAL,
+    gpClean({ owner_change_balance: "1", is_proxy: "1" }),
+    "ok", hpClean(), "ok", dsPairs([500_000], VIRTUAL), "ok", "dexscreener", null, bridgeZero,
+  );
+  assert.equal(rProxy.verdict, "BLOCK");
+  assert.ok(rProxy.flags.includes("OWNER_CAN_CHANGE_BALANCE"));
+});
+
+// ---------- Base bridge RPC fallback (PublicNode) ----------
+const virtualRpc = (calls: RpcCall[]) => calls.map((c) => {
+  switch (c.id) {
+    case 1: return { jsonrpc: "2.0", id: c.id, result: padAddr(BASE_STANDARD_BRIDGE) };
+    case 2: return { jsonrpc: "2.0", id: c.id, error: { code: 3, message: "execution reverted" } };
+    case 3: return { jsonrpc: "2.0", id: c.id, result: padAddr("0x44ff8620b8ca30902395a7bd3f2407e1a091bf73") };
+    case 4: return { jsonrpc: "2.0", id: c.id, result: padAddr("0x44ff8620b8ca30902395a7bd3f2407e1a091bf73") };
+    case 5: return { jsonrpc: "2.0", id: c.id, result: padAddr("0x0000000000000000000000000000000000000000") };
+    case 6: return { jsonrpc: "2.0", id: c.id, result: padBool(true) };
+    case 7: return { jsonrpc: "2.0", id: c.id, result: padBool(true) };
+    case 8: return { jsonrpc: "2.0", id: c.id, result: padAddr(BASE_LZ_ENDPOINT_V2) };
+    default: return { jsonrpc: "2.0", id: c.id, error: { code: 3, message: "reverted" } };
+  }
+});
+const virtualGp = () => gpClean({
+  token_name: "Virtual Protocol", token_symbol: "VIRTUAL",
+  owner_change_balance: "1", is_mintable: "1", hidden_owner: "1",
+  owner_address: "0x0000000000000000000000000000000000000000",
+});
+// Distinct addresses per case so the 15s report cache never serves another case's answer.
+const fbAddr = (n: number) => "0x" + n.toString(16).padStart(2, "0").repeat(20);
+const bridgeLogs = (logs: string[]) => logs.filter((l) => l.includes("base bridge check"));
+
+test("bridge fallback: primary success => no fallback call, bridgeCheck ok on mainnet.base.org", async () => {
+  const a = VIRTUAL;
+  const r = await run({ gp: virtualGp(), ds: dsPairs([5_000_000], a), baseRpc: virtualRpc, fallbackRpc: () => { throw new Error("fallback must not be called"); } }, { address: a });
+  assert.equal(r.json.verdict, "CAUTION");
+  assert.equal(r.json.riskScore, 37);
+  assert.deepEqual(r.rpcCalls, ["https://mainnet.base.org"]);
+  assert.deepEqual(r.json.bridgeCheck, { status: "ok", endpoint: "mainnet.base.org", fallbackUsed: false, failures: [] });
+  assert.equal(bridgeLogs(r.logs).length, 0);
+});
+
+const primaryFailures: [string, () => unknown, Record<string, unknown>][] = [
+  ["http 403", () => new Response("forbidden", { status: 403 }), { reason: "http_error", httpStatus: 403 }],
+  ["http 503", () => new Response("unavailable", { status: 503 }), { reason: "http_error", httpStatus: 503 }],
+  ["invalid JSON", () => new Response("<html>blocked</html>", { status: 200, headers: { "content-type": "text/html" } }), { reason: "invalid_json" }],
+  ["non-array JSON-RPC error object", () => ({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "batch not allowed" } }), { reason: "non_array_response" }],
+];
+for (const [i, [name, fail, expected]] of primaryFailures.entries()) {
+  test("bridge fallback: primary " + name + " => PublicNode fallback gives VIRTUAL CAUTION 37 and records the failure", async () => {
+    const a = fbAddr(0xa0 + i);
+    const r = await run({ gp: virtualGp(), ds: dsPairs([5_000_000], a), baseRpc: fail, fallbackRpc: virtualRpc }, { address: a });
+    assert.equal(r.status, 200);
+    assert.equal(r.json.verdict, "CAUTION");
+    assert.equal(r.json.riskScore, 37);
+    assert.ok(r.json.flags.includes("STANDARD_BRIDGE_MINT_BURN"));
+    assert.equal(r.json.bridge.mintBurnRestrictedToStandardBridge, true);
+    assert.deepEqual(r.rpcCalls, ["https://mainnet.base.org", "https://base-rpc.publicnode.com"]);
+    assert.equal(r.json.bridgeCheck.status, "ok");
+    assert.equal(r.json.bridgeCheck.endpoint, "base-rpc.publicnode.com");
+    assert.equal(r.json.bridgeCheck.fallbackUsed, true);
+    assert.equal(r.json.bridgeCheck.failures.length, 1);
+    assert.equal(r.json.bridgeCheck.failures[0].endpoint, "mainnet.base.org");
+    for (const [k, v] of Object.entries(expected)) assert.equal(r.json.bridgeCheck.failures[0][k], v, k);
+    const logs = bridgeLogs(r.logs);
+    assert.ok(logs.some((l) => l.includes("primary RPC failed") && l.includes("mainnet.base.org") && l.includes(String(expected.reason))), JSON.stringify(logs));
+    assert.ok(logs.some((l) => l.includes("fallback RPC used") && l.includes("base-rpc.publicnode.com")), JSON.stringify(logs));
+  });
+}
+
+test("bridge fallback: primary network error => PublicNode fallback succeeds", async () => {
+  const a = fbAddr(0xb1);
+  const r = await run({ gp: virtualGp(), ds: dsPairs([5_000_000], a), baseRpc: () => { throw new TypeError("fetch failed"); }, fallbackRpc: virtualRpc }, { address: a });
+  assert.equal(r.json.verdict, "CAUTION");
+  assert.equal(r.json.riskScore, 37);
+  assert.deepEqual(r.json.bridgeCheck.failures, [{ endpoint: "mainnet.base.org", reason: "network_error", errorType: "TypeError" }]);
+  assert.equal(r.json.bridgeCheck.fallbackUsed, true);
+});
+
+test("bridge fallback: primary timeout => PublicNode fallback succeeds", async () => {
+  const a = fbAddr(0xb2);
+  const r = await run({ gp: virtualGp(), ds: dsPairs([5_000_000], a), baseRpc: () => { throw new DOMException("timed out", "TimeoutError"); }, fallbackRpc: virtualRpc }, { address: a });
+  assert.equal(r.json.verdict, "CAUTION");
+  assert.equal(r.json.riskScore, 37);
+  assert.deepEqual(r.json.bridgeCheck.failures, [{ endpoint: "mainnet.base.org", reason: "timeout", errorType: "TimeoutError" }]);
+});
+
+test("bridge fallback: both endpoints fail => fail-closed BLOCK 100 and bridgeCheck explains why", async () => {
+  const a = fbAddr(0xc1);
+  const r = await run({
+    gp: virtualGp(), ds: dsPairs([5_000_000], a),
+    baseRpc: () => new Response("forbidden", { status: 403 }),
+    fallbackRpc: () => new Response("rate limited", { status: 429 }),
+  }, { address: a });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.verdict, "BLOCK");
+  assert.equal(r.json.riskScore, 100);
+  assert.ok(r.json.flags.includes("OWNER_CAN_CHANGE_BALANCE"));
+  assert.ok(!r.json.flags.includes("STANDARD_BRIDGE_MINT_BURN"));
+  assert.equal(r.json.bridge, undefined);
+  assert.deepEqual(r.json.bridgeCheck, {
+    status: "failed", endpoint: null, fallbackUsed: false,
+    failures: [
+      { endpoint: "mainnet.base.org", reason: "http_error", httpStatus: 403 },
+      { endpoint: "base-rpc.publicnode.com", reason: "http_error", httpStatus: 429 },
+    ],
+  });
+  const logs = bridgeLogs(r.logs);
+  assert.ok(logs.some((l) => l.includes("fallback RPC failed") && l.includes("base-rpc.publicnode.com")), JSON.stringify(logs));
+  assert.ok(logs.some((l) => l.includes("all RPC endpoints failed")), JSON.stringify(logs));
+});
+
+test("bridge fallback: primary already PublicNode => called once, failure stays fail-closed", async () => {
+  const a = fbAddr(0xc2);
+  const r = await run({ gp: virtualGp(), ds: dsPairs([5_000_000], a), fallbackRpc: () => new Response("forbidden", { status: 403 }) },
+    { address: a }, { BASE_RPC_URL: "https://base-rpc.publicnode.com/" });
+  assert.equal(r.json.verdict, "BLOCK");
+  assert.deepEqual(r.rpcCalls, ["https://base-rpc.publicnode.com"]);
+  assert.deepEqual(r.json.bridgeCheck, { status: "failed", endpoint: null, fallbackUsed: false, failures: [{ endpoint: "base-rpc.publicnode.com", reason: "http_error", httpStatus: 403 }] });
+});
+
+test("bridge fallback: configured primary with credentials in URL => only host is reported or logged", async () => {
+  const a = fbAddr(0xc3);
+  const r = await run({ gp: virtualGp(), ds: dsPairs([5_000_000], a), fallbackRpc: virtualRpc }, { address: a },
+    { BASE_RPC_URL: "https://user:secretpw@rpc.example.test/v2/SECRETKEY?apikey=SECRETKEY2" });
+  assert.equal(r.json.verdict, "CAUTION");
+  assert.equal(r.json.bridgeCheck.endpoint, "base-rpc.publicnode.com");
+  assert.equal(r.json.bridgeCheck.failures[0].endpoint, "rpc.example.test");
+  const dump = JSON.stringify(r.json) + r.logs.join("\n");
+  for (const secret of ["secretpw", "SECRETKEY", "SECRETKEY2"]) assert.ok(!dump.includes(secret), secret);
+});
+
+test("bridge fallback: non-bridge token answered by fallback still stays BLOCK (no loosened scoring)", async () => {
+  const a = fbAddr(0xd1);
+  const r = await run({
+    gp: gpClean({ owner_change_balance: "1", owner_address: "0x9999999999999999999999999999999999999999" }),
+    ds: dsPairs([500_000], a),
+    baseRpc: () => new Response("forbidden", { status: 403 }),
+    fallbackRpc: (calls) => calls.map((c) => c.id === 5
+      ? { jsonrpc: "2.0", id: c.id, result: padAddr("0x9999999999999999999999999999999999999999") }
+      : { jsonrpc: "2.0", id: c.id, error: { code: 3, message: "execution reverted" } }),
+  }, { address: a });
+  assert.equal(r.json.verdict, "BLOCK");
+  assert.ok(r.json.flags.includes("OWNER_CAN_CHANGE_BALANCE"));
+  assert.equal(r.json.bridge.mintBurnRestrictedToStandardBridge, false);
+  assert.equal(r.json.bridgeCheck.fallbackUsed, true);
+});
+
+test("bridge fallback: no bridge check when owner_change_balance is not flagged => no bridgeCheck field, no RPC calls", async () => {
+  const r = await run({}, { address: fbAddr(0xd2) });
+  assert.equal(r.json.bridgeCheck, undefined);
+  assert.equal(r.rpcCalls.length, 0);
 });

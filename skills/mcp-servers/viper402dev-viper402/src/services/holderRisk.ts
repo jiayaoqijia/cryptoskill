@@ -23,7 +23,17 @@ export const HolderRiskRequest = z.object({
 export type HolderRiskInput = z.input<typeof HolderRiskRequest>;
 
 export type HolderRiskVerdict = "SAFE" | "CAUTION" | "BLOCK";
-export type HolderKind = "lp" | "program" | "pda" | "eoa";
+export type HolderKind = "lp" | "program" | "treasury" | "multisig" | "pda" | "eoa";
+export type HolderCategory = "lp" | "vesting" | "staking" | "governance" | "bridge" | "multisig" | "treasury" | "protocol";
+
+export interface ExcludedHolding {
+  tokenAccount: string;
+  owner: string | null;
+  pct: number;
+  category: HolderCategory;
+  label: string;
+  source?: string;
+}
 
 export interface HolderRow {
   tokenAccount: string;
@@ -55,6 +65,7 @@ export interface HolderRiskResult {
   };
   whales: { eoaOver2Pct: number; eoaOver5Pct: number; eoaOver10Pct: number };
   lp: { detectedInTop20: number; totalLpPct: number; accounts: { tokenAccount: string; owner: string | null; label: string; pct: number }[] };
+  knownHoldings?: { totalPct: number; accounts: ExcludedHolding[] };
   topHolders: HolderRow[];
   holdersAnalyzed: number;
   cached: boolean;
@@ -120,39 +131,73 @@ export const PROTOCOL_PROGRAMS: Record<string, string> = {
   "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf": "Squads v4",
 };
 
-/** Well-known pool / protocol authority wallets (system-owned PDAs with no data). */
-export const KNOWN_WALLETS: Record<string, { label: string; kind: "lp" | "program" }> = {
-  "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1": { label: "Raydium Authority V4", kind: "lp" },
-  "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL": { label: "Raydium CPMM Authority", kind: "lp" },
-  "WLHv2UAZm6z4KyaaELi5pjdbJh6RESMva1Rnn8pJVVh": { label: "Raydium LaunchLab Authority", kind: "lp" },
-  "GThUX1Atko4tqhN2NaiTazWSeFWMuiUvfFnyJyUghFMJ": { label: "Wormhole Custody Authority", kind: "program" },
+/** Category classification for known PROTOCOL_PROGRAMS (used for separate disclosure in preflight & holder-risk). */
+export const PROTOCOL_PROGRAM_CATEGORIES: Record<string, HolderCategory> = {
+  "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn": "vesting",
+  "strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m": "vesting",
+  "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj": "governance",
+  "MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD": "staking",
+  "SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy": "staking",
+  "SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY": "staking",
+  "SPMBzsVUuoHA4Jm6KunbsotaahvVikZs1JyTW6iJvbn": "staking",
+  "wormDTUJ6AWPNvk59vGQbDvGJmqbDTdgWgAqcLBCgUb": "bridge",
+  "worm2ZoG2kUd4vFXhvjh93UUH596ayRfgQ2MgjNMTth": "bridge",
+  "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf": "multisig",
+};
+
+export interface KnownWalletEntry {
+  label: string;
+  kind: "lp" | "program" | "treasury" | "multisig";
+  category: HolderCategory;
+  /** Optional mint scope: when set, this wallet is only treated as known treasury/multisig for that mint. */
+  mint?: string;
+  /** Public reference confirming the wallet's role. */
+  source?: string;
+}
+
+const JUP_MINT = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
+const JUP_ACCOUNTABILITY_URL = "https://discuss.jup.ag/t/jup-minting-and-accountability/464";
+
+/** Well-known pool / protocol authority wallets and project-published treasury/multisig wallets. */
+export const KNOWN_WALLETS: Record<string, KnownWalletEntry> = {
+  "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1": { label: "Raydium Authority V4", kind: "lp", category: "lp" },
+  "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL": { label: "Raydium CPMM Authority", kind: "lp", category: "lp" },
+  "WLHv2UAZm6z4KyaaELi5pjdbJh6RESMva1Rnn8pJVVh": { label: "Raydium LaunchLab Authority", kind: "lp", category: "lp" },
+  "GThUX1Atko4tqhN2NaiTazWSeFWMuiUvfFnyJyUghFMJ": { label: "Wormhole Custody Authority", kind: "program", category: "bridge" },
+  // Official Jupiter $JUP distribution multisigs (4-of-7), published by Jupiter Research
+  "EXJHiMkj6NRFDfhWBMKccHNwdSpCT7tdvQeRf87yHm6T": { label: "Jupiter Community Cold Multisig (4/7)", kind: "multisig", category: "multisig", mint: JUP_MINT, source: JUP_ACCOUNTABILITY_URL },
+  "61aq585V8cR2sZBeawJFt2NPqmN7zDi1sws4KLs5xHXV": { label: "Jupiter Team Cold Multisig (4/7)", kind: "multisig", category: "multisig", mint: JUP_MINT, source: JUP_ACCOUNTABILITY_URL },
+  "FVhQ3QHvXudWSdGix2sdcG47YmrmUxRhf3KCBmiKfekf": { label: "Jupiter Community Hot Multisig (4/7)", kind: "multisig", category: "multisig", mint: JUP_MINT, source: JUP_ACCOUNTABILITY_URL },
+  "CbU4oSFCk8SVgW23NLvb5BwctvWcZZHfxRD6HudP8gAo": { label: "Jupiter Team Hot Multisig (4/7)", kind: "multisig", category: "multisig", mint: JUP_MINT, source: JUP_ACCOUNTABILITY_URL },
 };
 
 export interface RawHolder { tokenAccount: string; amount: bigint; owner: string | null; ownerProgram: string | null; ownerExecutable: boolean; }
-export interface ClassifiedHolder extends RawHolder { kind: HolderKind; label: string | null; }
+export interface ClassifiedHolder extends RawHolder { kind: HolderKind; category: HolderCategory | null; label: string | null; source?: string; }
 
 function safeOffCurve(addr: string): boolean {
   try { return isOffCurveAddress(solAddress(addr)); } catch { return false; }
 }
 
-/** Classify a holder by its owner wallet: known LP / protocol wallet, owner-program match, executable, off-curve PDA, else EOA. */
-export function classifyHolder(h: RawHolder): ClassifiedHolder {
+/** Classify a holder by its owner wallet: known LP / treasury / multisig / protocol wallet, owner-program match, executable, off-curve PDA, else EOA. */
+export function classifyHolder(h: RawHolder, mint?: string): ClassifiedHolder {
   const o = h.owner;
-  if (!o) return { ...h, kind: "eoa", label: null };
+  if (!o) return { ...h, kind: "eoa", category: null, label: null };
   const known = KNOWN_WALLETS[o];
-  if (known) return { ...h, kind: known.kind, label: known.label };
-  if (LP_PROGRAMS[o]) return { ...h, kind: "lp", label: LP_PROGRAMS[o] };
-  if (PROTOCOL_PROGRAMS[o]) return { ...h, kind: "program", label: PROTOCOL_PROGRAMS[o] };
+  if (known && (!known.mint || !mint || known.mint === mint)) {
+    return { ...h, kind: known.kind, category: known.category, label: known.label, ...(known.source ? { source: known.source } : {}) };
+  }
+  if (LP_PROGRAMS[o]) return { ...h, kind: "lp", category: "lp", label: LP_PROGRAMS[o] };
+  if (PROTOCOL_PROGRAMS[o]) return { ...h, kind: "program", category: PROTOCOL_PROGRAM_CATEGORIES[o] ?? "protocol", label: PROTOCOL_PROGRAMS[o] };
   const prog = h.ownerProgram;
-  if (prog && LP_PROGRAMS[prog]) return { ...h, kind: "lp", label: LP_PROGRAMS[prog] };
-  if (prog && PROTOCOL_PROGRAMS[prog]) return { ...h, kind: "program", label: PROTOCOL_PROGRAMS[prog] };
-  if (h.ownerExecutable) return { ...h, kind: "program", label: "Program account" };
+  if (prog && LP_PROGRAMS[prog]) return { ...h, kind: "lp", category: "lp", label: LP_PROGRAMS[prog] };
+  if (prog && PROTOCOL_PROGRAMS[prog]) return { ...h, kind: "program", category: PROTOCOL_PROGRAM_CATEGORIES[prog] ?? "protocol", label: PROTOCOL_PROGRAMS[prog] };
+  if (h.ownerExecutable) return { ...h, kind: "program", category: "protocol", label: "Program account" };
   if (safeOffCurve(o)) {
     // Owner is a PDA (no private key). If it holds data for a program we don't know, it's program-controlled.
     const label = prog && prog !== SYSTEM_PROGRAM ? "Program PDA (unrecognized program)" : "PDA (unrecognized)";
-    return { ...h, kind: "pda", label };
+    return { ...h, kind: "pda", category: null, label };
   }
-  return { ...h, kind: "eoa", label: null };
+  return { ...h, kind: "eoa", category: null, label: null };
 }
 
 const pctOf = (amount: bigint, total: bigint) => (total > 0n ? Number((amount * 1_000_000n) / total) / 10_000 : 0);
@@ -190,7 +235,7 @@ export function analyzeHolders(inp: AnalyzeInput): Omit<HolderRiskResult, "cache
     else { flags.push("FREEZE_AUTHORITY_ACTIVE"); score += 20; }
   }
 
-  const classified = inp.holders.map(classifyHolder).sort((a, b) => (b.amount > a.amount ? 1 : b.amount < a.amount ? -1 : 0));
+  const classified = inp.holders.map((h) => classifyHolder(h, mint)).sort((a, b) => (b.amount > a.amount ? 1 : b.amount < a.amount ? -1 : 0));
   const div = 10 ** decimals;
   const ui = (amt: bigint) => Number(amt) / div;
   const topHolders: HolderRow[] = classified.slice(0, 10).map((h) => ({
@@ -265,6 +310,18 @@ export function analyzeHolders(inp: AnalyzeInput): Omit<HolderRiskResult, "cache
     totalLpPct: round2(pctOf(sum(lpAccts.map((h) => h.amount)), total)),
     accounts: lpAccts.map((h) => ({ tokenAccount: h.tokenAccount, owner: h.owner, label: h.label ?? "LP", pct: round2(pctOf(h.amount, total)) })),
   };
+  const nonLpKnown = classified.filter((h) => h.kind === "program" || h.kind === "treasury" || h.kind === "multisig");
+  const knownHoldings = {
+    totalPct: round2(pctOf(sum(nonLpKnown.map((h) => h.amount)), total)),
+    accounts: nonLpKnown.map((h) => ({
+      tokenAccount: h.tokenAccount,
+      owner: h.owner,
+      pct: round2(pctOf(h.amount, total)),
+      category: h.category ?? "protocol",
+      label: h.label ?? "Protocol account",
+      ...(h.source ? { source: h.source } : {}),
+    })),
+  };
 
   // ---- holder scoring (EOA-only, so DEX pools / protocol vaults aren't treated as whales) ----
   const top1 = concentration.top1EoaPct;
@@ -294,7 +351,7 @@ export function analyzeHolders(inp: AnalyzeInput): Omit<HolderRiskResult, "cache
   score += hard.length * 50;
   const riskScore = Math.min(100, score);
   const verdict: HolderRiskVerdict = hard.length > 0 || riskScore >= 70 ? "BLOCK" : riskScore >= 30 ? "CAUTION" : "SAFE";
-  return { ...base, verdict, riskScore, flags: [...hard, ...flags], concentration, whales, lp, topHolders };
+  return { ...base, verdict, riskScore, flags: [...hard, ...flags], concentration, whales, lp, knownHoldings, topHolders };
 }
 
 export class HolderRiskInputError extends Error {

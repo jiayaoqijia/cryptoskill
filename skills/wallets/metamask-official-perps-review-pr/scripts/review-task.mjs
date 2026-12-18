@@ -76,7 +76,7 @@ function convergenceGuidance(round) {
   if (round === 2) {
     return 'Round 2 scope lock: verify prior findings and inspect inputs/since-last.diff for concrete regressions only; do NOT open new speculative blocking findings on unchanged code already reviewed in r1.';
   }
-  return 'Round 1 severity gate: every blocking finding (must_fix / REQUEST_CHANGES) requires a concrete, realistic production trigger (Trigger:); speculative edge cases belong in suggestion / nitpick (COMMENT).';
+  return 'Round 1 severity gate: every blocking finding (must_fix / REQUEST_CHANGES) requires a concrete, realistic production trigger (Trigger:); speculative edge cases, docs-only wording gaps on correct behavior, and lint-suppression entries moved without a net new suppression belong in suggestion / nitpick (COMMENT).';
 }
 
 // Warm only when the earlier round can be trusted to cover what did not change.

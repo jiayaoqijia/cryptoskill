@@ -3,6 +3,7 @@ import type { Config } from "../config.js";
 import { cacheGet, cacheKey, cacheSet } from "./cache.js";
 import { deadline, fetchJson, jupiterHeaders, rpc } from "./upstream.js";
 import { address as solAddress, getAddressEncoder, getProgramDerivedAddress } from "@solana/kit";
+import { classifyHolder, type ExcludedHolding, type RawHolder } from "./holderRisk.js";
 
 export const SOL_MINT = "So11111111111111111111111111111111111111112";
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -23,7 +24,15 @@ export interface PreflightResult {
   riskScore: number;
   flags: string[];
   token2022Extensions: string[];
-  holderMetrics: { top10ConcentrationPct: number | null; slot0BundleDetected: boolean };
+  holderMetrics: {
+    top10ConcentrationPct: number | null;
+    rawTop10ConcentrationPct?: number | null;
+    excludedHoldingsPct?: number;
+    excludedHoldings?: ExcludedHolding[];
+    knownHoldingsPct?: number;
+    knownHoldings?: KnownHolding[];
+    slot0BundleDetected: boolean;
+  };
   execution: {
     priceImpactPct: number | null;
     recommendedSlippageBps: number;
@@ -54,8 +63,11 @@ export const VERIFIED_LST_MINT_AUTHORITIES: Record<string, { symbol: string; min
   bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1: { symbol: "bSOL", mintAuthority: "6WecYymEARvjG5ZyqkrVQ6YkhPfujNzWpSPwNKXHCbV2" },
 };
 
-/** Programs whose PDAs hold pool/curve liquidity (excluded from holder concentration). */
-const AMM_PROGRAMS = new Set([
+/**
+ * LP / bonding-curve programs whose vaults preflight left out of top-10 concentration before the known-holdings work
+ * (production behavior). Intentionally narrower than holder-risk's LP_PROGRAMS.
+ */
+const PREFLIGHT_LP_PROGRAMS = new Set([
   "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8", // Raydium AMM v4
   "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C", // Raydium CPMM
   "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK", // Raydium CLMM
@@ -64,17 +76,80 @@ const AMM_PROGRAMS = new Set([
   "9W959DqEETiGZocYWCQPaJ6sBmUzgfxXfqGeTEdp3aQP", // Orca legacy
   "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo",  // Meteora DLMM
   "Eo7WjKq67rjJQSZxS6z3YkapzY3eMj6Xy8X5EQVn5UaB", // Meteora DAMM v1
-  "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",  // Meteora DAMM v2
+  "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG", // Meteora DAMM v2
   "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN",  // Meteora DBC
   "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",  // Pump.fun bonding curve
   "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",  // PumpSwap AMM
 ]);
-/** Well-known pool authority wallets (system-owned PDAs that never have data). */
-const AMM_AUTHORITIES = new Set([
+/** Well-known pool authority wallets preflight left out of concentration before this work. */
+const PREFLIGHT_LP_AUTHORITIES = new Set([
   "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1", // Raydium AMM v4 authority
   "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL", // Raydium CPMM authority
   "WLHv2UAZm6z4KyaaELi5pjdbJh6RESMva1Rnn8pJVVh",  // Raydium LaunchLab authority
 ]);
+
+export interface KnownHolding extends ExcludedHolding {
+  /** True when this holding is left out of top10ConcentrationPct (LP / bonding-curve vaults and known treasury holdings). */
+  excludedFromConcentration: boolean;
+}
+
+/** Pure holder classification & concentration scoring for Solana preflight (exported for tests). */
+export function scorePreflightHolders(mint: string, total: bigint, rawHolders: RawHolder[]): {
+  flags: string[];
+  score: number;
+  top10Pct: number | null;
+  rawTop10Pct: number | null;
+  excludedHoldingsPct: number;
+  excludedHoldings: ExcludedHolding[];
+  knownHoldingsPct: number;
+  knownHoldings: KnownHolding[];
+} {
+  const flags: string[] = [];
+  let score = 0;
+  if (total === 0n) return { flags, score, top10Pct: null, rawTop10Pct: null, excludedHoldingsPct: 0, excludedHoldings: [], knownHoldingsPct: 0, knownHoldings: [] };
+
+  const pctOf = (amt: bigint) => Math.round((Number((amt * 1_000_000n) / total) / 10_000) * 100) / 100;
+  const classified = rawHolders.map((h) => classifyHolder(h, mint));
+  const rawTop10Amt = classified.slice(0, 10).reduce((s, h) => s + h.amount, 0n);
+  const rawTop10Pct = pctOf(rawTop10Amt);
+
+  // LP exclusion matches the pre-existing production preflight rule (owner is a known pool authority, or the
+  // owner's program is one of PREFLIGHT_LP_PROGRAMS), so other vaults holder-risk labels "lp" are counted as before.
+  const productionLp = new Set(rawHolders.filter((h) => h.owner && (PREFLIGHT_LP_AUTHORITIES.has(h.owner) || PREFLIGHT_LP_PROGRAMS.has(h.ownerProgram ?? ""))).map((h) => h.tokenAccount));
+  // Only LP / bonding-curve vaults and known treasury holdings are left out of concentration.
+  // Multisig (incl. Squads v4), vesting, governance, staking, bridge and other protocol holdings are
+  // counted like ordinary holders, but stay labeled in knownHoldings.
+  const isLp = (h: (typeof classified)[number]) => productionLp.has(h.tokenAccount);
+  const isExcluded = (h: (typeof classified)[number]) => isLp(h) || h.kind === "treasury";
+  const isKnown = (h: (typeof classified)[number]) => !isLp(h) && (h.kind === "program" || h.kind === "multisig" || h.kind === "treasury");
+  const excluded = classified.filter((h) => isExcluded(h));
+  const counted = classified.filter((h) => !isExcluded(h));
+
+  if (excluded.some((h) => isLp(h))) flags.push("LP_VAULTS_EXCLUDED");
+  if (excluded.some((h) => h.kind === "treasury")) flags.push("KNOWN_TREASURY_EXCLUDED");
+
+  const toHolding = (h: (typeof classified)[number]): ExcludedHolding => ({
+    tokenAccount: h.tokenAccount,
+    owner: h.owner,
+    pct: pctOf(h.amount),
+    category: isLp(h) ? "lp" : (h.category ?? "protocol"),
+    label: isLp(h) ? (h.kind === "lp" && h.label ? h.label : "LP / bonding-curve vault") : (h.label ?? "Known account"),
+    ...(h.source ? { source: h.source } : {}),
+  });
+  const excludedHoldings: ExcludedHolding[] = excluded.map(toHolding);
+  const excludedHoldingsPct = pctOf(excluded.reduce((s, h) => s + h.amount, 0n));
+  const known = classified.filter((h) => isKnown(h));
+  const knownHoldings: KnownHolding[] = known.map((h) => ({ ...toHolding(h), excludedFromConcentration: isExcluded(h) }));
+  const knownHoldingsPct = pctOf(known.reduce((s, h) => s + h.amount, 0n));
+  if (known.some((h) => !isExcluded(h))) flags.push("KNOWN_HOLDINGS_LABELED");
+
+  const top10Amt = counted.slice(0, 10).reduce((s, h) => s + h.amount, 0n);
+  const top10Pct = pctOf(top10Amt);
+  if (top10Pct > 50) { flags.push("TOP10_CONCENTRATION_HIGH"); score += 25; }
+  else if (top10Pct > 30) { flags.push("TOP10_CONCENTRATION_ELEVATED"); score += 12; }
+
+  return { flags, score, top10Pct, rawTop10Pct, excludedHoldingsPct, excludedHoldings, knownHoldingsPct, knownHoldings };
+}
 
 const METADATA_PROGRAM = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s";
 const META_KEY_V1 = 4;
@@ -231,10 +306,20 @@ async function auditMint(cfg: Config, mint: string, signal: AbortSignal): Promis
 }
 
 // ---------- branch b: holder concentration + creation-slot bundle ----------
-interface HolderScan { flags: string[]; score: number; top10Pct: number | null; bundle: boolean; }
+interface HolderScan {
+  flags: string[];
+  score: number;
+  top10Pct: number | null;
+  rawTop10Pct: number | null;
+  excludedHoldingsPct: number;
+  excludedHoldings: ExcludedHolding[];
+  knownHoldingsPct: number;
+  knownHoldings: KnownHolding[];
+  bundle: boolean;
+}
 
 async function scanHolders(cfg: Config, mint: string, signal: AbortSignal): Promise<HolderScan> {
-  const out: HolderScan = { flags: [], score: 0, top10Pct: null, bundle: false };
+  const out: HolderScan = { flags: [], score: 0, top10Pct: null, rawTop10Pct: null, excludedHoldingsPct: 0, excludedHoldings: [], knownHoldingsPct: 0, knownHoldings: [], bundle: false };
   const [largest, supply, sigs] = await Promise.allSettled([
     rpc<{ value: { address: string; amount: string; uiAmount: number | null }[] }>(cfg, "getTokenLargestAccounts", [mint, { commitment: "confirmed" }], signal),
     rpc<{ value: { amount: string } }>(cfg, "getTokenSupply", [mint, { commitment: "confirmed" }], signal),
@@ -265,24 +350,37 @@ async function scanHolders(cfg: Config, mint: string, signal: AbortSignal): Prom
     return out;
   } else if (total === 0n) { out.flags.push("ZERO_SUPPLY"); out.score += 30; return out; }
   const accts = largest.value.value;
-  // Resolve token-account owners, then the owners' programs, to drop AMM / curve vaults.
-  let excluded = new Set<string>();
-  try {
-    type Multi = { value: ({ owner: string; data: { parsed?: { info?: { owner?: string } } } | unknown } | null)[] };
-    const tok = await rpc<Multi>(cfg, "getMultipleAccounts", [accts.map((a) => a.address), { encoding: "jsonParsed" }], signal);
-    const walletOf = tok.value.map((a) => ((a?.data as { parsed?: { info?: { owner?: string } } })?.parsed?.info?.owner) ?? "");
-    const uniq = [...new Set(walletOf.filter(Boolean))];
-    const owners = await rpc<{ value: ({ owner: string } | null)[] }>(cfg, "getMultipleAccounts", [uniq, { encoding: "base64", dataSlice: { offset: 0, length: 0 } }], signal);
-    const ammWallets = new Set(uniq.filter((w, i) => AMM_AUTHORITIES.has(w) || AMM_PROGRAMS.has(owners.value[i]?.owner ?? "")));
-    excluded = new Set(accts.filter((_, i) => ammWallets.has(walletOf[i])).map((a) => a.address));
-    if (excluded.size) out.flags.push("LP_VAULTS_EXCLUDED");
-  } catch { out.flags.push("LP_EXCLUSION_PARTIAL"); }
+  // Resolve token-account owners, then the owners' programs, to identify LP / bonding-curve vaults, known treasury holdings, and label multisig, vesting and protocol holdings.
+  const rawHolders: RawHolder[] = accts.map((a) => ({ tokenAccount: a.address, amount: BigInt(a.amount), owner: null, ownerProgram: null, ownerExecutable: false }));
+  if (accts.length) {
+    try {
+      type Multi = { value: ({ owner: string; data: { parsed?: { info?: { owner?: string } } } | unknown } | null)[] };
+      const tok = await rpc<Multi>(cfg, "getMultipleAccounts", [accts.map((a) => a.address), { encoding: "jsonParsed", commitment: "confirmed" }], signal);
+      tok.value.forEach((a, i) => {
+        rawHolders[i].owner = ((a?.data as { parsed?: { info?: { owner?: string } } })?.parsed?.info?.owner) ?? null;
+      });
+      const uniq = [...new Set(rawHolders.map((h) => h.owner).filter((o): o is string => Boolean(o)))];
+      if (uniq.length) {
+        const owners = await rpc<{ value: ({ owner: string; executable?: boolean } | null)[] }>(cfg, "getMultipleAccounts", [uniq, { encoding: "base64", dataSlice: { offset: 0, length: 0 }, commitment: "confirmed" }], signal);
+        const byOwner = new Map(uniq.map((w, i) => [w, owners.value[i]] as const));
+        for (const h of rawHolders) {
+          const info = h.owner ? byOwner.get(h.owner) : null;
+          h.ownerProgram = info?.owner ?? null;
+          h.ownerExecutable = Boolean(info?.executable);
+        }
+      }
+    } catch { out.flags.push("LP_EXCLUSION_PARTIAL"); }
+  }
 
-  const top10 = accts.filter((a) => !excluded.has(a.address)).slice(0, 10).reduce((s, a) => s + BigInt(a.amount), 0n);
-  const pct = Number((top10 * 10_000n) / total) / 100;
-  out.top10Pct = pct;
-  if (pct > 50) { out.flags.push("TOP10_CONCENTRATION_HIGH"); out.score += 25; }
-  else if (pct > 30) { out.flags.push("TOP10_CONCENTRATION_ELEVATED"); out.score += 12; }
+  const scored = scorePreflightHolders(mint, total, rawHolders);
+  out.flags.push(...scored.flags);
+  out.score += scored.score;
+  out.top10Pct = scored.top10Pct;
+  out.rawTop10Pct = scored.rawTop10Pct;
+  out.excludedHoldingsPct = scored.excludedHoldingsPct;
+  out.excludedHoldings = scored.excludedHoldings;
+  out.knownHoldingsPct = scored.knownHoldingsPct;
+  out.knownHoldings = scored.knownHoldings;
   return out;
 }
 
@@ -427,7 +525,13 @@ export async function runPreflight(cfg: Config, input: PreflightInput): Promise<
     riskScore,
     flags: [...hard, ...flags],
     token2022Extensions: extensions,
-    holderMetrics: { top10ConcentrationPct: h?.top10Pct ?? null, slot0BundleDetected: h?.bundle ?? false },
+    holderMetrics: {
+      top10ConcentrationPct: h?.top10Pct ?? null,
+      ...(h && h.rawTop10Pct !== null ? { rawTop10ConcentrationPct: h.rawTop10Pct } : {}),
+      ...(h && h.excludedHoldings.length > 0 ? { excludedHoldingsPct: h.excludedHoldingsPct, excludedHoldings: h.excludedHoldings } : {}),
+      ...(h && h.knownHoldings.length > 0 ? { knownHoldingsPct: h.knownHoldingsPct, knownHoldings: h.knownHoldings } : {}),
+      slot0BundleDetected: h?.bundle ?? false,
+    },
     execution: {
       priceImpactPct: q?.impactPct ?? null,
       recommendedSlippageBps: recommendSlippageBps(q?.impactPct ?? null, feeBps),
