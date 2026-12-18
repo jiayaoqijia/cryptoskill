@@ -3,7 +3,7 @@ rules:
     languages: [java]
     severity: ERROR
     message: "Cipher.getInstance(\"AES\") defaults to insecure ECB mode in SunJCE, or explicit AES/ECB transformation (PKCS5Padding/NoPadding/PKCS7Padding) is used."
-    pattern-regex: '(?i)Cipher\.getInstance\s*\(\s*"AES(?:/ECB/(?:PKCS5Padding|PKCS7Padding|NoPadding|[A-Za-z0-9_-]+))?"\s*\)'
+    pattern-regex: '(?im)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*Cipher\.getInstance\s*\(\s*"AES(?:/ECB/(?:PKCS5Padding|PKCS7Padding|NoPadding|[A-Za-z0-9_-]+))?"\s*\)'
     metadata:
       short_title: "Implicit or Explicit AES-ECB Mode (Java)"
       classification: misconfiguration
@@ -18,7 +18,7 @@ rules:
     languages: [java]
     severity: ERROR
     message: "Obsolete symmetric cipher (DES, 3DES, RC4, or Blowfish) detected."
-    pattern-regex: '(?i)Cipher\.getInstance\s*\(\s*"(?:DES|DESede|RC4|Blowfish)(?:/[^"]*)?"\s*\)'
+    pattern-regex: '(?im)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*Cipher\.getInstance\s*\(\s*"(?:DES|DESede|RC4|Blowfish)(?:/[^"]*)?"\s*\)'
     metadata:
       short_title: "Obsolete DES/3DES/RC4 Cipher (Java)"
       classification: verified_vulnerability
@@ -51,9 +51,7 @@ rules:
     severity: WARNING
     message: "java.util.Random is predictable and unsafe for cryptographic use."
     patterns:
-      - pattern-either:
-          - pattern: new java.util.Random(...)
-          - pattern: new Random(...)
+      - pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*\bnew\s+(?:java\.util\.)?Random\s*\((?:[^/\r\n]|/(?![/*]))*'
       - pattern-not-regex: '(?i)(?:jitter|backoff|retry|shuffle)'
     metadata:
       short_title: "Non-Cryptographic Random (Java)"

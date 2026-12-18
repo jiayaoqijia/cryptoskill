@@ -182,7 +182,7 @@ python -m unittest discover -s tests -v
 python scripts/run_benchmark.py --json
 ```
 
-Tests cover skill format, Python 3.10 AST/f-string compatibility & stdlib YAML parsing, scope/authorization enforcement (including real-time expiry), secret redaction across context lines & reports/CBOMs, JS/JSX lexical & AST/multi-line scanning, non-UTF-8 `partial` scan enforcement, TLS protocol probing (`enabled`/`disabled`/`not_testable_here`), SSLyze null-result handling, shared rule policy ([rule-policy.json](rules/rule-policy.json)), Semgrep safe/unsafe validation (`scripts/verify_semgrep_ci.py`), and separated benchmark evaluation ([benchmarks/independent/](benchmarks/independent/README.md)).
+Tests cover skill format, Python 3.10 AST/f-string compatibility & stdlib YAML parsing, scope/authorization enforcement (including real-time expiry), secret redaction across context lines & reports/CBOMs, JS/JSX lexical & AST/multi-line scanning, non-UTF-8 `partial` scan enforcement, TLS protocol probing (`enabled`/`disabled`/`not_testable_here`), SSLyze null-result handling, shared rule policy ([rule-policy.json](schemas/rule-policy.json)), Semgrep safe/unsafe validation (`scripts/verify_semgrep_ci.py`), and separated benchmark evaluation ([benchmarks/independent/](benchmarks/independent/README.md)).
 
 ## 15. Known Limitations
 

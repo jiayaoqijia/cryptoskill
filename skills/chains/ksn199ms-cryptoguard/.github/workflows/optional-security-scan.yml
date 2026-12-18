@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install Semgrep CLI
-        run: python -m pip install --upgrade pip && pip install "semgrep>=1.95,<2.0"
+        run: python -m pip install --upgrade pip && pip install "setuptools<81" "semgrep>=1.95,<2.0"
 
       - name: Validate Semgrep Rules Syntax
         run: |

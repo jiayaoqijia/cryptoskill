@@ -4,12 +4,21 @@
   "title": "Viper402",
   "description": "Solana + Base x402 pre-trade safety MCP: preflight, holder risk, tx firewall, Base ERC-20 checks",
   "websiteUrl": "https://viper402.dev",
+  "icons": [
+    {
+      "src": "https://viper402.dev/logo.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/viper402dev/viper402",
     "source": "github",
     "subfolder": "mcp-server"
   },
-  "version": "0.5.1",
+  "version": "0.5.2",
   "packages": [
     {
       "registryType": "npm",

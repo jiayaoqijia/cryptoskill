@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T12:24:09.616895+00:00",
+  "generated_at": "2026-12-18T18:22:42.922638+00:00",
   "dry_run": false,
   "results": [
     {
@@ -2344,7 +2344,7 @@
     },
     {
       "skill": "analytics/surf-official",
-      "status": "unchanged",
+      "status": "updated",
       "detail": ""
     },
     {
@@ -5044,27 +5044,27 @@
     },
     {
       "skill": "defi/uniswap-official-pay-with-any-token",
-      "status": "unchanged",
+      "status": "updated",
       "detail": ""
     },
     {
       "skill": "defi/uniswap-official-pay-with-app",
-      "status": "unchanged",
+      "status": "updated",
       "detail": ""
     },
     {
       "skill": "defi/uniswap-official-permissioned-pools-configurator",
-      "status": "unchanged",
+      "status": "updated",
       "detail": ""
     },
     {
       "skill": "defi/uniswap-official-permissioned-pools-deployer",
-      "status": "unchanged",
+      "status": "updated",
       "detail": ""
     },
     {
       "skill": "defi/uniswap-official-permissioned-pools-issuer",
-      "status": "unchanged",
+      "status": "updated",
       "detail": ""
     },
     {
@@ -5869,17 +5869,17 @@
     },
     {
       "skill": "dev-tools/cristallin2006-ghidra-static",
-      "status": "unchanged",
+      "status": "updated",
       "detail": ""
     },
     {
       "skill": "dev-tools/cristallin2006-pwn-exploit",
-      "status": "unchanged",
+      "status": "updated",
       "detail": ""
     },
     {
       "skill": "dev-tools/cristallin2006-re-triage",
-      "status": "unchanged",
+      "status": "updated",
       "detail": ""
     },
     {
@@ -10154,7 +10154,7 @@
     },
     {
       "skill": "exchanges/okx-official-agentic-wallet",
-      "status": "updated",
+      "status": "unchanged",
       "detail": ""
     },
     {
@@ -10189,7 +10189,7 @@
     },
     {
       "skill": "exchanges/okx-official-dex-market",
-      "status": "updated",
+      "status": "unchanged",
       "detail": ""
     },
     {
@@ -10219,12 +10219,12 @@
     },
     {
       "skill": "exchanges/okx-official-okx-agent-payments-protocol",
-      "status": "updated",
+      "status": "unchanged",
       "detail": ""
     },
     {
       "skill": "exchanges/okx-official-okx-ai",
-      "status": "updated",
+      "status": "unchanged",
       "detail": ""
     },
     {
@@ -10244,22 +10244,22 @@
     },
     {
       "skill": "exchanges/okx-official-okx-dapp-discovery",
-      "status": "updated",
+      "status": "unchanged",
       "detail": ""
     },
     {
       "skill": "exchanges/okx-official-okx-defi",
-      "status": "updated",
+      "status": "unchanged",
       "detail": ""
     },
     {
       "skill": "exchanges/okx-official-okx-guide",
-      "status": "updated",
+      "status": "unchanged",
       "detail": ""
     },
     {
       "skill": "exchanges/okx-official-okx-mcp-services",
-      "status": "updated",
+      "status": "unchanged",
       "detail": ""
     },
     {
@@ -23448,6 +23448,11 @@
       "detail": ""
     },
     {
+      "skill": "wallets/metamask-official-app-lifecycle",
+      "status": "added",
+      "detail": ""
+    },
+    {
       "skill": "wallets/metamask-official-avoid-any",
       "status": "unchanged",
       "detail": ""
@@ -24084,6 +24089,10 @@
     }
   ],
   "repositories": {
+    "tooloracle/baseoracle": {
+      "status": "fetched",
+      "revision": "f76d05c524b7aa38c310d59b973eaff71ddd5ec3"
+    },
     "coinbase/coinbase-developer-platform": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
@@ -24092,15 +24101,11 @@
       "status": "unchanged",
       "revision": "3ae8933579c10a80d90ae7999cfc248871cf0a87"
     },
-    "tooloracle/baseoracle": {
-      "status": "fetched",
-      "revision": "f76d05c524b7aa38c310d59b973eaff71ddd5ec3"
-    },
-    "vo1ganin/crypto-claude-skills": {
+    "shibclaw/crypto-news-agent": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "shibclaw/crypto-news-agent": {
+    "vo1ganin/crypto-claude-skills": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
@@ -24128,10 +24133,6 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "duc041318/camscanner-ai-tools": {
-      "status": "fetched",
-      "revision": "85bf95209b386b7a97e7cf38f3ec85f84aa426e5"
-    },
     "exmedev/exme-wallet-skill": {
       "status": "fetched",
       "revision": "3d33033026a4a542a9b5c4ce7624a7143f7c690a"
@@ -24140,13 +24141,13 @@
       "status": "fetched",
       "revision": "3d33033026a4a542a9b5c4ce7624a7143f7c690a"
     },
-    "hashlock-tech/hashlock-mcp": {
-      "status": "unchanged",
-      "revision": "6ecbf8e9a5705a29d7e4536f7b7797129547cbfa"
-    },
     "lamcearber-spec/fx-mcp": {
       "status": "fetched",
       "revision": "f3dfb999d0878019cf57a8ce733f56432b82764d"
+    },
+    "hashlock-tech/hashlock-mcp": {
+      "status": "unchanged",
+      "revision": "6ecbf8e9a5705a29d7e4536f7b7797129547cbfa"
     },
     "heurist-network/heurist-mesh-skill": {
       "status": "unchanged",
@@ -24156,21 +24157,25 @@
       "status": "fetched",
       "revision": "5a548740af9b5bd2c1fa1008d02bba19476d28d1"
     },
-    "ianalloway/openclaw-skills": {
-      "status": "unchanged",
-      "revision": "f4a34e3cfef84b4666a3eecf53cd7bc0d647c4a0"
-    },
-    "goat-sdk/goat": {
+    "duc041318/camscanner-ai-tools": {
       "status": "fetched",
-      "revision": "f2eedc2f041589322c0db39d59a67757014910a0"
+      "revision": "85bf95209b386b7a97e7cf38f3ec85f84aa426e5"
     },
     "lordbasilaiassistant-sudo/mcp-servers": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
+    "ianalloway/openclaw-skills": {
+      "status": "unchanged",
+      "revision": "f4a34e3cfef84b4666a3eecf53cd7bc0d647c4a0"
+    },
     "vo1ganin/nansen-skill": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
+    },
+    "goat-sdk/goat": {
+      "status": "fetched",
+      "revision": "f2eedc2f041589322c0db39d59a67757014910a0"
     },
     "hovsteder/powersun-tron-mcp": {
       "status": "fetched",
@@ -24184,10 +24189,6 @@
       "status": "unchanged",
       "revision": "435d7ccd814f7ae10c20160a19c500b8136f6c18"
     },
-    "elizaos/eliza": {
-      "status": "fetched",
-      "revision": "2d8eb897b54ee199fd36fc20a5967ad07932faae"
-    },
     "vo1ganin/solana-rpc-skill": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
@@ -24196,45 +24197,49 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
+    "omniologynow-rgb/profitspot-mcp": {
+      "status": "fetched",
+      "revision": "e2e42df751a727da13f4cca1fb628f7d4b56980c"
+    },
     "lordbasilaiassistant-sudo/thryx-launchpad": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "omniologynow-rgb/profitspot-mcp": {
+    "elizaos/eliza": {
       "status": "fetched",
-      "revision": "e2e42df751a727da13f4cca1fb628f7d4b56980c"
+      "revision": "2d8eb897b54ee199fd36fc20a5967ad07932faae"
     },
     "tuantqse90/chordsi": {
       "status": "unchanged",
       "revision": "1a99e5086c3c4c4de95f32b5ff67e31e043aee77"
     },
-    "onepieceon/universal-crypto-mcp": {
-      "status": "unavailable",
-      "detail": "repository unavailable or HEAD could not be resolved"
-    },
     "traderouter/trade-router-mcp": {
       "status": "fetched",
       "revision": "95d9ace3fa586bc626704e84054302048559b35a"
     },
-    "xspoonai/spoon-awesome-skill": {
-      "status": "fetched",
-      "revision": "9b5a939cd0dde30807e8feafc6d676d81433743b"
+    "onepieceon/universal-crypto-mcp": {
+      "status": "unavailable",
+      "detail": "repository unavailable or HEAD could not be resolved"
     },
     "tonny00711/universal-crypto-skill-for-agents": {
       "status": "fetched",
       "revision": "ec144232760985ea9d3e67c938c1da5882fb2b07"
     },
+    "xspoonai/spoon-awesome-skill": {
+      "status": "fetched",
+      "revision": "9b5a939cd0dde30807e8feafc6d676d81433743b"
+    },
     "viprasol-tech/onchain-forensics": {
       "status": "unchanged",
       "revision": "1825274d0eadb6b450cf602d015792929a22bcd1"
     },
-    "sentien-labs/verdictswarm-mcp": {
-      "status": "fetched",
-      "revision": "b292a2f991189336dc606ec6f760f62b3295c79b"
-    },
     "ed1sonl1-byte/virtual_exchange": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
+    },
+    "sentien-labs/verdictswarm-mcp": {
+      "status": "fetched",
+      "revision": "b292a2f991189336dc606ec6f760f62b3295c79b"
     },
     "virtual-protocol/openclaw-acp": {
       "status": "unavailable",
@@ -24260,6 +24265,10 @@
       "status": "unchanged",
       "revision": "627f2383e2c9bceb604c65b189e7d0d3dbd9820b"
     },
+    "alt-research/crypto-intel": {
+      "status": "unavailable",
+      "detail": "repository unavailable or HEAD could not be resolved"
+    },
     "coinpaprika/claude-marketplace": {
       "status": "fetched",
       "revision": "fe81606b2826ea3375163ef02ae031d67635ab3d"
@@ -24268,17 +24277,13 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "alt-research/crypto-intel": {
-      "status": "unavailable",
-      "detail": "repository unavailable or HEAD could not be resolved"
+    "defillama/defillama-skills": {
+      "status": "unchanged",
+      "revision": "11d6839d3601ed25949c2aa984570ab22f0177f4"
     },
     "duneanalytics/skills": {
       "status": "unchanged",
       "revision": "999fc60c6fee43b1c1a258d0611979a7f8359c86"
-    },
-    "defillama/defillama-skills": {
-      "status": "unchanged",
-      "revision": "11d6839d3601ed25949c2aa984570ab22f0177f4"
     },
     "ethereum-ai-tools/tx-analyzer": {
       "status": "unavailable",
@@ -24288,9 +24293,9 @@
       "status": "unchanged",
       "revision": "93795cfb934e4541fc72ec4ec636f89675a5760c"
     },
-    "szhygulin/vaultpilot-mcp": {
-      "status": "fetched",
-      "revision": "088b8a9d40ce1978ce8c1086472c28659cc8adc3"
+    "pooowell/fomo-research-skill": {
+      "status": "unchanged",
+      "revision": "3471ee3b943e94db08c25f0ec55e0de88e08cb24"
     },
     "octav-labs/octav-api-skill": {
       "status": "unchanged",
@@ -24304,17 +24309,17 @@
       "status": "unchanged",
       "revision": "7a61b760271a61876bdd5c91013c57008c5668dd"
     },
-    "pooowell/fomo-research-skill": {
-      "status": "unchanged",
-      "revision": "3471ee3b943e94db08c25f0ec55e0de88e08cb24"
+    "asksurf-ai/surf-skills": {
+      "status": "fetched",
+      "revision": "b0960755673f6b6590412d3a91584c8bfdeae43d"
     },
     "alt-research/token-unlocks": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "asksurf-ai/surf-skills": {
-      "status": "unchanged",
-      "revision": "a83ae645d180e88cc926cb6fe1931f5a35791bf4"
+    "pyth-network/pyth-client": {
+      "status": "fetched",
+      "revision": "acba47ff1879ed1150b02bb502ec74eb766a934e"
     },
     "0xcjl/crypto-research": {
       "status": "unchanged",
@@ -24324,29 +24329,25 @@
       "status": "unchanged",
       "revision": "ba15f2fb6ffeeabf5b3568df616659528bf6463c"
     },
-    "pyth-network/pyth-client": {
+    "szhygulin/vaultpilot-mcp": {
       "status": "fetched",
-      "revision": "acba47ff1879ed1150b02bb502ec74eb766a934e"
-    },
-    "ashrafiucse/security-audit-skills": {
-      "status": "unchanged",
-      "revision": "8056d15a95304dc9b30b18f3fef6ed5b2523ee54"
+      "revision": "088b8a9d40ce1978ce8c1086472c28659cc8adc3"
     },
     "aptos-labs/aptos-agent": {
       "status": "fetched",
       "revision": "a1a050733a3a5207faf51ceb310e265b14898d0c"
     },
-    "mystenlabs/walrus-memory": {
-      "status": "fetched",
-      "revision": "b68e907973ddd88bc0db21c5aac7e0782ea6f227"
+    "bandit-md/tidepool-agent": {
+      "status": "unchanged",
+      "revision": "1eb7198d3a187aae7cd2e56833375868bf0d9ab3"
+    },
+    "ashrafiucse/security-audit-skills": {
+      "status": "unchanged",
+      "revision": "8056d15a95304dc9b30b18f3fef6ed5b2523ee54"
     },
     "base-org/agent-starter": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
-    },
-    "bandit-md/tidepool-agent": {
-      "status": "unchanged",
-      "revision": "1eb7198d3a187aae7cd2e56833375868bf0d9ab3"
     },
     "aptos-labs/aptos-agent-skills": {
       "status": "fetched",
@@ -24380,29 +24381,29 @@
       "status": "fetched",
       "revision": "569530d242242928b03cf79f35a63917c370c5bb"
     },
+    "ksn199ms/cryptoguard": {
+      "status": "fetched",
+      "revision": "598d698ec256077c609e926fd78216726bd76eba"
+    },
     "mahmuodmurad/security-pqc-hardening": {
       "status": "unchanged",
       "revision": "f903a9a7318ae6db90e6f1222fab08228486d3c9"
-    },
-    "ksn199ms/cryptoguard": {
-      "status": "fetched",
-      "revision": "dd8e043b5fc39e38ff197c3f18e42d239c815034"
-    },
-    "mystenlabs/community-skills": {
-      "status": "unchanged",
-      "revision": "ca0a449b54c1970fcc9fbad729e904e85c7190c9"
     },
     "mystenlabs/sui-dev-skills": {
       "status": "fetched",
       "revision": "a484be30751238db0cf6d9c8bbe79a3b7209a8cd"
     },
-    "mystenlabs/skills": {
-      "status": "fetched",
-      "revision": "252c5ce0c52db2b624cf004c64cb5808cbb523b9"
+    "mystenlabs/community-skills": {
+      "status": "unchanged",
+      "revision": "ca0a449b54c1970fcc9fbad729e904e85c7190c9"
     },
     "riegan/ctf-skills": {
       "status": "unchanged",
       "revision": "558357165d901de55fec489786b6ffb69213967a"
+    },
+    "mystenlabs/skills": {
+      "status": "fetched",
+      "revision": "252c5ce0c52db2b624cf004c64cb5808cbb523b9"
     },
     "ton-blockchain/skills": {
       "status": "unchanged",
@@ -24412,17 +24413,25 @@
       "status": "unchanged",
       "revision": "7412797497c49ea9f38fdef7938d5abda6a70b4e"
     },
-    "zhang-zac/flap-sh": {
-      "status": "unchanged",
-      "revision": "91a9cf67d2edaff4168664cb91647ca9e595960c"
+    "mystenlabs/walrus-memory": {
+      "status": "fetched",
+      "revision": "b68e907973ddd88bc0db21c5aac7e0782ea6f227"
+    },
+    "sendaifun/skills": {
+      "status": "fetched",
+      "revision": "06b36b8b420e705ffd57b29e463f01093959d8d4"
     },
     "aave/aave-mcp": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "sendaifun/skills": {
+    "zhang-zac/flap-sh": {
       "status": "fetched",
-      "revision": "06b36b8b420e705ffd57b29e463f01093959d8d4"
+      "revision": "944c6bff29626ae980fab4b8cde975d33a9c6c0a"
+    },
+    "zubair-trabzada/ai-crypto-claude": {
+      "status": "fetched",
+      "revision": "2f82b76a769af96861ee55187bcc61c0930a6200"
     },
     "aerodrome-finance/contracts": {
       "status": "fetched",
@@ -24436,21 +24445,9 @@
       "status": "unchanged",
       "revision": "bd71d2e92c43e9f8138ddd99bbc998618ccd3fed"
     },
-    "zubair-trabzada/ai-crypto-claude": {
-      "status": "fetched",
-      "revision": "2f82b76a769af96861ee55187bcc61c0930a6200"
-    },
     "aave/aave-v3-core": {
       "status": "fetched",
       "revision": "782f51917056a53a2c228701058a6c3fb233684a"
-    },
-    "smartcontractkit/chainlink": {
-      "status": "fetched",
-      "revision": "d7f33fd2257ac261fb624577920f582f8a645918"
-    },
-    "curvefi/curve-contract": {
-      "status": "fetched",
-      "revision": "574f44027d089de0eac765f5a74ea5ae96aba968"
     },
     "compound-finance/compound-protocol": {
       "status": "fetched",
@@ -24460,9 +24457,17 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
+    "curvefi/curve-contract": {
+      "status": "fetched",
+      "revision": "574f44027d089de0eac765f5a74ea5ae96aba968"
+    },
     "elfonius/defi-protocol-analysis": {
       "status": "unchanged",
       "revision": "017a6f36ec2e1a7e962e9e1a395e67fd8f6e8615"
+    },
+    "heyelsa/elsa-openclaw": {
+      "status": "fetched",
+      "revision": "d0696faa2c5b36c702fe8bca4fac6447822cc1c8"
     },
     "alt-research/staking-router": {
       "status": "unavailable",
@@ -24476,9 +24481,9 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "heyelsa/elsa-openclaw": {
+    "smartcontractkit/chainlink": {
       "status": "fetched",
-      "revision": "d0696faa2c5b36c702fe8bca4fac6447822cc1c8"
+      "revision": "21c0eca6a135b2a8e9d55ffea630abcfe1a9ea5f"
     },
     "etherfi-protocol/etherfi-contracts": {
       "status": "unavailable",
@@ -24488,6 +24493,10 @@
       "status": "unchanged",
       "revision": "f949a43ec473e7a41171b0f11452d8e449f5e423"
     },
+    "layr-labs/eigenlayer-contracts": {
+      "status": "fetched",
+      "revision": "29b57bf1010366d840b55213634efe72f66b6358"
+    },
     "jup-ag/mcp-server": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
@@ -24496,57 +24505,45 @@
       "status": "fetched",
       "revision": "7074d9b2d27ee4e28384bb01454b7b2356f67d08"
     },
-    "layr-labs/eigenlayer-contracts": {
-      "status": "fetched",
-      "revision": "29b57bf1010366d840b55213634efe72f66b6358"
-    },
-    "kybernetwork/kyberswap-skills": {
-      "status": "fetched",
-      "revision": "d9de43163f4cf6ddea1a674a7ec705a5a5029beb"
-    },
     "lifinance/lifi-mcp-server": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
-    },
-    "lidofinance/lido-dao": {
-      "status": "fetched",
-      "revision": "7f496389d66dd66cdb1c3bff7a13b092aa724729"
     },
     "marinade-finance/liquid-staking-program": {
       "status": "fetched",
       "revision": "5948b2f5f479671070f327d36917ea780c89012f"
     },
+    "kybernetwork/kyberswap-skills": {
+      "status": "fetched",
+      "revision": "d9de43163f4cf6ddea1a674a7ec705a5a5029beb"
+    },
+    "lidofinance/lido-dao": {
+      "status": "fetched",
+      "revision": "7f496389d66dd66cdb1c3bff7a13b092aa724729"
+    },
     "morpho-org/mcp-server": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
-    },
-    "morpho-org/morpho-blue": {
-      "status": "fetched",
-      "revision": "019087435a57416792e0d6f074f65ca01c394a90"
     },
     "openocean-finance/openocean-skills": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "convex-eth/platform": {
-      "status": "unavailable",
-      "detail": "source exceeds download limit"
+    "projectopensea/opensea-skill": {
+      "status": "fetched",
+      "revision": "4e60236872b18240e7a58710225e9f157bf7d63d"
     },
     "nethermindeth/defi-skills": {
       "status": "fetched",
       "revision": "d586d80ef7e9e8ee32021b6d81ee7730102ce41b"
     },
-    "projectopensea/opensea-skill": {
+    "morpho-org/morpho-blue": {
       "status": "fetched",
-      "revision": "4e60236872b18240e7a58710225e9f157bf7d63d"
+      "revision": "019087435a57416792e0d6f074f65ca01c394a90"
     },
     "pendle-finance/pendle-ai": {
       "status": "unchanged",
       "revision": "bac6d3c1e0f202982324459a011b37bc5246a25f"
-    },
-    "pancakeswap/pancake-v3-contracts": {
-      "status": "fetched",
-      "revision": "986847948755cba528324d41be19480731c36c2a"
     },
     "pancakeswap/pancakeswap-ai": {
       "status": "fetched",
@@ -24556,6 +24553,14 @@
       "status": "unchanged",
       "revision": "5410f6a7d8ed2b388c74cd8d6dd5b51fd009fc5f"
     },
+    "pancakeswap/pancake-v3-contracts": {
+      "status": "fetched",
+      "revision": "986847948755cba528324d41be19480731c36c2a"
+    },
+    "rocket-pool/skills": {
+      "status": "fetched",
+      "revision": "af5ed497e4d3d153f44334231909912222e14052"
+    },
     "marsfoundation/spark-lend": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
@@ -24563,10 +24568,6 @@
     "swellnetwork/swell-contracts": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
-    },
-    "rocket-pool/skills": {
-      "status": "fetched",
-      "revision": "af5ed497e4d3d153f44334231909912222e14052"
     },
     "tomorrowdaoproject/tomorrowdao-skill": {
       "status": "unchanged",
@@ -24584,17 +24585,13 @@
       "status": "fetched",
       "revision": "b53374dff015cf60f76d4a9b873e65761155325f"
     },
+    "uniswap/uniswap-ai": {
+      "status": "fetched",
+      "revision": "fdab9baf7bf8515825c889be4704d4d2a39a5665"
+    },
     "uniswap/v4-agent-hooks": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
-    },
-    "pendle-finance/pendle-core-v2-public": {
-      "status": "fetched",
-      "revision": "82e69f0b2279c85f250a87cb0fe16a2b432ebb72"
-    },
-    "uniswap/uniswap-ai": {
-      "status": "fetched",
-      "revision": "989dbafd07009769826f8692fe09b2cb2f686a24"
     },
     "venusprotocol/venus-agent-skills": {
       "status": "unchanged",
@@ -24608,6 +24605,10 @@
       "status": "unchanged",
       "revision": "441a2f9e40d26854997ecb5df743ca9e1808676f"
     },
+    "uniswap/v4-periphery": {
+      "status": "fetched",
+      "revision": "1e1d8e9a8cc18ff82c88754e02f7740e83f11b73"
+    },
     "1sh1ro/crypto-market-skills": {
       "status": "unchanged",
       "revision": "48aa4e23cac7579c68baceed5be611dc33acffe6"
@@ -24616,13 +24617,17 @@
       "status": "unchanged",
       "revision": "86f8c9a57daf42f7d7393d370fc0144d88d914e2"
     },
+    "convex-eth/platform": {
+      "status": "unavailable",
+      "detail": "source exceeds download limit"
+    },
     "acprk/crypto-research-agents": {
       "status": "unchanged",
       "revision": "af8fa352ffbb8797ddeb813fb8da24134823b152"
     },
-    "uniswap/v4-periphery": {
+    "pendle-finance/pendle-core-v2-public": {
       "status": "fetched",
-      "revision": "1e1d8e9a8cc18ff82c88754e02f7740e83f11b73"
+      "revision": "82e69f0b2279c85f250a87cb0fe16a2b432ebb72"
     },
     "alchemyplatform/skills": {
       "status": "fetched",
@@ -24632,17 +24637,13 @@
       "status": "unchanged",
       "revision": "e3824b92ee1eb5400644deca72d05e3936bb99c1"
     },
-    "arraysdata/arrays-skills": {
-      "status": "fetched",
-      "revision": "5733fcb71d4c080e45d5a9251487e443deb36777"
-    },
-    "yejiming/web3-awesome-skills": {
-      "status": "fetched",
-      "revision": "bfc4531aee50df8f58ced285a06a13e29d76894f"
-    },
     "bitpunklabs/market-brief": {
       "status": "unchanged",
       "revision": "7a5edc8952291a684fb57ff849477d2c8272a6bd"
+    },
+    "arraysdata/arrays-skills": {
+      "status": "fetched",
+      "revision": "5733fcb71d4c080e45d5a9251487e443deb36777"
     },
     "austintgriffith/ethskills": {
       "status": "fetched",
@@ -24652,17 +24653,17 @@
       "status": "fetched",
       "revision": "3426687446d936ac492aa3f2e6b4b47baa33c21c"
     },
-    "cristallin2006/dsh-ctf-skill": {
-      "status": "unchanged",
-      "revision": "1197a9fcc1cfa8f94aa9b61afc6a898463ac4d4d"
+    "smartcontractkit/chainlink-agent-skills": {
+      "status": "fetched",
+      "revision": "8ccc6e5bc8f6ac80f34045bc4d1bebcb57f76429"
+    },
+    "chimera-defi/eth2-quickstart": {
+      "status": "fetched",
+      "revision": "df64265cffaa2aed0726108c7e9aa872d802cdf6"
     },
     "xrene3/cryogen": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
-    },
-    "smartcontractkit/chainlink-agent-skills": {
-      "status": "fetched",
-      "revision": "8ccc6e5bc8f6ac80f34045bc4d1bebcb57f76429"
     },
     "zachppt/crypto_agent": {
       "status": "unavailable",
@@ -24672,29 +24673,29 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
+    "yejiming/web3-awesome-skills": {
+      "status": "fetched",
+      "revision": "bfc4531aee50df8f58ced285a06a13e29d76894f"
+    },
     "zachppt/crypto_agentv2": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "chimera-defi/eth2-quickstart": {
+    "cristallin2006/dsh-ctf-skill": {
       "status": "fetched",
-      "revision": "df64265cffaa2aed0726108c7e9aa872d802cdf6"
-    },
-    "coinbase/agentkit": {
-      "status": "fetched",
-      "revision": "0d52c8da0e55102e6159892a92876d36ba61d76d"
+      "revision": "1fe1afd7c45129a7e5b346b0ff2bacacebfdfe89"
     },
     "nicholasgriffintn/cyfrin-solskill": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "drpcorg/drpc-agent-skills": {
-      "status": "fetched",
-      "revision": "e31ba876ab1a3e7fcd4f0faf933986b712a36631"
-    },
     "dalee66/crypto-chart-agent": {
       "status": "fetched",
       "revision": "b4e4f7e4573decdf3f916afc96a77ffcc2d9fd3a"
+    },
+    "coinbase/agentkit": {
+      "status": "fetched",
+      "revision": "0d52c8da0e55102e6159892a92876d36ba61d76d"
     },
     "ljagiello/ctf-skills": {
       "status": "fetched",
@@ -24707,6 +24708,10 @@
     "gruver87/dup-agent-skills": {
       "status": "unchanged",
       "revision": "f9ad7b95f1a813d8db5fa265e260544c6e6e00ac"
+    },
+    "drpcorg/drpc-agent-skills": {
+      "status": "fetched",
+      "revision": "e31ba876ab1a3e7fcd4f0faf933986b712a36631"
     },
     "hajekd/crypto-skill": {
       "status": "unchanged",
@@ -24724,10 +24729,6 @@
       "status": "unchanged",
       "revision": "40608e3ed0286b32596aa6c5704c63a643971cb5"
     },
-    "helius-labs/core-ai": {
-      "status": "fetched",
-      "revision": "9df80a0900382dcc65fe6622286ad6e67b2b3f54"
-    },
     "quiknode-labs/blockchain-skills": {
       "status": "fetched",
       "revision": "7d76454c89ed791b9a6d4479595ca0469483f616"
@@ -24736,17 +24737,13 @@
       "status": "fetched",
       "revision": "7f0d2e6cd3d133bc92333372cddbd1977d9fb184"
     },
-    "openzeppelin/openzeppelin-contracts": {
-      "status": "fetched",
-      "revision": "391c6c2cca6e3bfdd68b0cbb55ddb855acfe97ee"
+    "riaomike/crypto-research-agent-skills": {
+      "status": "unchanged",
+      "revision": "91ec0860e2dd21a5a82b24d38d8107c477efc1b6"
     },
     "rivardoad9-source/agentz-skill": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
-    },
-    "riaomike/crypto-research-agent-skills": {
-      "status": "unchanged",
-      "revision": "91ec0860e2dd21a5a82b24d38d8107c477efc1b6"
     },
     "s0yabean/macro-regime-data-pipeline": {
       "status": "unchanged",
@@ -24772,21 +24769,29 @@
       "status": "unchanged",
       "revision": "0e679905ce336d81b1eade9cfe924011e9073339"
     },
-    "chainstack/wazuh-agent-docker": {
+    "helius-labs/core-ai": {
       "status": "fetched",
-      "revision": "5b7acc824a5d0899cb43adbd310511deacd5ac78"
+      "revision": "9df80a0900382dcc65fe6622286ad6e67b2b3f54"
+    },
+    "openzeppelin/openzeppelin-contracts": {
+      "status": "fetched",
+      "revision": "ff3c63c8fbb2468c4c3e279ae1b77f18afc9d4bb"
     },
     "unix0linux/sasan-skills": {
       "status": "unavailable",
       "detail": "unsafe upstream path"
     },
-    "trailofbits/skills": {
+    "chainstack/wazuh-agent-docker": {
       "status": "fetched",
-      "revision": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      "revision": "5b7acc824a5d0899cb43adbd310511deacd5ac78"
     },
     "0xethanq/crypto-trading-skills": {
       "status": "unchanged",
       "revision": "288a472fa6f9950141972b95378f9f8215fab88f"
+    },
+    "trailofbits/skills": {
+      "status": "fetched",
+      "revision": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
     },
     "stanleythegoat/aegis": {
       "status": "unchanged",
@@ -24800,13 +24805,13 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "aos-engineer/pqc-readiness": {
-      "status": "unchanged",
-      "revision": "4597e6b67a6b38e0d1d17a19a2d7c6c9844a0bcd"
-    },
     "anoscranel/agent-skills-subskills": {
       "status": "unchanged",
       "revision": "158c81b623127dfd5144fe1a47c40188646dd798"
+    },
+    "aos-engineer/pqc-readiness": {
+      "status": "unchanged",
+      "revision": "4597e6b67a6b38e0d1d17a19a2d7c6c9844a0bcd"
     },
     "foreztgump/apify-crypto-skill": {
       "status": "unchanged",
@@ -24816,89 +24821,85 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "bitgetlimited/agent_hub": {
-      "status": "fetched",
-      "revision": "2551419578abff99baad19b018cab1a963c62306"
-    },
     "bitget-wallet-ai-lab/bitget-wallet-mcp": {
       "status": "fetched",
       "revision": "7322eda6ab8fb30944fe52a1e89a860967ec86ea"
+    },
+    "bitgetlimited/agent_hub": {
+      "status": "fetched",
+      "revision": "2551419578abff99baad19b018cab1a963c62306"
     },
     "bybit-web3/bybit-ai-skills": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "binance/binance-skills-hub": {
-      "status": "fetched",
-      "revision": "3e13cce63e11233006ebc6f2bbaa3a24fb5a62e3"
-    },
     "bybit-exchange/skills": {
       "status": "unchanged",
       "revision": "d4bcf4531d9517c3e5a9712017d48221e1de44e3"
+    },
+    "binance/binance-skills-hub": {
+      "status": "fetched",
+      "revision": "3e13cce63e11233006ebc6f2bbaa3a24fb5a62e3"
     },
     "crypto-com/cdcx-cli": {
       "status": "unchanged",
       "revision": "4d1112e86b061f8bdd8a6d92c3fd9aeb55b3b7bc"
     },
-    "elfonius/professional-investor-analysis": {
-      "status": "unchanged",
-      "revision": "7ce25cc830b4a9bdf3f9eaca37afb3c11281f9f6"
+    "crypto-com/crypto-agent-trading": {
+      "status": "fetched",
+      "revision": "92e80c5527312d0acdf769f16511ba3c6db1f2fe"
     },
     "0xsl1m/cerebrus-pulse-mcp": {
       "status": "fetched",
       "revision": "e8c6ca207c3919e9c45195f4b7f61bf3be6004f7"
     },
-    "crypto-com/crypto-agent-trading": {
-      "status": "fetched",
-      "revision": "92e80c5527312d0acdf769f16511ba3c6db1f2fe"
+    "elfonius/professional-investor-analysis": {
+      "status": "unchanged",
+      "revision": "7ce25cc830b4a9bdf3f9eaca37afb3c11281f9f6"
     },
     "moner124/hyperliquid-mcp-server": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "jiayaoqijia/cryptoskill": {
-      "status": "unavailable",
-      "detail": "source exceeds download limit"
-    },
     "kucoin/kucoin-skills-hub": {
       "status": "unchanged",
       "revision": "a9bda62ce7f6cbf1d848b48eb489781fe874f962"
-    },
-    "fere-ai/fere-skills": {
-      "status": "fetched",
-      "revision": "c5c918da150a516e7b3f6d643c761f763e03e75c"
-    },
-    "mncrftfrcnm/mexc-agent-trading-skills": {
-      "status": "unchanged",
-      "revision": "adaea08ee3feb81368d6df6eb01df529d270e7f3"
     },
     "iamgoatedaf/lighter-mcp": {
       "status": "fetched",
       "revision": "9231e90bbde78e9f53bf343c1f2970e55479d25f"
     },
-    "krakenfx/kraken-cli": {
-      "status": "fetched",
-      "revision": "981418e32c40f523628d0f359af729194fe936c7"
+    "mncrftfrcnm/mexc-agent-trading-skills": {
+      "status": "unchanged",
+      "revision": "adaea08ee3feb81368d6df6eb01df529d270e7f3"
     },
-    "okx/okx-dex-agent-sdk": {
-      "status": "unavailable",
-      "detail": "repository unavailable or HEAD could not be resolved"
+    "fere-ai/fere-skills": {
+      "status": "fetched",
+      "revision": "c5c918da150a516e7b3f6d643c761f763e03e75c"
     },
     "mshehzadkhan93-web/trade-forensics-agent": {
       "status": "unchanged",
       "revision": "c0225990a99e4d0a02bc9e46a4356c201cbee790"
     },
+    "okx/okx-dex-agent-sdk": {
+      "status": "unavailable",
+      "detail": "repository unavailable or HEAD could not be resolved"
+    },
     "okx/agent-skills": {
       "status": "unchanged",
       "revision": "63f2b7ab2aeafc28e53bcef4d4a2db0d12ac846b"
+    },
+    "hypurrquant/perp-cli": {
+      "status": "unchanged",
+      "revision": "c1a5e1964a904fe2df2c3dc1a3684a93ff68994e"
     },
     "qianyubtc/x-aggregate-data": {
       "status": "unchanged",
       "revision": "5b7b9aa3cc15e06e86e5d866facec47f39f43333"
     },
-    "hypurrquant/perp-cli": {
-      "status": "unchanged",
-      "revision": "c1a5e1964a904fe2df2c3dc1a3684a93ff68994e"
+    "krakenfx/kraken-cli": {
+      "status": "fetched",
+      "revision": "981418e32c40f523628d0f359af729194fe936c7"
     },
     "reddygopalkrishna/trading-skills": {
       "status": "unchanged",
@@ -24908,6 +24909,10 @@
       "status": "unchanged",
       "revision": "16b3d800e7f29e9d450f45663d054a7b5adcd4b3"
     },
+    "azex-ai/sdks": {
+      "status": "fetched",
+      "revision": "74c4c9e76ea2ba2076493ea2d5dd30fdacfeb39a"
+    },
     "shivamani-ragipani/binance-day-trader-skill": {
       "status": "unchanged",
       "revision": "ab1e087d3336cf6b42c362086e2476d958f3ed67"
@@ -24915,10 +24920,6 @@
     "tljooo1130-lab/crypto-deleverage-watch": {
       "status": "unchanged",
       "revision": "061570630718d88e0391cb6b06fe84998eae5304"
-    },
-    "azex-ai/sdks": {
-      "status": "fetched",
-      "revision": "74c4c9e76ea2ba2076493ea2d5dd30fdacfeb39a"
     },
     "jhinresh/maiat-protocol": {
       "status": "unavailable",
@@ -24936,6 +24937,14 @@
       "status": "unchanged",
       "revision": "de9bd0c8dd0afd32bc5d82dd26b4c72e3571ac33"
     },
+    "1inch/1inch-ai": {
+      "status": "fetched",
+      "revision": "affe240820dd28a03bd0cfe0deac8ed4a1e5b01a"
+    },
+    "worldcoin/agentkit": {
+      "status": "fetched",
+      "revision": "cd85b5e7a9548b0aa5ba01997bbc75634cffd754"
+    },
     "1nfernet/1nfer-agent-tools": {
       "status": "unchanged",
       "revision": "e32c4b1bf624ffa43664309f5d087d10a4e9c158"
@@ -24944,93 +24953,85 @@
       "status": "unchanged",
       "revision": "3d952c7fbcaa9adb3936e4df08e802d8caa206d3"
     },
-    "worldcoin/agentkit": {
-      "status": "fetched",
-      "revision": "cd85b5e7a9548b0aa5ba01997bbc75634cffd754"
-    },
-    "aibtcdev/aibtc-mcp-server": {
-      "status": "fetched",
-      "revision": "2ec79c27ca480897a449167ff9c0f0f19311be6b"
-    },
-    "1inch/1inch-ai": {
-      "status": "fetched",
-      "revision": "affe240820dd28a03bd0cfe0deac8ed4a1e5b01a"
-    },
-    "senpi-ai/senpi-skills": {
-      "status": "fetched",
-      "revision": "e86bb09ee55a1608043e5a856df028e04abbf9b5"
-    },
     "getalby/nwc-mcp-server": {
       "status": "fetched",
       "revision": "842f87ba199082b890eab4c6bf0bfcd1440713f6"
-    },
-    "alekskram/dydx-agent-gateway": {
-      "status": "unchanged",
-      "revision": "eec5527895a0b796a792eea4c3ecb826341297ab"
     },
     "alchemyplatform/alchemy-mcp-server": {
       "status": "fetched",
       "revision": "fb4ceabd2360651c367e1dccebcc8c6ceaf995df"
     },
+    "jiayaoqijia/cryptoskill": {
+      "status": "unavailable",
+      "detail": "source exceeds download limit"
+    },
+    "alekskram/dydx-agent-gateway": {
+      "status": "unchanged",
+      "revision": "eec5527895a0b796a792eea4c3ecb826341297ab"
+    },
+    "aibtcdev/aibtc-mcp-server": {
+      "status": "fetched",
+      "revision": "2ec79c27ca480897a449167ff9c0f0f19311be6b"
+    },
     "alertio/alertio-mcp": {
       "status": "fetched",
       "revision": "94a39486e7f0355ae9cc02d5e9463cb4c06cb31b"
     },
-    "anthroposlab/anthropos": {
-      "status": "unchanged",
-      "revision": "b773cc0144da563b2e38cc94fb961cfd88967378"
+    "senpi-ai/senpi-skills": {
+      "status": "fetched",
+      "revision": "e86bb09ee55a1608043e5a856df028e04abbf9b5"
     },
     "alphagrowth/alphagrowth-mcp": {
       "status": "unchanged",
       "revision": "f71cf919d104ecf4e7e1d591279f2615e5f9c978"
     },
-    "alpacahq/alpaca-mcp-server": {
-      "status": "fetched",
-      "revision": "9daa38cc41d2327467b8dd83cceb06b457074cbc"
-    },
-    "goplausible/algorand-mcp": {
-      "status": "fetched",
-      "revision": "ded849b7a0187e910e343aaea4007d9f11f739aa"
+    "anthroposlab/anthropos": {
+      "status": "unchanged",
+      "revision": "b773cc0144da563b2e38cc94fb961cfd88967378"
     },
     "tooloracle/aptoracle": {
       "status": "fetched",
       "revision": "7dcbd99c1bd44d35a939eec758e60856fbd40927"
     },
+    "alpacahq/alpaca-mcp-server": {
+      "status": "fetched",
+      "revision": "9daa38cc41d2327467b8dd83cceb06b457074cbc"
+    },
     "aptos-labs/aptos-npm-mcp": {
       "status": "fetched",
       "revision": "4cf6f49d469a8d5c2660cea3d91c331cc2cea342"
-    },
-    "araxis33/aero-vote-radar": {
-      "status": "fetched",
-      "revision": "cf33e4703bdd720aed84754480e3ee62c72b83e3"
-    },
-    "arcadia-finance/mcp-server": {
-      "status": "fetched",
-      "revision": "ba5bb1ef99d82cabe01d2e1fbf8f5f63c5f3f1c3"
-    },
-    "assetfare/assetfare-mcp": {
-      "status": "unchanged",
-      "revision": "ddf091f2a7f4b8648c98247c10e9591ea4e1a9d4"
     },
     "armorwallet/armor-crypto-mcp": {
       "status": "fetched",
       "revision": "c026c00b2f3fd40594e31f642d68aa92e742e013"
     },
+    "assetfare/assetfare-mcp": {
+      "status": "unchanged",
+      "revision": "ddf091f2a7f4b8648c98247c10e9591ea4e1a9d4"
+    },
     "excaliber9271/asterdex-mcp-server": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
+    },
+    "arcadia-finance/mcp-server": {
+      "status": "fetched",
+      "revision": "ba5bb1ef99d82cabe01d2e1fbf8f5f63c5f3f1c3"
     },
     "aveetechapp/avee-skills": {
       "status": "unchanged",
       "revision": "fe4b9338c4f341043b3115ab07bf72664f0005c0"
     },
+    "araxis33/aero-vote-radar": {
+      "status": "fetched",
+      "revision": "fae1ccdbc7859868b3c41140970014183dc6bf5e"
+    },
     "barkermoney/barker-mcp": {
       "status": "unchanged",
       "revision": "8a11d921ad5f997efc11d7683633e09a80a094b9"
     },
-    "blazephoenixxyz-crypto/blazephoenix-mcp": {
-      "status": "unchanged",
-      "revision": "75c4153d657cc4b06030ccde8af3ee88613aef9e"
+    "goplausible/algorand-mcp": {
+      "status": "fetched",
+      "revision": "ded849b7a0187e910e343aaea4007d9f11f739aa"
     },
     "bankless/onchain-mcp": {
       "status": "fetched",
@@ -25040,13 +25041,13 @@
       "status": "fetched",
       "revision": "0bedf2053d6ac9a3d6ec3860582736fcd3589658"
     },
+    "blazephoenixxyz-crypto/blazephoenix-mcp": {
+      "status": "unchanged",
+      "revision": "75c4153d657cc4b06030ccde8af3ee88613aef9e"
+    },
     "bnb-chain/mcp-server": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
-    },
-    "bnb-chain/bnbchain-mcp": {
-      "status": "fetched",
-      "revision": "3bd45604ee729857b0f6f114ed08357d8dd8d10e"
     },
     "blockscout/mcp-server": {
       "status": "fetched",
@@ -25056,33 +25057,33 @@
       "status": "fetched",
       "revision": "c3ac94c7520d34286905fcb5df11ccee3a3c8b47"
     },
+    "bnb-chain/bnbchain-mcp": {
+      "status": "fetched",
+      "revision": "3bd45604ee729857b0f6f114ed08357d8dd8d10e"
+    },
     "bnmbnmai/mcp-proxy": {
       "status": "unchanged",
       "revision": "7cd1eb4bbaacdcbd28926d3d11950568d85597a7"
-    },
-    "btb-finance/btbfrontend": {
-      "status": "unchanged",
-      "revision": "508316deb83e0d2e14f4241ec009f4bf9da3131a"
     },
     "buibuibui9527/b2b-x402-mcp-gateway": {
       "status": "unchanged",
       "revision": "628db6de92e3c9568d11552b2f60c0d992fd89b1"
     },
-    "celo-org/celo-mcp": {
+    "btb-finance/btbfrontend": {
       "status": "unchanged",
-      "revision": "65b90a0bc6cf5c2e52907cafe8aa745b2f70661c"
-    },
-    "base/base-mcp": {
-      "status": "fetched",
-      "revision": "979dde3e32dc63081a40a533be84e6e848be25c9"
-    },
-    "cumpsd/broker-as-a-service": {
-      "status": "unchanged",
-      "revision": "890029c51731cfed899d9216f03ef9cfcee1f3be"
+      "revision": "508316deb83e0d2e14f4241ec009f4bf9da3131a"
     },
     "nayshins/mcp-server-ccxt": {
       "status": "fetched",
       "revision": "f7ddee5eb4a335e42541e0c45c6785aa6c88591b"
+    },
+    "celo-org/celo-mcp": {
+      "status": "unchanged",
+      "revision": "65b90a0bc6cf5c2e52907cafe8aa745b2f70661c"
+    },
+    "cumpsd/broker-as-a-service": {
+      "status": "unchanged",
+      "revision": "890029c51731cfed899d9216f03ef9cfcee1f3be"
     },
     "alexchenai/chenswap-mcp": {
       "status": "unchanged",
@@ -25092,13 +25093,13 @@
       "status": "unchanged",
       "revision": "8920ed796409e2efc32953f787cdcdfff2e6c335"
     },
-    "cleave-protocol/cleave-swap": {
-      "status": "unchanged",
-      "revision": "3ef247a10430a195c05df437f3294d6f6c12e69a"
-    },
     "kukapay/chainlink-feeds-mcp": {
       "status": "fetched",
       "revision": "625d2a16c33a71e0c32a766c7e12c1dc0e3f5f28"
+    },
+    "cleave-protocol/cleave-swap": {
+      "status": "unchanged",
+      "revision": "3ef247a10430a195c05df437f3294d6f6c12e69a"
     },
     "coinrithm/coinrithm-agent-trading": {
       "status": "unchanged",
@@ -25108,17 +25109,21 @@
       "status": "fetched",
       "revision": "31981de49f4cccff1dc01dd315fe23ad994cd4d4"
     },
+    "base/base-mcp": {
+      "status": "fetched",
+      "revision": "979dde3e32dc63081a40a533be84e6e848be25c9"
+    },
     "coingecko/coingecko-typescript": {
       "status": "fetched",
       "revision": "8b729f5ad59ab4dbc98564915415b6879c3e7849"
     },
-    "cozmanught/toolbooth-mcp": {
-      "status": "unchanged",
-      "revision": "3b066faeb403e29a59477faa0062e0a0e8d85934"
-    },
     "menorhge3556/crypto_mcp_server": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
+    },
+    "cozmanught/toolbooth-mcp": {
+      "status": "unchanged",
+      "revision": "3b066faeb403e29a59477faa0062e0a0e8d85934"
     },
     "coinstatshq/coinstats-mcp": {
       "status": "fetched",
@@ -25128,37 +25133,33 @@
       "status": "unchanged",
       "revision": "25c310337b155c418f7638a96eb8a6dc7abd02dc"
     },
-    "cryptuon/polybot": {
-      "status": "unchanged",
-      "revision": "1fa2a2236e7fd9db2069dfc89d3132be3c6423df"
-    },
     "tooloracle/cryptooracle": {
       "status": "fetched",
       "revision": "2d6501a21e308665c7024eedecb56665f156817c"
+    },
+    "cryptuon/polybot": {
+      "status": "unchanged",
+      "revision": "1fa2a2236e7fd9db2069dfc89d3132be3c6423df"
     },
     "tooloracle/cryptooracle2": {
       "status": "fetched",
       "revision": "7064dace56154538109fdf1ae75bcdc309ef814c"
     },
-    "cyanheads/coingecko-mcp-server": {
-      "status": "unchanged",
-      "revision": "baa9ab69adfb8b4dee7bd1792f29a976ab888954"
-    },
     "danthamanvoiss/salesportl-agency-skills-suite-v01": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "davidwilliam/proof_forge": {
-      "status": "unavailable",
-      "detail": "repository unavailable or HEAD could not be resolved"
+    "cyanheads/coingecko-mcp-server": {
+      "status": "unchanged",
+      "revision": "baa9ab69adfb8b4dee7bd1792f29a976ab888954"
     },
     "cryptyx-ai/agents": {
       "status": "fetched",
       "revision": "d73d7b20ff05290b7cd7ba829ebd97e16744bc69"
     },
-    "dcspark/mcp-server-defillama": {
-      "status": "fetched",
-      "revision": "fb8f82c21e7d4bc1a658f0e1efc1bd40ab9fb73c"
+    "davidwilliam/proof_forge": {
+      "status": "unavailable",
+      "detail": "repository unavailable or HEAD could not be resolved"
     },
     "debridge-finance/debridge-mcp": {
       "status": "fetched",
@@ -25176,6 +25177,10 @@
       "status": "unchanged",
       "revision": "d9ef32e55914347b51fe80995f63aa7fa517a97b"
     },
+    "dcspark/mcp-server-defillama": {
+      "status": "fetched",
+      "revision": "fb8f82c21e7d4bc1a658f0e1efc1bd40ab9fb73c"
+    },
     "dextradingapp/dextrading-skills": {
       "status": "unchanged",
       "revision": "21edd8ebc7147050accb7389e6ec4050c6c1c1c9"
@@ -25184,29 +25189,29 @@
       "status": "unchanged",
       "revision": "d017d0c1de87fc87f7ce84ab43aa2ca30ba927b1"
     },
-    "dineroenlamesa/dineroenlamesa-agent-kit": {
-      "status": "unchanged",
-      "revision": "e2c85c3a339066193fcbf039dd680f75be79dd07"
-    },
     "doomsday-network/doomsday": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "dextermos-dev/genesis-bounty-hunter": {
-      "status": "fetched",
-      "revision": "61701e1e6f75f78ab48c738738c7274b8656e011"
+    "dineroenlamesa/dineroenlamesa-agent-kit": {
+      "status": "unchanged",
+      "revision": "e2c85c3a339066193fcbf039dd680f75be79dd07"
     },
     "edward-arinin-web-dev/dexe-mcp": {
       "status": "unchanged",
       "revision": "0a313de373d8173e92de4b17b97d42d144628a35"
     },
-    "eidostein/segnals-mcp": {
-      "status": "unchanged",
-      "revision": "023605d954c135dff6e4e6e0ad7c3e7dded13b74"
-    },
     "kukapay/dune-analytics-mcp": {
       "status": "fetched",
       "revision": "6425872d69ce545bffd9b0d1e998c0083be8acab"
+    },
+    "dextermos-dev/genesis-bounty-hunter": {
+      "status": "fetched",
+      "revision": "20ec7b9e3d9f6addfdf62e49ac98a06704f865b8"
+    },
+    "eidostein/segnals-mcp": {
+      "status": "unchanged",
+      "revision": "023605d954c135dff6e4e6e0ad7c3e7dded13b74"
     },
     "tooloracle/ethoracle": {
       "status": "fetched",
@@ -25220,10 +25225,6 @@
       "status": "fetched",
       "revision": "012070878dc3292dc3504fc20dfd15dacb3b1a75"
     },
-    "dialecticch/orbit-mcp": {
-      "status": "fetched",
-      "revision": "891344d3aff78055d886177e7c05a165a067d796"
-    },
     "0xyudhishthra/evm-copilot": {
       "status": "fetched",
       "revision": "5b4036340d31b53838042f8446df36015ca972a7"
@@ -25236,29 +25237,37 @@
       "status": "unchanged",
       "revision": "30e153f309a09481b60ffb9e3dc5810f202b14da"
     },
-    "feraterra/feraterra-mcp": {
-      "status": "unavailable",
-      "detail": "repository unavailable or HEAD could not be resolved"
+    "mcpdotdirect/evm-mcp-server": {
+      "status": "fetched",
+      "revision": "4dcbb8d3f06c11ecf6aa738fdd081282616de43d"
     },
     "fbsobreira/gotron-mcp": {
       "status": "unchanged",
       "revision": "93f93d81a160d8c04c8abf7a7435812a5ab1d1be"
     },
+    "feraterra/feraterra-mcp": {
+      "status": "unavailable",
+      "detail": "repository unavailable or HEAD could not be resolved"
+    },
     "flow-executor/flow": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "mcpdotdirect/evm-mcp-server": {
-      "status": "fetched",
-      "revision": "4dcbb8d3f06c11ecf6aa738fdd081282616de43d"
+    "menscheck/fourtrader-mcp": {
+      "status": "unavailable",
+      "detail": "repository unavailable or HEAD could not be resolved"
     },
     "onflow/flow-mcp": {
       "status": "unchanged",
       "revision": "2afc462130e957e3f311f27cd0d0201698cad8ce"
     },
-    "menscheck/fourtrader-mcp": {
-      "status": "unavailable",
-      "detail": "repository unavailable or HEAD could not be resolved"
+    "kukapay/funding-rates-mcp": {
+      "status": "fetched",
+      "revision": "c508f2e504cce6a7fe05462f2e0c268a2796fb19"
+    },
+    "dialecticch/orbit-mcp": {
+      "status": "fetched",
+      "revision": "0a3d842d54c2359559a9d485d77a91f9d7001101"
     },
     "gemachdao/gdex-skill": {
       "status": "unchanged",
@@ -25268,11 +25277,11 @@
       "status": "unchanged",
       "revision": "2bf211824f9773d75b69f41c90460870929d2ede"
     },
-    "kukapay/funding-rates-mcp": {
-      "status": "fetched",
-      "revision": "c508f2e504cce6a7fe05462f2e0c268a2796fb19"
-    },
     "ghostswap1/ghostswap-agents": {
+      "status": "unavailable",
+      "detail": "repository unavailable or HEAD could not be resolved"
+    },
+    "hashlock-tech/hashlock-mcp-server": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
@@ -25280,17 +25289,9 @@
       "status": "unchanged",
       "revision": "638d98232e97a29b7358576cd8a76b31a2139e4c"
     },
-    "hashlock-tech/hashlock-mcp-server": {
-      "status": "unavailable",
-      "detail": "repository unavailable or HEAD could not be resolved"
-    },
     "hashgraph/hedera-mcp": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
-    },
-    "nirholas/free-crypto-news": {
-      "status": "fetched",
-      "revision": "2317d1d2fb52a96e895e2c58f306e9c6235738fa"
     },
     "tooloracle/hederaoracle": {
       "status": "fetched",
@@ -25320,21 +25321,17 @@
       "status": "unchanged",
       "revision": "d803f8577c58e96395b89efda7869a8342617c75"
     },
-    "foundry-rs/foundry": {
-      "status": "fetched",
-      "revision": "2da38b875cadbbe34a0f97c69fd6e3a69f80a85c"
-    },
     "hristovdimitri2-hub/kristo-intelligence-6": {
       "status": "fetched",
-      "revision": "2c64372f46ada05a5a70893362d7497f37f35aa8"
+      "revision": "cb60e90e0d1e54faefcf957bf908ce2df1e741c9"
     },
     "jimbob1414/web3juice-mcp": {
       "status": "unchanged",
       "revision": "72a2c2c5cfda691669d77fb1fa7ffb8630f98f7a"
     },
-    "justalab-co/jaw-recipes": {
-      "status": "unavailable",
-      "detail": "repository unavailable or HEAD could not be resolved"
+    "jiggy-cadence/realized": {
+      "status": "fetched",
+      "revision": "9e157ac18e5e0b9d0d31e70644f738886aef03c7"
     },
     "jupnet/gum-cli": {
       "status": "unchanged",
@@ -25344,13 +25341,13 @@
       "status": "fetched",
       "revision": "c5488c2ce061088ee4794e45534a8b23bf76a706"
     },
+    "justalab-co/jaw-recipes": {
+      "status": "unavailable",
+      "detail": "repository unavailable or HEAD could not be resolved"
+    },
     "koinju/agent-skill": {
       "status": "unchanged",
       "revision": "e618205dbda6b448a8058de07aa2c02bd25b20fa"
-    },
-    "jiggy-cadence/realized": {
-      "status": "fetched",
-      "revision": "9e157ac18e5e0b9d0d31e70644f738886aef03c7"
     },
     "kukapay/crypto-feargreed-mcp": {
       "status": "unchanged",
@@ -25368,23 +25365,31 @@
       "status": "unchanged",
       "revision": "56bd18458f6f86ce14419ac8fffdfe329334a01a"
     },
-    "lendwise-fi/lendwise-mcp": {
-      "status": "unchanged",
-      "revision": "56d9020e95ce24f800c909e8b38911340a1bdf32"
-    },
     "kukapay/uniswap-trader-mcp": {
       "status": "unchanged",
       "revision": "b743a9d009491ed1132836217505ddb401d1cd1e"
     },
-    "lidofinance/lido-mcp": {
-      "status": "unavailable",
-      "detail": "repository unavailable or HEAD could not be resolved"
+    "nirholas/free-crypto-news": {
+      "status": "fetched",
+      "revision": "2317d1d2fb52a96e895e2c58f306e9c6235738fa"
     },
     "leyingwei03-ux/timeblock-x402-intel": {
       "status": "unchanged",
       "revision": "6d9539c1b000ded285a69c243126c48f3ff11652"
     },
+    "lendwise-fi/lendwise-mcp": {
+      "status": "unchanged",
+      "revision": "56d9020e95ce24f800c909e8b38911340a1bdf32"
+    },
+    "lidofinance/lido-mcp": {
+      "status": "unavailable",
+      "detail": "repository unavailable or HEAD could not be resolved"
+    },
     "lifinance/lifi-mcp": {
+      "status": "unavailable",
+      "detail": "repository unavailable or HEAD could not be resolved"
+    },
+    "malwowar-maker/x402ti": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
@@ -25392,9 +25397,9 @@
       "status": "unchanged",
       "revision": "0d75be2c9eb4020e334ec82a9c0ecdb3675f6d3f"
     },
-    "malwowar-maker/x402ti": {
-      "status": "unavailable",
-      "detail": "repository unavailable or HEAD could not be resolved"
+    "foundry-rs/foundry": {
+      "status": "fetched",
+      "revision": "09394c844fbe43bf4d605d2a2bcf42278287fd94"
     },
     "abdelstark/lightning-mcp": {
       "status": "fetched",
@@ -25404,21 +25409,13 @@
       "status": "unchanged",
       "revision": "a0a0f0b38a297ef4120b132fb6b860b3c5883736"
     },
-    "monolithlabs-hub/opindex-agent": {
-      "status": "unchanged",
-      "revision": "1605530b4be6e2cb848d6ac81ea00d5701306476"
-    },
-    "mangrovetechnologies/mangrove-agent": {
-      "status": "fetched",
-      "revision": "5239b16408dd29f5168279673bbf0d8e0bce8401"
-    },
     "xeift/meowblock": {
       "status": "fetched",
       "revision": "e31eb0b416500b2dfcccb08bb1e8e300c70fa3ab"
     },
-    "mrnetwork0001/deltr": {
+    "monolithlabs-hub/opindex-agent": {
       "status": "unchanged",
-      "revision": "ed34a61aa0a5c97a25394605cd5dcaf4e4f261ca"
+      "revision": "1605530b4be6e2cb848d6ac81ea00d5701306476"
     },
     "monad-developers/monad-mcp": {
       "status": "fetched",
@@ -25428,9 +25425,21 @@
       "status": "unchanged",
       "revision": "dabb4022663240630d3b6c8c1c34358ea69826b8"
     },
+    "mrnetwork0001/deltr": {
+      "status": "unchanged",
+      "revision": "ed34a61aa0a5c97a25394605cd5dcaf4e4f261ca"
+    },
+    "mangrovetechnologies/mangrove-agent": {
+      "status": "fetched",
+      "revision": "5239b16408dd29f5168279673bbf0d8e0bce8401"
+    },
     "nerosaa/usdt-agent-skills-lite": {
       "status": "unchanged",
       "revision": "63f638c2424a4b7e999b747d7ecd2aed24ce5b12"
+    },
+    "nirholas/cryptocurrency.cv": {
+      "status": "unchanged",
+      "revision": "2317d1d2fb52a96e895e2c58f306e9c6235738fa"
     },
     "nearai/near-mcp": {
       "status": "fetched",
@@ -25448,13 +25457,13 @@
       "status": "unchanged",
       "revision": "125af50b6829a66f9bdb4cd05ada0d33ad577147"
     },
-    "nirholas/pump-fun-sdk": {
-      "status": "unchanged",
-      "revision": "da9cb18d9959281bc6d09fc99f86e5f16382f83d"
-    },
     "nirholas/hood-oracle": {
       "status": "unchanged",
       "revision": "a089ccade633371076e6b9a6a9e8889933768133"
+    },
+    "nirholas/pump-fun-sdk": {
+      "status": "unchanged",
+      "revision": "da9cb18d9959281bc6d09fc99f86e5f16382f83d"
     },
     "nirholas/hookforge": {
       "status": "unchanged",
@@ -25464,17 +25473,13 @@
       "status": "unchanged",
       "revision": "517a9ed958e7fc7e29486f81c5a831acf467bf4e"
     },
-    "nirholas/cryptocurrency.cv": {
-      "status": "fetched",
-      "revision": "2317d1d2fb52a96e895e2c58f306e9c6235738fa"
+    "nirium-protocol/nirium": {
+      "status": "unchanged",
+      "revision": "5e6844ad3261bf83e1cba773fbc3e021199bfeb9"
     },
     "nookplot/mcp": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
-    },
-    "nirium-protocol/nirium": {
-      "status": "unchanged",
-      "revision": "5e6844ad3261bf83e1cba773fbc3e021199bfeb9"
     },
     "parmasanandgarlic/farmdash-openclaw-skills": {
       "status": "unchanged",
@@ -25483,6 +25488,10 @@
     "noditlabs/nodit-mcp-server": {
       "status": "fetched",
       "revision": "ae627564e60d2099d01cdfa040c2daec6fbe92c8"
+    },
+    "openzeppelin/openzeppelin-mcp": {
+      "status": "fetched",
+      "revision": "931b4e8995ad2f315fed7aced7c4e00dc2eef27a"
     },
     "perspectivefi/spectra-ai": {
       "status": "unchanged",
@@ -25496,57 +25505,53 @@
       "status": "unchanged",
       "revision": "08f70eb7593ad9e8465d336b81cd6dab9006a2e9"
     },
-    "openzeppelin/openzeppelin-mcp": {
-      "status": "fetched",
-      "revision": "931b4e8995ad2f315fed7aced7c4e00dc2eef27a"
+    "priors-agents/priors": {
+      "status": "unchanged",
+      "revision": "17df85ee721dcf1e9f17d1f55f08debb1e182d1a"
     },
     "desperate10/profunding-mcp": {
       "status": "fetched",
       "revision": "716444a95e390c66f25dfb18b2fe1425b7f6f16d"
     },
-    "pythia-the-oracle/pythia-oracle-mcp": {
-      "status": "fetched",
-      "revision": "e34cea7d68f4d46a598f22597450e04b62cb6090"
-    },
-    "priors-agents/priors": {
-      "status": "fetched",
-      "revision": "17df85ee721dcf1e9f17d1f55f08debb1e182d1a"
-    },
     "rezearcher/greyridge-x402-tools": {
       "status": "unchanged",
       "revision": "666fbf6e5bb90c1ee29282fcff23016f1dc51634"
+    },
+    "pythia-the-oracle/pythia-oracle-mcp": {
+      "status": "fetched",
+      "revision": "e34cea7d68f4d46a598f22597450e04b62cb6090"
     },
     "rustok-org/mcp": {
       "status": "unchanged",
       "revision": "209d422d3e35d968955a71263ca476fb3bdbe969"
     },
-    "nirholas/agenti": {
-      "status": "fetched",
-      "revision": "264879ca671cce29836eef4e0146e323cae8244e"
+    "sentioxyz/sentio-connect": {
+      "status": "unchanged",
+      "revision": "cadfe1d265988265d930724ed9470fa94e132563"
     },
     "marcus-rug-intel/rug-munch-mcp": {
       "status": "fetched",
       "revision": "364ca2f54cd0a184d1961b64ada400fa397a4724"
     },
-    "sentioxyz/sentio-connect": {
-      "status": "unchanged",
-      "revision": "cadfe1d265988265d930724ed9470fa94e132563"
-    },
     "solana-foundation/solana-dev-mcp": {
-      "status": "unavailable",
-      "detail": "repository unavailable or HEAD could not be resolved"
-    },
-    "sperax/sperax-skills": {
-      "status": "unchanged",
-      "revision": "8533f08e1b0ff7ddad18163d93e397c379e05a81"
-    },
-    "crisartgua-bot/sperax-mcp-toolkit": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
     "aiagentkarl/solana-mcp-server": {
       "status": "fetched",
       "revision": "197b732e4ef7e447678f7d5d48173a50a3d82836"
+    },
+    "solana-foundation/solana-mcp-official": {
+      "status": "fetched",
+      "revision": "742fc7850b099b026892f944926e86cfe5df4a2b"
+    },
+    "crisartgua-bot/sperax-mcp-toolkit": {
+      "status": "unavailable",
+      "detail": "repository unavailable or HEAD could not be resolved"
+    },
+    "sperax/sperax-skills": {
+      "status": "unchanged",
+      "revision": "8533f08e1b0ff7ddad18163d93e397c379e05a81"
     },
     "steyble/steyble-mcp": {
       "status": "unchanged",
@@ -25556,9 +25561,9 @@
       "status": "fetched",
       "revision": "8fdd1be36efb7fd0c899086e68d3b9603cf7ade4"
     },
-    "solana-foundation/solana-mcp-official": {
+    "sendaifun/solana-agent-kit": {
       "status": "fetched",
-      "revision": "742fc7850b099b026892f944926e86cfe5df4a2b"
+      "revision": "1254fe550872ee48d42f168fc8ca854c87ab6eff"
     },
     "expertvagabond/sui-mcp-server": {
       "status": "fetched",
@@ -25588,6 +25593,10 @@
       "status": "fetched",
       "revision": "2f2dab2ee04f2cdc648d38a24d5f139769f7b531"
     },
+    "trdefi/mcp-server": {
+      "status": "fetched",
+      "revision": "0c3a2682bc57d134f697df2b88f7cc6a864a5cd0"
+    },
     "tuantqse90/moltnode-mcp": {
       "status": "unchanged",
       "revision": "1fed92c7e2a6e2b8ee5a9099cddd8e25b011b02f"
@@ -25595,10 +25604,6 @@
     "udotcash/agents": {
       "status": "unchanged",
       "revision": "fd067dd1368f26bf5f3acdecb4c7b8369c6c810d"
-    },
-    "trdefi/mcp-server": {
-      "status": "fetched",
-      "revision": "0c3a2682bc57d134f697df2b88f7cc6a864a5cd0"
     },
     "unitxfi/unitx-mcp": {
       "status": "unchanged",
@@ -25612,6 +25617,10 @@
       "status": "unchanged",
       "revision": "270dead15946e4aa602eaf2c18f74c3082f515ff"
     },
+    "viper402dev/viper402": {
+      "status": "fetched",
+      "revision": "08c68d904d258232f870866b13772eefe449ce5f"
+    },
     "strangelove-ventures/web3-mcp": {
       "status": "fetched",
       "revision": "1b9e5ce23c855503ff2c9f5fc63a737edbd81216"
@@ -25624,10 +25633,6 @@
       "status": "unchanged",
       "revision": "635c5c3232967545f6a3aaec212aaebd2f0a6e78"
     },
-    "zcashswap/crypto-swap-no-kyc-mcp": {
-      "status": "unchanged",
-      "revision": "976793ad5a56ed6636dc9c563626d858b7b8b164"
-    },
     "0xklen/money-machine": {
       "status": "unchanged",
       "revision": "e30f35bf721e06b7b6b4e544201448c01ea2fa14"
@@ -25636,17 +25641,17 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "viper402dev/viper402": {
-      "status": "fetched",
-      "revision": "be995ea11dfb428ef7f6e5e3fc1f2b6fe4e86517"
+    "zcashswap/crypto-swap-no-kyc-mcp": {
+      "status": "unchanged",
+      "revision": "976793ad5a56ed6636dc9c563626d858b7b8b164"
     },
     "error403agent/deepblue-x402-examples": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "sendaifun/solana-agent-kit": {
+    "br0ski777/defi-yields-x402": {
       "status": "fetched",
-      "revision": "1254fe550872ee48d42f168fc8ca854c87ab6eff"
+      "revision": "63db0bc82ddc028941073be836707f5e422b0ca4"
     },
     "circlefin/skills": {
       "status": "fetched",
@@ -25656,17 +25661,9 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "br0ski777/defi-yields-x402": {
-      "status": "fetched",
-      "revision": "63db0bc82ddc028941073be836707f5e422b0ca4"
-    },
     "magnetai/mcp-free-usdc-transfer": {
       "status": "unchanged",
       "revision": "56a773dad543cc65f81c453fc6ff39e05d187442"
-    },
-    "worldliberty/agentpay-sdk": {
-      "status": "fetched",
-      "revision": "d2542c951aeab93366aa41178e66172256b2b027"
     },
     "moonpay/skills": {
       "status": "unchanged",
@@ -25676,29 +25673,37 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "kalshi/kalshi-public-docs": {
-      "status": "unavailable",
-      "detail": "repository unavailable or HEAD could not be resolved"
-    },
-    "qlwy-xyz/fortune-skill": {
-      "status": "unchanged",
-      "revision": "8217ddfd5521f69b151442e2d9ede8eac41e48a2"
+    "nirholas/agenti": {
+      "status": "fetched",
+      "revision": "264879ca671cce29836eef4e0146e323cae8244e"
     },
     "solobank-ai/package": {
       "status": "fetched",
       "revision": "71e03a4d6ede4c921cbfef6f988b1fee81b2e494"
     },
+    "qlwy-xyz/fortune-skill": {
+      "status": "unchanged",
+      "revision": "8217ddfd5521f69b151442e2d9ede8eac41e48a2"
+    },
+    "kalshi/kalshi-public-docs": {
+      "status": "unavailable",
+      "detail": "repository unavailable or HEAD could not be resolved"
+    },
     "dimes-fi/multiply-mcp": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "printmoneylab/x402watch": {
+    "worldliberty/agentpay-sdk": {
       "status": "fetched",
-      "revision": "ec9ac88248856ec8cff27374c49c0e363f0dec87"
+      "revision": "d2542c951aeab93366aa41178e66172256b2b027"
     },
     "toreva/kit": {
       "status": "fetched",
       "revision": "f888da9b13eb02e9d425f4fb85625205d590ac39"
+    },
+    "printmoneylab/x402watch": {
+      "status": "fetched",
+      "revision": "ec9ac88248856ec8cff27374c49c0e363f0dec87"
     },
     "polymarket/polymarket-agent-tools": {
       "status": "unavailable",
@@ -25708,17 +25713,13 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "myriadprotocol/myriad-cli": {
-      "status": "fetched",
-      "revision": "24cebc04f747a48779e2e3b66a93e84cfa502800"
-    },
-    "demwick/polymarket-agent-mcp": {
-      "status": "fetched",
-      "revision": "ebe901cf87e5388cb4d53f14254526d80e53397f"
-    },
     "polymarket/polymarket-api-docs": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
+    },
+    "myriadprotocol/myriad-cli": {
+      "status": "fetched",
+      "revision": "24cebc04f747a48779e2e3b66a93e84cfa502800"
     },
     "polymarket/agent-skills": {
       "status": "unchanged",
@@ -25744,15 +25745,19 @@
       "status": "unchanged",
       "revision": "fcdda5d1c1f1088c57819abe6bd1d535e153fd42"
     },
+    "demwick/polymarket-agent-mcp": {
+      "status": "fetched",
+      "revision": "ebe901cf87e5388cb4d53f14254526d80e53397f"
+    },
     "devbox-zero-ops/agent-skills": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "alt-research/futures-data": {
+    "alt-research/gas-optimizer": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "alt-research/gas-optimizer": {
+    "alt-research/futures-data": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
@@ -25764,37 +25769,25 @@
       "status": "fetched",
       "revision": "b7890f6dbb1e47cb5cb58861d7737da8f15a181f"
     },
-    "cowprotocol/contracts": {
+    "manuth14/crypto-futures-signal-analyzer": {
       "status": "fetched",
-      "revision": "52941c88971c47897b1ddbfdf51850d93cd5b9a7"
-    },
-    "gmgnai/gmgn-skills": {
-      "status": "fetched",
-      "revision": "a7aa99cc826962d833114aaa4a109772a9f070e6"
-    },
-    "porsenz/finance-calendar-bot": {
-      "status": "unchanged",
-      "revision": "2936d006a89fae197ee0a8edb469402fea516dc2"
+      "revision": "29284d2170c8b97f266e6e712a60434a4a99a9c5"
     },
     "minara-ai/skills": {
       "status": "unchanged",
       "revision": "653f9d474663c6a7d56bb0fcd4e5fd0b0b8fe572"
     },
-    "manuth14/crypto-futures-signal-analyzer": {
-      "status": "fetched",
-      "revision": "29284d2170c8b97f266e6e712a60434a4a99a9c5"
-    },
-    "roman-rr/trading-skills": {
+    "porsenz/finance-calendar-bot": {
       "status": "unchanged",
-      "revision": "ee40ab28e7cf54dd605ad4155724a6cff0c839b2"
+      "revision": "2936d006a89fae197ee0a8edb469402fea516dc2"
     },
     "rivaldotimoty/trading-agents-lite": {
       "status": "unchanged",
       "revision": "b3ce8b5910ac326ecc9d53c8668fbf1e3abe0c67"
     },
-    "bankrbot/skills": {
-      "status": "fetched",
-      "revision": "690ffd43935181bc110a545bdfffbd0c40bf0fb3"
+    "roman-rr/trading-skills": {
+      "status": "unchanged",
+      "revision": "ee40ab28e7cf54dd605ad4155724a6cff0c839b2"
     },
     "smukh/agentic-wallet": {
       "status": "unchanged",
@@ -25808,11 +25801,11 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "coinbase/coinbase-developer-platform-mcp": {
-      "status": "unavailable",
-      "detail": "repository unavailable or HEAD could not be resolved"
+    "cowprotocol/contracts": {
+      "status": "fetched",
+      "revision": "52941c88971c47897b1ddbfdf51850d93cd5b9a7"
     },
-    "justalab/agentkit": {
+    "coinbase/coinbase-developer-platform-mcp": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
@@ -25820,17 +25813,29 @@
       "status": "unchanged",
       "revision": "57cc3494341a8924c7a144fdcbd3d4eaf99ee8ab"
     },
+    "justalab/agentkit": {
+      "status": "unavailable",
+      "detail": "repository unavailable or HEAD could not be resolved"
+    },
+    "bitget-wallet-ai-lab/bitget-wallet-skill": {
+      "status": "fetched",
+      "revision": "9175a19d9a71db24de97ef7e4b2f060af5e8fe8b"
+    },
     "portkey-wallet/ca-agent-skills": {
       "status": "unchanged",
       "revision": "c0c982a5b5eff5ecfb8ca616fe2db85272519a74"
+    },
+    "gmgnai/gmgn-skills": {
+      "status": "fetched",
+      "revision": "a7aa99cc826962d833114aaa4a109772a9f070e6"
     },
     "privy-io/privy-agentic-wallets-skill": {
       "status": "unchanged",
       "revision": "7f104aa118a891aca85cfebbd68bf9f4a2cd85e7"
     },
-    "bitget-wallet-ai-lab/bitget-wallet-skill": {
+    "reown-com/skills": {
       "status": "fetched",
-      "revision": "9175a19d9a71db24de97ef7e4b2f060af5e8fe8b"
+      "revision": "919ed9b0e14ec11732a7d4b5dccae06bbae083d8"
     },
     "safe-global/safe-mcp": {
       "status": "unavailable",
@@ -25840,10 +25845,6 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "reown-com/skills": {
-      "status": "fetched",
-      "revision": "919ed9b0e14ec11732a7d4b5dccae06bbae083d8"
-    },
     "viprasol-tech/wallet-security-review": {
       "status": "unchanged",
       "revision": "ea29093d9d62222c4003fbf159fa3295e8190aa8"
@@ -25851,10 +25852,6 @@
     "alt-labs/wallet-agent": {
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
-    },
-    "safe-global/safe-core-sdk": {
-      "status": "fetched",
-      "revision": "2f7d530194c0952564e2d4f1c4c1d6928ebddc1e"
     },
     "alt-research/portfolio": {
       "status": "unavailable",
@@ -25864,61 +25861,66 @@
       "status": "unavailable",
       "detail": "repository unavailable or HEAD could not be resolved"
     },
-    "metamask/openclaw-skills": {
-      "status": "fetched",
-      "revision": "f7886948d41f8f89edc2eb71a171116c8e60d709"
-    },
-    "terragent/mcp": {
+    "ace-counts/countroom-mcp": {
       "status": "unchanged",
-      "revision": "c8a7c0ffbd2f9da3d74e72d51d90faa4b7abf2b7"
+      "revision": "4c12d5a8ec2d2290bbde2540d9502fb864c5b957"
     },
     "sperax/sperax-crypto-mcp": {
       "status": "unchanged",
       "revision": "1fb262d5e2f83d2edd1551c21295c8f110a13ce2"
     },
-    "ace-counts/countroom-mcp": {
+    "terragent/mcp": {
       "status": "unchanged",
-      "revision": "4c12d5a8ec2d2290bbde2540d9502fb864c5b957"
+      "revision": "c8a7c0ffbd2f9da3d74e72d51d90faa4b7abf2b7"
+    },
+    "safe-global/safe-core-sdk": {
+      "status": "fetched",
+      "revision": "2f7d530194c0952564e2d4f1c4c1d6928ebddc1e"
+    },
+    "ericchengech/xynaptic-catalog": {
+      "status": "fetched",
+      "revision": "4636960219ba92853d1a0d2e5ba03829f3b80d72"
     },
     "fjordfern941/lighter-points": {
       "status": "fetched",
-      "revision": "6b7f607a98f1fc717bbc401e43ee4d260b993f5a"
+      "revision": "bbf1edfb4b7715d6a928d5288ebdfc7b5a1ca9b8"
     },
-    "vance-engine/x402router-mcp": {
+    "bitpont/mcp-server": {
       "status": "fetched",
-      "revision": "79c50c071d05b0c126c6a90ddf290cd2b9e263f3"
+      "revision": "0dac7d1e261ae0c80b2828978306e30462122900"
     },
     "bybit-exchange/trading-mcp": {
       "status": "unchanged",
       "revision": "e62d9c9167d852d8d9e5e303c2c20a51f52ac4a1"
     },
-    "x402lab/aegis-402-mcp": {
-      "status": "fetched",
-      "revision": "566f5a0dd5deef8b508fb2e6387f0df3d6045d34"
-    },
-    "ergoscan/mcp": {
-      "status": "fetched",
-      "revision": "4e5551d606455b410a5b105b15c17933b2e8db15"
-    },
     "bybit-exchange/kaas": {
       "status": "unchanged",
       "revision": "41fd0d0b64d61d5ae39d5fe23e5c689179d2efa6"
+    },
+    "ava-labs/avalanche-telemetry": {
+      "status": "unchanged",
+      "revision": "63879bfc243126fa3474170bf62c43e2fbbb483a"
     },
     "ethereum/beaconrunner": {
       "status": "unchanged",
       "revision": "04a607f072c5fbc461bc50529cdb94c21528d4e5"
     },
-    "ava-labs/avalanche-telemetry": {
-      "status": "unchanged",
-      "revision": "63879bfc243126fa3474170bf62c43e2fbbb483a"
+    "bankrbot/skills": {
+      "status": "fetched",
+      "revision": "690ffd43935181bc110a545bdfffbd0c40bf0fb3"
+    },
+    "metamask/openclaw-skills": {
+      "status": "fetched",
+      "revision": "3d27067b4b2800d5b785ee8d3ae7a414d4eb219d"
     }
   },
   "summary": {
     "listing_only": 560,
     "unresolved": 214,
-    "unchanged": 3303,
+    "unchanged": 3302,
     "unavailable": 594,
     "blocked": 84,
-    "updated": 61
+    "updated": 62,
+    "added": 1
   }
 }

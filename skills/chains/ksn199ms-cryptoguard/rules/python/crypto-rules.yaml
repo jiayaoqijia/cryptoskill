@@ -27,9 +27,7 @@ rules:
           - pattern: hashlib.sha1(...)
           - pattern: hashlib.new("md5", ...)
           - pattern: hashlib.new("sha1", ...)
-      - pattern-not: hashlib.md5(..., usedforsecurity=False, ...)
       - pattern-not: hashlib.md5(..., usedforsecurity=False)
-      - pattern-not: hashlib.sha1(..., usedforsecurity=False, ...)
       - pattern-not: hashlib.sha1(..., usedforsecurity=False)
       - pattern-not-regex: '(?i)usedforsecurity\s*=\s*False'
     metadata:
@@ -46,7 +44,7 @@ rules:
     languages: [python]
     severity: ERROR
     message: "Fast SHA-256 hash used on password input instead of memory-hard password KDF."
-    pattern-regex: '(?i)hashlib\.sha256\s*\([^)\n]*?(?:password|passwd|pwd)'
+    pattern-regex: '(?im)^(?![ \t]*#)[^#\r\n]*hashlib\.sha256\s*\([^)\n]*?(?:password|passwd|pwd)'
     metadata:
       short_title: "Fast SHA-256 Used for Password Storage (Python)"
       classification: misconfiguration
@@ -62,13 +60,7 @@ rules:
     severity: WARNING
     message: "Non-cryptographic PRNG (random module) detected; unsafe for keys, tokens, nonces, or salts."
     patterns:
-      - pattern-either:
-          - pattern: random.randint(...)
-          - pattern: random.choice(...)
-          - pattern: random.randbytes(...)
-          - pattern: random.getrandbits(...)
-          - pattern: random.random(...)
-          - pattern: random.randrange(...)
+      - pattern-regex: '(?m)^(?![ \t]*#)[^#\r\n]*\brandom\.(?:randint|choice|randbytes|getrandbits|random|randrange)\s*\([^#\r\n]*'
       - pattern-not-regex: '(?i)(?:jitter|backoff|retry|confetti|shuffle)'
     metadata:
       short_title: "Non-Cryptographic PRNG Usage (Python)"
@@ -84,7 +76,7 @@ rules:
     languages: [python]
     severity: ERROR
     message: "TLS certificate verification is disabled, enabling MitM impersonation."
-    pattern-regex: '(?:verify\s*=\s*False\b|ssl\._create_unverified_context\s*\()'
+    pattern-regex: '(?m)^(?![ \t]*#)[^#\r\n]*(?:verify\s*=\s*False\b|ssl\._create_unverified_context\s*\()'
     metadata:
       short_title: "TLS Certificate Verification Disabled (Python)"
       classification: verified_vulnerability

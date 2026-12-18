@@ -108,7 +108,8 @@ def run_semgrep_ci_gate(rules_dir: Path) -> int:
 
     val_proc = subprocess.run([semgrep_bin, "--validate", "--config", str(rules_dir)], env=env, capture_output=True, text=True)
     if val_proc.returncode != 0:
-        print(f"FAIL [N8]: semgrep --validate failed (exit={val_proc.returncode}): {val_proc.stderr or val_proc.stdout}", file=sys.stderr)
+        detail = (val_proc.stderr or "") + ("\n" + val_proc.stdout if val_proc.stdout else "")
+        print(f"FAIL [N8]: semgrep --validate failed (exit={val_proc.returncode}): {detail.strip()}", file=sys.stderr)
         return val_proc.returncode
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -131,7 +132,8 @@ def run_semgrep_ci_gate(rules_dir: Path) -> int:
                 text=True,
             )
             if proc.returncode not in (0, 1):
-                raise RuntimeError(f"semgrep scan failed on {target.name} (exit={proc.returncode}): {proc.stderr}")
+                detail = proc.stderr or proc.stdout
+                raise RuntimeError(f"semgrep scan failed on {target.name} (exit={proc.returncode}): {detail}")
             data = json.loads(proc.stdout)
             if data.get("errors"):
                 raise RuntimeError(f"semgrep reported execution errors on {target.name}: {data['errors']}")

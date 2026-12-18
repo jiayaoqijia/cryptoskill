@@ -16,7 +16,7 @@ This roadmap tracks implemented milestones and planned future priorities for **C
 - Modular scanning engine covering 14 code languages (Python, JS/JSX, TS, Java, Go, Rust, C, C++, C#, PHP, Ruby, Kotlin, Swift, Dart) plus `.env`, YAML, JSON, TOML, Terraform, XML, Gradle, Dockerfile, and `.key`/`.pem` files with size/binary safety and non-UTF-8 `partial` scan enforcement (`--allow-partial` override).
 - Syntax-aware analysis (`scripts/ast_analyzer.py`): Python `ast` import resolution, JS/TS/JSX regex- and tag-aware lexing, Go/Java/Kotlin import alias normalization, and balanced multi-line call reconstruction.
 - Context-line secret redaction across inline calls, empty-username URIs, session objects, normalized JSON keys, XML tags, and PEM blocks across all report formats (`scripts/redact_sensitive_output.py`).
-- Shared rule policy (`rules/rule-policy.json`), enforced pinned `semgrep==1.99.0` CLI validation in `.github/workflows/test.yml`, separated independent benchmark (`benchmarks/independent/` + `scripts/run_benchmark.py`), fail-closed authorization (`scripts/validate_scope.py`), and `not_testable_here` legacy TLS status reporting (`scripts/tls_scanner.py`).
+- Shared rule policy (`schemas/rule-policy.json`), enforced pinned `semgrep==1.99.0` CLI validation in `.github/workflows/test.yml`, separated independent benchmark (`benchmarks/independent/` + `scripts/run_benchmark.py`), fail-closed authorization (`scripts/validate_scope.py`), and `not_testable_here` legacy TLS status reporting (`scripts/tls_scanner.py`).
 
 ## Phase 3: Full-Grammar Language Parsers & Tool Adapter Expansion (v0.4.0 — In Progress / Planned)
 

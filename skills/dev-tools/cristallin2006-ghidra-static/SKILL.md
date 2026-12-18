@@ -51,6 +51,7 @@ description: 恢复二进制函数语义、控制流/数据流、常量与算法
 | `references/cpp-binary.md` | C++ 样本：vtable/RTTI 恢复、this 指针类型化、STL 噪声过滤、MFC 消息映射 |
 | `references/classic-crypto.md` | 认出算法后的求逆执行：换表 base64/RC4/TEA 手撕、流水线求逆纪律（识别归 ghidra-core crypto-ident.md） |
 | `references/decompiler-pitfalls.md` | 结论依赖有疑点的伪码时，对照常量、类型、向量初始化、调用参数及控制流；按问题选视图，不固定全量体检 |
+| [ELF 加载期重定位壳与可逆校验分析](references/elf-loader-slack-iframe.md) | 静态代码缺失、加载期重定位/段间隙异常、入口前后行为不一致 |
 | （已迁移） | 漏洞定位完成、要写 exp 时 → 转 **`pwn-exploit`** 场景 skill（`pwn-exploit/references/basic-chain.md`：checksec 打法树/ROP/libc 泄露/pwntools 骨架，WSL 工具链） |
 
 ## 补充专题入口

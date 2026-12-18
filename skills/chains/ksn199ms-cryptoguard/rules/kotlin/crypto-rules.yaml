@@ -3,7 +3,7 @@ rules:
     languages: [kotlin]
     severity: ERROR
     message: "Kotlin/JCA Cipher.getInstance(\"AES\") or explicit AES/ECB mode leaks plaintext structure without authentication."
-    pattern-regex: '(?i)Cipher\.getInstance\s*\(\s*"AES(?:/ECB/(?:PKCS5Padding|PKCS7Padding|NoPadding|[A-Za-z0-9_-]+))?"\s*\)'
+    pattern-regex: '(?im)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*Cipher\.getInstance\s*\(\s*"AES(?:/ECB/(?:PKCS5Padding|PKCS7Padding|NoPadding|[A-Za-z0-9_-]+))?"\s*\)'
     metadata:
       short_title: "Insecure AES-ECB Cipher Mode (Kotlin)"
       classification: misconfiguration
@@ -18,7 +18,7 @@ rules:
     languages: [kotlin]
     severity: ERROR
     message: "Static IV literal passed to IvParameterSpec/GCMParameterSpec or weak RSA key size (<2048) in Kotlin."
-    pattern-regex: '(?i)(?:(?:Iv|GCM)ParameterSpec\s*\([^)]*(?:byteArrayOf|"[^"]+"\.toByteArray)|initialize\s*\(\s*(?:512|768|1024)\b)'
+    pattern-regex: '(?im)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*(?:(?:Iv|GCM)ParameterSpec\s*\([^)]*(?:byteArrayOf|"[^"]+"\.toByteArray)|initialize\s*\(\s*(?:512|768|1024)\b)'
     metadata:
       short_title: "Static IV or Weak RSA Key (Kotlin)"
       classification: misconfiguration
@@ -33,7 +33,7 @@ rules:
     languages: [kotlin]
     severity: ERROR
     message: "Unsigned JWT parsing (.parseClaimsJwt) or Algorithm.none() disables signature validation."
-    pattern-regex: '(?i)(?:\.parseClaimsJwt\s*\(|Algorithm\.none\s*\(\s*\))'
+    pattern-regex: '(?im)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*(?:\.parseClaimsJwt\s*\(|Algorithm\.none\s*\(\s*\))'
     metadata:
       short_title: "Unsigned JWT Accepted (Kotlin)"
       classification: verified_vulnerability

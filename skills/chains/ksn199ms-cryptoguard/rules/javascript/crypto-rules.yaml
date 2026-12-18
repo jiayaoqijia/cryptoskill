@@ -3,7 +3,7 @@ rules:
     languages: [javascript]
     severity: ERROR
     message: "Deprecated crypto.createCipher(), ECB mode, or legacy DES/3DES/RC4 cipher detected."
-    pattern-regex: '(?i)(?:crypto\.createCipher\s*\(|createCipher(?:iv)?\s*\(\s*[''"](?:aes-(?:128|192|256)-ecb|des-ede3(?:-cbc|-ecb)?|des(?:x)?(?:-cbc|-ecb)?|rc4|bf-cbc)[''"])'
+    pattern-regex: '(?im)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*(?:crypto\.createCipher\s*\(|createCipher(?:iv)?\s*\(\s*[''"](?:aes-(?:128|192|256)-ecb|des-ede3(?:-cbc|-ecb)?|des(?:x)?(?:-cbc|-ecb)?|rc4|bf-cbc)[''"])'
     metadata:
       short_title: "Deprecated createCipher, ECB, or Legacy DES/3DES/RC4 (JavaScript)"
       classification: verified_vulnerability
@@ -18,7 +18,7 @@ rules:
     languages: [javascript]
     severity: WARNING
     message: "MD5 or SHA-1 hash invoked via crypto.createHash; confirm security boundary."
-    pattern-regex: '(?i)crypto\.createHash\s*\(\s*[''"](?:md5|sha1)[''"]\s*\)'
+    pattern-regex: '(?im)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*crypto\.createHash\s*\(\s*[''"](?:md5|sha1)[''"]\s*\)'
     metadata:
       short_title: "Legacy MD5/SHA-1 Hash (JavaScript)"
       classification: suspected_pattern
@@ -33,7 +33,7 @@ rules:
     languages: [javascript]
     severity: ERROR
     message: "Fast SHA-256 digest used on password input instead of memory-hard password KDF."
-    pattern-regex: '(?i)crypto\.createHash\s*\(\s*[''"]sha256[''"]\s*\)\.update\s*\([^)\n]*?(?:password|passwd|pwd)'
+    pattern-regex: '(?im)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*crypto\.createHash\s*\(\s*[''"]sha256[''"]\s*\)\.update\s*\([^)\n]*?(?:password|passwd|pwd)'
     metadata:
       short_title: "Fast SHA-256 Used for Password Storage (JavaScript)"
       classification: misconfiguration
@@ -49,7 +49,7 @@ rules:
     severity: WARNING
     message: "Math.random() is not cryptographically secure; verify it is not used for tokens, keys, or nonces."
     patterns:
-      - pattern: Math.random()
+      - pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*\bMath\.random\s*\(\s*\)(?:[^/\r\n]|/(?![/*]))*'
       - pattern-not-regex: '(?i)(?:jitter|backoff|retry|delay|shuffle|confetti|color)'
     metadata:
       short_title: "Non-Cryptographic Math.random() (JavaScript)"
@@ -65,7 +65,7 @@ rules:
     languages: [javascript]
     severity: ERROR
     message: "TLS certificate validation disabled via rejectUnauthorized: false or NODE_TLS_REJECT_UNAUTHORIZED='0'."
-    pattern-regex: '(?:rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*[''"]?0[''"]?)'
+    pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*(?:rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*[''"]?0[''"]?)'
     metadata:
       short_title: "TLS Verification Disabled (JavaScript)"
       classification: verified_vulnerability

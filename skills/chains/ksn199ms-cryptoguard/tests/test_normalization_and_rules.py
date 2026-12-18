@@ -195,7 +195,9 @@ class TestNormalizationAndRules(unittest.TestCase):
             self.assertTrue(hits, f"Semgrep pack missed benchmark case ({lang}): {code}")
 
         # Verify N12 shared rule policy parity between built-in rules and Semgrep YAML IDs
-        policy = _common.load_json(REPO_ROOT / "rules" / "rule-policy.json")
+        # Keep rule-policy.json under schemas/ so `semgrep --config rules/` loads only valid rule YAML files.
+        self.assertEqual(list((REPO_ROOT / "rules").rglob("*.json")), [])
+        policy = _common.load_json(REPO_ROOT / "schemas" / "rule-policy.json")
         import scanner_rules  # noqa: E402
         builtin_ids = {r.rule_id for r in scanner_rules.build_rule_registry()}
         for fam in policy["rule_families"]:
@@ -223,6 +225,11 @@ class TestNormalizationAndRules(unittest.TestCase):
             ("generic", "# ssl_protocols TLSv1.0 TLSv1.1;"),
             ("generic", "# ssl_ciphers RC4:3DES:NULL;"),
             ("generic", "// comment mentioning TLSv1.0 and rejectUnauthorized: false"),
+            ("javascript", "// Old comment: TLSv1.0 and rejectUnauthorized: false"),
+            ("javascript", "/* crypto.createCipher('aes-256-cbc', k); */"),
+            ("python", "# Comments mentioning ssl_protocols TLSv1.0 or verify=False must be ignored"),
+            ("python", "# hashlib.sha256(password.encode())"),
+            ("go", "// MinVersion: tls.VersionTLS10"),
             ("generic", "ssl_protocols TLSv1.2 TLSv1.3;"),
             ("python", "AESGCM(key).encrypt(os.urandom(12), plaintext, aad)"),
             ("python", "hashlib.md5(data, usedforsecurity=False).hexdigest()"),

@@ -3,7 +3,7 @@ rules:
     languages: [csharp]
     severity: ERROR
     message: "ECB mode or legacy DES/TripleDES detected in .NET cryptography usage."
-    pattern-regex: '\b(?:CipherMode\.ECB|DES\.Create|TripleDES\.Create|RC2\.Create)\b'
+    pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*\b(?:CipherMode\.ECB|DES\.Create|TripleDES\.Create|RC2\.Create)\b'
     metadata:
       short_title: "Insecure ECB or Legacy Cipher (.NET / C#)"
       classification: misconfiguration
@@ -18,7 +18,7 @@ rules:
     languages: [csharp]
     severity: WARNING
     message: "MD5 or SHA1 hash provider created; verify security sensitivity."
-    pattern-regex: '\b(?:MD5\.Create|SHA1\.Create|MD5CryptoServiceProvider|SHA1CryptoServiceProvider)\b'
+    pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*\b(?:MD5\.Create|SHA1\.Create|MD5CryptoServiceProvider|SHA1CryptoServiceProvider)\b'
     metadata:
       short_title: "Legacy MD5/SHA1 Provider (.NET / C#)"
       classification: suspected_pattern
@@ -33,7 +33,7 @@ rules:
     languages: [csharp]
     severity: ERROR
     message: "TLS certificate validation callback unconditionally accepts certificates."
-    pattern-regex: 'ServerCertificateCustomValidationCallback\s*=\s*[^;]*=>\s*true'
+    pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*ServerCertificateCustomValidationCallback\s*=\s*[^;]*=>\s*true'
     metadata:
       short_title: "TLS Validation Callback Bypass (C#)"
       classification: verified_vulnerability

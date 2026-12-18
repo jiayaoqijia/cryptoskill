@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T12:30:04.900853+00:00",
+  "generated_at": "2026-12-18T18:28:42.157623+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -28202,7 +28202,7 @@
     },
     "analytics/surf-official": {
       "name": "surf",
-      "execution_model": "unknown",
+      "execution_model": "router_orchestrator",
       "capabilities": {
         "auto_invocable": {
           "value": null,
@@ -28230,7 +28230,7 @@
           "source": "extracted"
         },
         "can_spawn_subagents": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -28240,7 +28240,7 @@
           "source": "extracted"
         },
         "requires_private_key": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -288646,6 +288646,68 @@
       },
       "hosted_operators": []
     },
+    "wallets/metamask-official-app-lifecycle": {
+      "name": "app-lifecycle",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "wallets/metamask-official-avoid-any": {
       "name": "avoid-any",
       "execution_model": "read_only",
@@ -296471,13 +296533,13 @@
     }
   },
   "summary": {
-    "discovered": 4764,
-    "processed": 4764,
+    "discovered": 4765,
+    "processed": 4765,
     "skipped_no_skill_md": 0,
     "execution_models": {
-      "read_only": 3276,
-      "router_orchestrator": 259,
-      "unknown": 599,
+      "read_only": 3277,
+      "router_orchestrator": 260,
+      "unknown": 598,
       "analysis_only": 296,
       "unsigned_tx_builder": 134,
       "local_executor": 120,
@@ -296490,9 +296552,9 @@
       "can_install_code": 903,
       "can_write_files": 340,
       "can_browse_web": 433,
-      "can_spawn_subagents": 424,
+      "can_spawn_subagents": 425,
       "can_move_funds": 363,
-      "requires_private_key": 724,
+      "requires_private_key": 725,
       "requires_hosted_operator": 489,
       "uses_remote_install_script": 59,
       "mutable_remote_runtime": 903

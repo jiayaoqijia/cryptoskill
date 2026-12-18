@@ -3,7 +3,7 @@ rules:
     languages: [ruby]
     severity: ERROR
     message: "OpenSSL::Cipher configured in insecure ECB mode."
-    pattern-regex: '(?i)OpenSSL::Cipher\.new\s*\(\s*[''"]aes-(?:128|192|256)-ecb[''"]\s*\)'
+    pattern-regex: '(?im)^(?![ \t]*#)[^#\r\n]*OpenSSL::Cipher\.new\s*\(\s*[''"]aes-(?:128|192|256)-ecb[''"]\s*\)'
     metadata:
       short_title: "Insecure AES-ECB Cipher (Ruby)"
       classification: misconfiguration
@@ -18,7 +18,7 @@ rules:
     languages: [ruby]
     severity: ERROR
     message: "TLS verification disabled via OpenSSL::SSL::VERIFY_NONE."
-    pattern-regex: 'OpenSSL::SSL::VERIFY_NONE'
+    pattern-regex: '(?m)^(?![ \t]*#)[^#\r\n]*OpenSSL::SSL::VERIFY_NONE'
     metadata:
       short_title: "TLS Verification Disabled (Ruby)"
       classification: verified_vulnerability
@@ -33,7 +33,7 @@ rules:
     languages: [ruby]
     severity: WARNING
     message: "Digest::MD5/SHA1 or Random.rand detected; confirm security sensitivity."
-    pattern-regex: '(?:Digest::(?:MD5|SHA1)|Random\.rand)'
+    pattern-regex: '(?m)^(?![ \t]*#)[^#\r\n]*(?:Digest::(?:MD5|SHA1)|Random\.rand)'
     metadata:
       short_title: "Legacy Digest or PRNG (Ruby)"
       classification: suspected_pattern

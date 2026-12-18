@@ -3,7 +3,7 @@ rules:
     languages: [dart]
     severity: ERROR
     message: "Dart AESMode.ecb / ECBBlockCipher or fixed/zero IV (IV.fromUtf8 / IV.fromLength) detected."
-    pattern-regex: '(?i)(?:AESMode\.ecb|\bECBBlockCipher\b|BlockCipher\s*\(\s*[''"]AES/ECB[''"]\s*\)|IV\.from(?:Utf8|Base64|Base16)\s*\(|IV\.fromLength\s*\(|IV\.fromAllZerosOfLength\s*\()'
+    pattern-regex: '(?im)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*(?:AESMode\.ecb|\bECBBlockCipher\b|BlockCipher\s*\(\s*[''"]AES/ECB[''"]\s*\)|IV\.from(?:Utf8|Base64|Base16)\s*\(|IV\.fromLength\s*\(|IV\.fromAllZerosOfLength\s*\()'
     metadata:
       short_title: "Insecure AES-ECB or Fixed/Zero IV (Dart)"
       classification: misconfiguration
@@ -18,7 +18,7 @@ rules:
     languages: [dart]
     severity: ERROR
     message: "Dart HttpClient badCertificateCallback unconditionally returns true or JWT.decode skips signature verification."
-    pattern-regex: '(?:badCertificateCallback\s*=\s*[^;\n]*=>\s*true|\bJWT\.decode\s*\()'
+    pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*(?:badCertificateCallback\s*=\s*[^;\n]*=>\s*true|\bJWT\.decode\s*\()'
     metadata:
       short_title: "TLS Verification Bypass or Unverified JWT.decode (Dart)"
       classification: verified_vulnerability

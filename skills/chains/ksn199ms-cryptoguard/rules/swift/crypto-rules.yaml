@@ -3,7 +3,7 @@ rules:
     languages: [swift]
     severity: ERROR
     message: "CommonCrypto ECB mode (kCCOptionECBMode) or legacy DES/3DES cipher used in Swift."
-    pattern-regex: '\b(?:kCCOptionECBMode|kCCAlgorithmDES|kCCAlgorithm3DES|kCCAlgorithmRC4)\b'
+    pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*\b(?:kCCOptionECBMode|kCCAlgorithmDES|kCCAlgorithm3DES|kCCAlgorithmRC4)\b'
     metadata:
       short_title: "Insecure CommonCrypto ECB or DES (Swift)"
       classification: misconfiguration
@@ -18,7 +18,7 @@ rules:
     languages: [swift]
     severity: ERROR
     message: "CryptoKit Insecure.MD5/SHA1 or unconditional URLCredential trust acceptance detected."
-    pattern-regex: '(?:Insecure\.(?:MD5|SHA1)|URLCredential\s*\(\s*trust\s*:\s*challenge\.protectionSpace\.serverTrust)'
+    pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*(?:Insecure\.(?:MD5|SHA1)|URLCredential\s*\(\s*trust\s*:\s*challenge\.protectionSpace\.serverTrust)'
     metadata:
       short_title: "Weak Hash or Unconditional TLS Trust (Swift)"
       classification: suspected_pattern

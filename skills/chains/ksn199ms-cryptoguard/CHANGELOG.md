@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Context-line secret redaction helper `redact_context_snippet` and balanced multi-field call argument masking (`jwt.sign({ ... }, '...')`, `redis://:password@host`, `session({ secret })`) across all serialized report formats (N2).
 - Expanded detections across camelCase credential names, session secrets, bracket-notation env fallbacks (`process.env['JWT_SECRET']`), `DB_PASS`, `bcrypt.genSalt(4)`, Node TLS `minVersion: 'TLSv1'`, `.key`/`.pem` private-key files, Docker Compose `- DB_PASSWORD=...` YAML entries, empty-username Redis URLs, fast SHA-256 password hashing, `random.random()`, Go `math/rand`, and weak SSH `KexAlgorithms` (N4, N6).
 - Support for `.toml`, `.tf`/`.tfvars`, `.xml`, `.gradle`, `Dockerfile`, `.key`, and `.pem` files with format-aware comment stripping, size/binary safety guards, and non-UTF-8 replacement decoding (`partial` fails CI by default unless `--allow-partial` is explicitly passed) (N5, Phase 4, Phase 5).
-- Shared canonical rule policy (`rules/rule-policy.json`) aligning built-in and Semgrep YAML rule families, plus Go aliased import and Java FQN normalization in `scripts/ast_analyzer.py` (N12, Phase 6).
+- Shared canonical rule policy (`schemas/rule-policy.json`) aligning built-in and Semgrep YAML rule families, plus Go aliased import and Java FQN normalization in `scripts/ast_analyzer.py` (N12, Phase 6).
 - Separated independent detection benchmark under `benchmarks/independent/` with per-rule TP/FP/TN/FN/Precision/Recall metrics (`scripts/run_benchmark.py`) and enforced pinned `semgrep==1.99.0` CLI validation (`scripts/verify_semgrep_ci.py`) in `.github/workflows/test.yml` (N8, N9).
 
 ### Fixed

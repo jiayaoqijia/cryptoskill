@@ -3,7 +3,7 @@ rules:
     languages: [go]
     severity: ERROR
     message: "TLS InsecureSkipVerify: true disables certificate and hostname validation."
-    pattern-regex: 'InsecureSkipVerify\s*:\s*true'
+    pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*\bInsecureSkipVerify\s*:\s*true\b'
     metadata:
       short_title: "TLS Certificate Verification Disabled (Go)"
       classification: verified_vulnerability
@@ -18,9 +18,7 @@ rules:
     languages: [go]
     severity: ERROR
     message: "Deprecated TLS 1.0 or TLS 1.1 MinVersion configured."
-    pattern-either:
-      - pattern: "MinVersion: tls.VersionTLS10"
-      - pattern: "MinVersion: tls.VersionTLS11"
+    pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*\bMinVersion\s*:\s*tls\.VersionTLS1[01]\b'
     metadata:
       short_title: "Deprecated TLS MinVersion (Go)"
       classification: deprecation
@@ -56,11 +54,7 @@ rules:
     severity: WARNING
     message: "Go math/rand (rand.Int/Intn/Read) is non-cryptographic; use crypto/rand for tokens, keys, nonces, or salts."
     patterns:
-      - pattern-either:
-          - pattern: rand.Int()
-          - pattern: rand.Intn(...)
-          - pattern: rand.Int63(...)
-          - pattern: rand.Read(...)
+      - pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*\brand\.(?:Int|Intn|Int63|Read)\s*\((?:[^/\r\n]|/(?![/*]))*'
       - pattern-not-regex: '(?i)(?:jitter|backoff|retry|shuffle)'
     metadata:
       short_title: "Non-Cryptographic math/rand (Go)"

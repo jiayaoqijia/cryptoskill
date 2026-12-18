@@ -40,7 +40,7 @@
   <link rel="preload" href="/assets/fonts/space-grotesk.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="/assets/viper402-banner.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="preconnect" href="https://api.viper402.dev">
-  <link rel="stylesheet" href="/styles.css?v=20261217">
+  <link rel="stylesheet" href="/styles.css?v=20261218">
 
   <script type="application/ld+json">
   {
@@ -204,6 +204,7 @@
         <span class="wordmark">VIPER<span>402</span></span>
       </a>
       <nav class="nav-links" aria-label="Primary">
+        <a href="#checker">Live Token Checker</a>
         <a href="#tester">Live Tester</a>
         <a href="#endpoints">Endpoints</a>
         <a href="#mcp">MCP Server</a>
@@ -237,7 +238,7 @@
         <h1 id="hero-title">Pre-Trade Safety &amp; Swap Routing for Autonomous Solana &amp; Base Agents</h1>
         <p class="lede">Viper402 checks a token <em>before</em> your agent buys it. It returns a <strong>SAFE / CAUTION / BLOCK</strong> verdict with Token-2022 trap detection, mint &amp; freeze authority checks, top-10 holder concentration and live Jupiter price impact, then builds Jupiter swaps that are simulated before they reach your signer. On <strong>Base</strong>, it screens any ERC-20 for honeypots, buy/sell tax, risky contract permissions and thin liquidity before your agent apes in. Cached edge preflights came back in about 5&nbsp;ms in live tests. Pay per call in Solana USDC or Base USDC through x402 V2.</p>
         <div class="cta">
-          <a class="btn btn-primary" href="#tester">Test a Token Live</a>
+          <a class="btn btn-primary" href="#checker">Test a Token Live</a>
           <a class="btn btn-ghost" href="https://api.viper402.dev/.well-known/x402" target="_blank" rel="noopener">View x402 Catalog</a>
         </div>
         <ul class="stats" aria-label="Key facts">
@@ -247,6 +248,93 @@
           <li><b>15/day</b><span>free calls per IP (opt-in)</span></li>
           <li><b>0</b><span>private keys on server</span></li>
         </ul>
+      </div>
+    </section>
+
+    <section class="section checker-section" id="checker" aria-labelledby="checker-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Live Token Checker</p>
+          <h2 id="checker-title">Check any Solana or Base token in one click</h2>
+          <p>Paste a Solana mint or a Base <code>0x…</code> ERC-20 address (the chain is detected automatically) and get a live <strong>SAFE / CAUTION / BLOCK</strong> verdict, risk score and flags from <code>api.viper402.dev</code>. No wallet, no signup. Uses the free tier (15 checks/day per IP).</p>
+        </div>
+
+        <div class="lc" id="lc">
+          <form class="lc-form" id="lc-form" novalidate>
+            <div class="lc-top">
+              <div class="lc-chains" role="radiogroup" aria-label="Chain">
+                <button type="button" class="lc-chain" role="radio" data-chain="solana" aria-checked="true">Solana</button>
+                <button type="button" class="lc-chain" role="radio" data-chain="base" aria-checked="false">Base</button>
+              </div>
+              <div class="quick lc-presets" role="group" aria-label="Try a preset token">
+                <span class="lc-presets-label">Try:</span>
+                <button type="button" class="chip lc-preset" data-chain="solana" data-label="Solana JUP" data-address="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" aria-pressed="false">JUP <small>Solana</small></button>
+                <button type="button" class="chip lc-preset" data-chain="solana" data-label="Solana BONK" data-address="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" aria-pressed="false">BONK <small>Solana</small></button>
+                <button type="button" class="chip lc-preset" data-chain="base" data-label="Base USDC" data-address="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" aria-pressed="false">USDC <small>Base</small></button>
+              </div>
+            </div>
+            <div class="lc-fields">
+              <div class="field">
+                <label for="lc-address">Token mint or contract address</label>
+                <input id="lc-address" name="address" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="e.g. JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" aria-describedby="lc-hint">
+              </div>
+              <button class="btn btn-primary run" id="lc-run" type="submit">Check Token</button>
+            </div>
+            <p class="lc-hint" id="lc-hint">Paste a Solana mint or a Base 0x… ERC-20 address; the chain is detected automatically.</p>
+          </form>
+
+          <div class="result lc-result" id="lc-result" aria-live="polite">
+            <div class="result-empty" id="lc-empty">
+              <p>Results show up here: verdict, risk score, token, chain, triggered flags, key metrics, raw JSON and a ready-to-run curl command.</p>
+            </div>
+            <div class="result-empty lc-loading" id="lc-loading" hidden>
+              <p><span class="lc-spinner" aria-hidden="true"></span><span id="lc-loading-text">Checking token…</span></p>
+            </div>
+            <div class="result-body" id="lc-body" hidden>
+              <div class="result-top lc-result-top">
+                <span class="verdict" id="lc-verdict">—</span>
+                <div class="lc-id">
+                  <div class="lc-id-line">
+                    <b class="lc-token" id="lc-token" hidden></b>
+                    <span class="lc-chain-badge" id="lc-chain-badge" data-chain="solana">Solana</span>
+                  </div>
+                  <div class="score">
+                    <div class="score-label"><span>Risk score</span><b id="lc-score-num">0</b><span>/ 100</span></div>
+                    <div class="bar" role="meter" aria-label="Risk score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="lc-score-meter"><i id="lc-score-bar"></i></div>
+                  </div>
+                </div>
+                <div class="latency" id="lc-meta"></div>
+              </div>
+              <div class="flags-wrap">
+                <h3 id="lc-flags-title">Risk flags</h3>
+                <ul class="flags" id="lc-flags"></ul>
+              </div>
+              <div class="flags-wrap" id="lc-notes-wrap" hidden>
+                <h3>Notes</h3>
+                <ul class="flags ext" id="lc-notes"></ul>
+              </div>
+              <div id="lc-metrics-wrap">
+                <h3 class="lc-subhead">Key metrics</h3>
+                <dl class="metrics" id="lc-metrics"></dl>
+              </div>
+              <p class="mint-line"><span id="lc-addr-label">Mint</span> <code id="lc-addr"></code></p>
+              <p class="lc-free" id="lc-free" hidden></p>
+              <div class="lc-actions">
+                <button type="button" class="btn btn-ghost lc-copy" id="lc-copy-curl">Copy curl</button>
+              </div>
+              <details class="raw">
+                <summary>Show raw JSON</summary>
+                <pre><code id="lc-raw"></code></pre>
+              </details>
+              <details class="raw">
+                <summary>Show curl command</summary>
+                <pre><code id="lc-curl"></code></pre>
+              </details>
+            </div>
+            <div class="result-error" id="lc-error" hidden></div>
+          </div>
+          <p class="lc-foot">Want batch scans, holder breakdowns, transaction simulation or swap building? Use the <a href="#tester">full Live Tester</a> below. Risk signals, not financial advice.</p>
+        </div>
       </div>
     </section>
 
@@ -918,7 +1006,7 @@ const plugin = createViper402ElizaPlugin(viper);  // ElizaOS</code></pre>
           <h2 id="final-title">Make your agent check before it strikes.</h2>
           <p>One preflight call. One verdict. Pay per call in USDC, no keys, no signup.</p>
         </div>
-        <a class="btn btn-primary" href="#tester">Test a Token Live</a>
+        <a class="btn btn-primary" href="#checker">Test a Token Live</a>
       </div>
     </section>
   </main>
@@ -943,5 +1031,6 @@ const plugin = createViper402ElizaPlugin(viper);  // ElizaOS</code></pre>
   </footer>
 
   <script src="/app.js?v=20261217" defer></script>
+  <script src="/checker.js?v=20261218" defer></script>
 </body>
 </html>

@@ -3,7 +3,7 @@ rules:
     languages: [rust]
     severity: ERROR
     message: "TLS client configured to accept invalid certificates."
-    pattern-regex: 'danger_accept_invalid_certs\s*\(\s*true\s*\)'
+    pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*danger_accept_invalid_certs\s*\(\s*true\s*\)'
     metadata:
       short_title: "TLS Verification Disabled (Rust)"
       classification: verified_vulnerability
@@ -35,7 +35,7 @@ rules:
     languages: [rust]
     severity: ERROR
     message: "ECB mode or legacy DES cipher usage detected."
-    pattern-regex: '\b(?:ecb::Encryptor|ecb::Decryptor|des::Des|des::TdesEde3)\b'
+    pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*\b(?:ecb::Encryptor|ecb::Decryptor|des::Des|des::TdesEde3)\b'
     metadata:
       short_title: "Insecure ECB or DES Cipher (Rust)"
       classification: misconfiguration

@@ -23,7 +23,7 @@ rules:
     languages: [c]
     severity: ERROR
     message: "OpenSSL peer certificate verification disabled via SSL_VERIFY_NONE."
-    pattern-regex: 'SSL_(?:CTX_)?set_verify\s*\([^;]*SSL_VERIFY_NONE'
+    pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*SSL_(?:CTX_)?set_verify\s*\([^;]*SSL_VERIFY_NONE'
     metadata:
       short_title: "OpenSSL Verification Disabled (C)"
       classification: verified_vulnerability
@@ -39,8 +39,8 @@ rules:
     severity: WARNING
     message: "Standard C rand() is predictable and unsuitable for cryptographic randomness."
     patterns:
-      - pattern: rand()
-      - pattern-not-regex: '(?:def\s+|function\s+|\.|->)rand\s*\('
+      - pattern-regex: '(?m)^(?![ \t]*(?://|/\*|\*))(?:[^/\r\n]|/(?![/*]))*(?<![A-Za-z0-9_.>])\brand\s*\(\s*\)(?:[^/\r\n]|/(?![/*]))*'
+      - pattern-not-regex: '(?i)(?:def\s+|function\s+|\.|->|jitter|backoff|retry|shuffle)'
     metadata:
       short_title: "Non-Cryptographic rand() Call (C)"
       classification: suspected_pattern
