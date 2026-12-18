@@ -116,10 +116,10 @@ def _probe_legacy_tls_version(
         if ver is None:
             return {
                 "protocol": proto_label,
-                "status": "unsupported",
+                "status": "not_testable_here",
                 "connected": False,
                 "negotiated_version": None,
-                "error_type": "unsupported_client_protocol",
+                "error_type": "not_testable_here",
                 "error_message": f"Python ssl.TLSVersion.{version_attr} unavailable in this runtime.",
             }
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -138,10 +138,10 @@ def _probe_legacy_tls_version(
     except (ValueError, NotImplementedError, ssl.SSLError) as exc:
         return {
             "protocol": proto_label,
-            "status": "unsupported",
+            "status": "not_testable_here",
             "connected": False,
             "negotiated_version": None,
-            "error_type": "unsupported_client_protocol",
+            "error_type": "not_testable_here",
             "error_message": f"Client OpenSSL build does not allow {proto_label}: {safe_exception_message(exc)}",
         }
 
@@ -174,10 +174,10 @@ def _probe_legacy_tls_version(
                 }
             return {
                 "protocol": proto_label,
-                "status": "unsupported",
+                "status": "not_testable_here",
                 "connected": False,
                 "negotiated_version": None,
-                "error_type": "unsupported_client_protocol",
+                "error_type": "not_testable_here",
                 "error_message": msg,
             }
         return {

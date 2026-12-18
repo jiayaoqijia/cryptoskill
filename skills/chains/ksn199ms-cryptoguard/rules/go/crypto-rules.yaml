@@ -50,3 +50,24 @@ rules:
       algorithm: "MD5/SHA-1/DES/RC4"
       recommended_fix: "Use crypto/sha256, crypto/aes + cipher.NewGCM, or golang.org/x/crypto/chacha20poly1305."
       safer_example: "cipher.NewGCM(block)"
+
+  - id: cses.go.insecure-math-rand
+    languages: [go]
+    severity: WARNING
+    message: "Go math/rand (rand.Int/Intn/Read) is non-cryptographic; use crypto/rand for tokens, keys, nonces, or salts."
+    patterns:
+      - pattern-either:
+          - pattern: rand.Int()
+          - pattern: rand.Intn(...)
+          - pattern: rand.Int63(...)
+          - pattern: rand.Read(...)
+      - pattern-not-regex: '(?i)(?:jitter|backoff|retry|shuffle)'
+    metadata:
+      short_title: "Non-Cryptographic math/rand (Go)"
+      classification: suspected_pattern
+      crypto_severity: medium
+      confidence: medium
+      cwe: "CWE-338"
+      algorithm: "Non-Crypto PRNG"
+      recommended_fix: "Import crypto/rand and use rand.Read(buf) with cryptographic error checking."
+      safer_example: "_, err := cryptorand.Read(tokenBuf)"

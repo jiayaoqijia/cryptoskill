@@ -40,3 +40,22 @@ jobs:
           python scripts/redact_sensitive_output.py --check --input examples/sample-findings/normalized-findings.json
           python scripts/redact_sensitive_output.py --check --input examples/sample-reports/sample-security-report.md
           python scripts/redact_sensitive_output.py --check --input /tmp/cg-ci-check/security-report.md
+
+  semgrep-rule-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 for Semgrep CLI
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pinned Semgrep CLI
+        run: python -m pip install --upgrade pip && pip install "semgrep==1.99.0"
+
+      - name: Run Semgrep Validation Against Safe & Unsafe Fixtures
+        env:
+          SEMGREP_SEND_METRICS: "off"
+        run: python scripts/verify_semgrep_ci.py --rules rules/

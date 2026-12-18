@@ -22,7 +22,7 @@ from typing import Any
 
 from _common import REPO_ROOT, load_json, save_json, utc_now_iso, validate_against_schema
 from crypto_classifier import classify_algorithm
-from redact_sensitive_output import redact_object, redact_secret_line_literals, redact_text
+from redact_sensitive_output import redact_context_snippet, redact_object, redact_secret_line_literals, redact_text
 
 
 _SEVERITY_MAP = {
@@ -175,7 +175,7 @@ def _reconstruct_snippet_from_disk(
                     if is_secret_rule and (start_line - 1) <= idx <= ((end_line or start_line) - 1):
                         ln_str = redact_secret_line_literals(ln_str)
                     rendered.append(f"{idx + 1}: {ln_str}")
-                redacted, _ = redact_text("\n".join(rendered))
+                redacted = redact_context_snippet("\n".join(rendered))
                 return redacted, True
         except OSError:
             pass

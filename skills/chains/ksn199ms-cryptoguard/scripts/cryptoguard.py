@@ -207,6 +207,21 @@ def _run_scan_command(args: argparse.Namespace, *, ci_mode: bool = False) -> int
             return 2 if ci_mode else 0
         return 2
 
+    if scan_res["scan_status"] == "partial":
+        print(
+            f"WARNING [status=partial]: Incomplete coverage ({len(scan_res.get('inaccessible_files', []))} inaccessible, "
+            f"{len(scan_res.get('partially_decoded_files', []))} partially decoded, "
+            f"{len(scan_res.get('parser_warnings', []))} parser warnings).",
+            file=sys.stderr,
+        )
+        if not getattr(args, "allow_partial", False):
+            print(
+                "SCAN BLOCKED [status=partial]: Incomplete coverage fails by default (pass --allow-partial to override explicitly).",
+                file=sys.stderr,
+            )
+            return 2
+        print("OVERRIDE ACTIVE (--allow-partial): proceeding with incomplete scan coverage caveat.", file=sys.stderr)
+
     if ci_mode:
         should_fail, failing_ids = _evaluate_ci_policy(
             scan_res["findings"],
@@ -306,6 +321,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--output-dir", "-o", help="Directory to write findings, inventory, CBOM, CSV, Markdown, and HTML reports.")
         p.add_argument("--assessment-id", default="cryptoguard-assessment", help="Assessment identifier.")
         p.add_argument("--audience", choices=["executive", "engineering", "combined"], default="combined")
+        p.add_argument("--allow-partial", action="store_true", help="Allow partial scans to proceed instead of failing with exit code 2.")
 
     p_scan = sub.add_parser("scan", help="Scan a repository or file and generate inventory & reports.")
     _add_common_scan_args(p_scan)

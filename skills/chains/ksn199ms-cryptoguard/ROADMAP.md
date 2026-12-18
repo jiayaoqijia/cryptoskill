@@ -10,19 +10,19 @@ This roadmap tracks implemented milestones and planned future priorities for **C
 - Deterministic Python stdlib scripts (`scripts/`) and JSON schemas (`schemas/`).
 - Original Semgrep CE-compatible rules (`rules/`) and fixtures across supported languages.
 
-## Phase 2: Built-In Scanner, TLS Verifier, and Remediation Hardening (v0.2.0 / v0.3.0 — Implemented)
+## Phase 2: Scanner Hardening, Parser Upgrades, and CI Enforcement (v0.2.0 – v0.3.1 — Implemented)
 
 - Unified zero-dependency CLI (`scripts/cryptoguard.py`) with `scan`, `ci`, `tls-check`, `classify`, and `validate`.
-- Modular built-in scanning engine covering 14 languages (including `.jsx`, Kotlin, Swift, Dart) plus `.env`, YAML, config, and JSON secrets.
-- Syntax-aware Python AST alias resolution + balanced multi-line statement analyzer (`scripts/ast_analyzer.py`).
-- Centralized secret redaction across inline arguments, env fallbacks, camelCase/kebab-case JSON keys, URIs, and PEM private keys across all report formats (`scripts/redact_sensitive_output.py`).
-- Strict fail-closed authorization & expiry enforcement (`scripts/validate_scope.py`), explicit `nothing_scanned` / `blocked` states, CSV formula injection protection, SSLv3–TLS 1.3 protocol probing, distinct Executive/Engineering reports, CycloneDX CBOM quantum metadata (`nistQuantumSecurityLevel`), and independent held-out detection benchmarks.
+- Modular scanning engine covering 14 code languages (Python, JS/JSX, TS, Java, Go, Rust, C, C++, C#, PHP, Ruby, Kotlin, Swift, Dart) plus `.env`, YAML, JSON, TOML, Terraform, XML, Gradle, Dockerfile, and `.key`/`.pem` files with size/binary safety and non-UTF-8 `partial` scan enforcement (`--allow-partial` override).
+- Syntax-aware analysis (`scripts/ast_analyzer.py`): Python `ast` import resolution, JS/TS/JSX regex- and tag-aware lexing, Go/Java/Kotlin import alias normalization, and balanced multi-line call reconstruction.
+- Context-line secret redaction across inline calls, empty-username URIs, session objects, normalized JSON keys, XML tags, and PEM blocks across all report formats (`scripts/redact_sensitive_output.py`).
+- Shared rule policy (`rules/rule-policy.json`), enforced pinned `semgrep==1.99.0` CLI validation in `.github/workflows/test.yml`, separated independent benchmark (`benchmarks/independent/` + `scripts/run_benchmark.py`), fail-closed authorization (`scripts/validate_scope.py`), and `not_testable_here` legacy TLS status reporting (`scripts/tls_scanner.py`).
 
-## Phase 3: External Tool Adapter Expansion & Ecosystem Tracking (v0.4.0 — Planned)
+## Phase 3: Full-Grammar Language Parsers & Tool Adapter Expansion (v0.4.0 — In Progress / Planned)
 
+- Expand from lexical/structural helpers toward full tree/AST grammars for JavaScript, TypeScript, Java, and Go where deep dataflow resolution helps without adding heavy native dependencies.
 - Add verified normalization adapters for `cbomkit-theia` native JSON, `testssl.sh` JSON, `prowler` JSON-OCSF, and `osv-scanner` JSON outputs.
-- Support optional offline validation against cached official CycloneDX `bom-1.6.schema.json` / `bom-1.7.schema.json` schemas when user-provided.
-- Expand Infrastructure-as-Code rules (Terraform, Kubernetes TLS manifests, Envoy) and incorporate finalized NIST SP 800-131A Rev. 3, NIST FIPS 206 (FN-DSA), and HQC milestones upon final publication.
+- Support optional offline validation against cached official CycloneDX `bom-1.6.schema.json` / `bom-1.7.schema.json` schemas when user-provided, and track finalized NIST SP 800-131A Rev. 3, NIST FIPS 206 (FN-DSA), and HQC milestones.
 
 ## Phase 4: Community Ecosystem & IDE Integrations (Future — Planned)
 

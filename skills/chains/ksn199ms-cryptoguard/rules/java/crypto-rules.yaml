@@ -50,7 +50,11 @@ rules:
     languages: [java]
     severity: WARNING
     message: "java.util.Random is predictable and unsafe for cryptographic use."
-    pattern: new java.util.Random(...)
+    patterns:
+      - pattern-either:
+          - pattern: new java.util.Random(...)
+          - pattern: new Random(...)
+      - pattern-not-regex: '(?i)(?:jitter|backoff|retry|shuffle)'
     metadata:
       short_title: "Non-Cryptographic Random (Java)"
       classification: suspected_pattern

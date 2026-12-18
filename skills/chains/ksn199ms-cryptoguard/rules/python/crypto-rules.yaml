@@ -21,11 +21,17 @@ rules:
     languages: [python]
     severity: WARNING
     message: "MD5 or SHA-1 digest used; verify whether context is security-sensitive (passwords, signatures, integrity)."
-    pattern-either:
-      - pattern: hashlib.md5(...)
-      - pattern: hashlib.sha1(...)
-      - pattern: hashlib.new("md5", ...)
-      - pattern: hashlib.new("sha1", ...)
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.md5(...)
+          - pattern: hashlib.sha1(...)
+          - pattern: hashlib.new("md5", ...)
+          - pattern: hashlib.new("sha1", ...)
+      - pattern-not: hashlib.md5(..., usedforsecurity=False, ...)
+      - pattern-not: hashlib.md5(..., usedforsecurity=False)
+      - pattern-not: hashlib.sha1(..., usedforsecurity=False, ...)
+      - pattern-not: hashlib.sha1(..., usedforsecurity=False)
+      - pattern-not-regex: '(?i)usedforsecurity\s*=\s*False'
     metadata:
       short_title: "Legacy MD5/SHA-1 Hash Call (Python)"
       classification: suspected_pattern
@@ -36,15 +42,34 @@ rules:
       recommended_fix: "Use SHA-256/SHA-384 for integrity, HMAC-SHA256 for MACs, or Argon2id for passwords."
       safer_example: "hashlib.sha256(data).hexdigest()"
 
+  - id: cses.python.fast-hash-for-password
+    languages: [python]
+    severity: ERROR
+    message: "Fast SHA-256 hash used on password input instead of memory-hard password KDF."
+    pattern-regex: '(?i)hashlib\.sha256\s*\([^)\n]*?(?:password|passwd|pwd)'
+    metadata:
+      short_title: "Fast SHA-256 Used for Password Storage (Python)"
+      classification: misconfiguration
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-916"
+      algorithm: "SHA-256 (Password Storage)"
+      recommended_fix: "Use Argon2id (argon2.PasswordHasher) or scrypt instead of SHA-256 for passwords."
+      safer_example: "PasswordHasher().hash(password)"
+
   - id: cses.python.insecure-random
     languages: [python]
     severity: WARNING
     message: "Non-cryptographic PRNG (random module) detected; unsafe for keys, tokens, nonces, or salts."
-    pattern-either:
-      - pattern: random.randint(...)
-      - pattern: random.choice(...)
-      - pattern: random.randbytes(...)
-      - pattern: random.getrandbits(...)
+    patterns:
+      - pattern-either:
+          - pattern: random.randint(...)
+          - pattern: random.choice(...)
+          - pattern: random.randbytes(...)
+          - pattern: random.getrandbits(...)
+          - pattern: random.random(...)
+          - pattern: random.randrange(...)
+      - pattern-not-regex: '(?i)(?:jitter|backoff|retry|confetti|shuffle)'
     metadata:
       short_title: "Non-Cryptographic PRNG Usage (Python)"
       classification: suspected_pattern

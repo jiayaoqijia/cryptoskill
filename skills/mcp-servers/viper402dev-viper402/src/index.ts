@@ -16,6 +16,7 @@ import { runSimulateTx, SimulateTxInputError } from "./services/simulateTx.js";
 import { BasePreflightInputError, runBasePreflight } from "./services/basePreflight.js";
 import { buildSafeSwap, SwapBlockedError } from "./services/swapBuilder.js";
 import { UpstreamError } from "./services/upstream.js";
+import { handleMcp, mcpDiscoveryDocument } from "./mcpHttp.js";
 
 /** True if the header is base64 (standard or URL-safe) decoding to a JSON object. */
 function isWellFormedPaymentHeader(value: string): boolean {
@@ -86,8 +87,9 @@ app.use(
   cors({
     origin: "*",
     allowMethods: ["GET", "HEAD", "POST", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Accept", "Authorization", "PAYMENT-SIGNATURE", "X-PAYMENT", "Idempotency-Key", "X-Viper402-Free-Tier"],
+    allowHeaders: ["Content-Type", "Accept", "Authorization", "PAYMENT-SIGNATURE", "X-PAYMENT", "Idempotency-Key", "X-Viper402-Free-Tier", "MCP-Protocol-Version", "Mcp-Session-Id", "Last-Event-ID"],
     exposeHeaders: [
+      "MCP-Protocol-Version",
       "PAYMENT-REQUIRED",
       "PAYMENT-RESPONSE",
       "X-PAYMENT-RESPONSE",
@@ -126,6 +128,10 @@ app.get("/health", (c) => {
 });
 app.get("/", (c) => c.json(discoveryDocument(c.get("cfg"))));
 app.get("/.well-known/x402", (c) => c.json(discoveryDocument(c.get("cfg"))));
+// Hosted Streamable HTTP MCP (stateless). Not under /v1/*, so the x402 paywall never applies here;
+// tools/call uses the IP-based free tier inside the handler (see src/mcpHttp.ts).
+app.all("/mcp", (c) => handleMcp(c));
+app.get("/.well-known/mcp.json", (c) => c.json(mcpDiscoveryDocument(c.get("cfg"))));
 app.get("/openapi.json", (c) => c.json(openApiDocument(c.get("cfg"))));
 // Browsers and directory scanners request /favicon.ico on the API host; point them at the site icon.
 app.get("/favicon.ico", (c) => c.redirect("https://viper402.dev/favicon-192x192.png", 302));

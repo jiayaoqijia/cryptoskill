@@ -38,7 +38,9 @@ rules:
     languages: [c]
     severity: WARNING
     message: "Standard C rand() is predictable and unsuitable for cryptographic randomness."
-    pattern: rand()
+    patterns:
+      - pattern: rand()
+      - pattern-not-regex: '(?:def\s+|function\s+|\.|->)rand\s*\('
     metadata:
       short_title: "Non-Cryptographic rand() Call (C)"
       classification: suspected_pattern

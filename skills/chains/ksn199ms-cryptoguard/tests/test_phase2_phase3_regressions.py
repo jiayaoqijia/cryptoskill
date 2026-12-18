@@ -252,7 +252,7 @@ class TestPhase2And3Regressions(unittest.TestCase):
             tls_scanner,
             "_probe_legacy_tls_version",
             side_effect=[
-                {"protocol": "SSLv3", "status": "unsupported", "connected": False, "negotiated_version": None, "error_type": "unsupported_client_protocol", "error_message": "disabled in client"},
+                {"protocol": "SSLv3", "status": "not_testable_here", "connected": False, "negotiated_version": None, "error_type": "not_testable_here", "error_message": "disabled in client"},
                 {"protocol": "TLSv1.0", "status": "enabled", "connected": True, "negotiated_version": "TLSv1", "cipher_name": "ECDHE-RSA-AES128-SHA", "error_type": None, "error_message": None},
                 {"protocol": "TLSv1.1", "status": "disabled", "connected": False, "negotiated_version": None, "error_type": "tls_handshake_error", "error_message": "alert protocol version"},
             ],
@@ -261,7 +261,7 @@ class TestPhase2And3Regressions(unittest.TestCase):
         self.assertEqual(res["scan_status"], "completed_with_findings")
         self.assertTrue(res["tls10_supported"])
         self.assertFalse(res["tls11_supported"])
-        self.assertEqual(res["protocol_support"]["SSLv3"]["status"], "unsupported")
+        self.assertEqual(res["protocol_support"]["SSLv3"]["status"], "not_testable_here")
         self.assertEqual(res["protocol_support"]["TLSv1.0"]["status"], "enabled")
         self.assertEqual(res["protocol_support"]["TLSv1.1"]["status"], "disabled")
         self.assertEqual(res["protocol_support"]["TLSv1.2"]["status"], "enabled")
@@ -433,10 +433,11 @@ class TestPhase2And3Regressions(unittest.TestCase):
                 self.assertEqual(res["status"], "incomplete")
 
     def test_l5_and_l6_version_sync_and_no_deprecated_semgrep_action(self) -> None:
-        self.assertEqual(_common.CRYPTOGUARD_VERSION, "0.3.0")
+        self.assertEqual(_common.CRYPTOGUARD_VERSION, "0.3.1")
         changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         roadmap = (REPO_ROOT / "ROADMAP.md").read_text(encoding="utf-8")
-        self.assertIn("## [0.3.0] - 2026-12-17", changelog)
+        self.assertIn("## [0.3.1] - 2026-12-18", changelog)
+        self.assertIn("## [0.2.0] - 2026-12-17", changelog)
         self.assertIn("Implemented", roadmap)
 
         workflow = (REPO_ROOT / ".github" / "workflows" / "optional-security-scan.yml").read_text(encoding="utf-8")

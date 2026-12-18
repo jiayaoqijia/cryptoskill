@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T06:30:53.614673+00:00",
+  "generated_at": "2026-12-18T12:30:04.900853+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -125664,7 +125664,7 @@
           "source": "extracted"
         },
         "can_install_code": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -125704,7 +125704,7 @@
           "source": "extracted"
         },
         "mutable_remote_runtime": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         }
@@ -296487,7 +296487,7 @@
     "capability_counts": {
       "auto_invocable": 3,
       "can_execute_shell": 1868,
-      "can_install_code": 902,
+      "can_install_code": 903,
       "can_write_files": 340,
       "can_browse_web": 433,
       "can_spawn_subagents": 424,
@@ -296495,7 +296495,7 @@
       "requires_private_key": 724,
       "requires_hosted_operator": 489,
       "uses_remote_install_script": 59,
-      "mutable_remote_runtime": 902
+      "mutable_remote_runtime": 903
     }
   }
 }

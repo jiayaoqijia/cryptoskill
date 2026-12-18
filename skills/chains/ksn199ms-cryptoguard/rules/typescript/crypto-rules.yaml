@@ -29,11 +29,28 @@ rules:
       recommended_fix: "Use sha256/sha384 for digests, hmac-sha256 for MACs, or argon2 for passwords."
       safer_example: "crypto.createHash('sha256').update(data).digest('hex')"
 
+  - id: cses.typescript.fast-hash-for-password
+    languages: [typescript]
+    severity: ERROR
+    message: "Fast SHA-256 digest used on password input instead of memory-hard password KDF."
+    pattern-regex: '(?i)crypto\.createHash\s*\(\s*[''"]sha256[''"]\s*\)\.update\s*\([^)\n]*?(?:password|passwd|pwd)'
+    metadata:
+      short_title: "Fast SHA-256 Used for Password Storage (TypeScript)"
+      classification: misconfiguration
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-916"
+      algorithm: "SHA-256 (Password Storage)"
+      recommended_fix: "Use Argon2id or scrypt/bcrypt (cost >= 10) for password storage."
+      safer_example: "await argon2.hash(password, { type: argon2.argon2id })"
+
   - id: cses.typescript.math-random
     languages: [typescript]
     severity: WARNING
     message: "Math.random() is not cryptographically secure; verify it is not used for tokens or keys."
-    pattern: Math.random()
+    patterns:
+      - pattern: Math.random()
+      - pattern-not-regex: '(?i)(?:jitter|backoff|retry|delay|shuffle|confetti|color)'
     metadata:
       short_title: "Non-Cryptographic Math.random() (TypeScript)"
       classification: suspected_pattern

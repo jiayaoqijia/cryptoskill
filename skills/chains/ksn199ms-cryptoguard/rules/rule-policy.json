@@ -1,0 +1,132 @@
+{
+  "policy_version": "1.0.0",
+  "description": "Shared canonical rule policy aligning CryptoGuard built-in scanner rules and Semgrep CE YAML rules (N12).",
+  "safe_exceptions": [
+    "hashlib.md5(..., usedforsecurity=False) is permitted for non-cryptographic checksums",
+    "Math.random() / random used explicitly for retry jitter, backoff, UI shuffling, or animations is excluded from critical/high findings",
+    "Custom methods named rand() (e.g., obj.rand(), def rand(), function rand()) are ignored",
+    "Nginx/Apache negation prefixes (-SSLv3, -TLSv1, -TLSv1.1, !RC4, !3DES, !NULL) and commented lines (#, //, <!--) do not trigger TLS findings",
+    "Env fallbacks pointing to paths (./...), non-credential URLs (http://...), PUBLIC_KEY_PATH, TOKEN_STORAGE_KEY, or UI i18n labels in locales/ are excluded"
+  ],
+  "rule_families": [
+    {
+      "family": "pem_private_key",
+      "builtin_id": "cses.secret.pem-private-key",
+      "semgrep_id": "cses.common.pem-private-key",
+      "severity": "critical",
+      "cwe": "CWE-798"
+    },
+    {
+      "family": "db_uri_credentials",
+      "builtin_id": "cses.secret.db-connection-uri-credentials",
+      "semgrep_id": "cses.common.hardcoded-db-uri-credentials",
+      "severity": "critical",
+      "cwe": "CWE-798"
+    },
+    {
+      "family": "cloud_or_api_token",
+      "builtin_id": "cses.secret.cloud-or-api-token",
+      "semgrep_id": "cses.common.cloud-api-token",
+      "severity": "critical",
+      "cwe": "CWE-798"
+    },
+    {
+      "family": "hardcoded_secret",
+      "builtin_id": "cses.secret.hardcoded-credential-assignment",
+      "semgrep_id": "cses.common.hardcoded-secret-assignment",
+      "severity": "high",
+      "cwe": "CWE-798"
+    },
+    {
+      "family": "env_fallback_secret",
+      "builtin_id": "cses.secret.env-fallback-literal",
+      "semgrep_id": "cses.common.env-fallback-secret",
+      "severity": "high",
+      "cwe": "CWE-798"
+    },
+    {
+      "family": "tls_deprecated_protocol",
+      "builtin_id": "cses.common.tls-deprecated-protocol",
+      "semgrep_id": "cses.common.tls-deprecated-protocol-config",
+      "severity": "high",
+      "cwe": "CWE-326"
+    },
+    {
+      "family": "tls_weak_cipher",
+      "builtin_id": "cses.common.tls-weak-cipher-string",
+      "semgrep_id": "cses.common.tls-weak-cipher-config",
+      "severity": "high",
+      "cwe": "CWE-327"
+    },
+    {
+      "family": "ssh_weak_kex",
+      "builtin_id": "cses.ssh.weak-kex-or-cipher",
+      "semgrep_id": "cses.ssh.weak-kex-or-cipher",
+      "severity": "high",
+      "cwe": "CWE-327"
+    },
+    {
+      "family": "jwt_alg_none",
+      "builtin_id": "cses.jwt.alg-none-or-disabled-verify",
+      "semgrep_id": "cses.common.jwt-alg-none-or-no-verify",
+      "severity": "critical",
+      "cwe": "CWE-347"
+    },
+    {
+      "family": "fixed_iv",
+      "builtin_id": "cses.crypto.fixed-iv-or-nonce",
+      "semgrep_id": "cses.common.fixed-iv-or-nonce",
+      "severity": "high",
+      "cwe": "CWE-329"
+    },
+    {
+      "family": "short_rsa",
+      "builtin_id": "cses.crypto.short-rsa-key",
+      "semgrep_id": "cses.common.short-rsa-key",
+      "severity": "high",
+      "cwe": "CWE-326"
+    },
+    {
+      "family": "weak_ecc",
+      "builtin_id": "cses.crypto.weak-ecc-curve",
+      "semgrep_id": "cses.common.weak-ecc-curve",
+      "severity": "high",
+      "cwe": "CWE-326"
+    },
+    {
+      "family": "weak_bcrypt",
+      "builtin_id": "cses.crypto.weak-bcrypt-cost",
+      "semgrep_id": "cses.common.weak-bcrypt-cost",
+      "severity": "high",
+      "cwe": "CWE-916"
+    },
+    {
+      "family": "weak_pbkdf2",
+      "builtin_id": "cses.crypto.weak-pbkdf2-iterations",
+      "semgrep_id": "cses.common.weak-pbkdf2-iterations",
+      "severity": "high",
+      "cwe": "CWE-916"
+    },
+    {
+      "family": "fast_hash_password_python",
+      "builtin_id": "cses.hash.fast-hash-for-password",
+      "semgrep_id": "cses.python.fast-hash-for-password",
+      "severity": "high",
+      "cwe": "CWE-916"
+    },
+    {
+      "family": "fast_hash_password_js",
+      "builtin_id": "cses.hash.fast-hash-for-password",
+      "semgrep_id": "cses.javascript.fast-hash-for-password",
+      "severity": "high",
+      "cwe": "CWE-916"
+    },
+    {
+      "family": "go_math_rand",
+      "builtin_id": "cses.prng.non-crypto-random",
+      "semgrep_id": "cses.go.insecure-math-rand",
+      "severity": "medium",
+      "cwe": "CWE-338"
+    }
+  ]
+}

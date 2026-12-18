@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-18
+
+### Added
+- Lexical JS/TS/JSX comment preprocessor (`strip_js_ts_jsx_comments` in `scripts/ast_analyzer.py`) distinguishing regex literals (`/pattern/flags`), template literals, JSX text, and unterminated/excessively-blanked blocks with parser warnings and `partial` scan flags (N1).
+- Context-line secret redaction helper `redact_context_snippet` and balanced multi-field call argument masking (`jwt.sign({ ... }, '...')`, `redis://:password@host`, `session({ secret })`) across all serialized report formats (N2).
+- Expanded detections across camelCase credential names, session secrets, bracket-notation env fallbacks (`process.env['JWT_SECRET']`), `DB_PASS`, `bcrypt.genSalt(4)`, Node TLS `minVersion: 'TLSv1'`, `.key`/`.pem` private-key files, Docker Compose `- DB_PASSWORD=...` YAML entries, empty-username Redis URLs, fast SHA-256 password hashing, `random.random()`, Go `math/rand`, and weak SSH `KexAlgorithms` (N4, N6).
+- Support for `.toml`, `.tf`/`.tfvars`, `.xml`, `.gradle`, `Dockerfile`, `.key`, and `.pem` files with format-aware comment stripping, size/binary safety guards, and non-UTF-8 replacement decoding (`partial` fails CI by default unless `--allow-partial` is explicitly passed) (N5, Phase 4, Phase 5).
+- Shared canonical rule policy (`rules/rule-policy.json`) aligning built-in and Semgrep YAML rule families, plus Go aliased import and Java FQN normalization in `scripts/ast_analyzer.py` (N12, Phase 6).
+- Separated independent detection benchmark under `benchmarks/independent/` with per-rule TP/FP/TN/FN/Precision/Recall metrics (`scripts/run_benchmark.py`) and enforced pinned `semgrep==1.99.0` CLI validation (`scripts/verify_semgrep_ci.py`) in `.github/workflows/test.yml` (N8, N9).
+
+### Fixed
+- Eliminated false positives on localization JSON strings (`"password": "Password"` / `locales/`), `PUBLIC_KEY_PATH`, `TOKEN_STORAGE_KEY`, `KEYCLOAK_URL`, non-IV `Buffer.alloc(16, 0)`, `hashlib.md5(..., usedforsecurity=False)`, retry jitter `Math.random()`, custom `rand()` methods, and TLS comments (N3, N7).
+- Changed TLS probe status from `unsupported` to `not_testable_here` when the local client runtime cannot execute legacy probes such as SSLv3 (N10).
+- Corrected `[0.2.0]` changelog release date from `2026-12-08` to `2026-12-17` to match Git commit history (`6f06dbf`) (N11).
+
 ## [0.3.0] - 2026-12-17
 
 ### Added
@@ -27,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed CBOM `algorithmFamily` (`ML-KEM`, `ML-DSA`, `SLH-DSA`) and populated CycloneDX 1.6 `nistQuantumSecurityLevel` for AES, SHA-2/SHA-3, and PQC assets; fixed approver name validation to permit names starting with `Example` while rejecting actual placeholders.
 - Replaced deprecated `returntocorp/semgrep-action` in `.github/workflows/optional-security-scan.yml` with explicit Semgrep CLI execution and error handling.
 
-## [0.2.0] - 2026-12-08
+## [0.2.0] - 2026-12-17
 
 ### Added
 - Built-in modular scanning engine (`scripts/scanner_engine.py`, `scripts/scanner_rules.py`) and unified CLI (`scripts/cryptoguard.py` with `scan`, `ci`, `tls-check`, `classify`, and `validate`).

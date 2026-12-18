@@ -42,13 +42,38 @@ class RuleSpec:
 
 
 def _not_benign_non_security_context(line: str, lines: list[str], idx: int, _match: re.Match[str]) -> tuple[bool, str | None]:
-    """Check surrounding lines/imports to exclude benign contexts and Go crypto/rand."""
-    if "rand.Read" in line:
+    """Check surrounding lines/imports to exclude benign contexts, usedforsecurity=False, retry jitter, and Go crypto/rand."""
+    lowered_line = line.lower()
+    if "usedforsecurity" in lowered_line and re.search(r"usedforsecurity\s*=\s*false", lowered_line):
+        return False, None
+    matched_tok = _match.group(0).strip()
+    if matched_tok.startswith("rand("):
+        # Ignore user-defined methods named `rand()` or object method calls `obj.rand()`
+        if re.search(r"(?:def\s+|function\s+|\.)rand\s*\(", line):
+            return False, None
+    if "rand.Read" in line or "rand." in matched_tok:
         full_text = "\n".join(lines)
         if '"crypto/rand"' in full_text and '"math/rand"' not in full_text:
             return False, None
     window = " ".join(lines[max(0, idx - 2) : min(len(lines), idx + 3)]).lower()
-    if any(k in window for k in ("etag", "cache_key", "confetti", "color", "ui", "shuffle", "non_security", "non-security", "checksum_only")):
+    if any(
+        k in window
+        for k in (
+            "etag",
+            "cache_key",
+            "confetti",
+            "color",
+            "ui",
+            "shuffle",
+            "non_security",
+            "non-security",
+            "checksum_only",
+            "jitter",
+            "backoff",
+            "retry_delay",
+            "retry",
+        )
+    ):
         return False, None
     if any(k in window for k in ("password", "token", "secret", "auth", "session", "sign", "cert", "key", "hmac")):
         return True, "high"
@@ -56,13 +81,82 @@ def _not_benign_non_security_context(line: str, lines: list[str], idx: int, _mat
 
 
 def _is_not_placeholder_secret(line: str, _lines: list[str], _idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
-    """Avoid flagging env lookups, empty strings, or already-redacted placeholders as hardcoded secrets."""
+    """Avoid flagging env lookups, file paths, plain URLs, public keys, or placeholders as hardcoded secrets."""
     val = match.group(match.lastindex or 0) if match.lastindex else match.group(0)
-    lowered = val.strip().lower()
+    stripped = val.strip()
+    lowered = stripped.lower()
     if lowered.startswith(("[redacted", "os.environ", "os.getenv", "process.env", "system.getenv", "env[", "${", "<", "vault:", "arn:")):
         return False, None
     if lowered in ("", "none", "null", "true", "false", "undefined", "changeme-placeholder", "example", "test"):
         return False, None
+    # File paths and public-key refs are not credentials
+    if stripped.startswith(("./", "../", "/", "~/")) and "://" not in stripped:
+        return False, None
+    if re.search(r"\.(?:pem|crt|cer|pub|json|ya?ml|txt)$", lowered) and "private" not in line.lower():
+        return False, None
+    # Plain HTTP/HTTPS URLs without user:pass@ credentials are endpoints, not secrets
+    if re.match(r"^https?://[^:@/\s]+(?::\d+)?(?:/.*)?$", stripped, re.IGNORECASE):
+        return False, None
+    # Exclude public-key variables (e.g., PUBLIC_KEY_PATH, publicKey)
+    if re.search(r"(?i)\bpublic_?key", line) and "private" not in line.lower():
+        return False, None
+    return True, None
+
+
+_I18N_GENERIC_VALUES = {
+    "password",
+    "pass",
+    "passwd",
+    "token",
+    "secret",
+    "api key",
+    "apikey",
+    "access token",
+    "refresh token",
+    "auth token",
+    "session token",
+    "client secret",
+    "private key",
+    "secret key",
+    "enter password",
+    "username",
+    "label",
+    "title",
+    "placeholder",
+}
+
+
+def _is_valid_json_secret(line: str, lines: list[str], idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
+    """Distinguish real JSON credentials from UI translation labels, paths, and endpoints."""
+    keep, override = _is_not_placeholder_secret(line, lines, idx, match)
+    if not keep:
+        return False, None
+    val = (match.group(match.lastindex or 0) if match.lastindex else "").strip()
+    lowered = val.lower()
+    if lowered in _I18N_GENERIC_VALUES:
+        return False, None
+    # Multi-word natural-language phrases (spaces without token prefixes like Bearer/PEM) are UI labels
+    if " " in val and not val.startswith("-----BEGIN") and not lowered.startswith("bearer "):
+        return False, None
+    return True, override
+
+
+def _check_fixed_iv_context(line: str, lines: list[str], idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
+    """Require IV/nonce/cipher context for generic Buffer.alloc(12|16, 0) or static Python byte literals (N3/N6)."""
+    matched = match.group(0).lower()
+    if "buffer.alloc" in matched or re.match(r"^(?:iv|nonce)\s*=", line.strip(), re.IGNORECASE):
+        window = " ".join(lines[max(0, idx - 2) : min(len(lines), idx + 3)]).lower()
+        has_iv_context = any(
+            tok in window
+            for tok in ("iv", "nonce", "createcipheriv", "createdecipheriv", "aes", "gcm", "cbc", "ctr", "chacha", "encrypt")
+        )
+        if not has_iv_context:
+            return False, None
+        # Also ensure a variable named `header = Buffer.alloc(...)` is not misclassified as an IV
+        assign_m = re.match(r"^\s*(?:const|let|var)?\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*=", line)
+        if assign_m and "iv" not in assign_m.group(1).lower() and "nonce" not in assign_m.group(1).lower():
+            if "createcipheriv" not in window and "encrypt" not in window:
+                return False, None
     return True, None
 
 
@@ -131,7 +225,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             recommended_fix="Move connection strings into environment variables or secret manager and rotate the database password.",
             safer_example='DATABASE_URL = os.environ["DATABASE_URL"]',
             verification_method="Verify credentials are fetched from runtime configuration and rotated.",
-            pattern=re.compile(r"(?i)\b(?:mongodb(?:\+srv)?|postgres(?:ql)?|mysql|mariadb|rediss?|amqps?|mssql)://[^:/@\s'\"`]+:([^@\s'\"`]{3,})@[^\s'\"`]+"),
+            pattern=re.compile(r"(?i)\b(?:mongodb(?:\+srv)?|postgres(?:ql)?|mysql|mariadb|rediss?|amqps?|mssql)://[^:/@\s'\"`]*:([^@\s'\"`]{3,})@[^\s'\"`]+"),
             scan_comments=True,
             context_validator=_is_not_placeholder_secret,
         ),
@@ -171,11 +265,34 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             safer_example='JWT_SECRET = os.environ["JWT_SECRET"]',
             verification_method="Inspect environment injection and confirm old secret values are rotated.",
             pattern=re.compile(
-                r"(?i)\b(?:DB_PASSWORD|DATABASE_PASSWORD|JWT_SECRET|JWT_KEY|SECRET_KEY|API_KEY|APIKEY|"
+                r"(?i)\b(?:"
+                r"DB_PASSWORD|DB_PASS|DATABASE_PASSWORD|DATABASE_PASS|JWT_SECRET|JWT_KEY|SECRET_KEY|API_KEY|APIKEY|"
                 r"ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|CLIENT_SECRET|PRIVATE_KEY|AWS_SECRET_ACCESS_KEY|"
-                r"AWS_ACCESS_KEY_ID|SIGNING_KEY|ENCRYPTION_KEY|MASTER_KEY|SYNTHETIC_AES_KEY|SYNTHETIC_SECRET)"
-                r"\s*(?::=|[:=]|=>)\s*b?(['\"`])([^'\"`\r\n]{4,})\1"
+                r"AWS_ACCESS_KEY_ID|SIGNING_KEY|ENCRYPTION_KEY|MASTER_KEY|SESSION_SECRET|SYNTHETIC_AES_KEY|SYNTHETIC_SECRET|"
+                r"[A-Za-z][A-Za-z0-9]*(?:Password|Passwd|Secret|ApiKey|SecretKey|JwtSecret|SigningKey|"
+                r"AccessToken|RefreshToken|AuthToken|ClientSecret|PrivateKey|MasterKey|SessionSecret)"
+                r")\s*(?::=|[:=]|=>)\s*b?(['\"`])([^'\"`\r\n]{4,})\1"
             ),
+            scan_comments=False,
+            context_validator=_is_not_placeholder_secret,
+        ),
+        RuleSpec(
+            rule_id="cses.secret.hardcoded-session-secret",
+            title="Hard-coded session signing secret",
+            languages=("javascript", "typescript", "python", "ruby", "php", "go", "java", "kotlin"),
+            severity="high",
+            confidence="high",
+            classification="verified_vulnerability",
+            verification_status="verified",
+            category="secret",
+            algorithm="Session Secret",
+            cwe_ids=("CWE-798", "CWE-259"),
+            standards_references=("OWASP Session Management Cheat Sheet",),
+            why_it_matters="Hard-coded Express/web session secrets allow attackers with repository access to forge signed session cookies.",
+            recommended_fix="Load session secret from a secure runtime secret manager with high-entropy random bytes.",
+            safer_example="session({ secret: process.env.SESSION_SECRET })",
+            verification_method="Confirm session middleware secret comes from runtime secrets.",
+            pattern=re.compile(r"(?i)\bsession\s*\([^;\n]*?\bsecret\s*[:=]\s*(['\"`])([^'\"`\r\n]{4,})\1"),
             scan_comments=False,
             context_validator=_is_not_placeholder_secret,
         ),
@@ -196,14 +313,14 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             safer_example='{"dbPassword": "${DB_PASSWORD}"}',
             verification_method="Confirm credential keys in committed JSON config reference secret injection rather than literal values.",
             pattern=re.compile(
-                r'(?i)"(?:db[_-]?password|database[_-]?password|password|passwd|jwt[_-]?secret|jwt[_-]?key|'
+                r'(?i)"(?:db[_-]?password|db[_-]?pass|database[_-]?password|password|passwd|jwt[_-]?secret|jwt[_-]?key|'
                 r'secret[_-]?key|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|'
                 r'client[_-]?secret|private[_-]?key|signing[_-]?key|encryption[_-]?key|master[_-]?key|'
                 r'aws[_-]?secret[_-]?access[_-]?key|credentials?)"'
                 r'\s*:\s*"([^"\r\n]{4,})"'
             ),
             scan_comments=False,
-            context_validator=_is_not_placeholder_secret,
+            context_validator=_is_valid_json_secret,
         ),
         RuleSpec(
             rule_id="cses.secret.env-fallback-literal",
@@ -222,16 +339,16 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             safer_example="const JWT_SECRET = process.env.JWT_SECRET; if (!JWT_SECRET) throw new Error('JWT_SECRET required');",
             verification_method="Confirm application rejects startup when secret env var is absent.",
             pattern=re.compile(
-                r"(?i)(?:process\.env\.\w*(?:SECRET|PASSWORD|KEY|TOKEN)\w*\s*(?:\|\||\?\?)|"
-                r"os\.(?:getenv|environ\.get)\s*\(\s*['\"][^'\"]*(?:SECRET|PASSWORD|KEY|TOKEN)[^'\"]*['\"]\s*,)"
-                r"\s*b?(['\"`])([^'\"`\r\n]{4,})\1"
+                r"(?i)(?:process\.env(?:\.[A-Z0-9_]*?(?:PASSWORD|PASSWD|PASS|SECRET|API_?KEY|ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|CLIENT_SECRET|PRIVATE_KEY|SIGNING_KEY|ENCRYPTION_KEY|MASTER_KEY|JWT_KEY)|\s*\[\s*['\"][A-Z0-9_]*?(?:PASSWORD|PASSWD|PASS|SECRET|API_?KEY|ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|CLIENT_SECRET|PRIVATE_KEY|SIGNING_KEY|ENCRYPTION_KEY|MASTER_KEY|JWT_KEY)['\"]\s*\])|"
+                r"os\.(?:getenv|environ\.get)\s*\(\s*['\"][^'\"]*?(?:PASSWORD|PASSWD|PASS|SECRET|API_?KEY|ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|CLIENT_SECRET|PRIVATE_KEY|SIGNING_KEY|ENCRYPTION_KEY|MASTER_KEY|JWT_KEY)['\"]\s*,)"
+                r"\s*(?:\|\||\?\?)?\s*b?(['\"`])([^'\"`\r\n]{4,})\1"
             ),
             context_validator=_is_not_placeholder_secret,
         ),
         RuleSpec(
             rule_id="cses.secret.env-unquoted-credential",
-            title="Unquoted secret assignment in environment or config file",
-            languages=("env", "yaml", "config"),
+            title="Unquoted or YAML-list secret assignment in environment or config file",
+            languages=("env", "yaml", "config", "dockerfile", "toml", "gradle", "terraform"),
             severity="high",
             confidence="high",
             classification="verified_vulnerability",
@@ -240,15 +357,35 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             algorithm="Credential / Symmetric Secret",
             cwe_ids=("CWE-798",),
             standards_references=("OWASP Secrets Management",),
-            why_it_matters="Plaintext credentials in configuration or .env files committed to version control expose production secrets.",
-            recommended_fix="Exclude .env files via .gitignore and inject secrets via deployment secrets store.",
+            why_it_matters="Plaintext credentials in configuration, Dockerfile ENV directives, Docker Compose YAML, or .env files expose secrets in source control.",
+            recommended_fix="Exclude .env files via .gitignore and inject secrets via deployment secrets store or runtime secret mounts.",
             safer_example="DB_PASSWORD= # Injected by runtime secret manager",
             verification_method="Confirm file is excluded from VCS and secrets rotated.",
             pattern=re.compile(
-                r"(?im)^[ \t]*(?:export[ \t]+)?(?:DB_PASSWORD|DATABASE_PASSWORD|JWT_SECRET|SECRET_KEY|API_KEY|"
+                r"(?im)^[ \t]*(?:-[ \t]+|export[ \t]+|ENV[ \t]+)?(?:DB_PASSWORD|DB_PASS|DATABASE_PASSWORD|JWT_SECRET|SECRET_KEY|API_KEY|"
                 r"ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|CLIENT_SECRET|PRIVATE_KEY|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY)"
-                r"\s*[:=]\s*([^\s'\"`#<{\[][^\r\n#]*)$"
+                r"\s*[:=]\s*['\"]?([^\s'\"`#<{\[][^\r\n#]*?)['\"]?$"
             ),
+            scan_comments=False,
+            context_validator=_is_not_placeholder_secret,
+        ),
+        RuleSpec(
+            rule_id="cses.xml.hardcoded-credential",
+            title="Hard-coded password or secret in XML configuration",
+            languages=("xml",),
+            severity="high",
+            confidence="high",
+            classification="verified_vulnerability",
+            verification_status="verified",
+            category="secret",
+            algorithm="XML Config Secret",
+            cwe_ids=("CWE-798",),
+            standards_references=("OWASP Secrets Management",),
+            why_it_matters="Plaintext passwords or secrets stored inside XML config elements expose credentials across build repositories.",
+            recommended_fix="Reference environment or vault placeholders (e.g., ${env:DB_PASSWORD}) instead of literal credentials.",
+            safer_example="<password>${DB_PASSWORD}</password>",
+            verification_method="Confirm XML elements contain injection placeholders only.",
+            pattern=re.compile(r"(?i)<(?:password|passwd|db_password|jwt_secret|secret|secretKey|apiKey|clientSecret)>([^<\r\n]{4,})</[^>]+>"),
             scan_comments=False,
             context_validator=_is_not_placeholder_secret,
         ),
@@ -522,7 +659,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
         RuleSpec(
             rule_id="cses.common.tls-deprecated-protocol",
             title="Deprecated SSL/TLS protocol (SSLv2/SSLv3/TLS 1.0/TLS 1.1) configured",
-            languages=("config", "yaml", "go"),
+            languages=("config", "yaml", "go", "javascript", "typescript", "terraform"),
             severity="high",
             confidence="high",
             classification="deprecation",
@@ -533,11 +670,49 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             standards_references=("IETF RFC 8996", "IETF RFC 9325"),
             why_it_matters="SSLv3 and TLS 1.0/1.1 are deprecated (RFC 8996) and vulnerable to padding/downgrade attacks.",
             recommended_fix="Enforce TLS 1.2 (AEAD + ECDHE) and TLS 1.3 minimum.",
-            safer_example="ssl_protocols TLSv1.2 TLSv1.3;",
+            safer_example="minVersion: 'TLSv1.2'  // or ssl_protocols TLSv1.2 TLSv1.3;",
             verification_method="Verify live endpoint rejects TLS 1.0/1.1 via authorized TLS probe.",
             pattern=re.compile(
-                r"(?i)(?:(?:ssl_protocols|min_tls_version|TLSVersion|SSLProtocol)\s*[:=]?\s*[^\r\n;#]*?(?<![-!])\b(?:SSLv2|SSLv3|TLSv1\.0|TLSv1\.1|TLSv1(?![.][23]))\b|tls\.VersionTLS1[01]\b)"
+                r"(?i)(?:(?:ssl_protocols|min_tls_version|minVersion|TLSVersion|SSLProtocol)\s*[:=]?\s*[^\r\n;#]*?(?<![-!])\b(?:SSLv2|SSLv3|TLSv1\.0|TLSv1\.1|TLS1_0|TLS1_1|TLSv1(?![.][23_]))\b|secureProtocol\s*:\s*['\"](?:SSLv[23]|TLSv1(?:_1)?)[A-Za-z_]*['\"]|tls\.VersionTLS1[01]\b)"
             ),
+        ),
+        RuleSpec(
+            rule_id="cses.ssh.weak-kex-or-cipher",
+            title="Weak SSH key exchange, cipher, or MAC algorithm configured",
+            languages=("config", "yaml"),
+            severity="high",
+            confidence="high",
+            classification="misconfiguration",
+            verification_status="verified",
+            category="tls_client",
+            algorithm="SSH KEX / Cipher",
+            cwe_ids=("CWE-327", "CWE-326"),
+            standards_references=("IETF RFC 9142", "Mozilla OpenSSH Guidelines"),
+            why_it_matters="Legacy SHA-1 SSH key exchange (diffie-hellman-group1-sha1, diffie-hellman-group14-sha1), CBC/3DES ciphers, and SHA-1 MACs weaken SSH transport security.",
+            recommended_fix="Use curve25519-sha256, sntrup761x25519-sha512, chacha20-poly1305@openssh.com, and aes256-gcm@openssh.com.",
+            safer_example="KexAlgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256,diffie-hellman-group-exchange-sha256",
+            verification_method="Inspect sshd_config / ssh -Q kex and verify negotiated algorithms.",
+            pattern=re.compile(
+                r"(?im)^[ \t]*(?:KexAlgorithms|Ciphers|MACs)\s+[^\r\n#]*?(?<![!-])\b(?:diffie-hellman-group1-sha1|diffie-hellman-group14-sha1|diffie-hellman-group-exchange-sha1|3des-cbc|arcfour(?:128|256)?|aes128-cbc|aes256-cbc|hmac-md5|hmac-sha1)\b"
+            ),
+        ),
+        RuleSpec(
+            rule_id="cses.terraform.unencrypted-or-weak-tls",
+            title="Disabled encryption or weak TLS setting in Terraform configuration",
+            languages=("terraform",),
+            severity="high",
+            confidence="high",
+            classification="misconfiguration",
+            verification_status="verified",
+            category="tls_client",
+            algorithm="Cloud Storage / Transit Encryption",
+            cwe_ids=("CWE-311", "CWE-326"),
+            standards_references=("NIST SP 800-111", "CIS Benchmarks"),
+            why_it_matters="Disabling storage encryption or TLS enforcement in Terraform provisions unencrypted resources.",
+            recommended_fix="Set encrypted = true / storage_encrypted = true and enforce TLS 1.2+.",
+            safer_example='storage_encrypted = true\nmin_tls_version = "TLS1_2"',
+            verification_method="Verify Terraform plan sets encryption and TLS 1.2+ flags to true.",
+            pattern=re.compile(r"(?i)\b(?:storage_encrypted|encrypted|ssl_enforcement_enabled|https_only)\s*=\s*false\b"),
         ),
         RuleSpec(
             rule_id="cses.common.tls-weak-cipher-string",
@@ -598,7 +773,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             recommended_fix="Use an asymmetric algorithm (ES256/EdDSA) or a >= 256-bit CSPRNG secret injected at runtime.",
             safer_example="jwt.encode(claims, os.environ['JWT_SIGNING_KEY'], algorithm='HS256')",
             verification_method="Verify key length >= 32 bytes and secret is loaded from secret store.",
-            pattern=re.compile(r"(?i)jwt\.(?:encode|sign)\s*\([^,\n]+,\s*['\"]([^'\"]{1,31})['\"]"),
+            pattern=re.compile(r"(?i)jwt\.(?:encode|sign)\s*\(\s*(?:\{[^{}\n]*\}|[^,\n]+)\s*,\s*['\"]([^'\"]{1,64})['\"]"),
             context_validator=_is_not_placeholder_secret,
         ),
         RuleSpec(
@@ -652,8 +827,10 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
                 r"|(?:iv|nonce)\s*=\s*Buffer\.alloc\s*\(\s*(?:12|16)\s*\)"
                 r"|AES\.GCM\.Nonce\s*\(\s*data\s*:\s*Data\s*\(\s*\["
                 r"|cipher\.NewCBCEncrypter\s*\([^,]+,\s*\[\]byte\s*\(\s*['\"][^'\"]+['\"]\s*\)"
+                r"|(?:static_iv|fixed_iv|iv|nonce)\s*=\s*b['\"][^'\"]{8,}['\"]"
                 r")"
             ),
+            context_validator=_check_fixed_iv_context,
         ),
 
         # --- G. Short or Weak Cryptographic Keys & Weak KDF Parameters ---
@@ -735,7 +912,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             recommended_fix="Use Argon2id or increase bcrypt cost factor to >= 10 (12 recommended where latency permits).",
             safer_example="bcrypt.hashSync(password, 12)",
             verification_method="Verify bcrypt cost parameter is >= 10.",
-            pattern=re.compile(r"(?i)\bbcrypt\.(?:hashSync|hash|genSaltSync|genSalt)\s*\([^)\n]*,\s*([1-9])\s*\)"),
+            pattern=re.compile(r"(?i)\bbcrypt\.(?:(?:hashSync|hash)\s*\([^)\n]*,\s*([1-9])\s*\)|genSalt(?:Sync)?\s*\(\s*([1-9])\s*(?:,|\)))"),
         ),
         RuleSpec(
             rule_id="cses.crypto.short-literal-hmac-key",
@@ -784,6 +961,27 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             context_validator=_not_benign_non_security_context,
         ),
         RuleSpec(
+            rule_id="cses.hash.fast-hash-for-password",
+            title="Fast cryptographic hash (SHA-256) used on password input",
+            languages=("python", "javascript", "typescript", "java", "go", "php", "ruby"),
+            severity="high",
+            confidence="high",
+            classification="misconfiguration",
+            verification_status="verified",
+            category="hash",
+            algorithm="SHA-256 (Password Storage)",
+            cwe_ids=("CWE-916",),
+            standards_references=("OWASP Password Storage Cheat Sheet", "IETF RFC 9106"),
+            why_it_matters="Unsalted/fast SHA-256 digests allow billions of offline password guesses per second on GPUs; use a memory-hard password KDF.",
+            recommended_fix="Use Argon2id (argon2-cffi / argon2) or scrypt/bcrypt with cost >= 10.",
+            safer_example="PasswordHasher().hash(password)",
+            verification_method="Confirm stored password hashes use Argon2id/scrypt/bcrypt.",
+            pattern=re.compile(
+                r"(?i)(?:hashlib\.sha256\s*\([^)\n]*?(?:password|passwd|pwd)|"
+                r"crypto\.createHash\s*\(\s*['\"]sha256['\"]\s*\)\.update\s*\([^)\n]*?(?:password|passwd|pwd))"
+            ),
+        ),
+        RuleSpec(
             rule_id="cses.prng.non-crypto-random",
             title="Non-cryptographic PRNG call (context-evaluated)",
             languages=("python", "javascript", "typescript", "java", "kotlin", "go", "c", "cpp", "csharp", "php", "ruby"),
@@ -800,9 +998,9 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             safer_example="secrets.token_bytes(32)",
             verification_method="Verify PRNG is not used for security-sensitive values.",
             pattern=re.compile(
-                r"(?:\brandom\.(?:randint|choice|randbytes|getrandbits)\s*\(|Math\.random\s*\(|"
-                r"new\s+(?:java\.util\.)?Random\s*\(|\brand\.(?:Int|Intn|Read)\s*\(|"
-                r"\b(?:std::)?rand\s*\(\s*\)|\bnew\s+Random\s*\(\s*\)|\b(?:mt_rand|rand)\s*\(\s*\)|Random\.rand)"
+                r"(?:\brandom\.(?:randint|choice|randbytes|getrandbits|random|randrange)\s*\(|Math\.random\s*\(|"
+                r"new\s+(?:java\.util\.)?Random\s*\(|\brand\.(?:Int|Intn|Int63|Float64|Read)\s*\(|"
+                r"\b(?:std::)?rand\s*\(\s*\)|\bnew\s+Random\s*\(\s*\)|\bmt_rand\s*\(\s*\)|Random\.rand)"
             ),
             context_validator=_not_benign_non_security_context,
         ),

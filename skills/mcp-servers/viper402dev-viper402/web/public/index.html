@@ -751,8 +751,26 @@ JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN</textarea>
         <div class="section-head">
           <p class="kicker">MCP Server</p>
           <h2 id="mcp-title">Plug Viper402 into your agent stack</h2>
-          <p><code>viper402-mcp</code> is a stdio MCP server with six tools: <code>preflight_token</code> ($0.01), <code>batch_preflight_tokens</code> ($0.04, up to 10 mints), <code>holder_risk</code> ($0.025), <code>simulate_tx</code> ($0.02, pre-sign firewall), <code>build_safe_swap</code> ($0.015) and <code>base_preflight_token</code> ($0.01, Base ERC-20). It works with Claude Code, Cursor, and any MCP-compatible host such as elizaOS or a Solana Agent Kit agent. Without <code>SOLANA_PRIVATE_KEY</code> it opts in to the free tier automatically.</p>
+          <p>Viper402 offers a hosted remote Streamable HTTP MCP endpoint (<code>https://api.viper402.dev/mcp</code>) and <code>viper402-mcp</code>, a stdio MCP server. Both have the same six tools: <code>preflight_token</code> ($0.01), <code>batch_preflight_tokens</code> ($0.04, up to 10 mints), <code>holder_risk</code> ($0.025), <code>simulate_tx</code> ($0.02, pre-sign firewall), <code>build_safe_swap</code> ($0.015) and <code>base_preflight_token</code> ($0.01, Base ERC-20). They work with Claude Code, Cursor, and any MCP-compatible host such as elizaOS or a Solana Agent Kit agent. Without <code>SOLANA_PRIVATE_KEY</code> it opts in to the free tier automatically.</p>
         </div>
+
+        <div class="grid-2 grid-quick">
+          <div class="code">
+            <div class="code-bar"><span>remote mcp · Streamable HTTP, zero install</span><button type="button" class="copy" data-copy="mcp-remote-url">Copy</button></div>
+            <pre><code id="mcp-remote-url">https://api.viper402.dev/mcp</code></pre>
+          </div>
+          <div class="code">
+            <div class="code-bar"><span>remote mcp config · Claude Code / Cursor</span><button type="button" class="copy" data-copy="mcp-remote-config">Copy</button></div>
+            <pre><code id="mcp-remote-config">{
+  "mcpServers": {
+    "viper402": {
+      "url": "https://api.viper402.dev/mcp"
+    }
+  }
+}</code></pre>
+          </div>
+        </div>
+        <p class="note"><strong>Hosted remote MCP.</strong> Connect any remote MCP client to <code>https://api.viper402.dev/mcp</code> (also reachable at <code>https://viper402.dev/mcp</code>) with no install, no API key and no wallet. <code>initialize</code> and <code>tools/list</code> are free, and <code>tools/call</code> automatically uses the 15 free calls/day per IP. When the free tier is used up, pay per call with x402 V2 USDC on Solana or Base through the REST API, or run the local stdio MCP below with a wallet. Clients can discover it at <a href="https://viper402.dev/.well-known/mcp.json"><code>/.well-known/mcp.json</code></a>. Prefer to run it locally? Use <code>npx -y viper402-mcp</code>:</p>
 
         <div class="grid-2 grid-quick">
           <div class="code">
@@ -917,6 +935,9 @@ const plugin = createViper402ElizaPlugin(viper);  // ElizaOS</code></pre>
         <a href="/llms.txt">llms.txt</a>
         <a href="/sitemap.xml">sitemap.xml</a>
       </nav>
+      <div class="footer-badges">
+        <a href="https://x402-list.com/services/viper402" target="_blank" rel="noopener"><img src="https://x402-list.com/badge/viper402.svg" alt="x402-list" width="217" height="28" loading="lazy" decoding="async"></a>
+      </div>
       <p class="fine">© 2026 Viper402 · Solana &amp; Base pre-trade safety for autonomous agents. Risk signals, not financial advice.</p>
     </div>
   </footer>

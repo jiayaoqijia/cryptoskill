@@ -1,6 +1,6 @@
 # viper402-mcp
 
-MCP server for the [Viper402](https://viper402.dev) x402 Solana + Base pre-trade safety, holder-risk, pre-sign transaction firewall & safe-swap API. It exposes six tools to AI agents over stdio: `preflight_token`, `batch_preflight_tokens`, `holder_risk`, `simulate_tx`, `build_safe_swap` (Solana) and `base_preflight_token` (Base ERC-20).
+MCP server for the [Viper402](https://viper402.dev) x402 Solana + Base pre-trade safety, holder-risk, pre-sign transaction firewall & safe-swap API. It exposes six tools to AI agents over stdio, and the same six tools are available with zero install from the hosted remote Streamable HTTP endpoint at `https://api.viper402.dev/mcp`: `preflight_token`, `batch_preflight_tokens`, `holder_risk`, `simulate_tx`, `build_safe_swap` (Solana) and `base_preflight_token` (Base ERC-20).
 
 - Website: https://viper402.dev
 - Source: https://github.com/viper402dev/viper402
@@ -10,13 +10,48 @@ MCP server for the [Viper402](https://viper402.dev) x402 Solana + Base pre-trade
 
 [![viper402dev/viper402 MCP server](https://glama.ai/mcp/servers/viper402dev/viper402/badges/score.svg)](https://glama.ai/mcp/servers/viper402dev/viper402)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-viper402dev-viper402-bf8f42bd/badge.svg)](https://www.tensorblock.co/mcp/servers/github-viper402dev-viper402-bf8f42bd)
+[![x402-list](https://x402-list.com/badge/viper402.svg)](https://x402-list.com/services/viper402)
 
 Viper402 is listed in the [Glama MCP directory](https://glama.ai/mcp/servers). There you can:
 
 - browse the server's tools and check its quality score
 - test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
 
-## Install / run
+## Hosted remote MCP (zero install, Streamable HTTP)
+
+Prefer not to run anything locally? Connect directly to the hosted Streamable HTTP endpoint:
+
+- **https://api.viper402.dev/mcp**
+- **https://viper402.dev/mcp** (same server, proxied from the website)
+
+It exposes the same six tools listed below.
+
+**Remote config** (Claude Code, Cursor, and other clients that support remote MCP servers)
+
+```json
+{
+  "mcpServers": {
+    "viper402": {
+      "url": "https://api.viper402.dev/mcp"
+    }
+  }
+}
+```
+
+**Claude Code**
+
+```bash
+claude mcp add --transport http viper402 https://api.viper402.dev/mcp
+```
+
+- `initialize`, `ping` and `tools/list` are free.
+- `tools/call` automatically uses the 15 free calls/day per IP free tier. No API key or wallet is needed.
+- When the daily free tier is used up, the hosted endpoint returns payment instructions. For more calls, pay per call with x402 V2 USDC on Solana or Base through the REST API, or run the local stdio server below with `SOLANA_PRIVATE_KEY` set so it can pay per call.
+- Discovery: [`https://api.viper402.dev/.well-known/mcp.json`](https://api.viper402.dev/.well-known/mcp.json) (also at [`https://viper402.dev/.well-known/mcp.json`](https://viper402.dev/.well-known/mcp.json)).
+
+The costs in the Tools table are the per-call x402 prices of the underlying API endpoints; on the hosted endpoint, tool calls draw from the free tier instead.
+
+## Install / run (local stdio)
 
 No install needed. Run it straight from npm:
 

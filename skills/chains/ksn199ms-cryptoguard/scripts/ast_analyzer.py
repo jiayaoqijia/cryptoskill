@@ -159,6 +159,471 @@ def extract_python_logical_statements(source: str) -> list[LogicalStatement]:
     return statements
 
 
+_REGEX_PRECEDING_KEYWORDS = {
+    "return",
+    "throw",
+    "case",
+    "delete",
+    "void",
+    "typeof",
+    "await",
+    "yield",
+    "in",
+    "instanceof",
+    "new",
+    "else",
+    "do",
+    "of",
+}
+
+_JSX_NAME_START_RE = re.compile(r"[A-Za-z_$/>]")
+
+
+def strip_js_ts_jsx_comments(source: str, *, allow_jsx: bool = True) -> tuple[str, list[str], bool]:
+    """Lex JS/TS/JSX source preserving line numbers while distinguishing regex literals & JSX text from comments.
+
+    Returns (stripped_source, warnings, has_malformed_construct).
+    """
+    n = len(source)
+    out = list(source)
+    warnings: list[str] = []
+    malformed = False
+    i = 0
+    regex_allowed = True
+
+    # Stack entries track JSX / template-expr context:
+    # ("jsx_text", tag_stack_depth) or ("js_expr", brace_depth_inside_jsx) or ("tmpl_expr", brace_depth)
+    mode_stack: list[tuple[str, int]] = []
+
+    def _in_jsx_text() -> bool:
+        return bool(mode_stack and mode_stack[-1][0] == "jsx_text")
+
+    def _skip_ws_idx(pos: int) -> int:
+        while pos < n and source[pos] in " \t\r\n":
+            pos += 1
+        return pos
+
+    def _read_tag_end(start_pos: int) -> tuple[int, bool, bool]:
+        """Advance from `<` in a JSX tag to its matching `>`; returns (end_pos_inclusive, is_closing, is_self_closing)."""
+        pos = start_pos + 1
+        is_closing = pos < n and source[pos] == "/"
+        brace_depth = 0
+        self_closing = False
+        last_non_ws = ""
+        in_sq = in_dq = False
+        while pos < n:
+            c = source[pos]
+            if in_sq or in_dq:
+                if c == "\\":
+                    pos += 2
+                    continue
+                if (in_sq and c == "'") or (in_dq and c == '"'):
+                    in_sq = in_dq = False
+                elif c == "\n":
+                    in_sq = in_dq = False
+                pos += 1
+                continue
+            if c == "'":
+                in_sq = True
+                last_non_ws = c
+                pos += 1
+                continue
+            if c == '"':
+                in_dq = True
+                last_non_ws = c
+                pos += 1
+                continue
+            if c == "/" and pos + 1 < n and source[pos + 1] == "/":
+                while pos < n and out[pos] != "\n":
+                    out[pos] = " "
+                    pos += 1
+                continue
+            if c == "/" and pos + 1 < n and source[pos + 1] == "*":
+                out[pos] = " "
+                out[pos + 1] = " "
+                pos += 2
+                closed_bc = False
+                while pos < n:
+                    if source[pos] == "*" and pos + 1 < n and source[pos + 1] == "/":
+                        out[pos] = " "
+                        out[pos + 1] = " "
+                        pos += 2
+                        closed_bc = True
+                        break
+                    if out[pos] != "\n":
+                        out[pos] = " "
+                    pos += 1
+                if not closed_bc:
+                    return n - 1, is_closing, True
+                continue
+            if c == "{":
+                brace_depth += 1
+                last_non_ws = c
+            elif c == "}":
+                brace_depth = max(0, brace_depth - 1)
+                last_non_ws = c
+            elif c == ">" and brace_depth == 0:
+                self_closing = last_non_ws == "/"
+                return pos, is_closing, self_closing
+            elif not c.isspace():
+                last_non_ws = c
+            pos += 1
+        return pos, is_closing, True
+
+    while i < n:
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < n else ""
+
+        if _in_jsx_text():
+            if ch == "<":
+                if nxt and _JSX_NAME_START_RE.match(nxt):
+                    tag_end, is_closing, self_closing = _read_tag_end(i)
+                    tag_depth = mode_stack[-1][1]
+                    if is_closing:
+                        if tag_depth <= 1:
+                            mode_stack.pop()
+                            regex_allowed = False
+                        else:
+                            mode_stack[-1] = ("jsx_text", tag_depth - 1)
+                    elif not self_closing:
+                        mode_stack[-1] = ("jsx_text", tag_depth + 1)
+                    i = tag_end + 1
+                    continue
+                i += 1
+                continue
+            if ch == "{":
+                mode_stack.append(("js_expr", 1))
+                regex_allowed = True
+                i += 1
+                continue
+            # Inside JSX text (<p>Don't stop</p>), quotes and slashes are plain text, NOT strings or comments
+            i += 1
+            continue
+
+        # Normal JS / TS code or expression mode
+        if ch == "\n":
+            regex_allowed = True
+            i += 1
+            continue
+        if ch.isspace():
+            i += 1
+            continue
+
+        # Comments
+        if ch == "/" and nxt == "/":
+            while i < n and out[i] != "\n":
+                out[i] = " "
+                i += 1
+            continue
+        if ch == "/" and nxt == "*":
+            out[i] = " "
+            out[i + 1] = " "
+            i += 2
+            closed = False
+            while i < n:
+                if source[i] == "*" and i + 1 < n and source[i + 1] == "/":
+                    out[i] = " "
+                    out[i + 1] = " "
+                    i += 2
+                    closed = True
+                    break
+                if out[i] != "\n":
+                    out[i] = " "
+                i += 1
+            if not closed:
+                malformed = True
+                warnings.append("Unterminated block comment (/*) encountered during preprocessing.")
+            continue
+
+        # Single/Double quoted strings (single-line in JS unless escaped \)
+        if ch in ("'", '"'):
+            quote = ch
+            i += 1
+            while i < n:
+                sc = source[i]
+                if sc == "\\":
+                    i += 2
+                    continue
+                if sc == quote:
+                    i += 1
+                    break
+                if sc == "\n":
+                    break
+                i += 1
+            regex_allowed = False
+            continue
+
+        # Template literals `...${expr}...`
+        if ch == "`":
+            i += 1
+            while i < n:
+                tc = source[i]
+                if tc == "\\":
+                    i += 2
+                    continue
+                if tc == "`":
+                    i += 1
+                    break
+                if tc == "$" and i + 1 < n and source[i + 1] == "{":
+                    mode_stack.append(("tmpl_expr", 1))
+                    regex_allowed = True
+                    i += 2
+                    break
+                i += 1
+            else:
+                regex_allowed = False
+            if not (mode_stack and mode_stack[-1][0] == "tmpl_expr"):
+                regex_allowed = False
+            continue
+
+        # Regex literal `/pattern/flags` when `/` appears in expression-start position
+        if ch == "/" and regex_allowed:
+            pos = i + 1
+            in_char_class = False
+            closed_regex = False
+            while pos < n:
+                rc = source[pos]
+                if rc == "\\":
+                    pos += 2
+                    continue
+                if rc == "\n":
+                    break
+                if rc == "[" and not in_char_class:
+                    in_char_class = True
+                elif rc == "]" and in_char_class:
+                    in_char_class = False
+                elif rc == "/" and not in_char_class:
+                    pos += 1
+                    while pos < n and source[pos].isalpha():
+                        pos += 1
+                    closed_regex = True
+                    break
+                pos += 1
+            if closed_regex:
+                i = pos
+                regex_allowed = False
+                continue
+            # Fallback: not a valid single-line regex literal (treat `/` as division operator)
+            regex_allowed = True
+            i += 1
+            continue
+
+        # JSX element entry (<p>, <Component>, <>, <input ... />) when tag syntax appears in expression position
+        if allow_jsx and ch == "<" and regex_allowed:
+            after_lt = _skip_ws_idx(i + 1)
+            if after_lt < n and (source[after_lt].isalpha() or source[after_lt] in ("_", "$", ">")):
+                tag_end, is_closing, self_closing = _read_tag_end(i)
+                if not is_closing and not self_closing and tag_end < n:
+                    mode_stack.append(("jsx_text", 1))
+                else:
+                    regex_allowed = False
+                i = tag_end + 1
+                continue
+
+        # Brace / template interpolation tracking
+        if ch == "}":
+            if mode_stack and mode_stack[-1][0] in ("js_expr", "tmpl_expr"):
+                m_kind, b_depth = mode_stack[-1]
+                if b_depth <= 1:
+                    mode_stack.pop()
+                    if m_kind == "tmpl_expr":
+                        # Resume consuming template literal body after ${...}
+                        i += 1
+                        while i < n:
+                            tc = source[i]
+                            if tc == "\\":
+                                i += 2
+                                continue
+                            if tc == "`":
+                                i += 1
+                                break
+                            if tc == "$" and i + 1 < n and source[i + 1] == "{":
+                                mode_stack.append(("tmpl_expr", 1))
+                                regex_allowed = True
+                                i += 2
+                                break
+                            i += 1
+                        if not (mode_stack and mode_stack[-1][0] == "tmpl_expr"):
+                            regex_allowed = False
+                        continue
+                    regex_allowed = False
+                    i += 1
+                    continue
+                mode_stack[-1] = (m_kind, b_depth - 1)
+            regex_allowed = False
+            i += 1
+            continue
+
+        if ch == "{":
+            if mode_stack and mode_stack[-1][0] in ("js_expr", "tmpl_expr"):
+                m_kind, b_depth = mode_stack[-1]
+                mode_stack[-1] = (m_kind, b_depth + 1)
+            regex_allowed = True
+            i += 1
+            continue
+
+        # Identifiers / keywords
+        if ch.isalpha() or ch in ("_", "$"):
+            end_id = i + 1
+            while end_id < n and (source[end_id].isalnum() or source[end_id] in ("_", "$")):
+                end_id += 1
+            word = source[i:end_id]
+            regex_allowed = word in _REGEX_PRECEDING_KEYWORDS
+            i = end_id
+            continue
+
+        # Numeric literals
+        if ch.isdigit():
+            end_num = i + 1
+            while end_num < n and (source[end_num].isalnum() or source[end_num] in (".", "_")):
+                end_num += 1
+            regex_allowed = False
+            i = end_num
+            continue
+
+        # Arrow function `=>` allows regex on RHS; `++` / `--` do not
+        if ch == "=" and nxt == ">":
+            regex_allowed = True
+            i += 2
+            continue
+        if (ch == "+" and nxt == "+") or (ch == "-" and nxt == "-"):
+            regex_allowed = False
+            i += 2
+            continue
+        if ch in (")", "]"):
+            regex_allowed = False
+            i += 1
+            continue
+
+        regex_allowed = True
+        i += 1
+
+    stripped_text = "".join(out)
+    # Defensive sanity check: flag excessive blanking that did not come from explicit line comments
+    orig_lines = [ln for ln in source.splitlines() if ln.strip()]
+    kept_lines = [ln for ln in stripped_text.splitlines() if ln.strip()]
+    if len(orig_lines) >= 5 and len(kept_lines) / len(orig_lines) < 0.15:
+        explicit_comment_lines = sum(
+            1 for ln in orig_lines if ln.lstrip().startswith(("//", "/*", "*", "{/*"))
+        )
+        if explicit_comment_lines < len(orig_lines) * 0.6 and not malformed:
+            malformed = True
+            warnings.append(
+                f"Suspicious comment preprocessing stripped {len(orig_lines) - len(kept_lines)} of {len(orig_lines)} non-empty lines."
+            )
+    return stripped_text, warnings, malformed
+
+
+def strip_comments_with_diagnostics(source: str, language: str) -> tuple[str, list[str], bool]:
+    """Strip language comments while preserving 1:1 line count and surfacing malformed/unterminated blocks."""
+    if language in ("env", "yaml", "key", "json"):
+        if language == "yaml":
+            return "\n".join(re.sub(r"(?<!\S)#.*$", "", ln) for ln in source.splitlines()), [], False
+        return source, [], False
+
+    if language in ("config", "toml", "dockerfile"):
+        return "\n".join(re.sub(r"#.*$", "", ln) for ln in source.splitlines()), [], False
+
+    if language == "xml":
+        # Preserve exact newline count while blanking <!-- ... --> comments
+        chars = list(source)
+        n = len(chars)
+        i = 0
+        malformed = False
+        warnings: list[str] = []
+        while i < n:
+            if source.startswith("<!--", i):
+                end_pos = source.find("-->", i + 4)
+                stop = n if end_pos == -1 else end_pos + 3
+                if end_pos == -1:
+                    malformed = True
+                    warnings.append("Unterminated XML comment (<!--) encountered.")
+                for k in range(i, stop):
+                    if chars[k] != "\n":
+                        chars[k] = " "
+                i = stop
+                continue
+            i += 1
+        return "".join(chars), warnings, malformed
+
+    if language in ("python", "ruby"):
+        out_lines: list[str] = []
+        for ln in source.splitlines():
+            in_sq = in_dq = esc = False
+            cut = len(ln)
+            for i, ch in enumerate(ln):
+                if esc:
+                    esc = False
+                    continue
+                if ch == "\\":
+                    esc = True
+                    continue
+                if ch == "'" and not in_dq:
+                    in_sq = not in_sq
+                elif ch == '"' and not in_sq:
+                    in_dq = not in_dq
+                elif ch == "#" and not in_sq and not in_dq:
+                    cut = i
+                    break
+            out_lines.append(ln[:cut])
+        return "\n".join(out_lines), [], False
+
+    if language in ("javascript", "typescript"):
+        return strip_js_ts_jsx_comments(source, allow_jsx=True)
+
+    # C-family, Java, Kotlin, Go, Rust, C#, PHP, Swift, Dart, Gradle, Terraform
+    chars = list(source)
+    n = len(chars)
+    i = 0
+    in_sq = in_dq = in_bt = False
+    malformed = False
+    warnings: list[str] = []
+    while i < n:
+        ch = chars[i]
+        nxt = chars[i + 1] if i + 1 < n else ""
+        if ch == "\\" and (in_sq or in_dq):
+            i += 2
+            continue
+        if ch == "'" and not in_dq and not in_bt:
+            in_sq = not in_sq
+        elif ch == '"' and not in_sq and not in_bt:
+            in_dq = not in_dq
+        elif ch == "`" and not in_sq and not in_dq:
+            in_bt = not in_bt
+        elif not in_sq and not in_dq and not in_bt:
+            if ch == "/" and nxt == "/":
+                while i < n and chars[i] != "\n":
+                    chars[i] = " "
+                    i += 1
+                continue
+            if ch == "/" and nxt == "*":
+                chars[i] = " "
+                chars[i + 1] = " "
+                i += 2
+                closed = False
+                while i < n:
+                    if chars[i] == "*" and i + 1 < n and chars[i + 1] == "/":
+                        chars[i] = " "
+                        chars[i + 1] = " "
+                        i += 2
+                        closed = True
+                        break
+                    if chars[i] != "\n":
+                        chars[i] = " "
+                    i += 1
+                if not closed:
+                    malformed = True
+                    warnings.append("Unterminated block comment (/*) encountered during preprocessing.")
+                continue
+            if language in ("php", "terraform") and ch == "#":
+                while i < n and chars[i] != "\n":
+                    chars[i] = " "
+                    i += 1
+                continue
+        i += 1
+    return "".join(chars), warnings, malformed
+
+
 def _collect_non_python_aliases(code_text: str, language: str) -> dict[str, str]:
     alias_map: dict[str, str] = {}
     if language in ("javascript", "typescript"):
@@ -194,13 +659,29 @@ def _collect_non_python_aliases(code_text: str, language: str) -> dict[str, str]
             alias_map[m.group(1)] = "jwt"
         for m in re.finditer(r"import\s+(?:\*\s+as\s+)?([A-Za-z_$][A-Za-z0-9_$]*)\s+from\s+['\"]jsonwebtoken['\"]", code_text):
             alias_map[m.group(1)] = "jwt"
-    elif language == "kotlin":
-        for m in re.finditer(r"import\s+javax\.crypto\.Cipher\s+as\s+([A-Za-z_][A-Za-z0-9_]*)", code_text):
-            alias_map[m.group(1)] = "Cipher"
-        for m in re.finditer(r"import\s+java\.security\.MessageDigest\s+as\s+([A-Za-z_][A-Za-z0-9_]*)", code_text):
-            alias_map[m.group(1)] = "MessageDigest"
-        for m in re.finditer(r"import\s+javax\.crypto\.spec\.IvParameterSpec\s+as\s+([A-Za-z_][A-Za-z0-9_]*)", code_text):
-            alias_map[m.group(1)] = "IvParameterSpec"
+        # Session / bcrypt aliases (Phase 6 JS/TS)
+        for m in re.finditer(r"(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*require\s*\(\s*['\"]express-session['\"]\s*\)", code_text):
+            alias_map[m.group(1)] = "session"
+        for m in re.finditer(r"import\s+([A-Za-z_$][A-Za-z0-9_$]*)\s+from\s+['\"]express-session['\"]", code_text):
+            alias_map[m.group(1)] = "session"
+    elif language in ("kotlin", "java"):
+        alias_map["javax.crypto.Cipher"] = "Cipher"
+        alias_map["java.security.MessageDigest"] = "MessageDigest"
+        alias_map["javax.crypto.spec.IvParameterSpec"] = "IvParameterSpec"
+        if language == "kotlin":
+            for m in re.finditer(r"import\s+javax\.crypto\.Cipher\s+as\s+([A-Za-z_][A-Za-z0-9_]*)", code_text):
+                alias_map[m.group(1)] = "Cipher"
+            for m in re.finditer(r"import\s+java\.security\.MessageDigest\s+as\s+([A-Za-z_][A-Za-z0-9_]*)", code_text):
+                alias_map[m.group(1)] = "MessageDigest"
+            for m in re.finditer(r"import\s+javax\.crypto\.spec\.IvParameterSpec\s+as\s+([A-Za-z_][A-Za-z0-9_]*)", code_text):
+                alias_map[m.group(1)] = "IvParameterSpec"
+    elif language == "go":
+        # Go aliased package imports (e.g., import mymd5 "crypto/md5", import mrand "math/rand")
+        for m in re.finditer(r'\b([A-Za-z_][A-Za-z0-9_]*)\s+"(?:crypto/(md5|sha1|des|rc4|tls|rsa)|math/(rand))"', code_text):
+            alias_name = m.group(1)
+            pkg_leaf = m.group(2) or m.group(3)
+            if alias_name != pkg_leaf and alias_name not in ("_", "."):
+                alias_map[alias_name] = pkg_leaf
     return alias_map
 
 
@@ -235,7 +716,7 @@ def extract_logical_statements(
     language: str,
 ) -> list[LogicalStatement]:
     """Extract multi-line and alias-normalized logical statements for any code language."""
-    if language in ("env", "config", "yaml", "json"):
+    if language in ("env", "config", "yaml", "json", "toml", "terraform", "xml", "gradle", "dockerfile", "key"):
         return []
     if language == "python":
         return extract_python_logical_statements(raw_source)

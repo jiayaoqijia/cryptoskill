@@ -5,7 +5,7 @@ rules:
     message: "Deprecated crypto.createCipher(), ECB mode, or legacy DES/3DES/RC4 cipher detected."
     pattern-regex: '(?i)(?:crypto\.createCipher\s*\(|createCipher(?:iv)?\s*\(\s*[''"](?:aes-(?:128|192|256)-ecb|des-ede3(?:-cbc|-ecb)?|des(?:x)?(?:-cbc|-ecb)?|rc4|bf-cbc)[''"])'
     metadata:
-      short_title: "Deprecated createCipher, ECB, or Legacy DES/3DES/RC4 (JS/TS)"
+      short_title: "Deprecated createCipher, ECB, or Legacy DES/3DES/RC4 (JavaScript)"
       classification: verified_vulnerability
       crypto_severity: high
       confidence: high
@@ -29,11 +29,28 @@ rules:
       recommended_fix: "Use sha256/sha384 for digests, hmac-sha256 for MACs, or argon2 for passwords."
       safer_example: "crypto.createHash('sha256').update(data).digest('hex')"
 
+  - id: cses.javascript.fast-hash-for-password
+    languages: [javascript]
+    severity: ERROR
+    message: "Fast SHA-256 digest used on password input instead of memory-hard password KDF."
+    pattern-regex: '(?i)crypto\.createHash\s*\(\s*[''"]sha256[''"]\s*\)\.update\s*\([^)\n]*?(?:password|passwd|pwd)'
+    metadata:
+      short_title: "Fast SHA-256 Used for Password Storage (JavaScript)"
+      classification: misconfiguration
+      crypto_severity: high
+      confidence: high
+      cwe: "CWE-916"
+      algorithm: "SHA-256 (Password Storage)"
+      recommended_fix: "Use Argon2id or scrypt/bcrypt (cost >= 10) for password storage."
+      safer_example: "await argon2.hash(password, { type: argon2.argon2id })"
+
   - id: cses.javascript.math-random
     languages: [javascript]
     severity: WARNING
     message: "Math.random() is not cryptographically secure; verify it is not used for tokens, keys, or nonces."
-    pattern: Math.random()
+    patterns:
+      - pattern: Math.random()
+      - pattern-not-regex: '(?i)(?:jitter|backoff|retry|delay|shuffle|confetti|color)'
     metadata:
       short_title: "Non-Cryptographic Math.random() (JavaScript)"
       classification: suspected_pattern

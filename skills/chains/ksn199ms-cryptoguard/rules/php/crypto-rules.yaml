@@ -33,7 +33,9 @@ rules:
     languages: [php]
     severity: WARNING
     message: "Legacy md5()/sha1() or predictable rand()/mt_rand() call; verify security context."
-    pattern-regex: '\b(?:md5|sha1|mt_rand|rand)\s*\('
+    patterns:
+      - pattern-regex: '(?<!->)(?<!::)\b(?:md5|sha1|mt_rand|rand)\s*\('
+      - pattern-not-regex: '(?i)function\s+rand\s*\('
     metadata:
       short_title: "Legacy Hash or PRNG (PHP)"
       classification: suspected_pattern

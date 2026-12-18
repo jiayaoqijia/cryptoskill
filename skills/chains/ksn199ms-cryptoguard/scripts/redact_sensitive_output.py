@@ -31,7 +31,7 @@ _ESCAPED_PEM_RE = re.compile(
     r"-----END (?:[A-Z0-9 ]*?)PRIVATE KEY(?: BLOCK)?-----"
 )
 _URI_CRED_RE = re.compile(
-    r"(?i)\b([a-z][a-z0-9+.-]{1,20}://)([^:/@\s'\"`]+:)([^@\s'\"`]{1,})(@[^\s'\"`,;)\]>]+)"
+    r"(?i)\b([a-z][a-z0-9+.-]{1,20}://)([^:/@\s'\"`]*:)([^@\s'\"`]{1,})(@[^\s'\"`,;)\]>]+)"
 )
 _KNOWN_TOKEN_RE = re.compile(
     r"\b(?:"
@@ -51,21 +51,24 @@ _AUTH_HEADER_RE = re.compile(
 )
 _BEARER_INLINE_RE = re.compile(r"(?i)\b(bearer\s+)([A-Za-z0-9._~+/=-]{12,})\b")
 
-# Env fallback defaults: process.env.JWT_SECRET || 'fallback', os.getenv('SECRET', 'fallback')
+_ENV_CRED_SUFFIX_RE = (
+    r"(?:PASSWORD|PASSWD|PASS|SECRET|API_?KEY|ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|"
+    r"BEARER_TOKEN|CLIENT_SECRET|PRIVATE_KEY|SIGNING_KEY|ENCRYPTION_KEY|MASTER_KEY|JWT_KEY)"
+)
+
+# Env fallback defaults: process.env.JWT_SECRET || 'fallback', process.env['DB_PASS'] || '...', os.getenv('SECRET', 'fallback')
 _ENV_FALLBACK_RE = re.compile(
-    r"(?i)((?:process\.env\.[A-Z0-9_]+|os\.getenv\([^)]+\)|os\.environ\.get\([^)]+\)|System\.getenv\([^)]+\))"
-    r"\s*(?:\|\||\?\?|\?:|,)\s*b?)"
+    rf"(?i)((?:process\.env(?:\.[A-Z0-9_]*{_ENV_CRED_SUFFIX_RE}|\s*\[\s*['\"][A-Z0-9_]*{_ENV_CRED_SUFFIX_RE}['\"]\s*\])|"
+    rf"os\.getenv\s*\(\s*['\"][^'\"]*{_ENV_CRED_SUFFIX_RE}['\"]\s*,|"
+    rf"os\.environ\.get\s*\(\s*['\"][^'\"]*{_ENV_CRED_SUFFIX_RE}['\"]\s*,|"
+    rf"System\.getenv\s*\(\s*['\"][^'\"]*{_ENV_CRED_SUFFIX_RE}['\"]\s*\)\s*\?:?)"
+    r"\s*(?:\|\||\?\?|\?:|,)?\s*b?)"
     r"(['\"`])([^'\"`\r\n]{2,})\2"
 )
 
 # Inline secret literals passed into hmac / jwt / crypto / keyword args
-_INLINE_FIRST_ARG_SECRET_RE = re.compile(
-    r"(?i)(\b(?:hmac\.new|HMAC\.new|crypto\.hmac|HMAC)\s*\(\s*(?:key\s*=\s*)?b?)"
-    r"(['\"`])([^'\"`\r\n]{2,})\2"
-)
-_INLINE_SECOND_ARG_SECRET_RE = re.compile(
-    r"(?i)(\b(?:jwt\.(?:sign|encode|verify)|(?:crypto\.)?createHmac)\s*\([^,\n]+,\s*(?:(?:key|secret|secretOrPrivateKey|secretOrPublicKey)\s*=\s*)?b?)"
-    r"(['\"`])([^'\"`\r\n]{2,})\2"
+_INLINE_CALL_SECRET_RE = re.compile(
+    r"(?i)\b(?:jwt\.(?:sign|encode|verify)|(?:crypto\.)?createHmac|hmac\.new|HMAC\.new|crypto\.hmac|HMAC)\s*\("
 )
 _KEYWORD_SECRET_ARG_RE = re.compile(
     r"(?i)(\b(?:secret|signing_key|hmac_key|private_key|api_key|password|passwd|pwd|access_token|refresh_token|auth_token|client_secret)\s*=\s*b?)"
@@ -74,13 +77,15 @@ _KEYWORD_SECRET_ARG_RE = re.compile(
 
 _SENSITIVE_VAR_PATTERN = (
     r"(?:"
-    r"db_password|database_password|jwt_secret|jwt_key|secret_key|api_key|apikey|"
+    r"db_password|db_pass|database_password|database_pass|jwt_secret|jwt_key|secret_key|api_key|apikey|"
     r"access_token|refresh_token|auth_token|bearer_token|client_secret|private_key|"
     r"private_key_pem|aws_access_key_id|aws_secret_access_key|aws_session_token|"
     r"password|passwd|pwd|secret|signing_key|encryption_key|aes_key|hmac_key|"
     r"master_key|session_secret|cookie_secret|webhook_secret|stripe_secret|"
     r"slack_token|github_token|gcp_api_key|azure_client_secret|"
-    r"[a-z0-9_]+_(?:password|passwd|secret|api_key|apikey|access_token|"
+    r"jwtsecret|dbpassword|dbpass|databasepassword|secretkey|apikey|accesstoken|refreshtoken|"
+    r"authtoken|clientsecret|privatekey|signingkey|encryptionkey|masterkey|sessionsecret|"
+    r"[a-z0-9_]+_(?:password|passwd|pass|secret|api_key|apikey|access_token|"
     r"refresh_token|auth_token|client_secret|private_key|signing_key|"
     r"encryption_key|master_key|secret_key|session_key|aes_key|hmac_key)"
     r")"
@@ -92,8 +97,13 @@ _QUOTED_ASSIGN_RE = re.compile(
 )
 
 _UNQUOTED_ENV_ASSIGN_RE = re.compile(
-    rf"(?im)^([ \t]*(?:[0-9]+:[ \t]+)?(?:export[ \t]+)?{_SENSITIVE_VAR_PATTERN}\s*[:=]\s*)"
+    rf"(?im)^([ \t]*(?:[0-9]+:[ \t]+)?(?:-[ \t]+|export[ \t]+)?{_SENSITIVE_VAR_PATTERN}\s*[:=]\s*)"
     r"([^\s'\"`#{\[<][^\r\n#]*?)(?:[ \t]*(?:#.*)?)$"
+)
+
+_XML_SECRET_TAG_RE = re.compile(
+    r"(?i)(<(?:password|passwd|db_password|jwt_secret|secret|secretKey|apiKey|api_key|accessToken|access_token|clientSecret|privateKey)>)"
+    r"([^<\r\n]{4,})(</[^>]+>)"
 )
 
 _HEX_KEY_ASSIGN_RE = re.compile(
@@ -188,7 +198,113 @@ def _looks_like_non_secret_expr(val: str) -> bool:
         return True
     if stripped.lower() in _NON_SECRET_LITERALS:
         return True
+    if stripped.startswith(("./", "../", "/")) and "://" not in stripped:
+        return True
+    if re.match(r"^https?://[^:@/\s]+(?::\d+)?(?:/.*)?$", stripped, re.IGNORECASE):
+        return True
     return False
+
+
+def _redact_balanced_call_secrets(text: str) -> tuple[str, int]:
+    """Mask inline literal secrets in hmac.new(1st arg) & jwt.sign/encode/verify/createHmac(2nd arg) even across nested payloads."""
+    if not any(tok in text.lower() for tok in ("jwt.", "hmac.", "createhmac", "hmac(")):
+        return text, 0
+    hits = 0
+    out_parts: list[str] = []
+    pos = 0
+    n = len(text)
+    for m in _INLINE_CALL_SECRET_RE.finditer(text):
+        call_start = m.start()
+        if call_start < pos:
+            continue
+        open_paren = m.end() - 1
+        call_name = m.group(0).lower()
+        target_arg_idx = 0 if ("hmac.new" in call_name or call_name.startswith("hmac(") or "crypto.hmac" in call_name) else 1
+
+        # Scan top-level arguments inside (...)
+        arg_spans: list[tuple[int, int]] = []
+        i = open_paren + 1
+        arg_start = i
+        paren_d = 1
+        brace_d = 0
+        bracket_d = 0
+        in_sq = in_dq = in_bt = esc = False
+        close_paren = -1
+        while i < n and paren_d > 0:
+            ch = text[i]
+            if esc:
+                esc = False
+                i += 1
+                continue
+            if ch == "\\" and (in_sq or in_dq or in_bt):
+                esc = True
+                i += 1
+                continue
+            if ch == "'" and not in_dq and not in_bt:
+                in_sq = not in_sq
+            elif ch == '"' and not in_sq and not in_bt:
+                in_dq = not in_dq
+            elif ch == "`" and not in_sq and not in_dq:
+                in_bt = not in_bt
+            elif not in_sq and not in_dq and not in_bt:
+                if ch == "(":
+                    paren_d += 1
+                elif ch == ")":
+                    paren_d -= 1
+                    if paren_d == 0:
+                        arg_spans.append((arg_start, i))
+                        close_paren = i
+                        break
+                elif ch == "{":
+                    brace_d += 1
+                elif ch == "}":
+                    brace_d = max(0, brace_d - 1)
+                elif ch == "[":
+                    bracket_d += 1
+                elif ch == "]":
+                    bracket_d = max(0, bracket_d - 1)
+                elif ch == "," and paren_d == 1 and brace_d == 0 and bracket_d == 0:
+                    arg_spans.append((arg_start, i))
+                    arg_start = i + 1
+            i += 1
+
+        if close_paren != -1 and target_arg_idx < len(arg_spans):
+            s_idx, e_idx = arg_spans[target_arg_idx]
+            arg_raw = text[s_idx:e_idx]
+            lit_m = re.match(r"^([ \t]*b?)(['\"`])((?:\\.|(?!\2)[^\\\r\n])*)\2([ \t]*)$", arg_raw)
+            if lit_m and lit_m.group(3) and not _looks_like_non_secret_expr(lit_m.group(3)):
+                masked_arg = f"{lit_m.group(1)}{lit_m.group(2)}{REDACTED}{lit_m.group(2)}{lit_m.group(4)}"
+                out_parts.append(text[pos:s_idx])
+                out_parts.append(masked_arg)
+                pos = e_idx
+                hits += 1
+
+    if hits == 0:
+        return text, 0
+    out_parts.append(text[pos:])
+    return "".join(out_parts), hits
+
+
+_SENSITIVE_CONTEXT_LINE_RE = re.compile(
+    r"(?i)(?:db_?password|db_?pass|jwt_?secret|jwtsecret|secret_?key|api_?key|apikey|"
+    r"access_?token|refresh_?token|auth_?token|client_?secret|private_?key|signing_?key|"
+    r"session\s*\(|\bsecret\s*[:=]|password\s*[:=]|passwd\s*[:=]|jwt\.(?:sign|encode|verify)|"
+    r"hmac\.new|createHmac|SecretKeySpec|SymmetricSecurityKey)"
+)
+
+
+def redact_context_snippet(snippet: str) -> str:
+    """Scrub secrets across flagged AND neighboring context lines in extracted evidence snippets."""
+    if not snippet:
+        return snippet
+    safe_lines: list[str] = []
+    for ln in snippet.splitlines():
+        if _SENSITIVE_CONTEXT_LINE_RE.search(ln):
+            safe_lines.append(redact_secret_line_literals(ln))
+        else:
+            safe_lines.append(ln)
+    redacted, _ = redact_text("\n".join(safe_lines))
+    return redacted
 
 
 def _is_sensitive_json_key(key: str | None) -> bool:
@@ -258,7 +374,7 @@ def redact_text(text: str) -> tuple[str, int]:
 
     result = _BEARER_INLINE_RE.sub(_mask_bearer, result)
 
-    # 4. Inline secret arguments and env fallbacks
+    # 4. Balanced call secret arguments, env fallbacks & keyword args
     def _mask_prefixed_lit(match: re.Match[str]) -> str:
         nonlocal count
         prefix, quote, val = match.group(1), match.group(2), match.group(3)
@@ -267,13 +383,22 @@ def redact_text(text: str) -> tuple[str, int]:
         count += 1
         return f"{prefix}{quote}{REDACTED}{quote}"
 
+    def _mask_xml_secret(match: re.Match[str]) -> str:
+        nonlocal count
+        val = match.group(2).strip()
+        if not val or _looks_like_non_secret_expr(val):
+            return match.group(0)
+        count += 1
+        return f"{match.group(1)}{REDACTED}{match.group(3)}"
+
+    result, call_hits = _redact_balanced_call_secrets(result)
+    count += call_hits
     result = _ENV_FALLBACK_RE.sub(_mask_prefixed_lit, result)
-    result = _INLINE_FIRST_ARG_SECRET_RE.sub(_mask_prefixed_lit, result)
-    result = _INLINE_SECOND_ARG_SECRET_RE.sub(_mask_prefixed_lit, result)
     result = _KEYWORD_SECRET_ARG_RE.sub(_mask_prefixed_lit, result)
 
-    # 5. Quoted sensitive variable/config/JSON assignments
+    # 5. Quoted sensitive variable/config/JSON/XML assignments
     result = _QUOTED_ASSIGN_RE.sub(_mask_prefixed_lit, result)
+    result = _XML_SECRET_TAG_RE.sub(_mask_xml_secret, result)
 
     # 6. Unquoted .env / YAML assignments (including line-numbered report snippets)
     def _mask_unquoted(match: re.Match[str]) -> str:

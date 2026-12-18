@@ -15,9 +15,9 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from _common import REPO_ROOT, utc_now_iso
-from ast_analyzer import extract_logical_statements
+from ast_analyzer import extract_logical_statements, strip_comments_with_diagnostics
 from crypto_classifier import classify_algorithm
-from redact_sensitive_output import redact_secret_line_literals, redact_text, safe_exception_message
+from redact_sensitive_output import redact_context_snippet, redact_secret_line_literals, redact_text, safe_exception_message
 from scanner_rules import RuleSpec, build_rule_registry
 
 
@@ -53,7 +53,16 @@ _EXT_TO_LANG = {
     ".yaml": "yaml",
     ".yml": "yaml",
     ".json": "json",
+    ".toml": "toml",
+    ".tf": "terraform",
+    ".tfvars": "terraform",
+    ".xml": "xml",
+    ".gradle": "gradle",
+    ".key": "key",
+    ".pem": "key",
 }
+
+_MAX_SCAN_FILE_BYTES = 2_000_000
 
 _LOCKFILE_NAMES = {
     "package-lock.json",
@@ -116,6 +125,8 @@ def _detect_language(path: Path) -> str | None:
     name = path.name.lower()
     if name in _LOCKFILE_NAMES or name.endswith(".lock"):
         return None
+    if name == "dockerfile" or name.startswith("dockerfile."):
+        return "dockerfile"
     if name == ".env" or name.startswith(".env."):
         if name == ".env.example":
             return None
@@ -194,78 +205,9 @@ def _matches_exclusion(rel_path: Path, pattern: str) -> bool:
 
 
 def _strip_comments_preserve_lines(source: str, language: str) -> str:
-    """Strip single-line and block comments while keeping line indices 1:1."""
-    if language in ("env", "config", "yaml"):
-        if language == "config":
-            return "\n".join(re.sub(r"#.*$", "", ln) for ln in source.splitlines())
-        return source
-
-    if language in ("python", "ruby"):
-        out_lines: list[str] = []
-        for ln in source.splitlines():
-            in_sq = in_dq = esc = False
-            cut = len(ln)
-            for i, ch in enumerate(ln):
-                if esc:
-                    esc = False
-                    continue
-                if ch == "\\":
-                    esc = True
-                    continue
-                if ch == "'" and not in_dq:
-                    in_sq = not in_sq
-                elif ch == '"' and not in_sq:
-                    in_dq = not in_dq
-                elif ch == "#" and not in_sq and not in_dq:
-                    cut = i
-                    break
-            out_lines.append(ln[:cut])
-        return "\n".join(out_lines)
-
-    # C-style comments (`//` and `/* ... */`) preserving exact newline count
-    chars = list(source)
-    n = len(chars)
-    i = 0
-    in_sq = in_dq = in_bt = False
-    while i < n:
-        ch = chars[i]
-        nxt = chars[i + 1] if i + 1 < n else ""
-        if ch == "\\" and (in_sq or in_dq):
-            i += 2
-            continue
-        if ch == "'" and not in_dq and not in_bt:
-            in_sq = not in_sq
-        elif ch == '"' and not in_sq and not in_bt:
-            in_dq = not in_dq
-        elif ch == "`" and not in_sq and not in_dq:
-            in_bt = not in_bt
-        elif not in_sq and not in_dq and not in_bt:
-            if ch == "/" and nxt == "/":
-                while i < n and chars[i] != "\n":
-                    chars[i] = " "
-                    i += 1
-                continue
-            if ch == "/" and nxt == "*":
-                chars[i] = " "
-                chars[i + 1] = " "
-                i += 2
-                while i < n:
-                    if chars[i] == "*" and i + 1 < n and chars[i + 1] == "/":
-                        chars[i] = " "
-                        chars[i + 1] = " "
-                        i += 2
-                        break
-                    if chars[i] != "\n":
-                        chars[i] = " "
-                    i += 1
-                continue
-            if language == "php" and ch == "#":
-                while i < n and chars[i] != "\n":
-                    chars[i] = " "
-                    i += 1
-                continue
-        i += 1
-    return "".join(chars)
+    """Compatibility wrapper returning stripped code without diagnostics."""
+    stripped, _, _ = strip_comments_with_diagnostics(source, language)
+    return stripped
 
 
 def _mask_pem_lines_preserve_count(raw_lines: list[str]) -> list[str]:
@@ -295,7 +237,7 @@ def _extract_snippet(
     end_line: int | None = None,
     mask_all_literals: bool = False,
 ) -> str:
-    """Extract and immediately redact 1-based line range snippet with bounded context."""
+    """Extract and immediately redact 1-based line range snippet across flagged AND context lines."""
     safe_lines = _mask_pem_lines_preserve_count(raw_lines)
     idx = line_no - 1
     end_idx = (end_line - 1) if end_line and end_line >= line_no else idx
@@ -308,8 +250,7 @@ def _extract_snippet(
             line_str = redact_secret_line_literals(line_str)
         rendered.append(f"{ln + 1}: {line_str}")
     excerpt = "\n".join(rendered)
-    redacted, _ = redact_text(excerpt)
-    return redacted
+    return redact_context_snippet(excerpt)
 
 
 def _collect_inventory_items(
@@ -433,6 +374,8 @@ def scan_target(
     findings: list[dict[str, Any]] = []
     inventory_components: list[dict[str, Any]] = []
     inaccessible_files: list[dict[str, str]] = []
+    partially_decoded_files: list[dict[str, str]] = []
+    parser_warnings: list[dict[str, str]] = []
     unsupported_files: list[str] = []
     skipped_files_breakdown: dict[str, int] = {
         "excluded_dirs": 0,
@@ -440,6 +383,7 @@ def scan_target(
         "excluded_by_scope": 0,
         "lockfiles": 0,
         "non_code_assets": 0,
+        "binary_or_oversized": 0,
         "unsupported_extensions": 0,
     }
     excluded_skill_rel_dirs = [
@@ -492,17 +436,36 @@ def scan_target(
             continue
 
         try:
-            raw_text = fpath.read_text(encoding="utf-8")
-        except (PermissionError, OSError, UnicodeDecodeError) as exc:
+            raw_bytes = fpath.read_bytes()
+        except (PermissionError, OSError) as exc:
             msg = safe_exception_message(exc)
             inaccessible_files.append({"file": rel, "reason": msg})
             errors.append(f"Inaccessible file {rel}: {msg}")
             continue
 
+        if len(raw_bytes) > _MAX_SCAN_FILE_BYTES or b"\x00" in raw_bytes[:4096]:
+            skipped_files_breakdown["binary_or_oversized"] += 1
+            unsupported_files.append(f"{rel} (binary or >{_MAX_SCAN_FILE_BYTES // 1_000_000}MB limit)")
+            files_skipped += 1
+            continue
+
+        try:
+            raw_text = raw_bytes.decode("utf-8")
+        except UnicodeDecodeError:
+            raw_text = raw_bytes.decode("utf-8", errors="replace")
+            warn_msg = f"Partial decode in {rel}: non-UTF-8 bytes decoded with U+FFFD replacement."
+            partially_decoded_files.append({"file": rel, "reason": warn_msg})
+            errors.append(warn_msg)
+
         files_scanned += 1
         languages_seen.add(lang)
         raw_lines = raw_text.splitlines()
-        stripped_text = _strip_comments_preserve_lines(raw_text, lang)
+        stripped_text, prep_warnings, malformed = strip_comments_with_diagnostics(raw_text, lang)
+        if malformed or prep_warnings:
+            for pw in prep_warnings:
+                msg = f"Parser warning in {rel}: {pw}"
+                parser_warnings.append({"file": rel, "reason": msg})
+                errors.append(msg)
         code_lines = stripped_text.splitlines()
         # Pad line count parity if trailing newline differs
         while len(code_lines) < len(raw_lines):
@@ -511,7 +474,7 @@ def scan_target(
         logical_stmts = extract_logical_statements(raw_text, code_lines, lang)
 
         # Build crypto usage inventory across single-line & syntax-aware logical statements
-        if lang != "json":
+        if lang not in ("json", "key"):
             inv_lines = list(code_lines)
             for st in logical_stmts:
                 if st.start_line - 1 < len(inv_lines):
@@ -527,10 +490,17 @@ def scan_target(
                 )
             )
 
+        is_localization_json = lang == "json" and (
+            any(part.lower() in ("locales", "locale", "i18n", "translations") for part in rel_path.parts[:-1])
+            or ".i18n." in fpath.name.lower()
+        )
+
         # Evaluate modular rules applicable to this language
         for rule in active_rules:
             if lang == "json":
                 if "json" not in rule.languages and rule.category != "secret":
+                    continue
+                if is_localization_json and rule.rule_id == "cses.secret.json-hardcoded-credential":
                     continue
             elif "*" not in rule.languages and lang not in rule.languages:
                 continue
@@ -657,7 +627,7 @@ def scan_target(
         scan_status = "inaccessible_files"
     elif files_scanned == 0:
         scan_status = "nothing_scanned"
-    elif inaccessible_files:
+    elif inaccessible_files or partially_decoded_files or parser_warnings:
         scan_status = "partial"
     elif findings:
         scan_status = "completed_with_findings"
@@ -677,9 +647,13 @@ def scan_target(
     if excluded_skill_rel_dirs:
         limitations.append(f"Excluded nested CryptoGuard skill installation directory: {', '.join(excluded_skill_rel_dirs)}")
     if unsupported_files:
-        limitations.append(f"Unsupported or skipped lock/non-code files: {', '.join(unsupported_files[:10])}")
+        limitations.append(f"Unsupported or skipped lock/non-code/binary files: {', '.join(unsupported_files[:10])}")
     if inaccessible_files:
-        limitations.append(f"{len(inaccessible_files)} file(s) could not be read due to permissions or encoding errors.")
+        limitations.append(f"{len(inaccessible_files)} file(s) could not be read due to permissions or OS errors.")
+    if partially_decoded_files:
+        limitations.append(f"{len(partially_decoded_files)} file(s) contained non-UTF-8 bytes and were scanned with replacement decoding.")
+    if parser_warnings:
+        limitations.append(f"{len(parser_warnings)} file(s) had comment-preprocessing or parser warnings.")
     limitations.append("Static repository scan only; live TLS endpoints require separate authorized tls-check.")
 
     return {
@@ -693,6 +667,8 @@ def scan_target(
         "excluded_skill_dirs": excluded_skill_rel_dirs,
         "languages_detected": sorted(languages_seen),
         "inaccessible_files": inaccessible_files,
+        "partially_decoded_files": partially_decoded_files,
+        "parser_warnings": parser_warnings,
         "unsupported_files": unsupported_files,
         "rules_executed": sorted(rules_executed_ids),
         "rules_skipped": rules_skipped,

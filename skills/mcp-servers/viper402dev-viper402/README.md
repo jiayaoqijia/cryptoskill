@@ -6,7 +6,7 @@
 
 <p align="center"><a href="https://viper402.dev">viper402.dev</a> · <a href="https://api.viper402.dev/health">API health</a></p>
 
-Pay-per-call (x402 V2, Solana USDC or Base USDC) pre-trade safety, pre-sign transaction firewall & swap-routing API for autonomous **Solana and Base** trading agents (6 paid endpoints: 5 Solana + 1 Base ERC-20), running on **Cloudflare Workers**, plus an installable MCP server.
+Pay-per-call (x402 V2, Solana USDC or Base USDC) pre-trade safety, pre-sign transaction firewall & swap-routing API for autonomous **Solana and Base** trading agents (6 paid endpoints: 5 Solana + 1 Base ERC-20), running on **Cloudflare Workers**, plus an installable stdio MCP server and a hosted remote Streamable HTTP MCP endpoint (`https://api.viper402.dev/mcp`).
 
 Default URL: **https://api.viper402.dev**
 
@@ -45,7 +45,7 @@ src/services/swapBuilder.ts  Jupiter swap build + simulateTransaction via the co
 src/services/cache.ts        caches.default wrapper
 src/services/limiter.ts      client IP + DO helpers
 src/services/upstream.ts     fetch/RPC helpers with timeouts
-mcp-server/                  viper402-mcp (stdio MCP server)
+mcp-server/                  viper402-mcp (stdio MCP server; the hosted /mcp endpoint lives in src/mcpHttp.ts)
 sdk/                         viper402-sdk (zero-dependency TypeScript client + agent framework adapters)
 wrangler.jsonc, deploy-cf.sh
 ```
@@ -97,6 +97,32 @@ npx skills add viper402dev/viper402
 Installs [`SKILL.md`](SKILL.md), which teaches the agent to run a Viper402 preflight before any Solana swap and never to sign a swap whose verdict is `BLOCK` (or to build swaps through `/v1/build-safe-swap`, which fails closed with HTTP 422).
 
 ## MCP (Claude Code / Cursor / elizaOS)
+
+### Hosted remote MCP (zero install, Streamable HTTP)
+
+Point any remote MCP client at **https://api.viper402.dev/mcp** (also reachable at **https://viper402.dev/mcp**). Nothing to install or run locally; it exposes the same six tools as `viper402-mcp`.
+
+```json
+{
+  "mcpServers": {
+    "viper402": {
+      "url": "https://api.viper402.dev/mcp"
+    }
+  }
+}
+```
+
+```bash
+claude mcp add --transport http viper402 https://api.viper402.dev/mcp
+```
+
+- `initialize`, `ping` and `tools/list` are free.
+- `tools/call` automatically uses the 15 free calls/day per IP free tier. No API key or wallet is needed.
+- When the daily free tier is used up, the hosted endpoint returns payment instructions instead of charging. For more calls, pay per call with x402 V2 USDC on Solana or Base through the [REST API](https://api.viper402.dev/.well-known/x402), or run the local stdio MCP below with `SOLANA_PRIVATE_KEY` set.
+- Discovery: [`https://api.viper402.dev/.well-known/mcp.json`](https://api.viper402.dev/.well-known/mcp.json) (also at [`https://viper402.dev/.well-known/mcp.json`](https://viper402.dev/.well-known/mcp.json)) lists the endpoints, transport, protocol versions, tools and free tier.
+
+### Local stdio MCP (`npx`)
+
 ```bash
 claude mcp add viper402 -e VIPER402_API_URL=https://api.viper402.dev -e SOLANA_PRIVATE_KEY=... -- npx -y viper402-mcp
 ```
@@ -106,6 +132,7 @@ Tools: `preflight_token` ($0.01), `batch_preflight_tokens` ($0.04, up to 10 mint
 
 [![viper402dev/viper402 MCP server](https://glama.ai/mcp/servers/viper402dev/viper402/badges/score.svg)](https://glama.ai/mcp/servers/viper402dev/viper402)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-viper402dev-viper402-bf8f42bd/badge.svg)](https://www.tensorblock.co/mcp/servers/github-viper402dev-viper402-bf8f42bd)
+[![x402-list](https://x402-list.com/badge/viper402.svg)](https://x402-list.com/services/viper402)
 
 Viper402 is listed in the [Glama MCP directory](https://glama.ai/mcp/servers). There you can:
 
