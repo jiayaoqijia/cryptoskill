@@ -70429,7 +70429,7 @@
     "mcp-servers/dextermos-dev-genesis-x402-firewall": {
       "repo": "dextermos-dev/genesis-bounty-hunter",
       "path": "skills/genesis-x402-firewall/SKILL.md",
-      "revision": "b4cc146699c693274148b67f8ca081797ee2f88d",
+      "revision": "5828c6a72daf19759bff8aed83b93f30fe9321d5",
       "files": {
         "SKILL.md": "464b4829879fdebec4088786e07b3e77433b8d13ffd30c5572aa9ce637c17c40",
         "LICENSE": "a0f8e0bdb726ee2590a65d9a239e7a6f13be5a57281a65e3e2ae0affece77439"
@@ -70457,7 +70457,7 @@
     "mcp-servers/hristovdimitri2-hub-verify-x402-seller": {
       "repo": "hristovdimitri2-hub/kristo-intelligence-6",
       "path": "skills/verify-x402-seller/SKILL.md",
-      "revision": "7c5beb945cc798d2b2c7b8418a7c11c6ace0cb7d",
+      "revision": "2287874d0553bcb66065567f67bf9dc24c48443b",
       "files": {
         "SKILL.md": "8c316ae76f2ce21e3da9f034721d52e57df6d33830e0656755703bb42dd80b19",
         "LICENSE": "7b1470b58a8c1208b43d06c29bda25025001dba92934eb697d6d8bfffda3c5ea"
@@ -70792,7 +70792,7 @@
     "mcp-servers/btb-finance-add-liquidity": {
       "repo": "btb-finance/btbfrontend",
       "path": "plugins/btb-finance/skills/add-liquidity/SKILL.md",
-      "revision": "508316deb83e0d2e14f4241ec009f4bf9da3131a",
+      "revision": "517024dc037907143a52384d07f112bc79d1acf0",
       "files": {
         "SKILL.md": "12fc133ea546c638e59eb8d526c5eda1d8f0157517a77f1a6aeffaab0229aa55",
         "LICENSE": "86c5d24ed3efc011abcd12757fba4da2da6398af0cdad7f7f8fef36fa0f5103f"
@@ -70805,7 +70805,7 @@
     "mcp-servers/btb-finance-compare-pools": {
       "repo": "btb-finance/btbfrontend",
       "path": "plugins/btb-finance/skills/compare-pools/SKILL.md",
-      "revision": "508316deb83e0d2e14f4241ec009f4bf9da3131a",
+      "revision": "517024dc037907143a52384d07f112bc79d1acf0",
       "files": {
         "SKILL.md": "3a072f4b2fe71f5113f256f75729d2e7e49802a1eae2b5c2b5081e6d70e9354c",
         "LICENSE": "86c5d24ed3efc011abcd12757fba4da2da6398af0cdad7f7f8fef36fa0f5103f"
@@ -70818,7 +70818,7 @@
     "mcp-servers/btb-finance-manage-lps": {
       "repo": "btb-finance/btbfrontend",
       "path": "plugins/btb-finance/skills/manage-lps/SKILL.md",
-      "revision": "508316deb83e0d2e14f4241ec009f4bf9da3131a",
+      "revision": "517024dc037907143a52384d07f112bc79d1acf0",
       "files": {
         "SKILL.md": "1ca3c3af8109c30cfcdccfd797bc93b62c09e80d0f2dbcfc58e9c705f6754c67",
         "LICENSE": "86c5d24ed3efc011abcd12757fba4da2da6398af0cdad7f7f8fef36fa0f5103f"
@@ -76289,6 +76289,62 @@
         "references/guide.md": 420,
         "LICENSE": 420
       }
+    },
+    "mcp-servers/bgdnkor-agent-skill-guard": {
+      "repo": "bgdnkor/agent-skill-guard",
+      "path": "skills/agent-skill-guard/SKILL.md",
+      "revision": "e262ba4625bf1820336e66b0b7581641f57e5598",
+      "files": {
+        "SKILL.md": "f3d4fc899afbe1b5e010f5f0f985eee5ca1496ea75b44480377ac81a1b1936bf",
+        "LICENSE": "9c4f89799b30d61d0381f60bdc0d2d4f449f3ed5381b775014f058a3602865ed"
+      },
+      "modes": {
+        "SKILL.md": 420,
+        "LICENSE": 420
+      }
+    },
+    "exchanges/hirakoxv-faucet-bot-builder": {
+      "repo": "hirakoxv/faucet-bot-builder",
+      "path": "SKILL.md",
+      "revision": "bcb2d25f48a1d3528b4319120d127ee505bf1a1d",
+      "files": {
+        ".gitignore": "8feadde916706a6c8fad1bc7a0505b8399605bd36bfb2d108fdc93f45b6a6a82",
+        "LICENSE": "4c66dbb99b87f1c8c6b0083c3957d256949c9cdc01af289be2f418cdcdb06822",
+        "README.md": "15779b3e09f644a9660197f0f7fa95210050132569ba470dfcbc9e1904a9e90a",
+        "SKILL.md": "5278813d54b1c7c5115bc59e43cf7e16197832bd12001acebe57ccbcd3572fdd",
+        "references/agents.md": "5d5d52be212d491fd5d335e28de361d0c7180c8c3b83bfb8279cbe6382d01529",
+        "references/captcha.md": "5371dfd133ebcbfcb7286f1a017b6ec6733630ee899f9d0d35708c99402e48a8",
+        "references/pitfalls.md": "ff2f21ea71fb2d49516f9a38979f7c8cb355a418a2e9ad79c44131a859c83bf4",
+        "references/recon.md": "4ee154833ceb2d8eac68340a3dc863e9edcf029cc4e47f48527991bb9703fe33",
+        "references/solver-choice.md": "616b318cd8df0854cbee773d808c79ae50f5fddedc130087ffc4bbde845e36f9",
+        "references/ui-spec.md": "08a0a05c4f8312630c38817555772ce80738b35a484659b261411509e5042a37",
+        "scripts/hx_client.py": "319dc4573c2cc86c528e3047120b093c5055e6a5763b589b971301f74d3db4ad",
+        "scripts/rotation_solver.py": "9cdc9ed71ac37b56c3bd90e50ca486b0c7d67865e83e9e81d3cc324b4f4950e6",
+        "scripts/solver_client.py": "0045f32a1302841836600b817d7d6230c56921a6afcc85e47419c9d0ea44d699",
+        "templates/solver_setup.py": "6d0129df0606311f0d86a6fc51a26231cb6cbbf183554ea9e010e81cef11db1e",
+        "templates/ui_scaffold.py": "50b4c6d438862510e54799dc9061cc17c97606899ccee4c4370c5e1f7e357c92",
+        "tests/test_picker.py": "55464bc88fa7d2e35aae393fbe5de8d09972ee5234356e7dbdb1ce4300842b3a",
+        "tests/test_solver.py": "14978ac5fc395fa4fb78f930a7034bbf0b989632d5a2fcb1f85909709a7b0ad4"
+      },
+      "modes": {
+        ".gitignore": 420,
+        "LICENSE": 420,
+        "README.md": 420,
+        "SKILL.md": 420,
+        "references/agents.md": 420,
+        "references/captcha.md": 420,
+        "references/pitfalls.md": 420,
+        "references/recon.md": 420,
+        "references/solver-choice.md": 420,
+        "references/ui-spec.md": 420,
+        "scripts/hx_client.py": 420,
+        "scripts/rotation_solver.py": 420,
+        "scripts/solver_client.py": 420,
+        "templates/solver_setup.py": 420,
+        "templates/ui_scaffold.py": 420,
+        "tests/test_picker.py": 420,
+        "tests/test_solver.py": 420
+      }
     }
   },
   "repositories": {
@@ -76450,7 +76506,7 @@
     "priors-agents/priors": "64bcad40d82308a0173f3112a92f068b71c66885",
     "ox31461/gasless-anygas-robyn-relay": "b2ac270d6f7e55a685db3efa987684e2e2913f04",
     "pokiehead/sic-crypto-kit": "40608e3ed0286b32596aa6c5704c63a643971cb5",
-    "hristovdimitri2-hub/kristo-intelligence-6": "7c5beb945cc798d2b2c7b8418a7c11c6ace0cb7d",
+    "hristovdimitri2-hub/kristo-intelligence-6": "2287874d0553bcb66065567f67bf9dc24c48443b",
     "loomdesk-hq/agents": "ac16b1d8a37acf2f3c7b39c781031d3299c5bcd0",
     "abhi15724/quantforge-ai": "bcae9b2d00ece4449d5ccdf202300cb49ee92973",
     "aveetechapp/avee-skills": "fe4b9338c4f341043b3115ab07bf72664f0005c0",
@@ -76547,7 +76603,7 @@
     "nirholas/hookforge": "1f8a6ad44f5051e0068668657fe99b12f4491584",
     "onyebuchidaniel60/levelbreak-arena": "42fe1a2bd7a54dcfdda6f57ab4b25d016bfc18aa",
     "imal1ice/ownerwatch-mcp": "c853e25d2eece183aedee04f5d3bf109d4cfa005",
-    "nirholas/agenti": "264879ca671cce29836eef4e0146e323cae8244e",
+    "nirholas/agenti": "8475f5065fe0b83fcac9d135f35b974473130d1b",
     "nirholas/bnbchain-mcp": "ed9c37305b7add0dfb7d8e21aae2e080eadb5ce4",
     "ralf9090/crypto-funding-arb-mcp": "a49a170d94b86776bf92bc98162d9d128a6aada4",
     "ralf9090/token-honeypot-audit-mcp": "89556d4fc3de2f249f53b1f2f11bd8d358a703d4",
@@ -76672,12 +76728,12 @@
     "nirholas/pump-fun-sdk": "da9cb18d9959281bc6d09fc99f86e5f16382f83d",
     "leyingwei03-ux/timeblock-x402-intel": "6d9539c1b000ded285a69c243126c48f3ff11652",
     "avrahamadvisory/safetocall-mcp": "3836dca28e0834c27e8a5a665c74b03877c61d73",
-    "dextermos-dev/genesis-bounty-hunter": "b4cc146699c693274148b67f8ca081797ee2f88d",
+    "dextermos-dev/genesis-bounty-hunter": "5828c6a72daf19759bff8aed83b93f30fe9321d5",
     "vectorialdata/terminal-mcp": "a898f410df400ba79d267e2791f194cbf2a2ebd5",
     "unitxfi/unitx-mcp": "f65d255906209d3e543aed4f9272c9e1989eb7b5",
     "buibuibui9527/b2b-x402-mcp-gateway": "628db6de92e3c9568d11552b2f60c0d992fd89b1",
     "terragent/mcp": "c8a7c0ffbd2f9da3d74e72d51d90faa4b7abf2b7",
-    "btb-finance/btbfrontend": "508316deb83e0d2e14f4241ec009f4bf9da3131a",
+    "btb-finance/btbfrontend": "517024dc037907143a52384d07f112bc79d1acf0",
     "xgbtxy/solana-perps-funding-guard": "ff738a11d883ac3339b3a641a70192fa439d2b75",
     "zxzinn/financial-intelligence-mcp": "44958dd7f147b30a4958b388c810d889a624d25f",
     "x402lab/aegis-402-mcp": "566f5a0dd5deef8b508fb2e6387f0df3d6045d34",
@@ -76701,6 +76757,9 @@
     "ergoscan/mcp": "4e5551d606455b410a5b105b15c17933b2e8db15",
     "bitpont/mcp-server": "a4f0991a601a9e4958ce024155ce1cb3474ab46b",
     "tokpie/crypto-founder-skills": "a89d562924b3a220b3d7a7d48a3dc2440022de65",
-    "collab-homes/tokenlens-ai-mcp": "b0756c6182ac921b4d6d31f61e2d7e04ff668d9d"
+    "collab-homes/tokenlens-ai-mcp": "dad0d55a03164dd1ad19c1275cf9707bb5831c48",
+    "bgdnkor/agent-skill-guard": "e262ba4625bf1820336e66b0b7581641f57e5598",
+    "hirakoxv/faucet-bot-builder": "bcb2d25f48a1d3528b4319120d127ee505bf1a1d",
+    "minjuuuun/kdata-works-mcp-servers": "20c090adbfe15fd551d702b0432314a0c40452a5"
   }
 }

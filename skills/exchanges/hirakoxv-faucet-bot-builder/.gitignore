@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Secrets & runtime files (bot configs hold emails, cookies, solver API keys)
+*_config.json
+*.log
+*.log.1
+.env
+.env.*
+
+# Backups / archives / editors
+*.bak
+*.orig
+*.zip
+.DS_Store
+.idea/
+.vscode/

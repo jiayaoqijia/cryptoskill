@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T00:40:16.515074+00:00",
+  "generated_at": "2026-12-19T06:30:50.247476+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -118921,6 +118921,68 @@
         "gate.com"
       ]
     },
+    "exchanges/hirakoxv-faucet-bot-builder": {
+      "name": "faucet-bot-builder",
+      "execution_model": "router_orchestrator",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "exchanges/hyperliquid": {
       "name": "hyperliquid",
       "execution_model": "read_only",
@@ -136174,6 +136236,68 @@
         },
         "uses_remote_install_script": {
           "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
+    "mcp-servers/bgdnkor-agent-skill-guard": {
+      "name": "agent-skill-guard",
+      "execution_model": "installer_bootstrap",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -296843,31 +296967,31 @@
     }
   },
   "summary": {
-    "discovered": 4770,
-    "processed": 4770,
+    "discovered": 4772,
+    "processed": 4772,
     "skipped_no_skill_md": 0,
     "execution_models": {
       "read_only": 3282,
-      "router_orchestrator": 260,
+      "router_orchestrator": 261,
       "unknown": 598,
       "analysis_only": 296,
       "unsigned_tx_builder": 134,
       "local_executor": 120,
-      "installer_bootstrap": 58,
+      "installer_bootstrap": 59,
       "custodial_executor": 22
     },
     "capability_counts": {
       "auto_invocable": 3,
-      "can_execute_shell": 1868,
-      "can_install_code": 903,
-      "can_write_files": 340,
-      "can_browse_web": 433,
-      "can_spawn_subagents": 425,
+      "can_execute_shell": 1870,
+      "can_install_code": 905,
+      "can_write_files": 341,
+      "can_browse_web": 435,
+      "can_spawn_subagents": 427,
       "can_move_funds": 363,
-      "requires_private_key": 726,
+      "requires_private_key": 727,
       "requires_hosted_operator": 489,
-      "uses_remote_install_script": 59,
-      "mutable_remote_runtime": 903
+      "uses_remote_install_script": 60,
+      "mutable_remote_runtime": 905
     }
   }
 }
