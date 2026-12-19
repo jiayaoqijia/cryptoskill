@@ -3,9 +3,10 @@
 
 usage: market_map.py [MARKET] [--view world|chord|both] [--limit N]
   MARKET  stocks, crypto or all (default all)
-  --view  world = the whole market (Nasdaq for US stocks, CoinMarketCap for crypto), default
+  --view  crypto only (stocks are always the chord view):
+          world = the whole crypto market (CoinMarketCap), default
           chord = only what traded on the chains Chord indexes (its own trade tape)
-          both  = the two views (two calls a market)
+          both  = the two views (two calls)
   --limit how many assets to list per view (default 12, max 40)
 """
 import os
@@ -48,36 +49,17 @@ def world(market, limit):
     for t in tiles[:limit]:
         tok = t.get("token")
         top.append({
-            "symbol": t.get("symbol"), "name": t.get("name"), "sector": t.get("sector"),
+            "symbol": t.get("symbol"), "name": t.get("name"),
             "priceUsd": num(t.get("priceUsd"), 6), "change24hPct": num(t.get("change24hPct")),
             "volumeUsd": num(t.get("volumeUsd"), 0), "sharePct": t.get("sharePct"),
             "marketCapUsd": num(t.get("marketCapUsd"), 0),
             "onChord": {"chain": chain_label(tok.get("chain")), "address": tok.get("address"), "symbol": tok.get("symbol")} if tok else None,
         })
-    res = {
+    return {
         "market": market, "view": "world", "source": d.get("source"), "asOf": iso(d.get("updatedAt")),
         "totalUsd": num(d.get("totalUsd"), 0), "assets": d.get("assets"), "up": d.get("up"), "down": d.get("down"),
         "tradableOnChord": d.get("tradable"), "top": top, "rest": d.get("rest"),
     }
-    # Sectors: only US stocks carry one, and only the listed tiles (the largest by dollars) are grouped.
-    if any(t.get("sector") for t in tiles):
-        groups = {}
-        for t in tiles:
-            s = t.get("sector") or "Unknown"
-            g = groups.setdefault(s, {"sector": s, "volumeUsd": 0.0, "sharePct": 0.0, "weighted": 0.0, "symbols": []})
-            vol = t.get("volumeUsd") or 0
-            g["volumeUsd"] += vol
-            g["sharePct"] += t.get("sharePct") or 0
-            g["weighted"] += vol * (t.get("change24hPct") or 0)
-            g["symbols"].append(t.get("symbol"))
-        sectors = []
-        for g in sorted(groups.values(), key=lambda x: -x["volumeUsd"]):
-            sectors.append({"sector": g["sector"], "volumeUsd": round(g["volumeUsd"]), "sharePct": round(g["sharePct"], 2),
-                            "avgChange24hPct": round(g["weighted"] / g["volumeUsd"], 2) if g["volumeUsd"] else None, "symbols": g["symbols"]})
-        res["sectors"] = sectors
-        res["sectorsCover"] = {"assets": len(tiles), "sharePct": round(sum(t.get("sharePct") or 0 for t in tiles), 2),
-                               "note": "Sectors group the most traded assets only; avgChange24hPct is weighted by dollars traded."}
-    return res
 
 
 def chord(market, limit):
@@ -115,9 +97,10 @@ def main(argv):
     markets = ["stocks", "crypto"] if market == "all" else [market]
     maps = []
     for m in markets:
-        if view in ("world", "both"):
+        # There is no map of the whole US stock market: stocks are the stock tokens on Chord, whatever the view.
+        if m == "crypto" and view in ("world", "both"):
             maps.append(world(m, limit))
-        if view in ("chord", "both"):
+        if m == "stocks" or view in ("chord", "both"):
             maps.append(chord(m, limit))
     c.out({"maps": maps})
 
