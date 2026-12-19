@@ -56,7 +56,7 @@ description: Operate PolyBot safely - read Polymarket data, check strategies and
 
 - `MCP_RATE_LIMIT_PER_MIN`, `MCP_MAX_DAILY_TRADES` and `MCP_DAILY_LOSS_LIMIT_USD` are configured but not yet enforced ([#36](https://github.com/cryptuon/polybot/issues/36), [#11](https://github.com/cryptuon/polybot/issues/11)). Keep your own count and stay well inside them.
 - Approvals live in a cwd-relative JSON file ([#22](https://github.com/cryptuon/polybot/issues/22)): run `polybot mcp pending` from the same directory as the server.
-- `get_strategy_performance`, `get_strategy_logs`, `get_strategy_signals`, `analyze_strategy`, `compare_strategies` and `suggest_strategy_improvements` currently fail with `AttributeError ... DuckDBStore` ([#74](https://github.com/cryptuon/polybot/issues/74)). Say so instead of guessing their output; `get_strategy_code`, `get_strategy_config`, `get_positions`, `get_orders` and `get_shadow_performance` work.
+- `get_strategy_logs` and `get_strategy_signals` need the strategy logs service. When it is not running they return an empty list with an `error` field: say the logs were unavailable instead of reporting no activity. The performance tools sum the `strategy_stats` table and do not separate shadow from live trades.
 - The live tools (`submit_order`, `cancel_order`, `close_position`) also call executor client methods that do not exist yet ([#9](https://github.com/cryptuon/polybot/issues/9)).
 - Kalshi and Opinion venues are stubs. Only Polymarket works.
 - Nothing PolyBot or you produce is financial advice; say so when you report a trade idea.

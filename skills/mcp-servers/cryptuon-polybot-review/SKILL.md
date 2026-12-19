@@ -11,8 +11,8 @@ A paper PnL is easy to overstate and a live order is hard to undo. Check these i
 
 - `get_config` (MCP) or `polybot config`: `ai_trading_mode`, `require_approval`, risk limits. `get_strategies`: each strategy's `enabled` and `shadow` flags.
 - Label every number as **shadow (paper)** or **live**. Do not mix them in one figure.
-- Several assessment tools (`get_strategy_performance`, `get_strategy_logs`, `get_strategy_signals`, `analyze_strategy`, `compare_strategies`, `suggest_strategy_improvements`) currently fail ([#74](https://github.com/cryptuon/polybot/issues/74)). Work from `get_positions`, `get_orders`, `get_strategy_config` and `get_shadow_performance`, and list what you could not check.
 - `get_shadow_performance` and `db_stats` both sum the `strategy_stats` table in DuckDB over all strategies; despite its name, `get_shadow_performance` does not filter to shadow trades. For one strategy, pass `strategy` to `get_orders` and check its shadow flag.
+- `get_strategy_performance`, `compare_strategies`, `analyze_strategy` and `suggest_strategy_improvements` read the same `strategy_stats` table, so they do not separate shadow from live either. `get_strategy_logs` and `get_strategy_signals` read the strategy logs service; when it is not running they return an empty list with an `error` field. Say the logs were unavailable, not that there were none, and list what you could not check.
 
 ## 2. How were paper fills simulated?
 
@@ -25,7 +25,7 @@ A paper PnL is easy to overstate and a live order is hard to undo. Check these i
 - Count trades and distinct markets (`get_positions`, `get_orders`). A handful of trades, or one event's markets, is anecdote.
 - Prediction markets resolve to 0 or 1. Open positions marked to the mid say little about the outcome; separate realized PnL on resolved markets from unrealized PnL.
 - Ask how many configurations were tried before this one. Parameters tuned on the same period they are reported on overstate the result.
-- Look at the strategy's logs (dashboard, or `get_strategy_logs` once #74 is fixed) for errors and gaps: a strategy that was down half the period did not "avoid losses".
+- Look at the strategy's logs (dashboard, or `get_strategy_logs`) for errors and gaps: a strategy that was down half the period did not "avoid losses".
 
 ## 4. For a pending live approval or an AI trade proposal
 

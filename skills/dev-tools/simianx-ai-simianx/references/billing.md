@@ -2,8 +2,8 @@
 
 **For agents.** Calls use the points of the user's plan at the website's rates, within the budgets the user set on
 this key. A price check before each run is not needed; when the user asks about costs, the balance or the budgets,
-answer from `GET /v1/me`, `GET /v1/usage` or the headers. On a `402` (below), say that the points or this key's budget
-ran out and give the links. Code clients read everything here from the headers and `POST /v1/analysis/quote`.
+answer from `GET /v1/me`, `GET /v1/usage` or the headers. On a `402` (below), say whether the account's points or this
+key's own budget ran out and give the matching link. Code clients read everything here from the headers and `POST /v1/analysis/quote`.
 
 ## How points work
 
@@ -27,8 +27,27 @@ ran out and give the links. Code clients read everything here from the headers a
 ```
 
 Hand the relevant link to the human, once, plainly. There is no top-up and no pay-per-call; never ask for card
-details. A deep run that pauses for points (`deep.paused`) and a news stream that closes with `paused_budget` are the
-same case.
+details.
+
+`budget_exceeded` (with `window`: `today` or `month`) and `call_over_cap` are this key's own limits, set by the person
+who approved the key; the account may still have points. Both add `data.actions.edit_key.url`, the website's key page
+where the person raises the limit (a key cannot raise its own limits: `PATCH /v1/keys/{id}` answers
+`key_limits_locked`). `budget_exceeded` also adds `data.budget_resets_at` (the key's UTC day or calendar month): say the
+key's budget was reached and when it starts over. `call_over_cap` means this one call costs more than the key's per-call
+cap: it never passes by waiting, so say so. In both cases give the `edit_key` link; the plan links are for points.
+
+```json
+{"code": 402, "notify": "This key's points budget is used up for the period.",
+ "data": {"reason": "budget_exceeded", "window": "today", "budget_left": 0, "required_points": 0.5,
+          "available_points": 41.5, "budget_resets_at": "2026-12-19T00:00:00+00:00",
+          "actions": {"edit_key": {"url": "https://www.simianx.ai/#api"}, "renew_now": {"…": "…"},
+                      "change_plan": {"…": "…"}, "subscribe": {"…": "…"}}}}
+```
+
+A deep run that pauses for points (`deep.paused`, `reason: no_points`) is the points case. A news stream that closes
+with `paused_budget` carries only `reason`: `insufficient_points` is the account's points (plan links:
+https://www.simianx.ai/pricing); `budget_exceeded` or `call_over_cap` is this key's own limit (`GET /v1/me` →
+`key.budget_left`; the key page is https://www.simianx.ai/#api).
 
 ## 429
 
@@ -45,7 +64,7 @@ same case.
 
 ## 426
 
-`{"code": 426, "data": {"reason": "skill_outdated", "minimum_version": "1.0.20", "current_version": "1.0.20", "skill_url": "https://www.simianx.ai/SKILL.md"}}`
+`{"code": 426, "data": {"reason": "skill_outdated", "minimum_version": "1.0.21", "current_version": "1.0.21", "skill_url": "https://www.simianx.ai/SKILL.md"}}`
 
 Your cached skill is older than the API allows. Re-read `skill_url`, then retry the request with the new version in
 `X-SimianX-Skill`. `GET /v1/skill` always answers (it is the update path) and lists the changelog and deprecations.

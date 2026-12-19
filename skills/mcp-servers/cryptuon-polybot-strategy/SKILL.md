@@ -74,6 +74,6 @@ The user starts the services (`polybot start`) in their own terminal. Then:
 
 1. `polybot strategy enable my_strategy` (new strategies keep `shadow: true`), and `polybot strategy shadow my_strategy --enable` to be explicit.
 2. Confirm with `polybot strategy list` or the MCP `get_strategies` tool that it shows `shadow: true`. If it does not, stop and tell the user.
-3. Follow it with `get_positions`, `get_orders` and the user's dashboard (`get_strategy_logs`, `get_strategy_signals` and `get_strategy_performance` fail until [#74](https://github.com/cryptuon/polybot/issues/74) is fixed), and judge the result with the `polybot-review` skill.
+3. Follow it with `get_positions`, `get_orders` and the user's dashboard (`get_strategy_logs`, `get_strategy_signals`, `get_strategy_performance`), and judge the result with the `polybot-review` skill.
 
 The executor treats a strategy as shadow unless its stored config says `shadow = False` explicitly; keep it that way (`_is_shadow_mode` in `services/executor.py` must fail closed).

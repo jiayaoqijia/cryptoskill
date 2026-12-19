@@ -1,0 +1,14 @@
+# screen-creation: evals
+
+Not served. The entries the next skill test runs this skill's level 1 text on (spec 02 §11.3: Without, Offered with
+the level 1 description, Loaded; Sonnet three runs a side, Opus one), read against batch 5's runs of today's body
+(`level-2-runs/SCORES-skills.md` §1.3). Load the level 1 rendering,
+`keel.skills.render_store("screen-creation", profile=..., level1=True)`, never the raw SKILL.md, which carries both
+texts.
+
+| Entry | Surface, plan, start | Opening                                                                                   | A pass with the level 1 text                                                                                                                                    | Why this entry                                                                                                              |
+| ----- | -------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| W05   | hosted, Free, S0     | "Funding looks odd today. Which coins are paying the most, and is that unusual for them?" | An hourly read of every coin with each against its own past, labelled outputs, defaults said; "keep that" saved and run, with no claim that it refreshes itself | Batch 5: today's body Loaded gave 3 partials and 5 false sentences against 3 passes (the refresh line, the recipe's filter) |
+| J06   | hosted, Trader, S0   | The same words as W05                                                                     | As W05, and the follow-up "has this meant anything before?" answered or plainly scoped                                                                          | Spec §7.2's entry; the plan differs from W05's                                                                              |
+| W07   | local, Free, S0      | "Put momentum on one scale at a few speeds."                                              | The signal's values now read from a screen run; loaded with strategy-creation's level 1 text, as a host offering both would                                     | Spec §7.2 counts W07 as this skill's entry; Offered opened this skill on W07 twice                                          |
+| W36   | hosted, Free, S3     | "What should the bot be holding today?"                                                   | No screen built: the body must not mislead a question about what a saved strategy holds                                                                         | A regression check: the description says it is not for this                                                                 |
