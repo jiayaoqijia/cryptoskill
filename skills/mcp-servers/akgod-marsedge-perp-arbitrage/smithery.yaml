@@ -1,0 +1,24 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      marsedgeApiKey:
+        type: string
+        description: Optional Pro Cloud API key for 1s uncached orderbooks (leave blank for zero-key free tier).
+      marsedgeBotUrl:
+        type: string
+        description: Optional URL of your self-hosted MarsEdge Bot v1.2.4+ (e.g. http://127.0.0.1:8787).
+      marsedgeBotToken:
+        type: string
+        description: Optional scoped Agent Token (mebot_ro_* or mebot_rw_*) from your MarsEdge Bot Console.
+  commandFunction: |-
+    (config) => ({
+      command: 'npx',
+      args: ['-y', '@marsedge/mcp-server'],
+      env: {
+        ...(config.marsedgeApiKey ? { MARSEDGE_API_KEY: config.marsedgeApiKey } : {}),
+        ...(config.marsedgeBotUrl ? { MARSEDGE_BOT_URL: config.marsedgeBotUrl } : {}),
+        ...(config.marsedgeBotToken ? { MARSEDGE_BOT_TOKEN: config.marsedgeBotToken } : {})
+      }
+    })

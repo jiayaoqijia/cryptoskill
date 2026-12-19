@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """Market Map (ChordSI): where money moved today, stocks and crypto.
 
-usage: market_map.py [MARKET] [--view world|chord|both] [--limit N]
+usage: market_map.py [MARKET] [--limit N]
   MARKET  stocks, crypto or all (default all)
-  --view  crypto only (stocks are always the chord view):
-          world = the whole crypto market (CoinMarketCap), default
-          chord = only what traded on the chains Chord indexes (its own trade tape)
-          both  = the two views (two calls)
-  --limit how many assets to list per view (default 12, max 40)
+  --limit how many assets to list per map (default 12, max 40)
+
+Both maps are Chord's own trade tape: what traded on the chains Chord indexes, in the last 24 hours.
 """
 import os
 import sys
@@ -18,7 +16,7 @@ import chord_api as c  # noqa: E402
 
 c.SKILL = "market-map"
 
-USAGE = "usage: market_map.py [stocks|crypto|all] [--view world|chord|both] [--limit N]"
+USAGE = "usage: market_map.py [stocks|crypto|all] [--limit N]"
 
 
 def iso(ms):
@@ -42,27 +40,7 @@ def fetch(path, market, what):
     return c.ok(d, what)
 
 
-def world(market, limit):
-    d = fetch("/v1/explore/world", market, f"world map of {market}")
-    tiles = d.get("tiles") or []
-    top = []
-    for t in tiles[:limit]:
-        tok = t.get("token")
-        top.append({
-            "symbol": t.get("symbol"), "name": t.get("name"),
-            "priceUsd": num(t.get("priceUsd"), 6), "change24hPct": num(t.get("change24hPct")),
-            "volumeUsd": num(t.get("volumeUsd"), 0), "sharePct": t.get("sharePct"),
-            "marketCapUsd": num(t.get("marketCapUsd"), 0),
-            "onChord": {"chain": chain_label(tok.get("chain")), "address": tok.get("address"), "symbol": tok.get("symbol")} if tok else None,
-        })
-    return {
-        "market": market, "view": "world", "source": d.get("source"), "asOf": iso(d.get("updatedAt")),
-        "totalUsd": num(d.get("totalUsd"), 0), "assets": d.get("assets"), "up": d.get("up"), "down": d.get("down"),
-        "tradableOnChord": d.get("tradable"), "top": top, "rest": d.get("rest"),
-    }
-
-
-def chord(market, limit):
+def tape(market, limit):
     d = fetch("/v1/explore/map", market, f"Chord map of {market}")
     top = [{
         "symbol": t.get("symbol"), "name": t.get("name"), "chain": chain_label(t.get("chain")), "address": t.get("address"),
@@ -87,22 +65,15 @@ def main(argv):
     market = (pos[0] if pos else "all").strip().lower()
     if market not in ("stocks", "crypto", "all"):
         c.die(f"market must be stocks, crypto or all. {USAGE}")
-    view = str(opt.get("view", "world")).lower()
-    if view not in ("world", "chord", "both"):
-        c.die(f"--view must be world, chord or both. {USAGE}")
+    # Until version 1.2 the skill also had a "world" view of the whole crypto market.
+    if str(opt.get("view", "chord")).lower() != "chord":
+        c.die("the whole-market view is on getchord.xyz/ask/explore only; this skill maps what traded on the chains Chord indexes.")
     try:
         limit = max(1, min(40, int(opt.get("limit", 12))))
     except ValueError:
         c.die("--limit must be a whole number")
     markets = ["stocks", "crypto"] if market == "all" else [market]
-    maps = []
-    for m in markets:
-        # There is no map of the whole US stock market: stocks are the stock tokens on Chord, whatever the view.
-        if m == "crypto" and view in ("world", "both"):
-            maps.append(world(m, limit))
-        if m == "stocks" or view in ("chord", "both"):
-            maps.append(chord(m, limit))
-    c.out({"maps": maps})
+    c.out({"maps": [tape(m, limit) for m in markets]})
 
 
 if __name__ == "__main__":
