@@ -1,11 +1,11 @@
 ---
 name: keel-overfit-check
-description: "Probe whether a backtest result holds outside the window it was fitted on: re-run the strategy on disjoint windows and regimes, optionally perturb the sensitive parameters, compare the runs once, and report what held and what moved against the person's own bar, with no grade. Use when the user asks \"is this real?\", \"is this overfit?\", \"out-of-sample\", \"walk-forward\", or asks for a robustness check; the check is most informative on an unusually strong in-sample result (Sharpe above 3.0, return above 500%). Not a substitute for the first backtest (backtest-and-analyze)."
+description: 'Probe whether a backtest result holds outside the window it was fitted on: re-run the strategy on disjoint windows and regimes, optionally perturb the sensitive parameters, compare the runs once, and report what held and what moved against the person''s own bar, with no grade. Use when the user asks "is this real?", "is this overfit?", "out-of-sample", "walk-forward", or asks for a robustness check; the check is most informative on an unusually strong in-sample result (Sharpe above 3.0, return above 500%). Not a substitute for the first backtest (backtest-and-analyze).'
 license: "MIT"
-compatibility: "Needs Keel's MCP server (https://mcp.usekeel.io/mcp, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
+compatibility: "Needs Keel's MCP server (connected in your client, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
 metadata:
   author: "Keel"
-  homepage: "https://usekeel.io/agents"
+  homepage: "https://usekeel.io"
   repository: "https://github.com/keel-trade/keel-trade"
 ---
 
@@ -81,7 +81,7 @@ perturbations behind it.
 
 # When NOT to use
 
-- First-pass backtest → `backtest-and-analyze`; a strategy one run shows is
+- A first backtest → `backtest-and-analyze`; a strategy one run shows is
   broken gains nothing from five more.
 - Authoring or editing → the creation or fork skills.
 

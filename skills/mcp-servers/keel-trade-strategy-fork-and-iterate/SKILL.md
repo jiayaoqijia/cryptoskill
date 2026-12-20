@@ -139,7 +139,7 @@ it is unless the user asks to change it.
    user-visible step; the save's `view` — its card, which carries the name,
    the change and the links — is what the reply explains, by name. When the
    question is what differs between two strategies or two versions,
-   `keel_strategy_diff` answers it (two strategies: pass each one's source)
+   `keel_strategy_diff` answers it (two strategies: give each one's source)
    and draws the change as a card; the reply names the change in a line
    rather than pasting either source.
 

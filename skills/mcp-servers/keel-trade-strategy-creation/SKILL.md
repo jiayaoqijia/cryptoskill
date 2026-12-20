@@ -250,7 +250,7 @@ then go edit → `keel_strategy_push`, which keeps the same history.
 
 A backtest uses one run of the plan's backtest allowance.
 `keel_backtest_run(strategy_id=<id>)` with no dates runs the strategy clock's
-default window and cost model; pass a window only when the user named one.
+default window and cost model; set a window only when the user named one.
 `keel_backtest_summarize` shows one finished run, `keel_backtest_compare`
 several variants in one call. Then read it and reason WHY — the mechanism, not the outcome: which exposure produced
 the return, whether the costs, the carry or one window explain it, and how it

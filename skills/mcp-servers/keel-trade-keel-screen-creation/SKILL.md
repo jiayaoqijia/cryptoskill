@@ -1,11 +1,11 @@
 ---
 name: keel-screen-creation
-description: "Build a Keel screen from a plain request: split it into the outputs to compute and the view that shows them, pick a recipe or search components, write the declarations and one Pipeline ending in Store outputs, dry-run, run it, and set the view's title, labels and filter. Use when the user asks for a screen, a ranking or a list of coins (\"coins with negative X\", \"top movers this week\", \"who is paying for the losing side\"), or asks to change how a screen is shown. Not for a strategy that holds positions (strategy-creation) or for looking up one component (component-discovery)."
+description: 'Build a Keel screen from a plain request: split it into the outputs to compute and the view that shows them, pick a recipe or search components, write the declarations and one Pipeline ending in Store outputs, dry-run, run it, and set the view''s title, labels and filter. Use when the user asks for a screen, a ranking or a list of coins ("coins with negative X", "top movers this week", "who is paying for the losing side"), or asks to change how a screen is shown. Not for a strategy that holds positions (strategy-creation) or for looking up one component (component-discovery).'
 license: "MIT"
-compatibility: "Needs Keel's MCP server (https://mcp.usekeel.io/mcp, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
+compatibility: "Needs Keel's MCP server (connected in your client, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
 metadata:
   author: "Keel"
-  homepage: "https://usekeel.io/agents"
+  homepage: "https://usekeel.io"
   repository: "https://github.com/keel-trade/keel-trade"
 ---
 
@@ -62,7 +62,7 @@ say what a value of 5 means for each output, and the reply quotes them.
 To explore, `keel_screener_run(source=..., view=...)` runs it unsaved. To keep
 it, save with `keel_strategy_compose(source=..., name=..., description=...)`
 and run `keel_screener_run(strategy_id=...)`. A run with no dates covers the default
-window (120 days plus warmup); pass `start_date` / `end_date` only when the user
+window (120 days plus warmup); set `start_date` / `end_date` only when the user
 names a window.
 
 ## Step 6 — The view

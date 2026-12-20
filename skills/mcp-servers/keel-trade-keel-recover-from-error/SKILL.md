@@ -1,11 +1,11 @@
 ---
 name: keel-recover-from-error
-description: "Triage repeated keel_* tool failures: capture the errors, read keel_account_status and keel_connection_check, classify by the error's code (auth, scope, quota, sync, validation rule, handoff), and propose one specific next step. Use when the user says \"this keeps failing\", \"what's wrong\", \"debug this\", or pastes an error. Not for a single failure — the originating tool's error already says what to do."
+description: 'Triage repeated keel_* tool failures: capture the errors, read keel_account_status and keel_connection_check, classify by the error''s code (auth, scope, quota, sync, validation rule, handoff), and propose one specific next step. Use when the user says "this keeps failing", "what''s wrong", "debug this", or pastes an error. Not for a single failure — the originating tool''s error already says what to do.'
 license: "MIT"
-compatibility: "Needs Keel's MCP server (https://mcp.usekeel.io/mcp, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
+compatibility: "Needs Keel's MCP server (connected in your client, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
 metadata:
   author: "Keel"
-  homepage: "https://usekeel.io/agents"
+  homepage: "https://usekeel.io"
   repository: "https://github.com/keel-trade/keel-trade"
 ---
 
@@ -27,7 +27,7 @@ account context, or an exhausted quota — all visible here.
 
 ## Step 3 — `keel_connection_check` when status looks clean
 
-One read-only pass over auth, API reachability, and the active tool surface;
+One read-only check of auth, API reachability, and the active tool surface;
 it exits non-zero on any failed check. Quote what it names in prose, not raw
 JSON.
 
@@ -77,7 +77,7 @@ not a next step; if the previous call failed with those, they are the problem.
 
 ## Step 6 — When the loop does not converge
 
-If the same failure survives a second pass through this workflow in one
+If the same failure survives a second run through this workflow in one
 session, the loop is not converging: say so and stop retrying. When the user
 wants it reported, `keel_feedback` files the report from inside the session; it
 carries the exact prompt or command, the error verbatim, and

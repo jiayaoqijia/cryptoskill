@@ -61,7 +61,7 @@ account context, or an exhausted quota — all visible here.
 
 ## Step 3 — `keel_connection_check` when status looks clean
 
-One read-only pass over auth, API reachability, and the active tool surface;
+One read-only check of auth, API reachability, and the active tool surface;
 it exits non-zero on any failed check. Quote what it names in prose, not raw
 JSON.
 
@@ -124,7 +124,7 @@ not a next step; if the previous call failed with those, they are the problem.
 
 ## Step 6 — When the loop does not converge
 
-If the same failure survives a second pass through this workflow in one
+If the same failure survives a second run through this workflow in one
 session, the loop is not converging: say so and stop retrying. When the user
 wants it reported, `keel_feedback` files the report from inside the session; it
 carries the exact prompt or command, the error verbatim, and

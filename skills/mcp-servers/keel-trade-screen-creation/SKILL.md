@@ -122,7 +122,7 @@ say what a value of 5 means for each output, and the reply quotes them.
 To explore, `keel_screener_run(source=..., view=...)` runs it unsaved. To keep
 it, save with `keel_strategy_compose(source=..., name=..., description=...)`
 and run `keel_screener_run(strategy_id=...)`. A run with no dates covers the default
-window (120 days plus warmup); pass `start_date` / `end_date` only when the user
+window (120 days plus warmup); set `start_date` / `end_date` only when the user
 names a window.
 
 ## Step 6 — The view

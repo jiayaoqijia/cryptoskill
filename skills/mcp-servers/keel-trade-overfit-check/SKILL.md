@@ -119,7 +119,7 @@ perturbations behind it.
 
 # When NOT to use
 
-- First-pass backtest → `backtest-and-analyze`; a strategy one run shows is
+- A first backtest → `backtest-and-analyze`; a strategy one run shows is
   broken gains nothing from five more.
 - Authoring or editing → the creation or fork skills.
 

@@ -1,11 +1,11 @@
 ---
 name: keel-backtest-and-analyze
-description: "Run a backtest on an existing strategy and read it: confirm the strategy, run on the strategy's default window unless the user named one, watch to terminal, present the run's view, and interpret the mechanism behind the result. Use when the user says \"run a backtest\", \"test this\", \"how does it perform\", \"what's the Sharpe\", or names a strategy and asks about performance. Not for robustness checks (overfit-check) or for editing the strategy."
+description: 'Run a backtest on an existing strategy and read it: confirm the strategy, run on the strategy''s default window unless the user named one, watch to terminal, present the run''s view, and interpret the mechanism behind the result. Use when the user says "run a backtest", "test this", "how does it perform", "what''s the Sharpe", or names a strategy and asks about performance. Not for robustness checks (overfit-check) or for editing the strategy.'
 license: "MIT"
-compatibility: "Needs Keel's MCP server (https://mcp.usekeel.io/mcp, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
+compatibility: "Needs Keel's MCP server (connected in your client, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
 metadata:
   author: "Keel"
-  homepage: "https://usekeel.io/agents"
+  homepage: "https://usekeel.io"
   repository: "https://github.com/keel-trade/keel-trade"
 ---
 

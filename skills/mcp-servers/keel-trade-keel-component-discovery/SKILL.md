@@ -1,11 +1,11 @@
 ---
 name: keel-component-discovery
-description: "Find the Keel component(s) that implement a concept the user names: search by concept, batch the candidates' schemas, show what precedes and follows the best one. Use when the user asks \"what component does X\", \"is there a way to Z\", \"find a component for Y\", or names a trading concept and wants what implements it. Not for composing a strategy (strategy-creation) or for one already-named component (keel_components_get)."
+description: 'Find the Keel component(s) that implement a concept the user names: search by concept, batch the candidates'' schemas, show what precedes and follows the best one. Use when the user asks "what component does X", "is there a way to Z", "find a component for Y", or names a trading concept and wants what implements it. Not for composing a strategy (strategy-creation) or for one already-named component (keel_components_get).'
 license: "MIT"
-compatibility: "Needs Keel's MCP server (https://mcp.usekeel.io/mcp, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
+compatibility: "Needs Keel's MCP server (connected in your client, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
 metadata:
   author: "Keel"
-  homepage: "https://usekeel.io/agents"
+  homepage: "https://usekeel.io"
   repository: "https://github.com/keel-trade/keel-trade"
 ---
 

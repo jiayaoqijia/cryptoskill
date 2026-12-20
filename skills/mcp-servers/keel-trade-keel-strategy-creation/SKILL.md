@@ -1,11 +1,11 @@
 ---
 name: keel-strategy-creation
-description: "Author a new Keel strategy from a natural-language thesis: fix path, universe and polarity; search every concept; batch-verify component types; draft the declarations and one Pipeline; dry-run until clean; save; backtest and read the result. Use when the user says \"create / build / make me a strategy\", \"new strategy that ...\", or describes a trading idea and wants it implemented. Not for editing an existing strategy (strategy-fork-and-iterate) or for looking up one component (component-discovery)."
+description: 'Author a new Keel strategy from a natural-language thesis: fix path, universe and polarity; search every concept; batch-verify component types; draft the declarations and one Pipeline; dry-run until clean; save; backtest and read the result. Use when the user says "create / build / make me a strategy", "new strategy that ...", or describes a trading idea and wants it implemented. Not for editing an existing strategy (strategy-fork-and-iterate) or for looking up one component (component-discovery).'
 license: "MIT"
-compatibility: "Needs Keel's MCP server (https://mcp.usekeel.io/mcp, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
+compatibility: "Needs Keel's MCP server (connected in your client, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
 metadata:
   author: "Keel"
-  homepage: "https://usekeel.io/agents"
+  homepage: "https://usekeel.io"
   repository: "https://github.com/keel-trade/keel-trade"
 ---
 
@@ -143,7 +143,7 @@ Further edits are the `strategy-fork-and-iterate` workflow.
 
 A backtest uses one run of the plan's backtest allowance.
 `keel_backtest_run(strategy_id=<id>)` with no dates runs the strategy clock's
-default window and cost model; pass a window only when the user named one.
+default window and cost model; set a window only when the user named one.
 `keel_backtest_summarize` shows one finished run, `keel_backtest_compare`
 several variants in one call. Then read it and reason WHY — the mechanism, not the outcome: which exposure produced
 the return, whether the costs, the carry or one window explain it, and how it
