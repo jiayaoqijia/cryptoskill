@@ -2,7 +2,7 @@
 name: keel-backtest-and-analyze
 description: 'Run a backtest on an existing strategy and read it: confirm the strategy, run on the strategy''s default window unless the user named one, watch to terminal, present the run''s view, and interpret the mechanism behind the result. Use when the user says "run a backtest", "test this", "how does it perform", "what''s the Sharpe", or names a strategy and asks about performance. Not for robustness checks (overfit-check) or for editing the strategy.'
 license: "MIT"
-compatibility: "Needs Keel's MCP server (connected in your client, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
+compatibility: "Needs Keel's MCP server, connected in Claude with sign-in in the browser."
 metadata:
   author: "Keel"
   homepage: "https://usekeel.io"
@@ -70,7 +70,7 @@ return, max DD, window, one-line interpretation. End the reply with the
 - Plan-limit refusals (`quota_exhausted`, `quota_cap_reached`,
   `plan_feature_unavailable`) carry the numbers: report the limit and the
   reset. The call is not retried; re-authenticating adds no capacity.
-- Simulation framing (daily reset, withdrawals, "add $X a week") is not a
+- Simulation framing (daily reset, withdrawals, "add a fixed amount every week") is not a
   reason for N short backtests: run one over the full window and decompose
   from trades and equity.
 

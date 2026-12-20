@@ -131,7 +131,7 @@ return, max DD, window, one-line interpretation. End the reply with the
 - Plan-limit refusals (`quota_exhausted`, `quota_cap_reached`,
   `plan_feature_unavailable`) carry the numbers: report the limit and the
   reset. The call is not retried; re-authenticating adds no capacity.
-- Simulation framing (daily reset, withdrawals, "add $X a week") is not a
+- Simulation framing (daily reset, withdrawals, "add a fixed amount every week") is not a
   reason for N short backtests: run one over the full window and decompose
   from trades and equity.
 

@@ -2,7 +2,7 @@
 name: keel-strategy-fork-and-iterate
 description: 'Change an existing strategy with one focused edit: the user''s own strategy takes the change as its next version (earlier versions and their backtests stay in its history); a shared link or a Keel Library entry is forked first. Read the whole source, choose the smallest edit that meets the intent, dry-run, save once per user-visible step, explain the change view. Use when the user names a strategy and asks for a change, or says "fork", "based on", "like that but ...", "import this share link", "start from the library". Not for authoring from scratch (strategy-creation) or for merely reading a strategy (keel_strategy_get).'
 license: "MIT"
-compatibility: "Needs Keel's MCP server (connected in your client, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
+compatibility: "Needs Keel's MCP server, connected in Claude with sign-in in the browser."
 metadata:
   author: "Keel"
   homepage: "https://usekeel.io"

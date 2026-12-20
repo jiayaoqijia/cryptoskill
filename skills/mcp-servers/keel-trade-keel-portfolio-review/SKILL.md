@@ -2,7 +2,7 @@
 name: keel-portfolio-review
 description: 'Summarise the strategies running on the user''s account, read-only: positions, recent fills, drawdown against backtest expectations, and anything errored or stale. It changes nothing; starting or stopping a strategy happens in the Keel web app. Use when the user asks "how are my strategies doing", "what''s running", "portfolio status", or asks about several running strategies at once. Not for backtesting a candidate (backtest-and-analyze).'
 license: "MIT"
-compatibility: "Needs Keel's MCP server (connected in your client, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
+compatibility: "Needs Keel's MCP server, connected in Claude with sign-in in the browser."
 metadata:
   author: "Keel"
   homepage: "https://usekeel.io"

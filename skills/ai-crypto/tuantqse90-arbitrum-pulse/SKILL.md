@@ -55,7 +55,7 @@ Example: `python3 scripts/arbitrum_pulse.py`
   (percent of the dollars that were buys), `trades24h`, `dominantDex`. A `screen` object = Chord shows the token with a
   warning: repeat its `why`.
 - `movers.risers` / `movers.fallers`: the biggest 24h moves among the 100 most traded tokens (`movers.among` gives the
-  volume floor), same fields.
+  volume floor), same fields. A token that traded under $1,000 on either of the last two days is in neither list.
 - `recentPrints`: the largest of the newest prints (up to 50), with time, side, dollars, venue and the transaction
   `link` on Arbiscan. `secondsCovered` says how many seconds those prints span.
 - `screenedOut`: how many Arbitrum tokens Chord's scam screen hides from its boards. `notes`: say them when they matter.

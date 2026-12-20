@@ -2,7 +2,7 @@
 name: keel-screen-creation
 description: 'Build a Keel screen from a plain request: split it into the outputs to compute and the view that shows them, pick a recipe or search components, write the declarations and one Pipeline ending in Store outputs, dry-run, run it, and set the view''s title, labels and filter. Use when the user asks for a screen, a ranking or a list of coins ("coins with negative X", "top movers this week", "who is paying for the losing side"), or asks to change how a screen is shown. Not for a strategy that holds positions (strategy-creation) or for looking up one component (component-discovery).'
 license: "MIT"
-compatibility: "Needs Keel's MCP server (connected in your client, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
+compatibility: "Needs Keel's MCP server, connected in Claude with sign-in in the browser."
 metadata:
   author: "Keel"
   homepage: "https://usekeel.io"

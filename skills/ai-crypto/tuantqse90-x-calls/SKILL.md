@@ -18,7 +18,7 @@ metadata:
 
 # Calls on X
 
-Calls from people with a record, graded by the price since. Calls from posts: Chord reads new posts of the 120 US
+Calls from people with a record, each with its move since and graded 48 hours after it. Calls from posts: Chord reads new posts of the 120 US
 stock accounts it tracks every two hours; a model keeps a post only when the author's own words take a long or short
 side on a company, and the quote must be in the post. Crypto has no tracked accounts yet. Calls from wallets: a
 wallet's trades in one token within one sitting (no gap over six hours) count as a call when they net at least $500
@@ -41,15 +41,18 @@ Example: `python3 scripts/x_calls.py stocks`
 
 `calls` holds one entry per source.
 
-- `totals`: calls in the window, longs or buys against shorts or sells, and `rightWayPct`: the share that went the
-  caller's way, in percent (posts count only calls whose price has moved).
+- `totals`: calls in the window, longs or buys against shorts or sells, and `rightWayPct`: of the `graded` calls, the
+  share that had gone the caller's way 48 hours after the call, in percent. `open` calls are newer and not counted.
+- `blindPct`: the same tokens in the same direction at every hour of those days, the share a blind call gets. Say it beside
+  `rightWayPct`: a share close to it shows where the market went, not that the callers knew.
 - `standouts`: the tokens most called (posts: by two accounts or more), with each side's callers and average move.
 - Posts: `handle`, `quote` (the author's words) and `url` (the post), `side` long or short, `ticker`, `postedUtc`,
   `entryUsd` (the price when Chord read the post, `readUtc`, not when it was posted), `priceUsd` now, `movePct`.
 - Wallets: `wallet`, `chain`, `side` buy or sell, `usd` (net dollars), `entryUsd` (average price), `movePct`, `held`
   (`all`, `part` or `none` of a buy still held), `tx`, and `record`: profit the wallet booked (`bookedUsd`), its share
   of tokens in profit (`winRatePct`), over `window`.
-- `streak`: of a caller's calls in the window, how many went their way (shown from three calls).
+- `after48h`: the price 48 hours after the call and the move to it; null while the 48 hours are not over.
+- `streak`: of a caller's graded calls in the window, how many were right after 48 hours (shown from three).
 - `asOf`: when the list was built, UTC. A `note` says when a market has no tracked accounts.
 
 ## How to answer the user

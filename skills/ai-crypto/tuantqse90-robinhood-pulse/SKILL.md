@@ -64,7 +64,7 @@ Example: `python3 scripts/robinhood_pulse.py`
   (only on Robinhood's stock tokens), `unlisted` (no symbol on the board: name it by its address), `screen` (Chord
   shows the token with a warning: repeat its `why`).
 - `movers.risers` / `movers.fallers`: the biggest 24h moves among the 100 most traded tokens (`movers.among` gives the
-  volume floor), same fields.
+  volume floor), same fields. A token that traded under $1,000 on either of the last two days is in neither list.
 - `screenedOut`: how many Robinhood Chain tokens Chord's scam screen hides from its boards. `notes`: say them when
   they matter.
 

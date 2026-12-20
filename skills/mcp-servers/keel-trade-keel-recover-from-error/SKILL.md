@@ -2,7 +2,7 @@
 name: keel-recover-from-error
 description: 'Triage repeated keel_* tool failures: capture the errors, read keel_account_status and keel_connection_check, classify by the error''s code (auth, scope, quota, sync, validation rule, handoff), and propose one specific next step. Use when the user says "this keeps failing", "what''s wrong", "debug this", or pastes an error. Not for a single failure — the originating tool''s error already says what to do.'
 license: "MIT"
-compatibility: "Needs Keel's MCP server (connected in your client, sign-in in the browser) or the keel-trade CLI (pipx install keel-trade)."
+compatibility: "Needs Keel's MCP server, connected in Claude with sign-in in the browser."
 metadata:
   author: "Keel"
   homepage: "https://usekeel.io"
