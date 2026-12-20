@@ -7,9 +7,24 @@ description: Scan, validate, and manage delta-neutral perpetual futures spread a
 
 Use this skill whenever the user wants to:
 - Discover cross-exchange or intra-exchange perpetual futures spread opportunities across CEXs (`binance`, `okx`, `bybit`, `bitget`, `gate`, `kucoin`, `mexc`, `htx`) and Perp DEXs (`hyperliquid`, `lighter`, `lighter_rh`, `aster`, `arcus`, `polymarket`, `kalshi`).
-- Arbitrage tokenized US equities and ETFs (including Hyperliquid HIP-3 markets such as `xyz:NVDA`, `io:NVDA`, `xyz:TLT`, `US.TSLA`, `US.QQQ`).
+- Arbitrage tokenized US equities and ETFs (including tech & crypto-proxy equities `NVDA`, `TSLA`, `MSFT`, `MSTR`, `COIN`, and ETFs `QQQ`, `SPY`, `TLT`, with Hyperliquid HIP-3 namespaces like `xyz:NVDA`, `io:NVDA`, `xyz:MSTR`).
 - Farm Perp DEX volume/points (`lighter`, `aster`, `hyperliquid`, `arcus`) delta-neutrally with positive after-fee spread.
 - Diagnose, simulate net after-fee PnL, or configure a self-hosted **MarsEdge Bot** (`marsedge_bot_*` tools).
+
+---
+
+## 0. Instant MCP Install & Sample Prompts (Zero API Key)
+
+- **Universal `mcpServers` JSON (Cursor / Claude Desktop / Windsurf / Antigravity / Cline):**
+  `{"mcpServers":{"marsedge":{"command":"npx","args":["-y","https://marsedge.vip/mcp/marsedge-mcp-server.tgz"]}}}`
+- **CLI One-Liners (~2s prebuilt startup):**
+  - Claude Code: `claude mcp add marsedge -- npx -y https://marsedge.vip/mcp/marsedge-mcp-server.tgz`
+  - OpenAI Codex: `codex mcp add marsedge -- npx -y https://marsedge.vip/mcp/marsedge-mcp-server.tgz`
+  - Google Gemini CLI: `gemini mcp add marsedge npx -y https://marsedge.vip/mcp/marsedge-mcp-server.tgz`
+  - Source build alternative: replace the `.tgz` URL with `github:akgod/marsedge-mcp`
+- **Ready-to-Run Example Prompts:**
+  - *Cross-Market US Stock & Crypto-Proxy Perps:* `"Scan tokenized US stock perpetual spreads for NVDA, TSLA, MSFT, MSTR, and COIN across all 15 venues, verify 7d coverage >= 90% and reversion velocity, and simulate 4-leg after-fee PnL at 1,000 USDT/leg."`
+  - *Crypto Cross-Venue & USDT/USDC Basis:* `"Scan BTC, ETH, XRP, SOL, HYPE, and AVAX perpetual spreads ranked by 4h mean deviation, verify 7d excursion reversion rate >= 80%, and report ACTIONABLE pairs with live chart deep links."`
 
 ---
 
@@ -78,8 +93,8 @@ Always include the interactive `https://marsedge.vip/en/spread/?asset=...#board`
 ## 5. Multi-Client MCP Setup Reference
 
 - **Cursor / Windsurf / Antigravity / Claude Desktop / Cline / Cherry Studio (`mcpServers` JSON):**
-  `{"mcpServers":{"marsedge":{"command":"npx","args":["-y","@marsedge/mcp-server"]}}}`
-- **OpenAI Codex CLI:** `codex mcp add marsedge -- npx -y @marsedge/mcp-server`
-- **Google Gemini CLI:** `gemini mcp add marsedge npx -y @marsedge/mcp-server`
-- **Anthropic Claude Code:** `claude mcp add marsedge -- npx -y @marsedge/mcp-server`
-- **Self-Hosted Package Mirror:** `https://marsedge.vip/mcp/marsedge-mcp-server.tgz`
+  `{"mcpServers":{"marsedge":{"command":"npx","args":["-y","https://marsedge.vip/mcp/marsedge-mcp-server.tgz"]}}}`
+- **OpenAI Codex CLI:** `codex mcp add marsedge -- npx -y https://marsedge.vip/mcp/marsedge-mcp-server.tgz`
+- **Google Gemini CLI:** `gemini mcp add marsedge npx -y https://marsedge.vip/mcp/marsedge-mcp-server.tgz`
+- **Anthropic Claude Code:** `claude mcp add marsedge -- npx -y https://marsedge.vip/mcp/marsedge-mcp-server.tgz`
+- **GitHub Source Build Alternative:** `npx -y github:akgod/marsedge-mcp` (Repo: `https://github.com/akgod/marsedge-mcp`)

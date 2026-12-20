@@ -11,6 +11,18 @@ Built on `@modelcontextprotocol/sdk` (`StdioServerTransport`) and `zod`, running
 
 ---
 
+## Live Web Dashboard & Quantitative Guides
+
+Explore the real-time web interface, methodology references, and self-hosted execution documentation on **MarsEdge**:
+
+- **[Crypto Perpetual Spread Arbitrage Dashboard](https://marsedge.vip/en/spread/)** — Live 1-second order-book spread scanner & 1h–30d historical mean deviations ([BTC](https://marsedge.vip/en/spread/?asset=BTC) · [ETH](https://marsedge.vip/en/spread/?asset=ETH) · [SOL](https://marsedge.vip/en/spread/?asset=SOL) · [NVDA](https://marsedge.vip/en/spread/?asset=NVDA) · [TSLA](https://marsedge.vip/en/spread/?asset=TSLA) · [QQQ](https://marsedge.vip/en/spread/?asset=QQQ))
+- **[Perpetual Arbitrage Strategy Matrix](https://marsedge.vip/en/spread/markets/#comparison)** — Compare Cross-Exchange Crypto Spreads, Same-Exchange USDT/USDC Perpetual Basis, and Tokenized US Stock/ETF Perpetual Arbitrage
+- **[1-Second Spread & Sample Coverage Methodology](https://marsedge.vip/en/spread/methodology/)** — Gross entry spread formulas, directional window means, and leg-skew filters
+- **[Self-Hosted Perp Arbitrage Bot & MCP Setup](https://marsedge.vip/en/automation/#mcp)** — Non-custodial Docker deployment on Ubuntu VPS + multi-agent MCP configs
+- **[Universal Quant Skill (`SKILL.md`)](https://marsedge.vip/SKILL.md)** · **[LLM Index (`llms.txt`)](https://marsedge.vip/llms.txt)** · **[MarsEdge 中文官网](https://marsedge.vip/)**
+
+---
+
 ## Source Code & Repository Structure
 
 All MCP protocol handling, contract pairing, corporate-action filtering, distribution percentile math, and fee/slippage calculations are implemented directly in TypeScript under [`src/`](./src):
@@ -56,7 +68,27 @@ Configure **Claude Desktop / Cursor / Windsurf** (`mcp_config.json`) to run your
 }
 ```
 
-### Option 2: Run Directly from GitHub via `npx`
+### Option 2: Instant 2-Second `npx` via Official Prebuilt Tarball (No Clone Required)
+
+```bash
+# Claude Code / OpenAI Codex / Gemini CLI
+claude mcp add marsedge -- npx -y https://marsedge.vip/mcp/marsedge-mcp-server.tgz
+codex mcp add marsedge -- npx -y https://marsedge.vip/mcp/marsedge-mcp-server.tgz
+gemini mcp add marsedge npx -y https://marsedge.vip/mcp/marsedge-mcp-server.tgz
+```
+
+```json
+{
+  "mcpServers": {
+    "marsedge": {
+      "command": "npx",
+      "args": ["-y", "https://marsedge.vip/mcp/marsedge-mcp-server.tgz"]
+    }
+  }
+}
+```
+
+### Option 2b: Run Directly from GitHub Source via `npx`
 
 Because [`package.json`](./package.json) defines `"prepare": "npm run build"`, `npx` compiles TypeScript from source automatically:
 
