@@ -54,7 +54,7 @@ description: Operate PolyBot safely - read Polymarket data, check strategies and
 
 ## Known limits
 
-- `MCP_RATE_LIMIT_PER_MIN`, `MCP_MAX_DAILY_TRADES` and `MCP_DAILY_LOSS_LIMIT_USD` are configured but not yet enforced ([#36](https://github.com/cryptuon/polybot/issues/36), [#11](https://github.com/cryptuon/polybot/issues/11)). Keep your own count and stay well inside them.
+- `MCP_RATE_LIMIT_PER_MIN` (tool calls per minute) and `MCP_MAX_DAILY_TRADES` (`shadow_buy`, `shadow_sell` and `submit_order` per UTC day) are enforced: calls over them return an error, so pace your calls and plan trades within the daily count. `MCP_DAILY_LOSS_LIMIT_USD` is configured but not yet enforced ([#11](https://github.com/cryptuon/polybot/issues/11)); keep your own track of losses.
 - Approvals live in a cwd-relative JSON file ([#22](https://github.com/cryptuon/polybot/issues/22)): run `polybot mcp pending` from the same directory as the server.
 - `get_strategy_logs` and `get_strategy_signals` need the strategy logs service. When it is not running they return an empty list with an `error` field: say the logs were unavailable instead of reporting no activity. The performance tools sum the `strategy_stats` table and do not separate shadow from live trades.
 - The live tools (`submit_order`, `cancel_order`, `close_position`) also call executor client methods that do not exist yet ([#9](https://github.com/cryptuon/polybot/issues/9)).
