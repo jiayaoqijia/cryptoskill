@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.sagteam-dev/swapbridge",
+  "title": "Crypto Swap — SwapBridge (Crypto Bridge & Crypto Exchange MCP)",
+  "description": "Crypto swap, crypto bridge & crypto exchange MCP server and REST API for 573+ coins. Zero auth.",
+  "version": "1.0.0",
+  "websiteUrl": "https://swapbridge.app/developers",
+  "repository": {
+    "url": "https://github.com/sagteam-dev/swapbridge",
+    "source": "github",
+    "id": "1504843815"
+  },
+  "icons": [
+    {
+      "src": "https://sagteam-dev.github.io/swapbridge/assets/icons/icon-192.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://swapbridge.app/mcp"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "swapbridge",
+  "owner": {
+    "name": "SwapBridge",
+    "url": "https://swapbridge.app"
+  },
+  "description": "SwapBridge plugins for non-custodial crypto swap, crypto bridge, and crypto exchange via MCP and REST API.",
+  "plugins": [
+    {
+      "name": "swapbridge",
+      "source": "./",
+      "description": "Hosted SwapBridge crypto exchange MCP server and AI agent skill for 573+ coins across 52 networks.",
+      "version": "1.0.0",
+      "category": "finance",
+      "author": {
+        "name": "SwapBridge",
+        "url": "https://swapbridge.app"
+      },
+      "license": "MIT"
+    }
+  ]
+}

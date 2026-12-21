@@ -12,4 +12,6 @@ Use public Base ERC-20 addresses supplied by the user. Ask for addresses if give
 3. List the quoted addresses and subtotal at 0.02 USDC per report on Base. Stop at the quote. No payment is authorized. Stop if the price differs or the wallet displays a warning.
 4. If the user supplies previously acquired reports, compare only the same token, chain and protocol. Sort by source block, ignore duplicates, and flag fee tier changes separately. Compare `assessment.maxAbsPriceChangeBps` and `assessment.maxTwoQuoteGapBps` in basis points. Keep the block numbers and report dates. If only quotes are available, state that no updated measurements were obtained.
 
+For two saved JSON responses, run [the local comparison](https://github.com/Collab-Homes/tokenlens-ai-mcp/blob/main/examples/compare.mjs) with `node examples/compare.mjs earlier.json later.json`. It reads both files locally. Running without arguments uses two historical WETH samples. Label these as a demo and never present them as fresh data.
+
 The [historical WETH example](https://tokenlens-ai.igor-3d2.workers.dev/samples/verdict.json) shows the output format. AI prioritizes measured observations. Coverage and simulated quotes cannot prove token safety, sellability or future execution.

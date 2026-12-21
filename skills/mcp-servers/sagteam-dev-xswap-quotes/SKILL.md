@@ -1,32 +1,29 @@
 ---
-name: xswap-quotes
-description: Read-only xswap skill for crypto swap and crypto bridge quotes. Supports crypto swap by mcp and swap by mcp through xswap mcp at https://xswap.to/mcp, plus crypto swap by api and swap by api through the xswap api at https://xswap.to/api/v1/. Follows the xswap protocol used by the xswap app. Look up currency ids and floating-rate estimates without creating a swap or payment link.
-license: MIT
-compatibility: Requires network access to https://xswap.to/mcp and https://xswap.to/api/v1/. Read-only. No API key.
+name: "xswap-quotes"
+description: "Read-only xswap.to skill: find currency ids and floating-rate quotes for a swap between two cryptocurrencies, without creating a swap or a payment link. Uses the xswap.to MCP tools or its REST API. No API key needed."
+license: "MIT"
+compatibility: "Needs network access to https://xswap.to (MCP at /mcp or REST at /api/v1/). Read only. No API key."
 metadata:
-  author: xswap.to
-  version: "1.0"
+  author: "xswap.to"
+  version: "1.1"
 ---
 
-# XSwap crypto swap and crypto bridge quotes
+# xswap.to quotes
 
-This skill is read-only. Use it to find currency ids and quote a crypto swap or cross-chain crypto bridge pair. Prefer crypto swap by mcp when quote tools are connected; otherwise use crypto swap by api. Those quote paths are swap by mcp and swap by api. A bridge-style request such as BTC to SOL is quoted as a swap into the native destination coin. Do not create swaps, payment links, or any other write.
+This skill only reads. Use it to find currency ids and to quote a swap between two cryptocurrencies. It never creates a swap, a payment link or anything else.
 
-## Network calls
-
-Requests go to xswap.to only:
-
-- MCP tools `search_currencies` and `get_quote` at `https://xswap.to/mcp`
-- Or REST: `GET https://xswap.to/api/v1/currencies` and `GET https://xswap.to/api/v1/quote`
-
-Say that the lookup uses xswap.to. Do not send payout addresses. Do not call `create_swap` or `create_payment_link`.
+Use the xswap.to MCP tools `search_currencies` and `get_quote` when they are connected. Otherwise call `GET https://xswap.to/api/v1/currencies` and `GET https://xswap.to/api/v1/quote`, and tell the user that the lookup goes to xswap.to. Do not send payout addresses.
 
 ## Steps
 
-1. Search with the user's symbol, name, or network. Each result id is one coin on one network.
-2. If a symbol is listed on several networks, show the ids and ask which network to use.
+1. Search with the user's symbol, name or network. Each result id is one coin on one network.
+2. When a symbol is listed on several networks, show the ids and ask which network the user means.
 3. Quote with exact ids, for example `from=btc`, `to=usdttrc20`, `amount=0.01`.
-4. Report `estimatedAmount`, `minAmount`, `maxAmount`, `depositFee`, `payoutFee`, `etaMinutes`, and `warnings`.
-5. Remind the user that the rate floats and the final amount can differ a little.
+4. Report `estimatedAmount`, `minAmount`, `maxAmount`, `depositFee`, `payoutFee`, `etaMinutes` and `warnings`.
+5. Say that the rate floats and the final amount can differ a little. The payout network fee is already taken out of `estimatedAmount`.
 
-If the user then wants to create an order or a payment link, stop and tell them this skill only quotes. They can use the full XSwap skill or https://xswap.to/developers/.
+A cross-chain request such as BTC to SOL is quoted as a swap into the destination coin on its own network.
+
+Limits per IP address: 120 currency searches and 30 quotes a minute.
+
+If the user then wants to create a swap or a payment link, say that this skill only quotes. The `xswap` skill on the same server (`skill://xswap/SKILL.md`) and https://xswap.to/developers/ cover that.

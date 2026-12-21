@@ -1,0 +1,1537 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "SwapBridge API",
+        "version": "1.0.0",
+        "summary": "Crypto swaps without an account.",
+        "description": "Quote, create and track crypto swaps. No API key and no account.\n\nTypical flow: find tickers with GET /coins, get a quote with GET /quote, optionally check the payout address with GET /validate, create the swap with POST /swaps, send the deposit to the address it returns, then poll GET /swaps/{id} until final is true.\n\nEvery amount is a decimal string. Coins are lowercase tickers from /coins, such as btc, eth or usdttrc20 (USDT on Tron).\n\nRate limits per IP: 120 requests per minute across the GET endpoints, and 12 swap creations per 10 minutes. Over a limit the API answers 429 rate_limited with a Retry-After header in seconds.\n\nCORS is open to every origin. Errors share one envelope: {\"ok\": false, \"error\": \"code\", \"message\": \"...\", \"fields\": {...}}.",
+        "termsOfService": "https://swapbridge.app/terms",
+        "contact": {
+            "url": "https://swapbridge.app/contact"
+        }
+    },
+    "externalDocs": {
+        "description": "API documentation",
+        "url": "https://swapbridge.app/docs/api"
+    },
+    "servers": [
+        {
+            "url": "https://swapbridge.app/api/v1"
+        }
+    ],
+    "security": [],
+    "tags": [
+        {
+            "name": "Coins",
+            "description": "Supported coins and address checks."
+        },
+        {
+            "name": "Quotes",
+            "description": "Live rates and limits."
+        },
+        {
+            "name": "Swaps",
+            "description": "Create and track swaps."
+        }
+    ],
+    "paths": {
+        "/": {
+            "get": {
+                "operationId": "getIndex",
+                "summary": "API index",
+                "description": "Name, version and the list of endpoints. Counts toward the read limit.",
+                "responses": {
+                    "200": {
+                        "description": "API index.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Index"
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/InternalError"
+                    }
+                }
+            }
+        },
+        "/coins": {
+            "get": {
+                "operationId": "listCoins",
+                "tags": [
+                    "Coins"
+                ],
+                "summary": "List supported coins",
+                "description": "Coins with their network, memo needs and which side they can be on. Best matches first, then by popularity. Rate limit: 120 GET requests per minute per IP.",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "description": "Search text. Matches ticker, symbol, name and network name; several words must all match.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 64
+                        },
+                        "example": "usdt"
+                    },
+                    {
+                        "name": "side",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only coins that can be sent (send) or received (receive).",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "send",
+                                "receive"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "description": "Most coins to return. Values outside 1 to 500 are clamped.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 500,
+                            "default": 50
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Matching coins.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CoinList"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/InternalError"
+                    }
+                }
+            }
+        },
+        "/quote": {
+            "get": {
+                "operationId": "getQuote",
+                "tags": [
+                    "Quotes"
+                ],
+                "summary": "Get a quote",
+                "description": "Estimated amount for a swap, with the current minimum and maximum. Give amount (what you send) or receive_amount (what you want to get); with neither, a typical amount is quoted. Floating rate: the final amount can differ a little. Rate limit: 120 GET requests per minute per IP.",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": true,
+                        "description": "Ticker of the coin you send.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9]+$",
+                            "examples": [
+                                "btc"
+                            ]
+                        },
+                        "example": "btc"
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": true,
+                        "description": "Ticker of the coin you receive. Must differ from from.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9]+$",
+                            "examples": [
+                                "btc"
+                            ]
+                        },
+                        "example": "eth"
+                    },
+                    {
+                        "name": "amount",
+                        "in": "query",
+                        "required": false,
+                        "description": "Amount you send.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "0.01"
+                    },
+                    {
+                        "name": "receive_amount",
+                        "in": "query",
+                        "required": false,
+                        "description": "Amount you want to receive, instead of amount. The answer says how much to send. Always the floating rate.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "fixed_rate",
+                        "in": "query",
+                        "required": false,
+                        "description": "Ask for a fixed rate. Used only when fixed_rate_available is true; otherwise the floating rate is quoted.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "true",
+                                "false",
+                                "1",
+                                "0"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Quote.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Quote"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Unprocessable"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/UpstreamError"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Unavailable"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/InternalError"
+                    }
+                }
+            }
+        },
+        "/validate": {
+            "get": {
+                "operationId": "validateAddress",
+                "tags": [
+                    "Coins"
+                ],
+                "summary": "Check an address",
+                "description": "Whether an address is valid for a coin and its network. valid is null when the check could not run. Rate limit: 120 GET requests per minute per IP.",
+                "parameters": [
+                    {
+                        "name": "coin",
+                        "in": "query",
+                        "required": true,
+                        "description": "Ticker of the coin.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9]+$",
+                            "examples": [
+                                "btc"
+                            ]
+                        },
+                        "example": "eth"
+                    },
+                    {
+                        "name": "address",
+                        "in": "query",
+                        "required": true,
+                        "description": "Address to check.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 512
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Result of the check.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AddressCheck"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/InternalError"
+                    }
+                }
+            }
+        },
+        "/swaps": {
+            "post": {
+                "operationId": "createSwap",
+                "tags": [
+                    "Swaps"
+                ],
+                "summary": "Create a swap",
+                "description": "Creates a floating-rate swap and returns the deposit address. Send the deposit within the time the exchange allows; the coins go to address. from and to must differ. JSON body; form fields also work. Rate limit: 12 per 10 minutes per IP.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateSwapRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateSwapRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Swap created. Send the deposit as the instructions say.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SwapCreated"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Unprocessable"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/UpstreamError"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Unavailable"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/InternalError"
+                    }
+                }
+            }
+        },
+        "/swaps/{id}": {
+            "get": {
+                "operationId": "getSwap",
+                "tags": [
+                    "Swaps"
+                ],
+                "summary": "Swap status",
+                "description": "Current status, amounts and transaction hashes. Poll every 30 seconds or so until final is true. Rate limit: 120 GET requests per minute per IP.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Swap ID from POST /swaps.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9]{8,32}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Swap status.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SwapStatus"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/UpstreamError"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Unavailable"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/InternalError"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Error": {
+                "type": "object",
+                "description": "Every error uses this envelope. Codes:\n- `bad_request` 400: a parameter is missing or has the wrong type, or the body is over 64 KB.\n- `invalid_json` 400: the POST body is not a JSON object.\n- `unknown_coin` 404: a ticker is not supported. See /coins.\n- `unknown_pair` 404: both coins exist, but the exchange does not offer this direction.\n- `not_found` 404: no such endpoint, or no swap with this ID.\n- `method_not_allowed` 405: wrong HTTP method. The Allow header lists the right one.\n- `pair_unavailable` 409: the pair is offered but paused right now.\n- `same_coin` 422: from and to are the same coin. Private transfers are only on the website for now.\n- `invalid_amount` 422: the amount is not a positive number, or the exchange rejected it.\n- `below_min` 422: the amount is under the minimum. The body has min_amount and max_amount.\n- `above_max` 422: the amount is over the maximum. The body has min_amount and max_amount.\n- `validation_failed` 422: one or more fields are wrong. See fields.\n- `rate_limited` 429: too many requests. Wait for Retry-After seconds.\n- `internal_error` 500: something failed on our side.\n- `upstream_error` 502: the exchange did not answer or refused the request.\n- `unavailable` 503: swaps are offline for a moment.",
+                "required": [
+                    "ok",
+                    "error",
+                    "message"
+                ],
+                "properties": {
+                    "ok": {
+                        "const": false
+                    },
+                    "error": {
+                        "type": "string",
+                        "enum": [
+                            "bad_request",
+                            "invalid_json",
+                            "unknown_coin",
+                            "unknown_pair",
+                            "not_found",
+                            "method_not_allowed",
+                            "pair_unavailable",
+                            "same_coin",
+                            "invalid_amount",
+                            "below_min",
+                            "above_max",
+                            "validation_failed",
+                            "rate_limited",
+                            "internal_error",
+                            "upstream_error",
+                            "unavailable"
+                        ]
+                    },
+                    "message": {
+                        "type": "string",
+                        "description": "One plain sentence for people."
+                    },
+                    "fields": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "description": "Field name to problem, when the error is about specific fields."
+                    },
+                    "min_amount": {
+                        "description": "Only with below_min and above_max.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^[0-9]+(\\.[0-9]+)?$"
+                    },
+                    "max_amount": {
+                        "description": "Only with below_min and above_max. Null when there is no maximum.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^[0-9]+(\\.[0-9]+)?$"
+                    }
+                }
+            },
+            "Index": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "name",
+                    "version",
+                    "docs",
+                    "openapi",
+                    "endpoints"
+                ],
+                "properties": {
+                    "ok": {
+                        "const": true
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "string",
+                        "examples": [
+                            "1"
+                        ]
+                    },
+                    "docs": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "openapi": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "endpoints": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "method",
+                                "path",
+                                "description"
+                            ],
+                            "properties": {
+                                "method": {
+                                    "type": "string"
+                                },
+                                "path": {
+                                    "type": "string"
+                                },
+                                "description": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "Coin": {
+                "type": "object",
+                "required": [
+                    "ticker",
+                    "symbol",
+                    "name",
+                    "network",
+                    "network_name",
+                    "contract",
+                    "stable",
+                    "fixed_rate",
+                    "needs_extra_id",
+                    "extra_id_name",
+                    "can_send",
+                    "can_receive"
+                ],
+                "properties": {
+                    "ticker": {
+                        "description": "Use this in other calls.",
+                        "examples": [
+                            "usdttrc20"
+                        ],
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+$"
+                    },
+                    "symbol": {
+                        "type": "string",
+                        "examples": [
+                            "USDT"
+                        ]
+                    },
+                    "name": {
+                        "type": "string",
+                        "examples": [
+                            "Tether"
+                        ]
+                    },
+                    "network": {
+                        "type": "string",
+                        "examples": [
+                            "trx"
+                        ]
+                    },
+                    "network_name": {
+                        "examples": [
+                            "Tron"
+                        ],
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contract": {
+                        "description": "Token contract, null for a chain's own coin.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "stable": {
+                        "type": "boolean"
+                    },
+                    "fixed_rate": {
+                        "description": "Fixed-rate swaps are possible with this coin on this site right now.",
+                        "type": "boolean"
+                    },
+                    "needs_extra_id": {
+                        "description": "Payouts in this coin usually need a memo or tag (extra_id).",
+                        "type": "boolean"
+                    },
+                    "extra_id_name": {
+                        "description": "Name of the memo field, such as Memo or Destination tag. Null when the coin uses none.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "can_send": {
+                        "type": "boolean"
+                    },
+                    "can_receive": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "CoinList": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "count",
+                    "total",
+                    "coins"
+                ],
+                "properties": {
+                    "ok": {
+                        "const": true
+                    },
+                    "count": {
+                        "type": "integer",
+                        "description": "Coins in this answer."
+                    },
+                    "total": {
+                        "type": "integer",
+                        "description": "Coins that matched before limit."
+                    },
+                    "coins": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Coin"
+                        }
+                    }
+                }
+            },
+            "Quote": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "from",
+                    "to",
+                    "flow",
+                    "send_amount",
+                    "receive_amount",
+                    "rate",
+                    "min_amount",
+                    "max_amount",
+                    "fixed_rate_available",
+                    "rate_id",
+                    "valid_until"
+                ],
+                "properties": {
+                    "ok": {
+                        "const": true
+                    },
+                    "from": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+$",
+                        "examples": [
+                            "btc"
+                        ]
+                    },
+                    "to": {
+                        "examples": [
+                            "eth"
+                        ],
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+$"
+                    },
+                    "flow": {
+                        "type": "string",
+                        "enum": [
+                            "standard",
+                            "fixed"
+                        ],
+                        "description": "standard is the floating rate."
+                    },
+                    "send_amount": {
+                        "description": "Amount to send.",
+                        "type": "string",
+                        "pattern": "^[0-9]+(\\.[0-9]+)?$",
+                        "examples": [
+                            "0.01"
+                        ]
+                    },
+                    "receive_amount": {
+                        "description": "Estimated amount received, after all fees.",
+                        "examples": [
+                            "0.3123"
+                        ],
+                        "type": "string",
+                        "pattern": "^[0-9]+(\\.[0-9]+)?$"
+                    },
+                    "rate": {
+                        "description": "receive_amount divided by send_amount.",
+                        "examples": [
+                            "31.23"
+                        ],
+                        "type": "string",
+                        "pattern": "^[0-9]+(\\.[0-9]+)?$"
+                    },
+                    "min_amount": {
+                        "description": "Smallest amount you can send.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^[0-9]+(\\.[0-9]+)?$"
+                    },
+                    "max_amount": {
+                        "description": "Largest amount you can send, null for no limit.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^[0-9]+(\\.[0-9]+)?$"
+                    },
+                    "fixed_rate_available": {
+                        "type": "boolean"
+                    },
+                    "rate_id": {
+                        "description": "Fixed quotes only. Pass it to POST /swaps.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "valid_until": {
+                        "description": "Fixed quotes only. When the rate_id expires.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "examples": [
+                            "2026-12-21T12:00:00Z"
+                        ]
+                    }
+                }
+            },
+            "AddressCheck": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "coin",
+                    "address",
+                    "valid",
+                    "message"
+                ],
+                "properties": {
+                    "ok": {
+                        "const": true
+                    },
+                    "coin": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+$",
+                        "examples": [
+                            "btc"
+                        ]
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "valid": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "Null when the check could not run."
+                    },
+                    "message": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "CreateSwapRequest": {
+                "type": "object",
+                "required": [
+                    "from",
+                    "to",
+                    "amount",
+                    "address"
+                ],
+                "properties": {
+                    "from": {
+                        "description": "Ticker of the coin you send.",
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+$",
+                        "examples": [
+                            "btc"
+                        ]
+                    },
+                    "to": {
+                        "description": "Ticker of the coin you receive. Must differ from from.",
+                        "examples": [
+                            "eth"
+                        ],
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+$"
+                    },
+                    "amount": {
+                        "description": "Amount you send, as a string or a number.",
+                        "oneOf": [
+                            {
+                                "type": "string",
+                                "examples": [
+                                    "0.01"
+                                ]
+                            },
+                            {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                            }
+                        ]
+                    },
+                    "address": {
+                        "type": "string",
+                        "maxLength": 512,
+                        "description": "Payout address for the coin you receive."
+                    },
+                    "extra_id": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "description": "Memo or tag for the payout address. Required when the coin's needs_extra_id is true, unless no_extra_id is true."
+                    },
+                    "no_extra_id": {
+                        "description": "Set to true when the payout wallet uses no memo, for a coin that usually needs one.",
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "true",
+                                    "false",
+                                    "1",
+                                    "0",
+                                    "yes",
+                                    "no",
+                                    "on",
+                                    "off"
+                                ]
+                            },
+                            {
+                                "type": "integer",
+                                "enum": [
+                                    0,
+                                    1
+                                ]
+                            }
+                        ]
+                    },
+                    "refund_address": {
+                        "type": "string",
+                        "maxLength": 512,
+                        "description": "Where a refund goes, in the coin you send. Recommended."
+                    },
+                    "refund_extra_id": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "description": "Memo or tag for the refund address."
+                    },
+                    "fixed_rate": {
+                        "description": "Ask for a fixed rate. Refused with validation_failed while fixed rates are not available.",
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "true",
+                                    "false",
+                                    "1",
+                                    "0",
+                                    "yes",
+                                    "no",
+                                    "on",
+                                    "off"
+                                ]
+                            },
+                            {
+                                "type": "integer",
+                                "enum": [
+                                    0,
+                                    1
+                                ]
+                            }
+                        ]
+                    },
+                    "rate_id": {
+                        "type": "string",
+                        "description": "rate_id from a fixed quote. Required with fixed_rate."
+                    }
+                }
+            },
+            "SwapCreated": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "id",
+                    "status",
+                    "flow",
+                    "from",
+                    "to",
+                    "deposit",
+                    "payout",
+                    "refund_address",
+                    "valid_until",
+                    "status_url",
+                    "api_status_url",
+                    "instructions"
+                ],
+                "properties": {
+                    "ok": {
+                        "const": true
+                    },
+                    "id": {
+                        "type": "string",
+                        "examples": [
+                            "a1b2c3d4e5f6a7"
+                        ]
+                    },
+                    "status": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "new",
+                            "waiting",
+                            "confirming",
+                            "exchanging",
+                            "sending",
+                            "finished",
+                            "failed",
+                            "refunded",
+                            "verifying",
+                            "expired",
+                            null
+                        ],
+                        "description": "Null if the status could not be read right after creation."
+                    },
+                    "flow": {
+                        "type": "string",
+                        "enum": [
+                            "standard",
+                            "fixed"
+                        ]
+                    },
+                    "from": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+$",
+                        "examples": [
+                            "btc"
+                        ]
+                    },
+                    "to": {
+                        "examples": [
+                            "eth"
+                        ],
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+$"
+                    },
+                    "deposit": {
+                        "type": "object",
+                        "required": [
+                            "coin",
+                            "network",
+                            "address",
+                            "extra_id",
+                            "extra_id_name",
+                            "amount"
+                        ],
+                        "properties": {
+                            "coin": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9]+$",
+                                "examples": [
+                                    "btc"
+                                ]
+                            },
+                            "network": {
+                                "type": "string"
+                            },
+                            "address": {
+                                "description": "Where to send the deposit. Null if it could not be loaded: then read it from api_status_url before sending.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "extra_id": {
+                                "description": "Memo or tag the deposit must carry. Without it the deposit can be lost.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "extra_id_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "amount": {
+                                "description": "Amount to send.",
+                                "type": "string",
+                                "pattern": "^[0-9]+(\\.[0-9]+)?$",
+                                "examples": [
+                                    "0.01"
+                                ]
+                            }
+                        }
+                    },
+                    "payout": {
+                        "type": "object",
+                        "required": [
+                            "coin",
+                            "network",
+                            "address",
+                            "extra_id",
+                            "estimated_amount"
+                        ],
+                        "properties": {
+                            "coin": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9]+$",
+                                "examples": [
+                                    "btc"
+                                ]
+                            },
+                            "network": {
+                                "type": "string"
+                            },
+                            "address": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "extra_id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "estimated_amount": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "pattern": "^[0-9]+(\\.[0-9]+)?$",
+                                "description": "Decimal number as a string, or null."
+                            }
+                        }
+                    },
+                    "refund_address": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "valid_until": {
+                        "description": "Deposit deadline when the exchange sets one.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "examples": [
+                            "2026-12-21T12:00:00Z"
+                        ]
+                    },
+                    "status_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "Status page for people."
+                    },
+                    "api_status_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "GET this for the status as JSON."
+                    },
+                    "instructions": {
+                        "type": "string",
+                        "description": "What to send, where, and how to track it, in plain English."
+                    }
+                }
+            },
+            "SwapStatus": {
+                "type": "object",
+                "required": [
+                    "ok",
+                    "id",
+                    "status",
+                    "final",
+                    "flow",
+                    "from",
+                    "to",
+                    "deposit",
+                    "payout",
+                    "refund",
+                    "created_at",
+                    "updated_at",
+                    "valid_until",
+                    "status_url"
+                ],
+                "properties": {
+                    "ok": {
+                        "const": true
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "new",
+                            "waiting",
+                            "confirming",
+                            "exchanging",
+                            "sending",
+                            "finished",
+                            "failed",
+                            "refunded",
+                            "verifying",
+                            "expired",
+                            null
+                        ],
+                        "description": "new or waiting: no deposit yet. confirming, exchanging, sending: in progress. finished: paid out. failed, refunded, expired: ended. verifying: on hold for a check."
+                    },
+                    "final": {
+                        "description": "True for finished, failed, refunded and expired.",
+                        "type": "boolean"
+                    },
+                    "flow": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "standard",
+                            "fixed",
+                            null
+                        ],
+                        "description": "Null when the exchange does not say."
+                    },
+                    "from": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^[a-z0-9]+$"
+                    },
+                    "to": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^[a-z0-9]+$"
+                    },
+                    "deposit": {
+                        "type": "object",
+                        "required": [
+                            "coin",
+                            "network",
+                            "address",
+                            "extra_id",
+                            "expected_amount",
+                            "received_amount",
+                            "hash"
+                        ],
+                        "properties": {
+                            "coin": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "pattern": "^[a-z0-9]+$"
+                            },
+                            "network": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "address": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "extra_id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "expected_amount": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "pattern": "^[0-9]+(\\.[0-9]+)?$",
+                                "description": "Decimal number as a string, or null."
+                            },
+                            "received_amount": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "pattern": "^[0-9]+(\\.[0-9]+)?$",
+                                "description": "Decimal number as a string, or null."
+                            },
+                            "hash": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    },
+                    "payout": {
+                        "type": "object",
+                        "required": [
+                            "coin",
+                            "network",
+                            "address",
+                            "extra_id",
+                            "amount",
+                            "hash"
+                        ],
+                        "properties": {
+                            "coin": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "pattern": "^[a-z0-9]+$"
+                            },
+                            "network": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "address": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "extra_id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "amount": {
+                                "description": "Amount paid out once known, the estimate before that.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "pattern": "^[0-9]+(\\.[0-9]+)?$"
+                            },
+                            "hash": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    },
+                    "refund": {
+                        "type": "object",
+                        "required": [
+                            "address",
+                            "extra_id",
+                            "hash"
+                        ],
+                        "properties": {
+                            "address": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "extra_id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "hash": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "examples": [
+                            "2026-12-21T12:00:00Z"
+                        ]
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "examples": [
+                            "2026-12-21T12:00:00Z"
+                        ]
+                    },
+                    "valid_until": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "examples": [
+                            "2026-12-21T12:00:00Z"
+                        ]
+                    },
+                    "status_url": {
+                        "type": "string",
+                        "format": "uri"
+                    }
+                }
+            }
+        },
+        "headers": {
+            "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                    "type": "integer"
+                }
+            },
+            "Allow": {
+                "description": "Methods this path accepts.",
+                "schema": {
+                    "type": "string"
+                }
+            }
+        },
+        "responses": {
+            "MethodNotAllowed": {
+                "description": "method_not_allowed.",
+                "headers": {
+                    "Allow": {
+                        "$ref": "#/components/headers/Allow"
+                    }
+                },
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "ok": false,
+                            "error": "method_not_allowed",
+                            "message": "Use GET for this endpoint."
+                        }
+                    }
+                }
+            },
+            "BadRequest": {
+                "description": "bad_request or invalid_json.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "ok": false,
+                            "error": "bad_request",
+                            "message": "Some parameters are missing or not valid."
+                        }
+                    }
+                }
+            },
+            "NotFound": {
+                "description": "unknown_coin, unknown_pair or not_found.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "ok": false,
+                            "error": "unknown_coin",
+                            "message": "This coin is not supported."
+                        }
+                    }
+                }
+            },
+            "Conflict": {
+                "description": "pair_unavailable.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "ok": false,
+                            "error": "pair_unavailable",
+                            "message": "This pair is paused right now. Try again later or pick another coin."
+                        }
+                    }
+                }
+            },
+            "Unprocessable": {
+                "description": "same_coin, invalid_amount, below_min, above_max or validation_failed.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "ok": false,
+                            "error": "below_min",
+                            "message": "The minimum is 0.0004 BTC."
+                        }
+                    }
+                }
+            },
+            "RateLimited": {
+                "description": "rate_limited.",
+                "headers": {
+                    "Retry-After": {
+                        "$ref": "#/components/headers/Retry-After"
+                    }
+                },
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "ok": false,
+                            "error": "rate_limited",
+                            "message": "Too many requests from your IP. Wait 30 seconds and try again."
+                        }
+                    }
+                }
+            },
+            "InternalError": {
+                "description": "internal_error.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "ok": false,
+                            "error": "internal_error",
+                            "message": "Something went wrong on our side. Try again in a moment."
+                        }
+                    }
+                }
+            },
+            "UpstreamError": {
+                "description": "upstream_error.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "ok": false,
+                            "error": "upstream_error",
+                            "message": "The exchange did not answer. Try again in a moment."
+                        }
+                    }
+                }
+            },
+            "Unavailable": {
+                "description": "unavailable.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "ok": false,
+                            "error": "unavailable",
+                            "message": "Swaps are offline for a moment. Try again later."
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

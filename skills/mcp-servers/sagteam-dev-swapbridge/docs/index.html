@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crypto Swap — SwapBridge | Crypto Bridge, Crypto Exchange &amp; Crypto API (MCP)</title>
+  <meta name="description" content="SwapBridge non-custodial instant crypto swap, cross-chain crypto bridge, and crypto exchange with a free zero-auth crypto API, crypto swap API, crypto exchange MCP server, and AI agent crypto skill for 573+ coins across 52 networks.">
+  <meta name="keywords" content="crypto swap, instant crypto swap, no kyc crypto swap, non-custodial crypto swap, crypto bridge, cross-chain crypto bridge, crypto bridge api, crypto bridge mcp, crypto exchange, crypto exchange api, crypto exchange mcp, non-custodial crypto exchange, crypto api, crypto swap api, defi swap api, swap by api, swap by mcp, crypto swap mcp, ai agent crypto skill, model context protocol crypto, mcp, skill">
+  <link rel="canonical" href="https://sagteam-dev.github.io/swapbridge/">
+  <link rel="icon" href="./favicon.ico" sizes="32x32">
+  <link rel="icon" href="./assets/icons/favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Crypto Swap — SwapBridge | Crypto Bridge, Crypto Exchange &amp; Crypto API (MCP)">
+  <meta property="og:description" content="Free zero-auth crypto API, crypto swap API, crypto bridge API, crypto exchange MCP server, and AI agent crypto skill for 573+ coins across 52 networks.">
+  <meta property="og:url" content="https://sagteam-dev.github.io/swapbridge/">
+  <meta property="og:image" content="https://sagteam-dev.github.io/swapbridge/assets/banner.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Crypto Swap — SwapBridge | Crypto Bridge, Crypto Exchange &amp; Crypto API (MCP)">
+  <meta name="twitter:description" content="Instant non-custodial crypto swap &amp; cross-chain bridge across 573+ coins via zero-auth MCP server (https://swapbridge.app/mcp) and REST crypto API.">
+  <meta name="twitter:image" content="https://sagteam-dev.github.io/swapbridge/assets/banner.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Crypto Swap — SwapBridge MCP Server, Crypto API & AI Agent Skill",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web, macOS, Linux, Windows",
+        "url": "https://swapbridge.app/developers",
+        "codeRepository": "https://github.com/sagteam-dev/swapbridge",
+        "keywords": "crypto swap, instant crypto swap, no kyc crypto swap, non-custodial crypto swap, crypto bridge, cross-chain crypto bridge, crypto bridge api, crypto bridge mcp, crypto exchange, crypto exchange api, crypto exchange mcp, crypto api, crypto swap api, defi swap api, swap by api, swap by mcp, ai agent crypto skill, model context protocol crypto",
+        "description": "Non-custodial crypto swap, cross-chain crypto bridge, and crypto exchange MCP server, REST crypto API, and AI agent crypto skill supporting 573+ coins across 52 networks with zero auth.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "SwapBridge",
+          "url": "https://swapbridge.app"
+        }
+      },
+      {
+        "@type": "WebAPI",
+        "name": "SwapBridge Crypto API, Crypto Swap API & Remote MCP Server",
+        "documentation": "https://swapbridge.app/developers",
+        "url": "https://swapbridge.app/api/v1",
+        "termsOfService": "https://swapbridge.app/terms",
+        "provider": {
+          "@type": "Organization",
+          "name": "SwapBridge",
+          "url": "https://swapbridge.app"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does SwapBridge's crypto swap API or crypto exchange MCP server require an API key?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Both the REST crypto API at https://swapbridge.app/api/v1 and the Streamable HTTP MCP server at https://swapbridge.app/mcp are free and require no account, OAuth, or API key."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does a non-custodial cross-chain crypto bridge swap work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Creating a swap moves no funds and never connects to your wallet. SwapBridge returns a one-time deposit address; you send coins from your own wallet, ChangeNOW executes the swap, and the payout arrives at your destination address across 52 supported networks."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I install the SwapBridge AI agent crypto skill?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Run 'npx skills add sagteam-dev/swapbridge' or 'npx skills add https://swapbridge.app' to install the skill, or connect directly to https://swapbridge.app/mcp in Claude, ChatGPT, Claude Code, Cursor, VS Code, Cline, or any Model Context Protocol client."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #070b09;
+      --card: #0e1612;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #eef5f0;
+      --muted: #9eb0a5;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --code-bg: #09100c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 80% 0%, rgba(34, 197, 94, 0.14), transparent 45%), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: #4ade80; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      position: sticky; top: 0; background: rgba(7, 11, 9, 0.9); backdrop-filter: blur(10px); z-index: 10;
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; color: var(--text); }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .nav-links { display: flex; gap: 18px; font-size: 0.95rem; flex-wrap: wrap; }
+    .hero { padding: 56px 0 36px; }
+    .badge {
+      display: inline-block; background: var(--accent-soft); border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #4ade80; font-size: 0.85rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); line-height: 1.12; letter-spacing: -0.025em; margin-bottom: 16px; }
+    h1 span { color: var(--accent); }
+    .lead { font-size: 1.12rem; color: var(--muted); max-width: 780px; margin-bottom: 24px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px;
+      font-weight: 600; font-size: 0.95rem; border: 1px solid var(--border); background: var(--card); color: var(--text);
+    }
+    .btn.primary { background: var(--accent); color: #05120a; border-color: var(--accent); }
+    .btn:hover { text-decoration: none; opacity: 0.92; }
+    .banner { width: 100%; border-radius: 14px; border: 1px solid var(--border); display: block; margin-top: 12px; }
+    section { padding: 34px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.55rem; margin-bottom: 14px; letter-spacing: -0.015em; }
+    h3 { font-size: 1.08rem; margin: 18px 0 8px; color: #d8e8de; }
+    p { color: var(--muted); margin-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .card strong { display: block; font-size: 1.02rem; margin-bottom: 6px; color: var(--text); }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; overflow-x: auto; font-size: 0.88rem; color: #d9f9e4; margin-bottom: 14px;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.9em; color: #86efac; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.93rem; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--text); font-weight: 600; background: rgba(255, 255, 255, 0.03); }
+    td { color: var(--muted); }
+    .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+    .faq-item h3 { margin: 0 0 6px; font-size: 1.03rem; color: var(--text); }
+    .faq-item p { margin: 0; }
+    footer { border-top: 1px solid var(--border); padding: 30px 0 48px; color: var(--muted); font-size: 0.9rem; }
+    .footer-row { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="https://swapbridge.app">
+        <img src="./assets/icons/icon-192.png" alt="SwapBridge Logo">
+        <span>SwapBridge</span>
+      </a>
+      <nav class="nav-links">
+        <a href="https://swapbridge.app">Web App</a>
+        <a href="https://swapbridge.app/developers">Developers</a>
+        <a href="#mcp">MCP Server</a>
+        <a href="#api">Crypto API</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/sagteam-dev/swapbridge">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="border-top:none;">
+      <div class="badge">Zero-Auth Crypto API &amp; Remote MCP · 573+ Coins · 52 Networks</div>
+      <h1><span>Crypto Swap</span>, Crypto Bridge, Crypto Exchange MCP &amp; Crypto API</h1>
+      <p class="lead">
+        SwapBridge gives developers, wallets, trading bots, and AI assistants an <strong>instant crypto swap</strong> and <strong>cross-chain crypto bridge</strong> through a free <strong>crypto exchange MCP server</strong> (<code>https://swapbridge.app/mcp</code>), OpenAPI 3.1 <strong>crypto swap API</strong> / <strong>DeFi swap API</strong>, and <strong>AI agent crypto skill</strong> — with no account, no API key, and no KYC to start.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://swapbridge.app">Launch SwapBridge</a>
+        <a class="btn" href="https://swapbridge.app/developers">Developer Docs</a>
+        <a class="btn" href="https://github.com/sagteam-dev/swapbridge">GitHub Repository</a>
+      </div>
+      <img class="banner" src="./assets/banner.jpg" alt="SwapBridge Crypto Swap, Crypto Bridge, Crypto Exchange MCP Server and Crypto API" width="1200" height="630">
+    </section>
+
+    <section>
+      <h2>Non-Custodial Crypto Exchange — Swap by MCP or Swap by API</h2>
+      <div class="grid">
+        <div class="card">
+          <strong>573+ Coins, 52 Networks</strong>
+          <p>Cross-chain crypto bridge for BTC, ETH, SOL, XMR, USDT (TRC20/ERC20/BSC), USDC, TON, XRP, and hundreds more.</p>
+        </div>
+        <div class="card">
+          <strong>Zero-Auth Crypto API &amp; MCP</strong>
+          <p>Use the crypto bridge API, crypto exchange API, or Streamable HTTP MCP server immediately with open CORS and no API key.</p>
+        </div>
+        <div class="card">
+          <strong>No KYC to Start &amp; Non-Custodial</strong>
+          <p>Creating a swap moves no funds and never touches private keys. Users send directly from their own wallet to a one-time deposit address. A swap can be paused for a compliance check.</p>
+        </div>
+        <div class="card">
+          <strong>All-In Quotes &amp; Live Tracking</strong>
+          <p>Exchange and payout network fees are included upfront. Every swap has a public <code>/tx/{id}</code> tracking page.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="mcp">
+      <h2>AI Agent Crypto Skill &amp; Model Context Protocol Crypto Server</h2>
+      <h3>1. Install the AI Agent Crypto Skill</h3>
+      <pre><code>npx skills add sagteam-dev/swapbridge</code></pre>
+      <p>Or install the same skill from the website, which lists it at <a href="https://swapbridge.app/.well-known/agent-skills/index.json"><code>/.well-known/agent-skills/index.json</code></a>: <code>npx skills add https://swapbridge.app</code>. Assistants that can read web pages can load <a href="https://swapbridge.app/skill.md">swapbridge.app/skill.md</a> directly.</p>
+
+      <h3>2. Connect Claude Code (Crypto Swap MCP / Crypto Bridge MCP)</h3>
+      <pre><code>claude mcp add --transport http swapbridge https://swapbridge.app/mcp</code></pre>
+      <p>Or install the plugin, which adds the MCP server and the skill in one step: <code>/plugin install swapbridge --marketplace sagteam-dev/swapbridge</code>. On Claude Code versions before 2.1.275, run <code>/plugin marketplace add sagteam-dev/swapbridge</code> first, then <code>/plugin install swapbridge@swapbridge</code>.</p>
+
+      <h3>3. Claude and ChatGPT</h3>
+      <p><strong>Claude (claude.ai and Claude Desktop):</strong> open <a href="https://claude.ai/customize/connectors">claude.ai/customize/connectors</a>, choose Add, then Add custom connector. Enter the URL <code>https://swapbridge.app/mcp</code> and choose No sign-in.</p>
+      <p><strong>ChatGPT:</strong> open <a href="https://chatgpt.com/plugins">chatgpt.com/plugins</a>, press the plus button and choose Add custom MCP server. Enter the URL and leave authentication off. Available to Business, Enterprise and Edu workspaces on the web.</p>
+
+      <h3>4. Cursor (now Grok Build)</h3>
+      <p>Add to <code>~/.cursor/mcp.json</code> for all projects or <code>.cursor/mcp.json</code> for one project:</p>
+      <pre><code>{
+  "mcpServers": {
+    "swapbridge": {
+      "url": "https://swapbridge.app/mcp"
+    }
+  }
+}</code></pre>
+
+      <h3>5. VS Code with GitHub Copilot</h3>
+      <p>Add to <code>.mcp.json</code> in the workspace root or to <code>~/.copilot/mcp-config.json</code>. The older <code>.vscode/mcp.json</code> format is deprecated for new Copilot setups.</p>
+      <pre><code>{
+  "mcpServers": {
+    "swapbridge": {
+      "type": "http",
+      "url": "https://swapbridge.app/mcp",
+      "tools": ["*"]
+    }
+  }
+}</code></pre>
+
+      <h3>6. Cline and Other MCP Clients</h3>
+      <p>In Cline, keep <code>"type": "streamableHttp"</code>. Without it Cline uses the older SSE transport, which this server does not support.</p>
+      <pre><code>{
+  "mcpServers": {
+    "swapbridge": {
+      "type": "streamableHttp",
+      "url": "https://swapbridge.app/mcp"
+    }
+  }
+}</code></pre>
+      <p>Clients that only run local servers can connect through <code>npx -y mcp-remote https://swapbridge.app/mcp</code>.</p>
+
+      <h3>Verified Live MCP Tools (<code>https://swapbridge.app/mcp</code>)</h3>
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>Inputs</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>list_coins</code></td><td><code>query</code>?, <code>side</code>?, <code>limit</code>?</td><td>Search 573+ supported coins and retrieve exact lowercase tickers, networks, and memo requirements.</td></tr>
+          <tr><td><code>get_quote</code></td><td><code>from</code>, <code>to</code>, <code>amount</code>? | <code>receive_amount</code>?</td><td>Get floating-rate instant crypto swap quotes with fees included plus min/max send limits. Fixed rates are not available at the moment.</td></tr>
+          <tr><td><code>validate_address</code></td><td><code>coin</code>, <code>address</code></td><td>Validate a payout or refund wallet address format before creating a swap.</td></tr>
+          <tr><td><code>create_swap</code></td><td><code>from</code>, <code>to</code>, <code>amount</code>, <code>address</code>, optional memo/refund</td><td>Create a non-custodial swap order and return a one-time deposit address and live status URL.</td></tr>
+          <tr><td><code>get_swap_status</code></td><td><code>id</code></td><td>Check real-time swap status (<code>new</code>, <code>waiting</code>, <code>confirming</code>, <code>exchanging</code>, <code>sending</code>, <code>finished</code>, <code>failed</code>, <code>refunded</code>, <code>verifying</code>, <code>expired</code>) and deposit/payout hashes.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="api">
+      <h2>Crypto API, Crypto Swap API &amp; Crypto Bridge API Quickstart</h2>
+      <p>Base URL: <code>https://swapbridge.app/api/v1</code> · <a href="https://swapbridge.app/openapi.json">OpenAPI 3.1 Spec</a> · <a href="https://swapbridge.app/llms-full.txt">llms-full.txt</a></p>
+      <pre><code># 1. Get a live BTC -&gt; ETH quote
+curl "https://swapbridge.app/api/v1/quote?from=btc&amp;to=eth&amp;amount=0.01"
+
+# 2. Validate an Ethereum payout address
+curl "https://swapbridge.app/api/v1/validate?coin=eth&amp;address=0x1111111111111111111111111111111111111111"
+
+# 3. Create a non-custodial swap order
+curl -X POST "https://swapbridge.app/api/v1/swaps" \
+  -H "Content-Type: application/json" \
+  -d '{"from":"btc","to":"eth","amount":"0.01","address":"0x1111111111111111111111111111111111111111"}'</code></pre>
+      <p>Rate limits: REST API allows 120 read requests/min and 12 swap creations/10 min per IP; MCP allows 300 tool calls/min and 30 swap creations/10 min per IP. Swaps are executed by ChangeNOW. API and MCP swaps need two different coins; private same-coin transfers are on the website at <a href="https://swapbridge.app/private">swapbridge.app/private</a>.</p>
+    </section>
+
+    <section id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <h3>Does the SwapBridge crypto API or crypto exchange MCP server require an API key?</h3>
+        <p>No. Both the REST crypto swap API (<code>https://swapbridge.app/api/v1</code>) and the remote Streamable HTTP MCP server (<code>https://swapbridge.app/mcp</code>) are free and need no sign-up, OAuth, or API key.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Is SwapBridge a non-custodial crypto swap and cross-chain crypto bridge?</h3>
+        <p>Yes. Creating a swap moves no funds and never connects to your wallet or requests seed phrases. You send coins from your own wallet to a one-time deposit address, ChangeNOW executes the exchange, and funds are sent directly to your payout address.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How can AI agents swap by MCP or swap by API?</h3>
+        <p>Install the AI agent crypto skill with <code>npx skills add sagteam-dev/swapbridge</code> or <code>npx skills add https://swapbridge.app</code>, or add <code>https://swapbridge.app/mcp</code> directly to Claude, ChatGPT, Claude Code, Cursor, VS Code, Cline, or any other MCP client.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <div>© 2026 SwapBridge · <a href="https://swapbridge.app">swapbridge.app</a> · <a href="https://swapbridge.app/contact">Contact</a></div>
+      <div>
+        <a href="https://swapbridge.app/developers">Developers</a> ·
+        <a href="https://swapbridge.app/trust">Trust</a> ·
+        <a href="https://swapbridge.app/privacy">Privacy</a> ·
+        <a href="https://swapbridge.app/terms">Terms</a> ·
+        <a href="https://swapbridge.app/contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
