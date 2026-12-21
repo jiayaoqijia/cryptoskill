@@ -1,6 +1,6 @@
 {
-  "benchmark_name": "cryptoguard-independent-v2",
-  "origin": "Authored separately under benchmarks/independent/ for N1, N3, N4, N6, N7, N9, Phase 4 evaluation.",
+  "benchmark_name": "cryptoguard-independent-v3",
+  "origin": "Authored separately under benchmarks/independent/ for N1, N3, N4, N6, N7, N9, Phase 4, and remediation M-6 evaluation.",
   "expected_findings": [
     {"id": "js-01-camel-secret", "file": "node_billing_api.js", "line": 20, "rule_id": "cses.secret.hardcoded-credential-assignment", "severity": "high"},
     {"id": "js-02-session-secret", "file": "node_billing_api.js", "line": 21, "rule_id": "cses.secret.hardcoded-session-secret", "severity": "high"},
@@ -20,7 +20,14 @@
     {"id": "java-multiline-ecb", "file": "GatewayBridge.java", "line": 7, "rule_id": "cses.java.aes-ecb-mode", "severity": "high"},
     {"id": "java-unqualified-random", "file": "GatewayBridge.java", "line": 13, "rule_id": "cses.prng.non-crypto-random", "severity": "high"},
     {"id": "ssh-weak-kex", "file": "proxy_ssh.conf", "line": 4, "rule_id": "cses.ssh.weak-kex-or-cipher", "severity": "high"},
-    {"id": "tf-unencrypted", "file": "infra_main.tf", "line": 2, "rule_id": "cses.terraform.unencrypted-or-weak-tls", "severity": "high"}
+    {"id": "tf-unencrypted", "file": "infra_main.tf", "line": 2, "rule_id": "cses.terraform.unencrypted-or-weak-tls", "severity": "high"},
+    {"id": "py-lowercase-password", "file": "auth_edge_cases.py", "line": 11, "rule_id": "cses.secret.hardcoded-credential-assignment", "severity": "high"},
+    {"id": "py-jwt-unverified", "file": "auth_edge_cases.py", "line": 12, "rule_id": "cses.jwt.alg-none-or-disabled-verify", "severity": "critical"},
+    {"id": "py-pbkdf2-weak", "file": "auth_edge_cases.py", "line": 13, "rule_id": "cses.crypto.weak-pbkdf2-iterations", "severity": "high"},
+    {"id": "py-md5-near-build", "file": "auth_edge_cases.py", "line": 14, "rule_id": "cses.hash.legacy-md5-sha1", "severity": "high"},
+    {"id": "js-pbkdf2-weak", "file": "node_kdf_and_jwt.js", "line": 10, "rule_id": "cses.crypto.weak-pbkdf2-iterations", "severity": "high"},
+    {"id": "js-jwt-missing-alg", "file": "node_kdf_and_jwt.js", "line": 11, "rule_id": "cses.jwt.missing-claims-validation-review", "severity": "high"},
+    {"id": "json-lowercase-password", "file": "config_secrets.json", "line": 5, "rule_id": "cses.secret.json-hardcoded-credential", "severity": "high"}
   ],
   "safe_controls": [
     {"id": "js-safe-tls-comment", "file": "node_billing_api.js", "line": 9},
@@ -41,6 +48,15 @@
     {"id": "conf-safe-ciphers", "file": "proxy_ssh.conf", "line": 3},
     {"id": "i18n-password-label", "file": "locales/en.json", "line": 2},
     {"id": "i18n-token-label", "file": "locales/en.json", "line": 3},
-    {"id": "i18n-apikey-label", "file": "locales/en.json", "line": 4}
+    {"id": "i18n-apikey-label", "file": "locales/en.json", "line": 4},
+    {"id": "py-safe-jwt-rs256", "file": "auth_edge_cases.py", "line": 5},
+    {"id": "py-safe-pbkdf2-600k", "file": "auth_edge_cases.py", "line": 6},
+    {"id": "py-safe-placeholder", "file": "auth_edge_cases.py", "line": 7},
+    {"id": "py-safe-empty-cred", "file": "auth_edge_cases.py", "line": 8},
+    {"id": "js-safe-pbkdf2-600k", "file": "node_kdf_and_jwt.js", "line": 5},
+    {"id": "js-safe-pbkdf2-100k", "file": "node_kdf_and_jwt.js", "line": 6},
+    {"id": "js-safe-jwt-rs256", "file": "node_kdf_and_jwt.js", "line": 7},
+    {"id": "json-safe-empty", "file": "config_secrets.json", "line": 3},
+    {"id": "json-safe-help-label", "file": "config_secrets.json", "line": 4}
   ]
 }

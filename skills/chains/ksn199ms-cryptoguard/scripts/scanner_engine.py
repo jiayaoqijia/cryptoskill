@@ -10,6 +10,7 @@ evidence via redact_sensitive_output, and tracks honest execution states.
 from __future__ import annotations
 
 import fnmatch
+import os
 import re
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -63,6 +64,7 @@ _EXT_TO_LANG = {
 }
 
 _MAX_SCAN_FILE_BYTES = 2_000_000
+_MAX_WALK_ENTRIES = 50_000
 
 _LOCKFILE_NAMES = {
     "package-lock.json",
@@ -135,18 +137,25 @@ def _detect_language(path: Path) -> str | None:
 
 
 def _discover_installed_skill_dirs(root_base: Path) -> list[Path]:
-    """Identify nested CryptoGuard skill directories inside a target project (M4).
-
-    Never returns `root_base` itself so intentionally scanning CryptoGuard continues to work.
-    """
+    """Identify nested CryptoGuard skill directories safely without following external symlinks (M4, H-8)."""
     resolved_root = root_base.resolve()
     own_repo = REPO_ROOT.resolve()
     skill_dirs: list[Path] = []
     if not root_base.is_dir():
         return skill_dirs
 
-    for skill_md in root_base.rglob("SKILL.md"):
-        cand_dir = skill_md.parent.resolve()
+    for dirpath, dirnames, filenames in os.walk(root_base, followlinks=False):
+        dirnames[:] = sorted(d for d in dirnames if d not in _DEFAULT_SKIP_DIRS)
+        if "SKILL.md" not in filenames:
+            continue
+        skill_md = Path(dirpath) / "SKILL.md"
+        if skill_md.is_symlink():
+            continue
+        try:
+            cand_dir = Path(dirpath).resolve()
+            cand_dir.relative_to(resolved_root)
+        except (OSError, ValueError):
+            continue
         if cand_dir == resolved_root:
             continue
         if cand_dir == own_repo:
@@ -259,6 +268,7 @@ def _collect_inventory_items(
     language: str,
     raw_lines: list[str],
     code_lines: list[str],
+    ast_lines: set[int],
     timestamp: str,
     start_idx: int,
 ) -> list[dict[str, Any]]:
@@ -267,7 +277,8 @@ def _collect_inventory_items(
     for ln_idx, code_line in enumerate(code_lines):
         line_no = ln_idx + 1
         for algo_name, purpose, lib_hint, mode, param_set, pat in _INVENTORY_PATTERNS:
-            if pat.search(code_line):
+            m = pat.search(code_line)
+            if m:
                 key = (rel_path, line_no, algo_name)
                 if key in seen_keys:
                     continue
@@ -302,6 +313,7 @@ def _collect_inventory_items(
                 if mode:
                     params["mode"] = mode
 
+                discovery_method = "cryptoguard-ast" if line_no in ast_lines else "cryptoguard-scanner"
                 items.append(
                     {
                         "component_id": f"inv-{start_idx + len(items) + 1:04d}",
@@ -312,7 +324,7 @@ def _collect_inventory_items(
                         "library_version": "detected-in-source",
                         "programming_language": language,
                         "source_file": rel_path,
-                        "location": {"line": line_no, "column": 1, "symbol": ""},
+                        "location": {"line": line_no, "column": m.start() + 1, "symbol": ""},
                         "configuration": {
                             "classifier_status": cls.status,
                             "nist_quantum_category": cls.nist_quantum_category,
@@ -323,7 +335,7 @@ def _collect_inventory_items(
                             "snippet_redacted": redacted_snippet or "(matched in file)",
                             "matched_pattern": f"inventory.{algo_name.lower()}",
                         },
-                        "discovery_method": "manual-review",
+                        "discovery_method": discovery_method,
                         "confidence": "high" if cls.status != "manual_review" else "medium",
                         "assessment_status": status,
                         "timestamp": timestamp,
@@ -369,7 +381,6 @@ def scan_target(
 
     root_base = (target_path if target_path.is_dir() else target_path.parent).resolve()
     installed_skill_dirs = _discover_installed_skill_dirs(root_base) if target_path.is_dir() else []
-    candidate_files = [target_path] if target_path.is_file() else sorted(p for p in target_path.rglob("*") if p.is_file())
 
     findings: list[dict[str, Any]] = []
     inventory_components: list[dict[str, Any]] = []
@@ -381,6 +392,7 @@ def scan_target(
         "excluded_dirs": 0,
         "excluded_skill_dirs": 0,
         "excluded_by_scope": 0,
+        "external_or_broken_symlinks": 0,
         "lockfiles": 0,
         "non_code_assets": 0,
         "binary_or_oversized": 0,
@@ -391,20 +403,119 @@ def scan_target(
     ]
     languages_seen: set[str] = set()
     rules_executed_ids: set[str] = set()
+    files_discovered = 0
     files_scanned = 0
     files_skipped = 0
     errors: list[str] = []
-    seen_finding_ranges: dict[tuple[str, str], list[tuple[int, int]]] = {}
+    truncated_walk = False
 
-    def _is_overlapping(rule_id: str, rel_file: str, s_ln: int, e_ln: int) -> bool:
-        for prev_s, prev_e in seen_finding_ranges.get((rule_id, rel_file), []):
+    # Collect candidate files via bounded os.walk(followlinks=False), pruning skipped dirs before descent (H-8)
+    candidate_files: list[Path] = []
+    if target_path.is_file():
+        candidate_files.append(target_path)
+    else:
+        for dirpath, dirnames, filenames in os.walk(target_path, followlinks=False):
+            cur_dir = Path(dirpath)
+            pruned_dirs: list[str] = []
+            for dname in sorted(dirnames):
+                dpath = cur_dir / dname
+                if dpath.is_symlink():
+                    try:
+                        dpath.resolve().relative_to(root_base)
+                    except (OSError, ValueError):
+                        skipped_files_breakdown["external_or_broken_symlinks"] += 1
+                        files_skipped += 1
+                        files_discovered += 1
+                        inaccessible_files.append({"file": dname, "reason": "External or broken symlinked directory skipped."})
+                        errors.append(f"Skipped external/broken symlinked directory: {dname}")
+                    continue
+                if dname in _DEFAULT_SKIP_DIRS:
+                    skipped_files_breakdown["excluded_dirs"] += 1
+                    continue
+                try:
+                    d_res = dpath.resolve()
+                except OSError:
+                    continue
+                if installed_skill_dirs and any(d_res == sd or sd in d_res.parents for sd in installed_skill_dirs):
+                    skill_file_count = sum(len(fs) for _, _, fs in os.walk(dpath, followlinks=False))
+                    skipped_files_breakdown["excluded_skill_dirs"] += skill_file_count
+                    files_skipped += skill_file_count
+                    files_discovered += skill_file_count
+                    continue
+                pruned_dirs.append(dname)
+            dirnames[:] = pruned_dirs
+
+            for fname in sorted(filenames):
+                if files_discovered >= _MAX_WALK_ENTRIES:
+                    truncated_walk = True
+                    break
+                candidate_files.append(cur_dir / fname)
+                files_discovered += 1
+            if truncated_walk:
+                break
+
+    if target_path.is_file():
+        files_discovered = 1
+
+    if truncated_walk:
+        msg = f"Traversal entry cap ({_MAX_WALK_ENTRIES}) reached; partial repository coverage."
+        parser_warnings.append({"file": ".", "reason": msg})
+        errors.append(msg)
+
+    seen_line_spans: dict[tuple[str, str, int], list[tuple[int, int]]] = {}
+    seen_stmt_ranges: dict[tuple[str, str], list[tuple[int, int]]] = {}
+
+    def _is_duplicate_span(
+        rule_id: str,
+        rel_file: str,
+        s_ln: int,
+        e_ln: int,
+        col_start: int,
+        col_end: int,
+        syntax_mode: str,
+    ) -> bool:
+        if syntax_mode == "line":
+            spans = seen_line_spans.setdefault((rule_id, rel_file, s_ln), [])
+            for prev_cs, prev_ce in spans:
+                if not (col_end <= prev_cs or col_start >= prev_ce):
+                    return True
+            spans.append((col_start, col_end))
+            return False
+        # Multi-line / AST-alias statement check
+        if s_ln == e_ln and seen_line_spans.get((rule_id, rel_file, s_ln)):
+            return True
+        stmt_spans = seen_stmt_ranges.setdefault((rule_id, rel_file), [])
+        for prev_s, prev_e in stmt_spans:
             if not (e_ln < prev_s or s_ln > prev_e):
                 return True
-        seen_finding_ranges.setdefault((rule_id, rel_file), []).append((s_ln, e_ln))
+        if s_ln < e_ln and seen_line_spans.get((rule_id, rel_file, s_ln)):
+            return True
+        stmt_spans.append((s_ln, e_ln))
         return False
 
     for fpath in candidate_files:
-        fpath_res = fpath.resolve()
+        if fpath.is_symlink():
+            try:
+                fpath_res = fpath.resolve(strict=True)
+                fpath_res.relative_to(root_base)
+            except (OSError, ValueError) as exc:
+                rel_sym = fpath.name if target_path.is_file() else str(fpath.relative_to(target_path)).replace("\\", "/")
+                skipped_files_breakdown["external_or_broken_symlinks"] += 1
+                files_skipped += 1
+                reason = f"External or broken symlink skipped ({safe_exception_message(exc)})"
+                inaccessible_files.append({"file": rel_sym, "reason": reason})
+                errors.append(f"Skipped symlink {rel_sym}: {reason}")
+                continue
+        else:
+            try:
+                fpath_res = fpath.resolve()
+                if target_path.is_dir():
+                    fpath_res.relative_to(root_base)
+            except (OSError, ValueError) as exc:
+                inaccessible_files.append({"file": fpath.name, "reason": safe_exception_message(exc)})
+                errors.append(f"Inaccessible file {fpath.name}: {safe_exception_message(exc)}")
+                continue
+
         rel_path = Path(fpath.name) if target_path.is_file() else fpath_res.relative_to(root_base)
         rel = rel_path.as_posix()
         if installed_skill_dirs and any(fpath_res == sd or sd in fpath_res.parents for sd in installed_skill_dirs):
@@ -435,8 +546,24 @@ def scan_target(
             files_skipped += 1
             continue
 
+        # Check file size BEFORE reading file content into memory (H-8)
         try:
-            raw_bytes = fpath.read_bytes()
+            file_size = fpath_res.stat().st_size
+        except (PermissionError, OSError) as exc:
+            msg = safe_exception_message(exc)
+            inaccessible_files.append({"file": rel, "reason": msg})
+            errors.append(f"Inaccessible file {rel}: {msg}")
+            continue
+
+        if file_size > _MAX_SCAN_FILE_BYTES:
+            skipped_files_breakdown["binary_or_oversized"] += 1
+            unsupported_files.append(f"{rel} (binary or >{_MAX_SCAN_FILE_BYTES // 1_000_000}MB limit)")
+            files_skipped += 1
+            continue
+
+        try:
+            with fpath_res.open("rb") as fh:
+                raw_bytes = fh.read(_MAX_SCAN_FILE_BYTES + 1)
         except (PermissionError, OSError) as exc:
             msg = safe_exception_message(exc)
             inaccessible_files.append({"file": rel, "reason": msg})
@@ -467,24 +594,25 @@ def scan_target(
                 parser_warnings.append({"file": rel, "reason": msg})
                 errors.append(msg)
         code_lines = stripped_text.splitlines()
-        # Pad line count parity if trailing newline differs
         while len(code_lines) < len(raw_lines):
             code_lines.append("")
 
         logical_stmts = extract_logical_statements(raw_text, code_lines, lang)
-
-        # Build crypto usage inventory across single-line & syntax-aware logical statements
+        ast_lines: set[int] = set()
         if lang not in ("json", "key"):
             inv_lines = list(code_lines)
             for st in logical_stmts:
                 if st.start_line - 1 < len(inv_lines):
                     inv_lines[st.start_line - 1] = f"{inv_lines[st.start_line - 1]} ; {st.normalized_text}"
+                    if st.via_alias or lang == "python":
+                        ast_lines.add(st.start_line)
             inventory_components.extend(
                 _collect_inventory_items(
                     rel_path=rel,
                     language=lang,
                     raw_lines=raw_lines,
                     code_lines=inv_lines,
+                    ast_lines=ast_lines,
                     timestamp=ts,
                     start_idx=len(inventory_components),
                 )
@@ -495,7 +623,6 @@ def scan_target(
             or ".i18n." in fpath.name.lower()
         )
 
-        # Evaluate modular rules applicable to this language
         for rule in active_rules:
             if lang == "json":
                 if "json" not in rule.languages and rule.category != "secret":
@@ -528,12 +655,20 @@ def scan_target(
                         eff_sev = "needs_investigation"
                         eff_ver = "needs_investigation"
                         eff_cls = "suspected_pattern"
-                    elif override == "high" and rule.category in ("hash", "prng"):
+                    elif override == "high" and rule.category in ("hash", "prng", "jwt"):
                         eff_sev = "high"
                         eff_ver = "verified"
-                        eff_cls = "verified_vulnerability"
+                        eff_cls = "misconfiguration" if rule.category == "jwt" else "verified_vulnerability"
 
-                if _is_overlapping(rule.rule_id, rel, s_ln, e_ln):
+                if _is_duplicate_span(
+                    rule.rule_id,
+                    rel,
+                    s_ln,
+                    e_ln,
+                    match_obj.start(),
+                    match_obj.end(),
+                    syntax_mode,
+                ):
                     return
 
                 is_secret_rule = rule.category == "secret" or rule.rule_id in (
@@ -584,10 +719,9 @@ def scan_target(
                     }
                 )
 
-            # 1. Single-line scan (fast, exact)
+            # 1. Single-line scan: inspect ALL independent matches on each line via finditer() (H-8)
             for idx, line_text in enumerate(search_lines):
-                match = rule.pattern.search(line_text)
-                if match:
+                for match in rule.pattern.finditer(line_text):
                     _record_rule_match(
                         s_ln=idx + 1,
                         e_ln=idx + 1,
@@ -598,11 +732,10 @@ def scan_target(
                         syntax_mode="line",
                     )
 
-            # 2. Syntax-aware multi-line / alias-normalized statement scan (M5 + Improvement 2)
+            # 2. Syntax-aware multi-line / alias-normalized statement scan (M5 + H-8)
             if not rule.scan_comments:
                 for st in logical_stmts:
-                    match = rule.pattern.search(st.normalized_text)
-                    if match:
+                    for match in rule.pattern.finditer(st.normalized_text):
                         mode_tag = "ast-alias" if st.via_alias else "multiline-statement"
                         _record_rule_match(
                             s_ln=st.start_line,
@@ -636,7 +769,7 @@ def scan_target(
 
     limitations: list[str] = []
     if files_scanned == 0 and not inaccessible_files:
-        if not candidate_files:
+        if files_discovered == 0:
             msg = "Target directory is empty; 0 files discovered."
         elif unsupported_files:
             msg = f"No supported files scanned; only unsupported files found ({len(unsupported_files)})."
@@ -649,7 +782,7 @@ def scan_target(
     if unsupported_files:
         limitations.append(f"Unsupported or skipped lock/non-code/binary files: {', '.join(unsupported_files[:10])}")
     if inaccessible_files:
-        limitations.append(f"{len(inaccessible_files)} file(s) could not be read due to permissions or OS errors.")
+        limitations.append(f"{len(inaccessible_files)} file(s) could not be read due to permissions, external symlinks, or OS errors.")
     if partially_decoded_files:
         limitations.append(f"{len(partially_decoded_files)} file(s) contained non-UTF-8 bytes and were scanned with replacement decoding.")
     if parser_warnings:
@@ -660,7 +793,7 @@ def scan_target(
         "assessment_id": assessment_id,
         "generated_at": ts,
         "scan_status": scan_status,
-        "files_discovered": len(candidate_files),
+        "files_discovered": files_discovered,
         "files_scanned": files_scanned,
         "files_skipped": files_skipped,
         "skipped_files_breakdown": skipped_files_breakdown,

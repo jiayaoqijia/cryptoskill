@@ -7,6 +7,9 @@ authorization:
   authorized_by: "REPLACE_WITH_APPROVER_NAME_AND_ROLE"
   authorization_reference: "REPLACE_WITH_TICKET_OR_SIGNED_AUTHORIZATION_ID"
   scan_mode: "offline-only"
+  allowed_operations:
+    - "static-code-scan"
+    - "inventory-export"
   valid_from: "2026-01-01T00:00:00Z"
   valid_until: "2026-12-31T23:59:59Z"
   notes: "Set approved: true only after written authorization is confirmed. Never enable network scanning without explicit endpoint approval."

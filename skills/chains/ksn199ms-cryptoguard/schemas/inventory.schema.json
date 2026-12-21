@@ -177,6 +177,8 @@
             "type": "string",
             "enum": [
               "manual-review",
+              "cryptoguard-scanner",
+              "cryptoguard-ast",
               "semgrep-ce",
               "sslyze",
               "openssl",

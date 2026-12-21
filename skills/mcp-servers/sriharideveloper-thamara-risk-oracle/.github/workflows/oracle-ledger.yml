@@ -1,0 +1,55 @@
+name: Play 1 — Hourly Ex-Ante Risk Oracle + OpenTimestamps
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oracle-ledger
+  cancel-in-progress: false
+
+jobs:
+  oracle-ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      THAMARA_API_KEY: ${{ secrets.THAMARA_API_KEY }}
+      THAMARA_URL: ${{ vars.THAMARA_URL || 'https://thamara.onrender.com' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 10
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install OpenTimestamps client
+        run: pip install -q opentimestamps-client
+
+      - name: Commit new ex-ante forecast & score matured horizons
+        run: python scripts/oracle_ledger.py --out oracle
+
+      - name: Verify full SHA-256 chain integrity
+        run: python scripts/oracle_ledger.py --out oracle --verify-only
+
+      - name: Commit & push updated oracle ledger
+        run: |
+          git config user.name "thamara-verifier[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add oracle
+          if git diff --cached --quiet; then
+            echo "Oracle ledger unchanged"
+            exit 0
+          fi
+          git commit -m "oracle: commit ex-ante forecast & OpenTimestamps batch"
+          for i in 1 2 3 4; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase origin main || true
+            sleep $((i * 3))
+          done
+          exit 1

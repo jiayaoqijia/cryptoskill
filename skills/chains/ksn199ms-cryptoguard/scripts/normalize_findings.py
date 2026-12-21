@@ -7,8 +7,9 @@ Implements individual adapters for tested formats:
   - sslyze: SSLyze JSON output
   - canonical: Native finding.schema.json format
 
-All findings are automatically scrubbed with redact_sensitive_output before
-writing and validated against schemas/finding.schema.json.
+All findings enforce source_root path containment, validate enums defensively,
+preserve failed/untested checks, redact secrets before returning, and validate
+against schemas/finding.schema.json.
 """
 
 from __future__ import annotations
@@ -45,6 +46,27 @@ _BUSINESS_PRIORITY_FOR_SEVERITY = {
     "informational": "informational",
     "needs_investigation": "p2_planned",
 }
+
+_ALLOWED_CLASSIFICATIONS = {
+    "verified_vulnerability",
+    "misconfiguration",
+    "deprecation",
+    "suspected_pattern",
+    "quantum_exposure",
+    "informational",
+}
+
+_ALLOWED_CONFIDENCES = {"high", "medium", "low"}
+
+
+def _safe_int(value: Any, default: int = 0) -> int:
+    """Convert line/port values defensively without raising TypeError/ValueError."""
+    if isinstance(value, bool) or value is None:
+        return default
+    try:
+        return max(0, int(value))
+    except (ValueError, TypeError):
+        return default
 
 
 def _infer_quantum_exposure(text: str) -> str:
@@ -87,63 +109,95 @@ def _make_finding(
     quantum_exposure: str | None = None,
 ) -> dict[str, Any]:
     sev = severity if severity in _BUSINESS_PRIORITY_FOR_SEVERITY else "needs_investigation"
+    eff_cls = classification if classification in _ALLOWED_CLASSIFICATIONS else "suspected_pattern"
+    eff_conf = confidence if confidence in _ALLOWED_CONFIDENCES else "medium"
+    eff_complex = remediation_complexity if remediation_complexity in ("low", "medium", "high", "architectural") else "medium"
+    why_clean = (why_it_matters or "").strip()
+    if len(why_clean) < 5:
+        why_clean = "Potential cryptographic weakness detected; inspect context."
     return {
         "finding_id": finding_id,
-        "title": title,
-        "classification": classification,
+        "title": title if len(title.strip()) >= 3 else f"Finding {finding_id}",
+        "classification": eff_cls,
         "verification_status": verification_status,
         "file": file_path or "unknown",
-        "line": max(0, int(line)),
+        "line": _safe_int(line, 0),
         "symbol": symbol,
         "detected_implementation": detected_implementation or "unknown",
         "algorithm": algorithm or "unknown",
-        "why_it_matters": why_it_matters,
+        "why_it_matters": why_clean,
         "evidence": evidence or "(no snippet recorded)",
         "severity": sev,
         "business_priority": _BUSINESS_PRIORITY_FOR_SEVERITY[sev],
         "quantum_exposure": quantum_exposure or _infer_quantum_exposure(f"{title} {algorithm} {detected_implementation}"),
-        "confidence": confidence if confidence in ("high", "medium", "low") else "medium",
-        "remediation_complexity": remediation_complexity,
-        "assessment_rationale": assessment_rationale,
+        "confidence": eff_conf,
+        "remediation_complexity": eff_complex,
+        "assessment_rationale": assessment_rationale if len(assessment_rationale.strip()) >= 5 else "Normalized scanner finding.",
         "cwe_ids": cwe_ids or [],
         "standards_references": standards_references or [],
-        "recommended_fix": recommended_fix,
-        "safer_example": safer_example,
-        "verification_method": verification_method,
-        "source_tool": source_tool,
+        "recommended_fix": recommended_fix if len(recommended_fix.strip()) >= 3 else "Review and remediate per algorithm guidelines.",
+        "safer_example": safer_example if len(safer_example.strip()) >= 3 else "Use standardized AEAD / CSPRNG / Argon2id.",
+        "verification_method": verification_method if len(verification_method.strip()) >= 3 else "Re-run scanner after fix.",
+        "source_tool": source_tool or "unknown",
         "rule_id": rule_id,
         "timestamp": timestamp,
     }
 
 
-def _resolve_source_path(file_path: str, source_root: Path | None = None) -> Path | None:
-    """Resolve a finding file path on disk without inventing evidence."""
-    if not file_path or file_path in ("unknown", "stdin", "<stdin>"):
-        return None
-    raw_p = Path(file_path)
-    candidates: list[Path] = []
-    if source_root is not None:
-        root_res = source_root.resolve()
-        if raw_p.is_absolute():
-            candidates.append(raw_p.resolve())
-        else:
-            candidates.append((root_res / raw_p).resolve())
-    else:
-        if raw_p.is_absolute():
-            candidates.append(raw_p.resolve())
-        else:
-            candidates.append((Path.cwd() / raw_p).resolve())
-            candidates.append((REPO_ROOT / raw_p).resolve())
+def _resolve_source_path(file_path: str, source_root: Path | None = None) -> tuple[Path | None, str | None]:
+    """Resolve candidate source path strictly within authorized root (H-4).
 
-    for cand in candidates:
+    Returns (resolved_file_path, rejection_reason).
+    """
+    if not file_path or "\x00" in file_path or file_path in ("unknown", "stdin", "<stdin>"):
+        return None, None
+    try:
+        raw_p = Path(file_path)
+    except (OSError, ValueError):
+        return None, "malformed source path"
+
+    # Reject Windows drive-relative paths or suspicious UNC / external schemes
+    if file_path.startswith("file://"):
+        file_path = file_path[7:]
+        raw_p = Path(file_path)
+
+    allowed_roots = [source_root.resolve()] if source_root is not None else [Path.cwd().resolve(), REPO_ROOT.resolve()]
+
+    if raw_p.is_absolute():
         try:
-            if cand.is_file():
-                if source_root is not None and not raw_p.is_absolute():
-                    cand.relative_to(source_root.resolve())
-                return cand
+            cand = raw_p.resolve()
+        except (OSError, ValueError):
+            return None, "unresolvable absolute path"
+        for root_res in allowed_roots:
+            try:
+                cand.relative_to(root_res)
+                if cand.is_file():
+                    return cand, None
+                return None, None
+            except ValueError:
+                continue
+        return None, "path is outside authorized source_root"
+
+    for root_res in allowed_roots:
+        try:
+            joined = root_res / raw_p
+            cand = joined.resolve()
+            cand.relative_to(root_res)
         except (OSError, ValueError):
             continue
-    return None
+        if cand.is_file():
+            return cand, None
+
+    # Check if relative path explicitly escaped via `..` or symlink outside root
+    for root_res in allowed_roots:
+        try:
+            cand = (root_res / raw_p).resolve()
+            cand.relative_to(root_res)
+        except ValueError:
+            return None, "path traversal or symlink escape outside authorized source_root"
+        except OSError:
+            continue
+    return None, None
 
 
 def _reconstruct_snippet_from_disk(
@@ -155,14 +209,17 @@ def _reconstruct_snippet_from_disk(
     rule_id: str,
     source_root: Path | None = None,
 ) -> tuple[str, bool]:
-    """Read actual source code around start_line..end_line if accessible on disk.
+    """Read actual source code around start_line..end_line strictly inside source_root.
 
     Returns (redacted_snippet, reconstructed_from_disk).
     """
     is_secret_rule = any(
         tok in rule_id.lower() for tok in ("secret", "password", "token", "key", "credential", "jwt", "hmac")
     )
-    resolved = _resolve_source_path(file_path, source_root=source_root)
+    resolved, rejection_reason = _resolve_source_path(file_path, source_root=source_root)
+    if rejection_reason:
+        return f"(source snippet blocked: {rejection_reason})", False
+
     if resolved is not None and start_line >= 1:
         try:
             raw_lines = resolved.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -227,21 +284,26 @@ def adapt_semgrep(
     scanner_errors = [_format_tool_error(e) for e in raw_errors]
 
     findings: list[dict[str, Any]] = []
-    for idx, res in enumerate(raw.get("results", []), start=1):
-        extra = res.get("extra", {}) or {}
-        meta = extra.get("metadata", {}) or {}
+    for idx, res in enumerate(raw.get("results") or [], start=1):
+        if not isinstance(res, dict):
+            scanner_errors.append(f"Malformed Semgrep result entry at index {idx - 1}.")
+            continue
+        extra = res.get("extra") if isinstance(res.get("extra"), dict) else {}
+        meta = extra.get("metadata") if isinstance(extra.get("metadata"), dict) else {}
         raw_sev = str(extra.get("severity", "WARNING")).lower()
         sev = _SEVERITY_MAP.get(raw_sev, "medium")
         if meta.get("crypto_severity") in _BUSINESS_PRIORITY_FOR_SEVERITY:
             sev = meta["crypto_severity"]
-        conf = str(meta.get("confidence", "MEDIUM")).lower()
-        if conf not in ("high", "medium", "low"):
+        conf = str(meta.get("confidence", "medium")).lower()
+        if conf not in _ALLOWED_CONFIDENCES:
             conf = "medium"
         rule_id = str(res.get("check_id", f"semgrep-rule-{idx}"))
         file_path = str(res.get("path", "unknown"))
-        line = int((res.get("start") or {}).get("line", 0))
-        end_line = int((res.get("end") or {}).get("line", line))
-        tool_lines = str(extra.get("lines", ""))
+        start_obj = res.get("start") if isinstance(res.get("start"), dict) else {}
+        end_obj = res.get("end") if isinstance(res.get("end"), dict) else {}
+        line = _safe_int(start_obj.get("line", 0), 0)
+        end_line = _safe_int(end_obj.get("line", line), line)
+        tool_lines = str(extra.get("lines") or "")
         snippet, from_disk = _reconstruct_snippet_from_disk(
             file_path=file_path,
             start_line=line,
@@ -251,21 +313,18 @@ def adapt_semgrep(
             source_root=source_root,
         )
         cwe_raw = meta.get("cwe", [])
-        cwe_list = [str(cwe_raw)] if isinstance(cwe_raw, str) else [str(c) for c in cwe_raw]
+        if isinstance(cwe_raw, str):
+            cwe_list = [cwe_raw]
+        elif isinstance(cwe_raw, list):
+            cwe_list = [str(c) for c in cwe_raw]
+        else:
+            cwe_list = []
         refs_raw = meta.get("references", [])
         refs = [str(r) for r in refs_raw] if isinstance(refs_raw, list) else []
-        classification = meta.get("classification", "suspected_pattern")
-        if classification not in (
-            "verified_vulnerability",
-            "misconfiguration",
-            "deprecation",
-            "suspected_pattern",
-            "quantum_exposure",
-            "informational",
-        ):
-            classification = "suspected_pattern"
+        raw_cls = str(meta.get("classification", "suspected_pattern"))
+        classification = raw_cls if raw_cls in _ALLOWED_CLASSIFICATIONS else "suspected_pattern"
 
-        if "unavailable" in snippet and not from_disk:
+        if ("unavailable" in snippet or "blocked" in snippet) and not from_disk:
             ver_status = "needs_investigation"
         else:
             ver_status = "suspected" if classification == "suspected_pattern" else "needs_investigation"
@@ -273,7 +332,7 @@ def adapt_semgrep(
         findings.append(
             _make_finding(
                 finding_id=f"CRYPTO-SEMGREP-{idx:03d}",
-                title=meta.get("short_title") or rule_id.split(".")[-1].replace("-", " ").title(),
+                title=str(meta.get("short_title") or rule_id.split(".")[-1].replace("-", " ").title()),
                 classification=classification,
                 verification_status=ver_status,
                 file_path=file_path,
@@ -281,7 +340,7 @@ def adapt_semgrep(
                 symbol=str(meta.get("symbol", "")),
                 detected_implementation=str(meta.get("detected_implementation") or rule_id),
                 algorithm=str(meta.get("algorithm", "unknown")),
-                why_it_matters=str(extra.get("message", "Potential cryptographic issue detected by static rule.")),
+                why_it_matters=str(extra.get("message") or "Potential cryptographic issue detected by static rule."),
                 evidence=snippet,
                 severity=sev,
                 confidence=conf,
@@ -329,27 +388,50 @@ def adapt_sarif(
             raise ValueError("Input appears to be Semgrep JSON (`results`), not SARIF 2.1.0 (`runs`).")
         raise ValueError("Invalid SARIF input: missing top-level `runs` list.")
     findings: list[dict[str, Any]] = []
+    scanner_errors: list[str] = []
     tool_versions: dict[str, str] = {}
     counter = 0
 
     for run in raw.get("runs", []):
-        driver = run.get("tool", {}).get("driver", {})
-        tool_name = str(driver.get("name", "sarif-tool"))
+        if not isinstance(run, dict):
+            scanner_errors.append("Malformed SARIF run entry (expected object).")
+            continue
+        tool_obj = run.get("tool") if isinstance(run.get("tool"), dict) else {}
+        driver = tool_obj.get("driver") if isinstance(tool_obj.get("driver"), dict) else {}
+        tool_name = str(driver.get("name") or "sarif-tool")
         tool_versions[tool_name] = str(driver.get("semanticVersion") or driver.get("version") or "unknown")
-        rules_by_id = {str(r.get("id")): r for r in driver.get("rules", []) if r.get("id")}
+        raw_rules = driver.get("rules") if isinstance(driver.get("rules"), list) else []
+        rules_by_id = {str(r.get("id")): r for r in raw_rules if isinstance(r, dict) and r.get("id")}
 
-        for res in run.get("results", []):
+        for inv in run.get("invocations") if isinstance(run.get("invocations"), list) else []:
+            if isinstance(inv, dict) and inv.get("executionSuccessful") is False:
+                scanner_errors.append(f"SARIF invocation reported executionSuccessful=false for {tool_name}.")
+
+        results_list = run.get("results")
+        if results_list is not None and not isinstance(results_list, list):
+            scanner_errors.append(f"Malformed SARIF results list for {tool_name}.")
+            continue
+
+        for res in results_list or []:
+            if not isinstance(res, dict):
+                scanner_errors.append(f"Malformed SARIF result entry for {tool_name}.")
+                continue
             counter += 1
-            rule_id = str(res.get("ruleId", f"sarif-rule-{counter}"))
-            rule_meta = rules_by_id.get(rule_id, {})
+            rule_id = str(res.get("ruleId") or f"sarif-rule-{counter}")
+            rule_meta = rules_by_id.get(rule_id) if isinstance(rules_by_id.get(rule_id), dict) else {}
             level = str(res.get("level", "warning")).lower()
             sev = _SEVERITY_MAP.get(level, "medium")
-            loc = (res.get("locations") or [{}])[0].get("physicalLocation", {})
-            file_path = str(loc.get("artifactLocation", {}).get("uri", "unknown"))
-            region = loc.get("region", {})
-            line = int(region.get("startLine", 0))
-            end_line = int(region.get("endLine", line))
-            tool_lines = str(region.get("snippet", {}).get("text", ""))
+
+            locs = res.get("locations") if isinstance(res.get("locations"), list) else []
+            first_loc = locs[0] if locs and isinstance(locs[0], dict) else {}
+            phys = first_loc.get("physicalLocation") if isinstance(first_loc.get("physicalLocation"), dict) else {}
+            art = phys.get("artifactLocation") if isinstance(phys.get("artifactLocation"), dict) else {}
+            file_path = str(art.get("uri") or "unknown")
+            region = phys.get("region") if isinstance(phys.get("region"), dict) else {}
+            line = _safe_int(region.get("startLine", 0), 0)
+            end_line = _safe_int(region.get("endLine", line), line)
+            snip_obj = region.get("snippet") if isinstance(region.get("snippet"), dict) else {}
+            tool_lines = str(snip_obj.get("text") or "")
             snippet, _ = _reconstruct_snippet_from_disk(
                 file_path=file_path,
                 start_line=line,
@@ -360,15 +442,25 @@ def adapt_sarif(
             )
             if snippet == "(line not captured)" and not tool_lines:
                 snippet = "(no SARIF snippet)"
-            msg = str(res.get("message", {}).get("text", "Cryptographic finding reported in SARIF."))
-            title = str(rule_meta.get("shortDescription", {}).get("text") or rule_id)
-            props = res.get("properties", {})
+            msg_obj = res.get("message") if isinstance(res.get("message"), dict) else {}
+            msg = str(msg_obj.get("text") or "Cryptographic finding reported in SARIF.")
+            short_desc = rule_meta.get("shortDescription") if isinstance(rule_meta.get("shortDescription"), dict) else {}
+            title = str(short_desc.get("text") or rule_id)
+            props = res.get("properties") if isinstance(res.get("properties"), dict) else {}
+
+            raw_cls = str(props.get("classification", "suspected_pattern"))
+            classification = raw_cls if raw_cls in _ALLOWED_CLASSIFICATIONS else "suspected_pattern"
+            raw_conf = str(props.get("confidence", "medium")).lower()
+            confidence = raw_conf if raw_conf in _ALLOWED_CONFIDENCES else "medium"
+            help_obj = rule_meta.get("help") if isinstance(rule_meta.get("help"), dict) else {}
+            rm_props = rule_meta.get("properties") if isinstance(rule_meta.get("properties"), dict) else {}
+            tags = rm_props.get("tags") if isinstance(rm_props.get("tags"), list) else []
 
             findings.append(
                 _make_finding(
                     finding_id=f"CRYPTO-SARIF-{counter:03d}",
                     title=title,
-                    classification=str(props.get("classification", "suspected_pattern")),
+                    classification=classification,
                     verification_status="needs_investigation",
                     file_path=file_path,
                     line=line,
@@ -378,23 +470,32 @@ def adapt_sarif(
                     why_it_matters=msg,
                     evidence=snippet,
                     severity=sev,
-                    confidence=str(props.get("confidence", "medium")),
+                    confidence=confidence,
                     remediation_complexity="medium",
                     assessment_rationale=f"Imported from SARIF 2.1.0 ({tool_name}, rule {rule_id}); confirm context and exploitability.",
-                    recommended_fix=str(rule_meta.get("help", {}).get("text") or "Remediate according to references/algorithm-reference.md."),
+                    recommended_fix=str(help_obj.get("text") or "Remediate according to references/algorithm-reference.md."),
                     safer_example="Use vetted AEAD, SHA-256+, Argon2id, or verified TLS validation.",
                     verification_method="Re-run SARIF analyzer and regression test suite.",
                     source_tool=tool_name,
                     rule_id=rule_id,
                     timestamp=timestamp,
-                    cwe_ids=[str(t) for t in rule_meta.get("properties", {}).get("tags", []) if str(t).startswith("CWE-")],
+                    cwe_ids=[str(t) for t in tags if str(t).startswith("CWE-")],
                 )
             )
+
+    if scanner_errors:
+        scan_status = "failed" if not findings else "partial"
+    elif findings:
+        scan_status = "completed_with_findings"
+    else:
+        scan_status = "completed_clean"
 
     return {
         "schema_version": "1.0.0",
         "generated_at": timestamp,
         "assessment_id": assessment_id,
+        "scan_status": scan_status,
+        "scanner_errors": scanner_errors,
         "tool_versions": tool_versions,
         "findings": findings,
     }
@@ -407,7 +508,7 @@ def adapt_sslyze(
     *,
     source_root: Path | None = None,
 ) -> dict[str, Any]:
-    """Adapter for SSLyze JSON output (`server_scan_results[]`)."""
+    """Adapter for SSLyze JSON output (`server_scan_results[]`) with strict completeness tracking (H-1)."""
     del source_root
     if not isinstance(raw, dict) or not isinstance(raw.get("server_scan_results"), list):
         if isinstance(raw, dict) and "results" in raw:
@@ -419,6 +520,8 @@ def adapt_sslyze(
     findings: list[dict[str, Any]] = []
     scanner_errors: list[str] = []
     untested_checks: list[str] = []
+    completed_checks = 0
+    failed_checks = 0
     counter = 0
 
     def _add_tls_finding(**kwargs: Any) -> None:
@@ -426,12 +529,18 @@ def adapt_sslyze(
         counter += 1
         findings.append(_make_finding(finding_id=f"CRYPTO-TLS-{counter:03d}", timestamp=timestamp, **kwargs))
 
-    for srv in raw.get("server_scan_results", []):
+    srv_list = raw.get("server_scan_results", [])
+    if not srv_list:
+        scanner_errors.append("SSLyze output contains zero server_scan_results.")
+
+    for srv in srv_list:
         if not isinstance(srv, dict):
+            scanner_errors.append("Malformed SSLyze server_scan_results entry (expected object).")
+            failed_checks += 1
             continue
-        loc = srv.get("server_location") or {}
+        loc = srv.get("server_location") if isinstance(srv.get("server_location"), dict) else {}
         host = str(loc.get("hostname", "unknown"))
-        port = loc.get("port", 443)
+        port = _safe_int(loc.get("port", 443), 443) or 443
         endpoint = f"{host}:{port}"
         sslyze_status = str(srv.get("scan_status") or "")
         conn_status = str(srv.get("connectivity_status") or "")
@@ -442,6 +551,7 @@ def adapt_sslyze(
             reason = conn_err or sslyze_status or conn_status or "scan_result was null"
             scanner_errors.append(f"{endpoint}: TLS scan failed / incomplete ({reason})")
             untested_checks.append(f"{endpoint}: all TLS & certificate checks NOT TESTED ({reason})")
+            failed_checks += 1
             _add_tls_finding(
                 title=f"TLS scan not tested / incomplete for {endpoint}",
                 classification="informational",
@@ -468,6 +578,10 @@ def adapt_sslyze(
             )
             continue
 
+        if sslyze_status and sslyze_status != "COMPLETED":
+            scanner_errors.append(f"{endpoint}: top-level scan_status={sslyze_status}")
+            failed_checks += 1
+
         deprecated_checks = [
             ("ssl_2_0_cipher_suites", "SSL 2.0", "critical", "CWE-327"),
             ("ssl_3_0_cipher_suites", "SSL 3.0", "critical", "CWE-327"),
@@ -475,15 +589,23 @@ def adapt_sslyze(
             ("tls_1_1_cipher_suites", "TLS 1.1", "high", "CWE-326"),
         ]
         for key, proto_name, sev, cwe in deprecated_checks:
-            cmd_entry = scan.get(key) or {}
+            cmd_entry = scan.get(key)
+            if not isinstance(cmd_entry, dict):
+                untested_checks.append(f"{endpoint}: {proto_name} NOT TESTED (missing from scan_result)")
+                continue
             cmd_status = cmd_entry.get("status")
             res = cmd_entry.get("result")
-            if not isinstance(res, dict) or (cmd_status not in (None, "COMPLETED")):
+            if cmd_status not in (None, "COMPLETED") or not isinstance(res, dict):
+                msg = f"{endpoint}: {proto_name} failed or incomplete (status={cmd_status or 'missing'})"
+                if isinstance(cmd_status, str) and cmd_status.startswith("ERROR"):
+                    scanner_errors.append(msg)
+                    failed_checks += 1
                 untested_checks.append(f"{endpoint}: {proto_name} NOT TESTED (status={cmd_status or 'missing'})")
                 continue
+            completed_checks += 1
             accepted = res.get("accepted_cipher_suites") or []
             if accepted:
-                suite_names = [((c or {}).get("cipher_suite") or {}).get("name", "unknown") for c in accepted[:5]]
+                suite_names = [((c or {}).get("cipher_suite") or {}).get("name", "unknown") for c in accepted[:5] if isinstance(c, dict)]
                 _add_tls_finding(
                     title=f"Deprecated protocol {proto_name} accepted",
                     classification="verified_vulnerability" if "SSL" in proto_name else "deprecation",
@@ -509,15 +631,23 @@ def adapt_sslyze(
                     quantum_exposure="none",
                 )
 
-        tls12_entry = scan.get("tls_1_2_cipher_suites") or {}
-        tls12_res = tls12_entry.get("result")
-        if isinstance(tls12_res, dict) and tls12_entry.get("status") in (None, "COMPLETED"):
+        tls12_entry = scan.get("tls_1_2_cipher_suites")
+        if isinstance(tls12_entry, dict) and isinstance(tls12_entry.get("result"), dict) and tls12_entry.get("status") in (None, "COMPLETED"):
+            completed_checks += 1
+            tls12_res = tls12_entry["result"]
             tls12 = tls12_res.get("accepted_cipher_suites") or []
         else:
             tls12 = []
-            untested_checks.append(f"{endpoint}: TLS 1.2 NOT TESTED (status={tls12_entry.get('status') or 'missing'})")
+            t12_status = tls12_entry.get("status") if isinstance(tls12_entry, dict) else "missing"
+            if isinstance(t12_status, str) and t12_status.startswith("ERROR"):
+                scanner_errors.append(f"{endpoint}: TLS 1.2 failed (status={t12_status})")
+                failed_checks += 1
+            untested_checks.append(f"{endpoint}: TLS 1.2 NOT TESTED (status={t12_status})")
+
         weak_suites = []
         for entry in tls12:
+            if not isinstance(entry, dict):
+                continue
             name = str(((entry or {}).get("cipher_suite") or {}).get("name", ""))
             if any(marker in name for marker in ("_RC4_", "_3DES_", "_DES_", "_CBC_", "TLS_RSA_WITH_", "_EXPORT_", "_NULL_")):
                 weak_suites.append(name)
@@ -547,11 +677,11 @@ def adapt_sslyze(
                 quantum_exposure="high_hndl",
             )
 
-        tls13_entry = scan.get("tls_1_3_cipher_suites") or {}
-        tls13_status = tls13_entry.get("status")
-        tls13_result = tls13_entry.get("result")
-        # Only report TLS 1.3 not supported when a real TLS 1.3 scan completed cleanly without error
+        tls13_entry = scan.get("tls_1_3_cipher_suites")
+        tls13_status = tls13_entry.get("status") if isinstance(tls13_entry, dict) else "missing"
+        tls13_result = tls13_entry.get("result") if isinstance(tls13_entry, dict) else None
         if isinstance(tls13_result, dict) and "accepted_cipher_suites" in tls13_result and tls13_status in (None, "COMPLETED"):
+            completed_checks += 1
             tls13 = tls13_result.get("accepted_cipher_suites") or []
             if not tls13:
                 _add_tls_finding(
@@ -579,11 +709,29 @@ def adapt_sslyze(
                     quantum_exposure="high_hndl",
                 )
         else:
+            if isinstance(tls13_status, str) and tls13_status.startswith("ERROR"):
+                scanner_errors.append(f"{endpoint}: TLS 1.3 probe failed (status={tls13_status})")
+                failed_checks += 1
             untested_checks.append(f"{endpoint}: TLS 1.3 NOT TESTED (status={tls13_status or 'missing'})")
 
-        certinfo = (scan.get("certificate_info") or {}).get("result") or {}
+        cert_entry = scan.get("certificate_info")
+        cert_status = cert_entry.get("status") if isinstance(cert_entry, dict) else "missing"
+        certinfo = cert_entry.get("result") if (isinstance(cert_entry, dict) and cert_status in (None, "COMPLETED")) else None
+        if not isinstance(certinfo, dict):
+            if isinstance(cert_status, str) and cert_status.startswith("ERROR"):
+                scanner_errors.append(f"{endpoint}: certificate_info failed (status={cert_status})")
+                failed_checks += 1
+            untested_checks.append(f"{endpoint}: X.509 certificate_info NOT TESTED (status={cert_status or 'missing'})")
+            certinfo = {}
+        else:
+            completed_checks += 1
+
         for dep in certinfo.get("certificate_deployments") or []:
-            for path_val in (dep or {}).get("path_validation_results") or []:
+            if not isinstance(dep, dict):
+                continue
+            for path_val in dep.get("path_validation_results") or []:
+                if not isinstance(path_val, dict):
+                    continue
                 if not path_val.get("was_validation_successful", True):
                     store = (path_val.get("trust_store") or {}).get("name", "unknown")
                     err = path_val.get("openssl_error_string", "chain validation failed")
@@ -612,7 +760,8 @@ def adapt_sslyze(
                         quantum_exposure="medium_signature_migration",
                     )
 
-        heartbleed = (scan.get("heartbleed") or {}).get("result") or {}
+        heartbleed_entry = scan.get("heartbleed") if isinstance(scan.get("heartbleed"), dict) else {}
+        heartbleed = heartbleed_entry.get("result") or {}
         if isinstance(heartbleed, dict) and heartbleed.get("is_vulnerable_to_heartbleed") is True:
             _add_tls_finding(
                 title="OpenSSL Heartbleed memory disclosure (CVE-2014-0160)",
@@ -639,9 +788,11 @@ def adapt_sslyze(
                 quantum_exposure="none",
             )
 
-    if scanner_errors:
-        verified_cnt = sum(1 for f in findings if f.get("verification_status") != "not_tested")
-        scan_status = "partial" if verified_cnt > 0 else "failed"
+    # Deterministic scan completeness state (H-1): NEVER return completed_clean when any check failed or went untested
+    if (failed_checks > 0 or scanner_errors) and completed_checks == 0:
+        scan_status = "failed"
+    elif failed_checks > 0 or scanner_errors or untested_checks:
+        scan_status = "partial"
     elif findings:
         scan_status = "completed_with_findings"
     else:
@@ -654,6 +805,11 @@ def adapt_sslyze(
         "scan_status": scan_status,
         "scanner_errors": scanner_errors,
         "untested_checks": untested_checks,
+        "check_summary": {
+            "completed": completed_checks,
+            "failed": failed_checks,
+            "untested": len(untested_checks),
+        },
         "tool_versions": {"sslyze": str(raw.get("sslyze_version", "unknown"))},
         "findings": findings,
     }
@@ -674,6 +830,13 @@ def adapt_canonical(
     out.setdefault("schema_version", "1.0.0")
     out.setdefault("generated_at", timestamp)
     out.setdefault("assessment_id", assessment_id)
+    if "scan_status" not in out:
+        if out.get("scanner_errors"):
+            out["scan_status"] = "failed" if not out["findings"] else "partial"
+        elif out["findings"]:
+            out["scan_status"] = "completed_with_findings"
+        else:
+            out["scan_status"] = "completed_clean"
     return out
 
 

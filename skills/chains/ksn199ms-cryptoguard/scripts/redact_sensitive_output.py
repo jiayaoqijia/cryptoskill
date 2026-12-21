@@ -33,6 +33,10 @@ _ESCAPED_PEM_RE = re.compile(
 _URI_CRED_RE = re.compile(
     r"(?i)\b([a-z][a-z0-9+.-]{1,20}://)([^:/@\s'\"`]*:)([^@\s'\"`]{1,})(@[^\s'\"`,;)\]>]+)"
 )
+_QUERY_TOKEN_RE = re.compile(
+    r"(?i)([?&](?:token|access_token|refresh_token|auth_token|api_key|apikey|secret|client_secret|password|passwd|sig|signature|key)=)([^&\s'\"`#<>]+)"
+)
+_B64_PEM_RE = re.compile(r"\bLS0tLS1CRUdJTi[A-Za-z0-9+/=]{16,}")
 _KNOWN_TOKEN_RE = re.compile(
     r"\b(?:"
     r"(?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16}"
@@ -287,8 +291,8 @@ def _redact_balanced_call_secrets(text: str) -> tuple[str, int]:
 
 _SENSITIVE_CONTEXT_LINE_RE = re.compile(
     r"(?i)(?:db_?password|db_?pass|jwt_?secret|jwtsecret|secret_?key|api_?key|apikey|"
-    r"access_?token|refresh_?token|auth_?token|client_?secret|private_?key|signing_?key|"
-    r"session\s*\(|\bsecret\s*[:=]|password\s*[:=]|passwd\s*[:=]|jwt\.(?:sign|encode|verify)|"
+    r"access_?token|refresh_?token|auth_?token|bearer_?token|client_?secret|private_?key|signing_?key|"
+    r"session\s*\(|\b(?:secret|password|passwd|passphrase|token)\b\s*(?::=|[:=]|=>)|jwt\.(?:sign|encode|verify)|"
     r"hmac\.new|createHmac|SecretKeySpec|SymmetricSecurityKey)"
 )
 
@@ -345,12 +349,13 @@ def redact_text(text: str) -> tuple[str, int]:
         count += hits
         return updated
 
-    # 1. Multiline, escaped, and truncated PEM private keys
+    # 1. Multiline, escaped, base64-encoded, and truncated PEM private keys
     result = _subn(_ESCAPED_PEM_RE, "[REDACTED_PRIVATE_KEY_BLOCK]", text)
     result = _subn(_PEM_PRIVATE_KEY_RE, "[REDACTED_PRIVATE_KEY_BLOCK]", result)
     result = _subn(_TRUNCATED_PEM_RE, "[REDACTED_PRIVATE_KEY_BLOCK]", result)
+    result = _subn(_B64_PEM_RE, "[REDACTED_PRIVATE_KEY_BLOCK]", result)
 
-    # 2. Database & URI connection-string passwords (preserve scheme, user, host, path)
+    # 2. Database & URI connection-string passwords + query-string secret params
     def _mask_uri(match: re.Match[str]) -> str:
         nonlocal count
         if match.group(3).startswith("[REDACTED"):
@@ -358,7 +363,15 @@ def redact_text(text: str) -> tuple[str, int]:
         count += 1
         return f"{match.group(1)}{match.group(2)}{REDACTED}{match.group(4)}"
 
+    def _mask_query_param(match: re.Match[str]) -> str:
+        nonlocal count
+        if match.group(2).startswith("[REDACTED") or (match.group(2).startswith("${") and match.group(2).endswith("}")):
+            return match.group(0)
+        count += 1
+        return f"{match.group(1)}{REDACTED}"
+
     result = _URI_CRED_RE.sub(_mask_uri, result)
+    result = _QUERY_TOKEN_RE.sub(_mask_query_param, result)
 
     # 3. Known cloud/service token prefixes, JWTs & auth headers
     result = _subn(_KNOWN_TOKEN_RE, "[REDACTED_TOKEN]", result)
@@ -426,9 +439,23 @@ def redact_text(text: str) -> tuple[str, int]:
 
 
 def contains_sensitive_material(text: str) -> bool:
-    """Detect whether text contains unredacted secret patterns without returning matched values."""
+    """Best-effort detection of known secret patterns; does NOT guarantee absence of novel/unrecognized secrets."""
     _, hits = redact_text(text)
     return hits > 0
+
+
+def audit_redaction_completeness(text: str) -> dict[str, Any]:
+    """Run best-effort redaction check and return structured result with explicit guarantee caveat (H-7)."""
+    _, hits = redact_text(text)
+    return {
+        "sensitive_patterns_detected": hits > 0,
+        "matched_pattern_count": hits,
+        "guarantee": "best_effort",
+        "warning": (
+            "Pattern-based redaction checks recognizable secret formats only; absence of matches does NOT "
+            "guarantee zero novel/unstructured secrets remain."
+        ),
+    }
 
 
 def safe_exception_message(exc: BaseException) -> str:
@@ -483,7 +510,10 @@ def main(argv: list[str] | None = None) -> int:
             if count > 0:
                 print(f"FAIL: detected {count} sensitive pattern(s) in {args.input} (values suppressed).")
                 return 1
-            print(f"OK: no sensitive patterns detected in {args.input}.")
+            print(
+                f"OK (best-effort pattern check): no known sensitive patterns detected in {args.input}. "
+                "Verify arbitrary high-entropy secrets independently."
+            )
             return 0
         out_path = args.output or args.input
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -496,7 +526,10 @@ def main(argv: list[str] | None = None) -> int:
         if count > 0:
             print(f"FAIL: detected {count} sensitive pattern(s) in {args.input} (values suppressed).")
             return 1
-        print(f"OK: no sensitive patterns detected in {args.input}.")
+        print(
+            f"OK (best-effort pattern check): no known sensitive patterns detected in {args.input}. "
+            "Verify arbitrary high-entropy secrets independently."
+        )
         return 0
     out_path = args.output or args.input
     out_path.parent.mkdir(parents=True, exist_ok=True)

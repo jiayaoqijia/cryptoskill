@@ -225,26 +225,41 @@ def classify_algorithm(
             remediation_guidance="Migrate signatures/integrity checks to SHA-256, SHA-384, or SHA3-256.",
         )
 
-    # 4. AES & ChaCha20 Family (Separate algorithm from mode!)
+    # 4. AES & ChaCha20 Family (Separate algorithm family from operational mode!)
     if "CHACHA20" in upper:
+        has_poly = "POLY1305" in upper or "CHACHAPOLY" in upper or mode_upper in ("POLY1305", "AEAD")
+        if has_poly:
+            return CryptoClassification(
+                algorithm=raw,
+                family="ChaCha20-Poly1305",
+                primitive_type="aead",
+                status="recommended",
+                classical_security_bits=256,
+                nist_quantum_category=None,
+                quantum_vulnerable=False,
+                quantum_exposure="none",
+                standard_reference="IETF RFC 8439 / RFC 8446",
+                rationale="ChaCha20-Poly1305 is a modern 256-bit constant-time AEAD cipher; safe provided nonces never repeat.",
+                remediation_guidance="Verify unique 96-bit (or 192-bit XChaCha20) CSPRNG/counter nonces per message.",
+            )
         return CryptoClassification(
             algorithm=raw,
-            family="ChaCha20-Poly1305",
-            primitive_type="aead",
-            status="recommended",
+            family="ChaCha20",
+            primitive_type="stream-cipher",
+            status="legacy",
             classical_security_bits=256,
             nist_quantum_category=None,
             quantum_vulnerable=False,
             quantum_exposure="none",
-            standard_reference="IETF RFC 8439 / RFC 8446",
-            rationale="ChaCha20-Poly1305 is a modern 256-bit constant-time AEAD cipher; safe provided nonces never repeat.",
-            remediation_guidance="Verify unique 96-bit (or 192-bit XChaCha20) CSPRNG/counter nonces per message.",
+            standard_reference="IETF RFC 8439 §2.4 (unauthenticated stream cipher)",
+            rationale="Plain ChaCha20 is an unauthenticated stream cipher without Poly1305 MAC protection; do not assume AEAD integrity unless Poly1305 or HMAC is paired externally.",
+            remediation_guidance="Use ChaCha20-Poly1305 AEAD (or AES-256-GCM) with unique 96-bit nonces.",
         )
 
     if "AES" in upper:
         eff_mode = mode_upper
         if not eff_mode:
-            for candidate in ("GCM-SIV", "GCM", "CCM", "ECB", "CBC", "CTR", "XTS"):
+            for candidate in ("GCM-SIV", "GCM", "CCM", "ECB", "CBC", "CTR", "XTS", "OFB", "CFB"):
                 if candidate in upper:
                     eff_mode = candidate
                     break
@@ -297,6 +312,35 @@ def classify_algorithm(
                 rationale="AES-CBC lacks built-in authentication and is vulnerable to padding-oracle attacks unless paired with Encrypt-then-MAC and fresh random IVs.",
                 remediation_guidance="Prefer AES-256-GCM or ChaCha20-Poly1305; if CBC is mandated for legacy compatibility, require HMAC-SHA256 Encrypt-then-MAC and random CSPRNG IVs.",
             )
+        if eff_mode in ("CTR", "OFB", "CFB"):
+            return CryptoClassification(
+                algorithm=raw,
+                family="AES",
+                primitive_type="symmetric-cipher",
+                status="legacy",
+                classical_security_bits=eff_bits,
+                nist_quantum_category=None,
+                quantum_vulnerable=False,
+                quantum_exposure="low_symmetric_halving" if eff_bits == 128 else "none",
+                standard_reference="NIST SP 800-38A (unauthenticated stream modes)",
+                rationale=f"AES-{eff_mode} provides confidentiality only without integrity protection; nonce/IV reuse completely compromises plaintext confidentiality.",
+                remediation_guidance="Use AES-256-GCM or ChaCha20-Poly1305 for authenticated encryption.",
+            )
+        if eff_mode == "XTS":
+            is_storage = any(k in purpose_lower for k in ("disk", "storage", "block", "volume"))
+            return CryptoClassification(
+                algorithm=raw,
+                family="AES",
+                primitive_type="symmetric-cipher",
+                status="recommended" if is_storage else "manual_review",
+                classical_security_bits=eff_bits,
+                nist_quantum_category=None,
+                quantum_vulnerable=False,
+                quantum_exposure="none",
+                standard_reference="NIST SP 800-38E (IEEE P1619 block-storage only)",
+                rationale="AES-XTS is standardized exclusively for fixed-sector storage encryption and provides no authentication tag for messaging or files.",
+                remediation_guidance="Confirm XTS is restricted to sector-level disk encryption; use AES-256-GCM for application data/transit.",
+            )
         if eff_mode in ("GCM", "GCM-SIV", "CCM"):
             return CryptoClassification(
                 algorithm=raw,
@@ -326,8 +370,8 @@ def classify_algorithm(
         )
 
     # 5. Modern Hashes & KDFs
-    if any(h in upper for h in ("SHA-256", "SHA256", "SHA-384", "SHA384", "SHA-512", "SHA512", "SHA3-", "SHA-3")):
-        bits = 192 if "384" in upper else 256 if "512" in upper else 128
+    if any(h in upper for h in ("SHA-224", "SHA224", "SHA3-224", "SHA-256", "SHA256", "SHA-384", "SHA384", "SHA-512", "SHA512", "SHA3-", "SHA-3")):
+        bits = 192 if "384" in upper else 256 if "512" in upper else 112 if "224" in upper else 128
         return CryptoClassification(
             algorithm=raw,
             family="SHA-2/SHA-3",
@@ -338,8 +382,8 @@ def classify_algorithm(
             quantum_vulnerable=False,
             quantum_exposure="none",
             standard_reference="NIST FIPS 180-4 / FIPS 202",
-            rationale="Standardized collision-resistant cryptographic hash function (not suitable raw for password storage).",
-            remediation_guidance="Use Argon2id for passwords or HMAC/HKDF when keying material is involved.",
+            rationale="Standardized collision-resistant cryptographic hash function (not suitable raw for password storage; SHA-224 targets 112-bit security).",
+            remediation_guidance="Use Argon2id for passwords or HMAC/HKDF when keying material is involved; prefer SHA-256/384 for new systems.",
         )
     if "ARGON2ID" in upper:
         return CryptoClassification(

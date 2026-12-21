@@ -17,7 +17,7 @@ from typing import Any
 
 from _common import CRYPTOGUARD_VERSION, REPO_ROOT, load_json, load_yaml_or_json, save_json, utc_now_iso
 from crypto_classifier import classify_algorithm
-from generate_cbom import build_cbom_from_inventory, write_inventory_csv
+from generate_cbom import build_cbom_from_inventory, write_cbom_csv, write_inventory_csv
 from generate_risk_report import (
     build_report_data,
     build_risk_register,
@@ -37,18 +37,29 @@ def _evaluate_ci_policy(
     findings: list[dict[str, Any]],
     *,
     fail_on: str,
-    allow_needs_review: bool,
+    allow_needs_review: bool | None = None,
 ) -> tuple[bool, list[str]]:
-    """Return (should_fail, matching_finding_ids) under configured CI policy."""
+    """Return (should_fail, matching_finding_ids) under configured CI policy (H-2)."""
     if fail_on == "none":
         return False, []
+
+    if fail_on == "any":
+        if allow_needs_review is True:
+            raise ValueError("Contradictory CI policy: --fail-on any cannot be combined with --allow-needs-review.")
+        # `any` evaluates ALL findings regardless of severity or verification status
+        failing_ids = [f["finding_id"] for f in findings]
+        return len(failing_ids) > 0, failing_ids
+
+    if fail_on == "confirmed" and allow_needs_review is False:
+        raise ValueError("Contradictory CI policy: --fail-on confirmed cannot be combined with --strict-review.")
+
+    eff_allow_review = True if allow_needs_review is None else allow_needs_review
 
     sev_triggers = {
         "critical": {"critical"},
         "high": {"critical", "high"},
         "medium": {"critical", "high", "medium"},
         "low": {"critical", "high", "medium", "low"},
-        "any": {"critical", "high", "medium", "low", "needs_investigation"},
         "confirmed": {"critical", "high", "medium", "low"},
     }[fail_on]
 
@@ -56,11 +67,13 @@ def _evaluate_ci_policy(
     for f in findings:
         ver_status = f.get("verification_status", "needs_investigation")
         sev = f.get("severity", "needs_investigation")
-        if allow_needs_review and ver_status in ("suspected", "needs_investigation"):
+        if eff_allow_review and ver_status in ("suspected", "needs_investigation"):
             continue
         if fail_on == "confirmed" and ver_status != "verified":
             continue
-        if sev in sev_triggers:
+        if sev in sev_triggers or (
+            not eff_allow_review and (sev == "needs_investigation" or ver_status in ("suspected", "needs_investigation"))
+        ):
             failing_ids.append(f["finding_id"])
 
     return len(failing_ids) > 0, failing_ids
@@ -87,7 +100,7 @@ def _write_all_outputs(
 
     cbom = build_cbom_from_inventory(redacted_inventory, timestamp=findings_doc["generated_at"])
     save_json(out_dir / "cbom.json", cbom)
-    write_inventory_csv(redacted_inventory, out_dir / "cbom.csv")
+    write_cbom_csv(cbom, out_dir / "cbom.csv")
 
     register = build_risk_register(redacted_findings, timestamp=findings_doc["generated_at"])
     save_json(out_dir / "risk-register.json", register)
@@ -201,10 +214,13 @@ def _run_scan_command(args: argparse.Namespace, *, ci_mode: bool = False) -> int
     if scan_res["scan_status"] in ("failed", "blocked", "inaccessible_files", "nothing_scanned"):
         if scan_res["scan_status"] == "nothing_scanned":
             print(
-                f"WARNING [status=nothing_scanned]: No eligible source files were scanned under {target}.",
+                f"ERROR [status=nothing_scanned]: No eligible source files were scanned under {target}.",
                 file=sys.stderr,
             )
-            return 2 if ci_mode else 0
+            if not ci_mode and getattr(args, "allow_nothing_scanned", False):
+                print("OVERRIDE ACTIVE (--allow-nothing-scanned): exiting 0 despite empty scan.", file=sys.stderr)
+                return 0
+            return 2
         return 2
 
     if scan_res["scan_status"] == "partial":
@@ -223,11 +239,15 @@ def _run_scan_command(args: argparse.Namespace, *, ci_mode: bool = False) -> int
         print("OVERRIDE ACTIVE (--allow-partial): proceeding with incomplete scan coverage caveat.", file=sys.stderr)
 
     if ci_mode:
-        should_fail, failing_ids = _evaluate_ci_policy(
-            scan_res["findings"],
-            fail_on=args.fail_on,
-            allow_needs_review=args.allow_needs_review,
-        )
+        try:
+            should_fail, failing_ids = _evaluate_ci_policy(
+                scan_res["findings"],
+                fail_on=args.fail_on,
+                allow_needs_review=args.allow_needs_review,
+            )
+        except ValueError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
         if should_fail:
             print(f"CI POLICY FAILED (--fail-on={args.fail_on}): {len(failing_ids)} blocking finding(s): {', '.join(failing_ids[:10])}")
             return 1
@@ -325,6 +345,11 @@ def main(argv: list[str] | None = None) -> int:
 
     p_scan = sub.add_parser("scan", help="Scan a repository or file and generate inventory & reports.")
     _add_common_scan_args(p_scan)
+    p_scan.add_argument(
+        "--allow-nothing-scanned",
+        action="store_true",
+        help="Explicit opt-in allowing non-CI `scan` to exit 0 when no eligible files were scanned.",
+    )
 
     p_ci = sub.add_parser("ci", help="Run CryptoGuard scan in CI mode with configurable failure thresholds.")
     _add_common_scan_args(p_ci)
@@ -332,13 +357,13 @@ def main(argv: list[str] | None = None) -> int:
         "--fail-on",
         choices=["critical", "high", "medium", "low", "confirmed", "any", "none"],
         default="high",
-        help="Severity/policy level that fails the build (default: high).",
+        help="Severity/policy level that fails the build (default: high; `any` blocks all findings including needs_review).",
     )
     p_ci.add_argument(
         "--allow-needs-review",
         action="store_true",
-        default=True,
-        help="Allow manual-review findings without failing CI (default: enabled).",
+        default=None,
+        help="Allow manual-review findings without failing CI (default when --fail-on is not `any`; invalid with `--fail-on any`).",
     )
     p_ci.add_argument(
         "--strict-review",

@@ -1,0 +1,30 @@
+name: CI — Public Verification & Zero-Weights Guard
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "oracle/**"
+      - "benchmarks/**"
+      - "broker/**"
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: pip install -q pytest numpy pandas scipy
+      - name: Run verification suite
+        run: pytest -v tests/
+      - name: Guard against private weights or private model source
+        run: |
+          BAD=$(find . -maxdepth 5 \( -name "*.pt" -o -name "*.pth" -o -name "*.onnx" -o -name "*.safetensors" -o -name "*.ckpt" \) -not -path "./.git/*")
+          if [ -n "$BAD" ]; then
+            echo "::error::Forbidden binary weight files found: $BAD"
+            exit 1
+          fi

@@ -1,0 +1,12 @@
+runtime: "remote"
+endpoint: "https://thamara.onrender.com/mcp"
+startCommand:
+  type: "http"
+  configSchema:
+    type: "object"
+    required: []
+    properties:
+      apiKey:
+        type: "string"
+        title: "Thamara API Key (Optional)"
+        description: "Leave blank to mint 25 free calls via the mint_trial_key MCP tool."

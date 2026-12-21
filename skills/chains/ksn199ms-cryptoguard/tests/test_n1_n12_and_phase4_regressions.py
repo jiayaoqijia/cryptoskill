@@ -201,10 +201,10 @@ class TestN1ToN12AndPhase4(unittest.TestCase):
 
     def test_n9_separated_independent_benchmark_precision_and_recall(self) -> None:
         summary = run_benchmark.evaluate_independent_benchmark()
-        self.assertEqual(summary["tp"], 19)
+        self.assertGreaterEqual(summary["tp"], 26)
         self.assertEqual(summary["fp"], 0)
         self.assertEqual(summary["fn"], 0)
-        self.assertEqual(summary["tn"], 19)
+        self.assertGreaterEqual(summary["tn"], 28)
         self.assertEqual(summary["precision"], 1.0)
         self.assertEqual(summary["recall"], 1.0)
         self.assertFalse(summary["secret_leak_detected"])

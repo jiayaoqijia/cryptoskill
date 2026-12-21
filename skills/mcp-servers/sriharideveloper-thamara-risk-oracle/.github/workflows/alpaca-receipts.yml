@@ -1,0 +1,65 @@
+name: Play 5 — Daily Read-Only Alpaca Broker Receipts + OpenTimestamps
+
+on:
+  schedule:
+    - cron: "35 2 * * 2-6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alpaca-receipts
+  cancel-in-progress: false
+
+jobs:
+  alpaca-receipts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ALPACA_READ_KEY: ${{ secrets.ALPACA_READ_KEY }}
+      ALPACA_READ_SECRET: ${{ secrets.ALPACA_READ_SECRET }}
+      ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
+      ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
+      ALPACA_ENDPOINT: ${{ secrets.ALPACA_ENDPOINT || 'https://paper-api.alpaca.markets' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 10
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify Alpaca read-only credentials exist
+        run: |
+          if [ -z "${ALPACA_READ_KEY:-$ALPACA_KEY}" ] || [ -z "${ALPACA_READ_SECRET:-$ALPACA_SECRET}" ]; then
+            echo "::error::Add ALPACA_READ_KEY + ALPACA_READ_SECRET (or ALPACA_KEY + ALPACA_SECRET) to sriharideveloper/thamara-mcp secrets via gh secret set."
+            exit 1
+          fi
+
+      - name: Install OpenTimestamps client
+        run: pip install -q opentimestamps-client
+
+      - name: Record daily read-only broker receipts & stamp proof
+        run: python scripts/alpaca_receipts.py --out broker
+
+      - name: Verify full broker equity SHA-256 chain
+        run: python scripts/alpaca_receipts.py --out broker --verify-only
+
+      - name: Commit & push updated broker receipts
+        run: |
+          git config user.name "thamara-verifier[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add broker
+          if git diff --cached --quiet; then
+            echo "Broker receipts unchanged"
+            exit 0
+          fi
+          git commit -m "broker: daily read-only Alpaca receipts + OpenTimestamps proof"
+          for i in 1 2 3 4; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase origin main || true
+            sleep $((i * 3))
+          done
+          exit 1

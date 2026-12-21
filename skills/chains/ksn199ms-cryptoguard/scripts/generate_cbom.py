@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import sys
 import uuid
@@ -13,7 +14,7 @@ from typing import Any
 
 from _common import CRYPTOGUARD_VERSION, REPO_ROOT, load_json, save_json, utc_now_iso, validate_against_schema
 from crypto_classifier import classify_algorithm
-from redact_sensitive_output import redact_object
+from redact_sensitive_output import redact_object, redact_text
 from validate_inventory import validate_inventory_data
 
 
@@ -29,6 +30,21 @@ _PURPOSE_TO_PRIMITIVE = {
     "message-authentication": ("mac", ["tag", "verify"]),
 }
 
+_FORMULA_PREFIXES = ("=", "+", "-", "@")
+
+
+def sanitize_csv_cell(value: Any) -> str:
+    """Redact secrets and neutralize spreadsheet formula-injection payloads (H-6)."""
+    raw = "" if value is None else str(value)
+    redacted, _ = redact_text(raw)
+    if not redacted:
+        return ""
+    stripped = redacted.lstrip(" \t\r\n\x00\x0b\x0c")
+    first_ord = ord(redacted[0])
+    if first_ord < 0x20 or stripped.startswith(_FORMULA_PREFIXES):
+        return "'" + redacted
+    return redacted
+
 
 def _resolve_algorithm_family(algorithm: str, cls: Any) -> str:
     """Resolve standardized CBOM algorithm family without breaking hyphenated PQC names."""
@@ -41,10 +57,12 @@ def _resolve_algorithm_family(algorithm: str, cls: Any) -> str:
         return "SLH-DSA"
     if "SHA3-" in upper or "SHA-3" in upper:
         return "SHA-3"
-    if "SHA-256" in upper or "SHA256" in upper or "SHA-384" in upper or "SHA384" in upper or "SHA-512" in upper or "SHA512" in upper:
+    if any(tok in upper for tok in ("SHA-224", "SHA224", "SHA-256", "SHA256", "SHA-384", "SHA384", "SHA-512", "SHA512")):
         return "SHA-2"
-    if "CHACHA20" in upper:
+    if "CHACHA20" in upper and "POLY1305" in upper:
         return "ChaCha20-Poly1305"
+    if "CHACHA20" in upper:
+        return "ChaCha20"
     if cls.family and cls.family != "unknown":
         return cls.family
     return algorithm or "unknown"
@@ -58,7 +76,6 @@ def _infer_nist_quantum_level(algorithm: str, key_bits: int | None, mode: str | 
     if cls.status in ("broken", "deprecated", "misconfigured_mode") or cls.quantum_vulnerable is True:
         return 0
     upper = (algorithm or "").upper()
-    # Symmetric AEAD / AES classical equivalents under NIST PQC Security Categories 1/3/5
     if cls.family == "AES":
         eff_bits = key_bits or cls.classical_security_bits
         if eff_bits and eff_bits >= 256:
@@ -68,15 +85,16 @@ def _infer_nist_quantum_level(algorithm: str, key_bits: int | None, mode: str | 
         if eff_bits == 128:
             return 1
         return None
-    if cls.family == "ChaCha20-Poly1305":
+    if cls.family in ("ChaCha20-Poly1305", "ChaCha20"):
         return 5
-    # Collision-resistant hash benchmarks under NIST PQC Categories 2/4/5
     if "SHA-512" in upper or "SHA512" in upper or "SHA3-512" in upper:
         return 5
     if "SHA-384" in upper or "SHA384" in upper or "SHA3-384" in upper:
         return 4
     if "SHA-256" in upper or "SHA256" in upper or "SHA3-256" in upper:
         return 2
+    if "SHA-224" in upper or "SHA224" in upper or "SHA3-224" in upper:
+        return 1
     return None
 
 
@@ -117,13 +135,15 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
                 },
             }
         elif purpose == "key-material":
+            mat_props: dict[str, Any] = {
+                "type": str(config.get("material_type", "secret-key")),
+                "state": str(config.get("state", "active")),
+            }
+            if isinstance(key_bits, int) and key_bits > 0:
+                mat_props["size"] = key_bits
             crypto_props = {
                 "assetType": "related-crypto-material",
-                "relatedCryptoMaterialProperties": {
-                    "type": str(config.get("material_type", "secret-key")),
-                    "size": int(key_bits) if isinstance(key_bits, int) else 0,
-                    "state": str(config.get("state", "active")),
-                },
+                "relatedCryptoMaterialProperties": mat_props,
             }
         else:
             primitive, functions = _PURPOSE_TO_PRIMITIVE.get(purpose, ("other", ["other"]))
@@ -182,16 +202,16 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
         if lib_key not in lib_refs:
             lib_ref_id = f"lib-{len(lib_refs) + 1:03d}"
             lib_refs[lib_key] = (lib_ref_id, [])
+            # Ordinary library entries must NOT fabricate cryptoProperties
             cbom_components.append(
                 {
                     "type": "library",
                     "bom-ref": lib_ref_id,
                     "name": lib_name,
                     "version": lib_ver,
-                    "cryptoProperties": {
-                        "assetType": "related-crypto-material",
-                        "relatedCryptoMaterialProperties": {"type": "other"},
-                    },
+                    "properties": [
+                        {"name": "cses:library_version_inferred", "value": str(lib_ver == "detected-in-source").lower()},
+                    ],
                 }
             )
         lib_refs[lib_key][1].append(bom_ref)
@@ -201,7 +221,20 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
         for _, (lib_ref_id, provided_refs) in sorted(lib_refs.items())
     ]
 
-    serial_uuid = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"cses:{assessment_id}:{len(cbom_components)}"))
+    # Deterministic content-derived UUIDv5 over canonical CBOM payload (H-6)
+    canonical_digest = hashlib.sha256(
+        json.dumps(
+            {
+                "assessment_id": assessment_id,
+                "components": cbom_components,
+                "dependencies": dependencies,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    ).hexdigest()
+    serial_uuid = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"cryptoguard:cbom:{canonical_digest}"))
+
     cbom = {
         "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
         "bomFormat": "CycloneDX",
@@ -221,6 +254,7 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
             },
             "properties": [
                 {"name": "cses:assessment_id", "value": assessment_id},
+                {"name": "cses:content_sha256", "value": canonical_digest},
                 {
                     "name": "cbom:validation_status",
                     "value": "locally-structured-not-yet-validated-against-official-cyclonedx-schema",
@@ -235,7 +269,7 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
 
 
 def write_inventory_csv(inventory: dict[str, Any], csv_path: Path) -> None:
-    """Export canonical inventory components to CSV preserving all core fields."""
+    """Export canonical inventory components to CSV with formula-injection protection (H-6)."""
     csv_path.parent.mkdir(parents=True, exist_ok=True)
     fieldnames = [
         "component_id",
@@ -262,23 +296,77 @@ def write_inventory_csv(inventory: dict[str, Any], csv_path: Path) -> None:
         writer.writeheader()
         for item in redacted_inv.get("components", []):
             row = {
-                "component_id": item["component_id"],
-                "component_name": item["component_name"],
-                "algorithm": item["algorithm"],
-                "cryptographic_purpose": item["cryptographic_purpose"],
-                "implementation_library": item["implementation_library"],
-                "library_version": item["library_version"],
-                "programming_language": item["programming_language"],
-                "source_file": item["source_file"],
-                "location": json.dumps(item["location"], separators=(",", ":")),
-                "configuration": json.dumps(item["configuration"], separators=(",", ":")),
-                "parameters": json.dumps(item["parameters"], separators=(",", ":")),
-                "associated_asset": item["associated_asset"],
-                "evidence": json.dumps(item["evidence"], separators=(",", ":")),
-                "discovery_method": item["discovery_method"],
-                "confidence": item["confidence"],
-                "assessment_status": item["assessment_status"],
-                "timestamp": item["timestamp"],
+                "component_id": sanitize_csv_cell(item["component_id"]),
+                "component_name": sanitize_csv_cell(item["component_name"]),
+                "algorithm": sanitize_csv_cell(item["algorithm"]),
+                "cryptographic_purpose": sanitize_csv_cell(item["cryptographic_purpose"]),
+                "implementation_library": sanitize_csv_cell(item["implementation_library"]),
+                "library_version": sanitize_csv_cell(item["library_version"]),
+                "programming_language": sanitize_csv_cell(item["programming_language"]),
+                "source_file": sanitize_csv_cell(item["source_file"]),
+                "location": sanitize_csv_cell(json.dumps(item["location"], separators=(",", ":"))),
+                "configuration": sanitize_csv_cell(json.dumps(item["configuration"], separators=(",", ":"))),
+                "parameters": sanitize_csv_cell(json.dumps(item["parameters"], separators=(",", ":"))),
+                "associated_asset": sanitize_csv_cell(item["associated_asset"]),
+                "evidence": sanitize_csv_cell(json.dumps(item["evidence"], separators=(",", ":"))),
+                "discovery_method": sanitize_csv_cell(item["discovery_method"]),
+                "confidence": sanitize_csv_cell(item["confidence"]),
+                "assessment_status": sanitize_csv_cell(item["assessment_status"]),
+                "timestamp": sanitize_csv_cell(item["timestamp"]),
+            }
+            writer.writerow(row)
+
+
+def write_cbom_csv(cbom: dict[str, Any], csv_path: Path) -> None:
+    """Export genuine CycloneDX-structured CBOM components to formula-safe CSV (H-6)."""
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+    fieldnames = [
+        "bom_ref",
+        "component_type",
+        "name",
+        "version",
+        "asset_type",
+        "primitive",
+        "algorithm_family",
+        "parameter_set",
+        "mode",
+        "classical_security_level",
+        "nist_quantum_security_level",
+        "location",
+        "validation_status",
+        "serial_number",
+    ]
+    redacted_cbom, _ = redact_object(cbom)
+    serial = redacted_cbom.get("serialNumber", "")
+    meta_props = {
+        p.get("name"): p.get("value")
+        for p in ((redacted_cbom.get("metadata") or {}).get("properties") or [])
+        if isinstance(p, dict)
+    }
+    val_status = meta_props.get("cbom:validation_status", "unvalidated")
+    with csv_path.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fieldnames)
+        writer.writeheader()
+        for comp in redacted_cbom.get("components", []):
+            cp = comp.get("cryptoProperties") or {}
+            alg = cp.get("algorithmProperties") or {}
+            occs = (comp.get("evidence") or {}).get("occurrences") or []
+            loc = occs[0].get("location", "") if occs else ""
+            row = {
+                "bom_ref": sanitize_csv_cell(comp.get("bom-ref", "")),
+                "component_type": sanitize_csv_cell(comp.get("type", "")),
+                "name": sanitize_csv_cell(comp.get("name", "")),
+                "version": sanitize_csv_cell(comp.get("version", "")),
+                "asset_type": sanitize_csv_cell(cp.get("assetType", "")),
+                "primitive": sanitize_csv_cell(alg.get("primitive", "")),
+                "algorithm_family": sanitize_csv_cell(alg.get("algorithmFamily", "")),
+                "parameter_set": sanitize_csv_cell(alg.get("parameterSetIdentifier", "")),
+                "mode": sanitize_csv_cell(alg.get("mode", "")),
+                "classical_security_level": sanitize_csv_cell(alg.get("classicalSecurityLevel", "")),
+                "nist_quantum_security_level": sanitize_csv_cell(alg.get("nistQuantumSecurityLevel", "")),
+                "location": sanitize_csv_cell(loc),
+                "validation_status": sanitize_csv_cell(val_status),
+                "serial_number": sanitize_csv_cell(serial),
             }
             writer.writerow(row)
 
@@ -316,22 +404,23 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    cbom = build_cbom_from_inventory(inventory)
+    cbom_errors = validate_against_schema(cbom, cbom_schema)
+    if cbom_errors:
+        print("FAIL: generated CBOM failed local schema check:")
+        for err in cbom_errors:
+            print(f"  - {err}")
+        return 1
+
     if args.format in ("json", "both"):
-        cbom = build_cbom_from_inventory(inventory)
-        cbom_errors = validate_against_schema(cbom, cbom_schema)
-        if cbom_errors:
-            print("FAIL: generated CBOM failed local schema check:")
-            for err in cbom_errors:
-                print(f"  - {err}")
-            return 1
         out_json = args.output_dir / "cbom.json"
         save_json(out_json, cbom)
         print(f"Generated CBOM JSON (local structural subset validated): {out_json}")
 
     if args.format in ("csv", "both"):
         out_csv = args.output_dir / "cbom.csv"
-        write_inventory_csv(inventory, out_csv)
-        print(f"Generated CBOM CSV inventory: {out_csv}")
+        write_cbom_csv(cbom, out_csv)
+        print(f"Generated CBOM CSV export: {out_csv}")
 
     return 0
 

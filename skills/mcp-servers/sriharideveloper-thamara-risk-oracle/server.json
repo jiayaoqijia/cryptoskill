@@ -1,0 +1,33 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.sriharideveloper/thamara-mcp",
+  "title": "Thamara Risk Oracle MCP",
+  "description": "Calibrated financial risk quantiles, CVaR, crash odds & Mean-CVaR weights over MCP.",
+  "version": "1.0.0",
+  "websiteUrl": "https://thamara.onrender.com/",
+  "icons": [
+    {
+      "src": "https://thamara.onrender.com/logo.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/sriharideveloper/thamara-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://thamara.onrender.com/mcp",
+      "headers": [
+        {
+          "name": "x-api-key",
+          "description": "Optional Thamara API key (mint 25 free trial calls via mint_trial_key tool).",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

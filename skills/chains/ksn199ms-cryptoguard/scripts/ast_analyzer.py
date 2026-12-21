@@ -9,7 +9,9 @@ JVM, JS/TS, Go, Rust, PHP, Ruby, Swift, and Dart source files.
 from __future__ import annotations
 
 import ast
+import io
 import re
+import tokenize
 from dataclasses import dataclass
 
 
@@ -122,7 +124,7 @@ def extract_python_logical_statements(source: str) -> list[LogicalStatement]:
 
     alias_map = _collect_python_aliases(tree)
     statements: list[LogicalStatement] = []
-    seen: set[tuple[int, int, str]] = set()
+    seen_spans: set[tuple[int, int, int, int, str]] = set()
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
@@ -131,9 +133,11 @@ def extract_python_logical_statements(source: str) -> list[LogicalStatement]:
             continue
         start = getattr(node, "lineno", None)
         end = getattr(node, "end_lineno", start)
+        col_s = getattr(node, "col_offset", 0)
+        col_e = getattr(node, "end_col_offset", 0) or 0
         if not start or not end:
             continue
-        # Only emit if statement spans multiple lines OR file contains relevant aliases
+        # Emit if statement spans multiple lines OR file contains relevant aliases
         if start == end and not alias_map:
             continue
         try:
@@ -144,9 +148,9 @@ def extract_python_logical_statements(source: str) -> list[LogicalStatement]:
         rewritten, used_alias = _apply_alias_map(collapsed, alias_map)
         if start == end and not used_alias:
             continue
-        key = (start, end, rewritten)
-        if key not in seen:
-            seen.add(key)
+        span_key = (start, col_s, end, col_e, rewritten)
+        if span_key not in seen_spans:
+            seen_spans.add(span_key)
             statements.append(
                 LogicalStatement(
                     start_line=start,
@@ -546,7 +550,57 @@ def strip_comments_with_diagnostics(source: str, language: str) -> tuple[str, li
             i += 1
         return "".join(chars), warnings, malformed
 
-    if language in ("python", "ruby"):
+    if language == "python":
+        # Use stdlib tokenize + AST docstring spans so `#` inside triple-quoted strings stays intact while real comments/docstrings are cleanly handled (M-5)
+        lines_buf = [list(ln) for ln in source.splitlines()]
+        warnings: list[str] = []
+        malformed = False
+        try:
+            for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+                if tok.type == tokenize.COMMENT:
+                    r_s, c_s = tok.start
+                    if 1 <= r_s <= len(lines_buf):
+                        for ci in range(c_s, len(lines_buf[r_s - 1])):
+                            lines_buf[r_s - 1][ci] = " "
+        except (tokenize.TokenError, IndentationError) as exc:
+            malformed = True
+            warnings.append(f"Python tokenization warning during comment preprocessing: {exc}")
+            # Safe per-line fallback for partially valid fragments
+            fallback_lines: list[str] = []
+            for ln in source.splitlines():
+                in_sq = in_dq = esc = False
+                cut = len(ln)
+                for idx_c, ch in enumerate(ln):
+                    if esc:
+                        esc = False
+                        continue
+                    if ch == "\\":
+                        esc = True
+                        continue
+                    if ch == "'" and not in_dq:
+                        in_sq = not in_sq
+                    elif ch == '"' and not in_sq:
+                        in_dq = not in_dq
+                    elif ch == "#" and not in_sq and not in_dq:
+                        cut = idx_c
+                        break
+                fallback_lines.append(ln[:cut])
+            return "\n".join(fallback_lines), warnings, malformed
+
+        try:
+            py_tree = ast.parse(source)
+            for node in ast.walk(py_tree):
+                if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+                    s_ln = getattr(node, "lineno", 0)
+                    e_ln = getattr(node, "end_lineno", 0)
+                    for r in range(max(1, s_ln), min(len(lines_buf), e_ln) + 1):
+                        lines_buf[r - 1] = [" " for _ in lines_buf[r - 1]]
+        except SyntaxError:
+            pass
+
+        return "\n".join("".join(chars).rstrip() for chars in lines_buf), warnings, malformed
+
+    if language == "ruby":
         out_lines: list[str] = []
         for ln in source.splitlines():
             in_sq = in_dq = esc = False
@@ -750,7 +804,7 @@ def extract_logical_statements(
             buf = [line_str.strip()]
             depth = delta
             j = i + 1
-            while j < n and depth > 0 and (j - i) < 20:
+            while j < n and depth > 0 and (j - i) < 200:
                 nxt = code_lines[j]
                 buf.append(nxt.strip())
                 depth += _paren_delta_outside_strings(nxt)

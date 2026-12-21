@@ -12,6 +12,7 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 try:
     import yaml as _pyyaml  # type: ignore
@@ -20,7 +21,7 @@ except ImportError:  # pragma: no cover - exercised when PyYAML is absent
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-CRYPTOGUARD_VERSION = "0.3.1"
+CRYPTOGUARD_VERSION = "0.4.0"
 
 
 def utc_now_iso() -> str:
@@ -72,6 +73,65 @@ def _strip_yaml_comment(line: str) -> str:
     return line.rstrip()
 
 
+def _unescape_yaml_double_quoted(inner: str) -> str:
+    """Decode YAML double-quoted escape sequences while preserving non-ASCII UTF-8 characters (M-4)."""
+    simple_map = {
+        "0": "\0",
+        "a": "\a",
+        "b": "\b",
+        "t": "\t",
+        "n": "\n",
+        "v": "\v",
+        "f": "\f",
+        "r": "\r",
+        "e": "\x1b",
+        " ": " ",
+        '"': '"',
+        "/": "/",
+        "\\": "\\",
+        "N": "\x85",
+        "_": "\xa0",
+        "L": "\u2028",
+        "P": "\u2029",
+    }
+    out: list[str] = []
+    i = 0
+    n = len(inner)
+    while i < n:
+        ch = inner[i]
+        if ch != "\\":
+            out.append(ch)
+            i += 1
+            continue
+        if i + 1 >= n:
+            raise ValueError("Trailing backslash in YAML double-quoted scalar.")
+        esc = inner[i + 1]
+        if esc in simple_map:
+            out.append(simple_map[esc])
+            i += 2
+        elif esc == "x":
+            hex_part = inner[i + 2 : i + 4]
+            if len(hex_part) != 2 or not all(c in "0123456789abcdefABCDEF" for c in hex_part):
+                raise ValueError(f"Malformed \\x escape in YAML scalar: {inner[i:i+4]!r}")
+            out.append(chr(int(hex_part, 16)))
+            i += 4
+        elif esc == "u":
+            hex_part = inner[i + 2 : i + 6]
+            if len(hex_part) != 4 or not all(c in "0123456789abcdefABCDEF" for c in hex_part):
+                raise ValueError(f"Malformed \\u escape in YAML scalar: {inner[i:i+6]!r}")
+            out.append(chr(int(hex_part, 16)))
+            i += 6
+        elif esc == "U":
+            hex_part = inner[i + 2 : i + 10]
+            if len(hex_part) != 8 or not all(c in "0123456789abcdefABCDEF" for c in hex_part):
+                raise ValueError(f"Malformed \\U escape in YAML scalar: {inner[i:i+10]!r}")
+            out.append(chr(int(hex_part, 16)))
+            i += 10
+        else:
+            raise ValueError(f"Unsupported YAML escape sequence: \\{esc}")
+    return "".join(out)
+
+
 def _parse_yaml_scalar(raw: str) -> Any:
     """Parse scalar YAML literals cleanly using stdlib."""
     text = raw.strip()
@@ -88,7 +148,7 @@ def _parse_yaml_scalar(raw: str) -> Any:
     if (text.startswith('"') and text.endswith('"')) or (text.startswith("'") and text.endswith("'")):
         inner = text[1:-1]
         if text.startswith('"'):
-            return bytes(inner, "utf-8").decode("unicode_escape")
+            return _unescape_yaml_double_quoted(inner)
         return inner.replace("''", "'")
     if re.fullmatch(r"-?[0-9]+", text):
         return int(text)
@@ -237,13 +297,43 @@ def extract_frontmatter(markdown_text: str) -> tuple[dict[str, Any], str]:
     return parsed, body
 
 
-def validate_against_schema(data: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
-    """Validate JSON-compatible data against a practical JSON Schema subset.
+_SUPPORTED_SCHEMA_KEYWORDS = {
+    "$schema",
+    "$id",
+    "$comment",
+    "title",
+    "description",
+    "type",
+    "required",
+    "properties",
+    "additionalProperties",
+    "items",
+    "enum",
+    "pattern",
+    "minimum",
+    "maximum",
+    "minLength",
+    "maxLength",
+    "format",
+    "default",
+    "examples",
+}
+_SUPPORTED_FORMATS = {"date-time", "uri"}
 
-    Supports: type, required, properties, additionalProperties, items, enum,
-    pattern, minimum, maximum, minLength, and format='date-time'.
+
+def validate_against_schema(data: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
+    """Validate JSON-compatible data against an explicit JSON Schema subset (M-4).
+
+    Rejects unsupported schema keywords and validates format='date-time' and format='uri'.
     """
     errors: list[str] = []
+    if not isinstance(schema, dict):
+        return [f"{path}: schema node must be a JSON object"]
+
+    for kw in sorted(schema):
+        if kw not in _SUPPORTED_SCHEMA_KEYWORDS:
+            errors.append(f"{path}: unsupported JSON Schema keyword {kw!r} in stdlib validator")
+
     expected_type = schema.get("type")
     if expected_type is not None:
         type_ok = False
@@ -272,14 +362,24 @@ def validate_against_schema(data: Any, schema: dict[str, Any], path: str = "$") 
         min_len = schema.get("minLength")
         if min_len is not None and len(data) < min_len:
             errors.append(f"{path}: string length {len(data)} < minLength {min_len}")
+        max_len = schema.get("maxLength")
+        if max_len is not None and len(data) > max_len:
+            errors.append(f"{path}: string length {len(data)} > maxLength {max_len}")
         pattern = schema.get("pattern")
         if pattern is not None and re.search(pattern, data) is None:
             errors.append(f"{path}: string {data!r} does not match pattern {pattern!r}")
-        if schema.get("format") == "date-time":
+        fmt = schema.get("format")
+        if fmt == "date-time":
             try:
                 parse_iso_datetime(data)
             except ValueError as exc:
                 errors.append(f"{path}: invalid ISO-8601 date-time ({exc})")
+        elif fmt == "uri":
+            parsed_uri = urlparse(data)
+            if not parsed_uri.scheme or (not parsed_uri.netloc and not parsed_uri.path):
+                errors.append(f"{path}: invalid URI {data!r}")
+        elif fmt is not None and fmt not in _SUPPORTED_FORMATS:
+            errors.append(f"{path}: unsupported string format {fmt!r}")
 
     if isinstance(data, (int, float)) and not isinstance(data, bool):
         if "minimum" in schema and data < schema["minimum"]:

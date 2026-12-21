@@ -1,0 +1,59 @@
+name: Play 3 — Weekly Live Walk-Forward Verification Benchmarks
+
+on:
+  schedule:
+    - cron: "25 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      max_probes:
+        description: "Max causal walk-forward probes (default 21 on free trial, 60 with THAMARA_API_KEY)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verify-benchmarks
+  cancel-in-progress: false
+
+jobs:
+  verify-benchmarks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      THAMARA_API_KEY: ${{ secrets.THAMARA_API_KEY }}
+      THAMARA_URL: ${{ vars.THAMARA_URL || 'https://thamara.onrender.com' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 10
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run walk-forward live benchmarks against thamara.onrender.com
+        run: |
+          ARGS="--out benchmarks"
+          if [ -n "${{ inputs.max_probes }}" ]; then
+            ARGS="$ARGS --max-probes ${{ inputs.max_probes }}"
+          fi
+          python scripts/verify_live_benchmarks.py $ARGS
+
+      - name: Commit & push updated benchmark artifacts
+        run: |
+          git config user.name "thamara-verifier[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add benchmarks
+          if git diff --cached --quiet; then
+            echo "Benchmarks unchanged"
+            exit 0
+          fi
+          git commit -m "benchmarks: weekly live-data walk-forward audit"
+          for i in 1 2 3 4; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase origin main || true
+            sleep $((i * 3))
+          done
+          exit 1

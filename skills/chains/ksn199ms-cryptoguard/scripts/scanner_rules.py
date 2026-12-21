@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Callable
+from typing import Any, Callable
 
 
 @dataclass(frozen=True)
@@ -41,53 +41,163 @@ class RuleSpec:
     context_validator: Callable[[str, list[str], int, re.Match[str]], tuple[bool, str | None]] | None = None
 
 
+def _split_call_args(arg_str: str) -> list[str]:
+    """Split a call's argument substring at top-level commas, respecting quotes and nested delimiters."""
+    args: list[str] = []
+    cur: list[str] = []
+    paren_d = bracket_d = brace_d = 0
+    in_sq = in_dq = in_bt = esc = False
+    for ch in arg_str:
+        if esc:
+            cur.append(ch)
+            esc = False
+            continue
+        if ch == "\\" and (in_sq or in_dq or in_bt):
+            cur.append(ch)
+            esc = True
+            continue
+        if ch == "'" and not in_dq and not in_bt:
+            in_sq = not in_sq
+        elif ch == '"' and not in_sq and not in_bt:
+            in_dq = not in_dq
+        elif ch == "`" and not in_sq and not in_dq:
+            in_bt = not in_bt
+        elif not in_sq and not in_dq and not in_bt:
+            if ch == "(":
+                paren_d += 1
+            elif ch == ")":
+                paren_d = max(0, paren_d - 1)
+            elif ch == "[":
+                bracket_d += 1
+            elif ch == "]":
+                bracket_d = max(0, bracket_d - 1)
+            elif ch == "{":
+                brace_d += 1
+            elif ch == "}":
+                brace_d = max(0, brace_d - 1)
+            elif ch == "," and paren_d == 0 and bracket_d == 0 and brace_d == 0:
+                args.append("".join(cur).strip())
+                cur = []
+                continue
+        cur.append(ch)
+    tail = "".join(cur).strip()
+    if tail:
+        args.append(tail)
+    return args
+
+
+def _extract_balanced_call_from_context(line: str, lines: list[str], idx: int, start_pos: int) -> str | None:
+    """Extract a complete call `name(...)` starting at or after start_pos across lines if multi-line."""
+    joined = line[start_pos:] if idx >= len(lines) else "\n".join(lines[idx : min(len(lines), idx + 30)])
+    if idx < len(lines):
+        # Find the matched call offset in lines[idx]
+        joined = line[start_pos:]
+        if idx + 1 < len(lines):
+            joined = joined + "\n" + "\n".join(lines[idx + 1 : min(len(lines), idx + 30)])
+    open_idx = joined.find("(")
+    if open_idx == -1:
+        return None
+    paren_d = 0
+    in_sq = in_dq = in_bt = esc = False
+    for i in range(open_idx, len(joined)):
+        ch = joined[i]
+        if esc:
+            esc = False
+            continue
+        if ch == "\\" and (in_sq or in_dq or in_bt):
+            esc = True
+            continue
+        if ch == "'" and not in_dq and not in_bt:
+            in_sq = not in_sq
+        elif ch == '"' and not in_sq and not in_bt:
+            in_dq = not in_dq
+        elif ch == "`" and not in_sq and not in_dq:
+            in_bt = not in_bt
+        elif not in_sq and not in_dq and not in_bt:
+            if ch == "(":
+                paren_d += 1
+            elif ch == ")":
+                paren_d -= 1
+                if paren_d == 0:
+                    return joined[: i + 1]
+    return None
+
+
 def _not_benign_non_security_context(line: str, lines: list[str], idx: int, _match: re.Match[str]) -> tuple[bool, str | None]:
-    """Check surrounding lines/imports to exclude benign contexts, usedforsecurity=False, retry jitter, and Go crypto/rand."""
+    """Use strict same-line/identifier scoping for benign exemptions (C-4)."""
     lowered_line = line.lower()
     if "usedforsecurity" in lowered_line and re.search(r"usedforsecurity\s*=\s*false", lowered_line):
         return False, None
     matched_tok = _match.group(0).strip()
     if matched_tok.startswith("rand("):
-        # Ignore user-defined methods named `rand()` or object method calls `obj.rand()`
-        if re.search(r"(?:def\s+|function\s+|\.)rand\s*\(", line):
+        # Ignore user-defined functions/methods named `rand()` or object/member calls (`obj.rand()`, `{ rand() {} }`)
+        if re.search(r"(?:def\s+|function\s+|\.|->|\{\s*)rand\s*\(|\brand\s*\(\s*\)\s*(?:\{|=>)", line):
             return False, None
     if "rand.Read" in line or "rand." in matched_tok:
         full_text = "\n".join(lines)
         if '"crypto/rand"' in full_text and '"math/rand"' not in full_text:
             return False, None
-    window = " ".join(lines[max(0, idx - 2) : min(len(lines), idx + 3)]).lower()
-    if any(
-        k in window
-        for k in (
-            "etag",
-            "cache_key",
-            "confetti",
-            "color",
-            "ui",
-            "shuffle",
-            "non_security",
-            "non-security",
-            "checksum_only",
-            "jitter",
-            "backoff",
-            "retry_delay",
-            "retry",
-        )
-    ):
+
+    # Security markers anywhere on the call line or immediate variable assignment forbid suppression
+    sec_re = re.compile(r"(?i)(?:password|passwd|pwd|token|secret|auth|session|sign|cert|key|hmac|salt|nonce)")
+    same_line_benign = re.search(
+        r"(?i)(?<![A-Za-z0-9])(?:etag|cache_?key|confetti|shuffle|jitter|jitterms|backoff|retry_?delay|non_?security|checksum_?only)(?![A-Za-z0-9])",
+        line,
+    )
+    if same_line_benign and not re.search(r"(?i)(?:password|passwd|pwd|token|secret|auth|session|hmac)", line):
         return False, None
-    if any(k in window for k in ("password", "token", "secret", "auth", "session", "sign", "cert", "key", "hmac")):
+
+    window = " ".join(lines[max(0, idx - 2) : min(len(lines), idx + 3)]).lower()
+    if sec_re.search(window):
         return True, "high"
     return True, "needs_investigation"
 
 
+_PLACEHOLDER_EXACT_VALUES = {
+    "",
+    "none",
+    "null",
+    "true",
+    "false",
+    "undefined",
+    "changeme",
+    "changeme-placeholder",
+    "replace_me",
+    "replace-me",
+    "your-secret-here",
+    "your_secret_here",
+    "your_api_key",
+    "your-api-key",
+    "example",
+    "example-password",
+    "example-secret",
+    "sample",
+    "dummy",
+    "placeholder",
+    "todo",
+    "tbd",
+    "n/a",
+    "redacted",
+    "not-a-secret",
+    "test-only-placeholder",
+}
+
+
 def _is_not_placeholder_secret(line: str, _lines: list[str], _idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
-    """Avoid flagging env lookups, file paths, plain URLs, public keys, or placeholders as hardcoded secrets."""
+    """Avoid flagging env lookups, file paths, plain URLs, public keys, empty values, or placeholders as hardcoded secrets."""
     val = match.group(match.lastindex or 0) if match.lastindex else match.group(0)
     stripped = val.strip()
     lowered = stripped.lower()
-    if lowered.startswith(("[redacted", "os.environ", "os.getenv", "process.env", "system.getenv", "env[", "${", "<", "vault:", "arn:")):
+    if not stripped:
         return False, None
-    if lowered in ("", "none", "null", "true", "false", "undefined", "changeme-placeholder", "example", "test"):
+    if lowered.startswith(("[redacted", "os.environ", "os.getenv", "process.env", "system.getenv", "env[", "${", "{{", "<", "vault:", "arn:")):
+        return False, None
+    if lowered in _PLACEHOLDER_EXACT_VALUES or re.fullmatch(r"[*xX._-]{4,}", stripped):
+        return False, None
+    if any(tok in lowered for tok in ("placeholder", "replace_with", "replace-with", "your_", "your-")):
+        return False, None
+    # Skip documentation placeholder examples like "<insert-token>" or "example-api-key"
+    if lowered.startswith("example-") or lowered.endswith("-placeholder"):
         return False, None
     # File paths and public-key refs are not credentials
     if stripped.startswith(("./", "../", "/", "~/")) and "://" not in stripped:
@@ -100,6 +210,12 @@ def _is_not_placeholder_secret(line: str, _lines: list[str], _idx: int, match: r
     # Exclude public-key variables (e.g., PUBLIC_KEY_PATH, publicKey)
     if re.search(r"(?i)\bpublic_?key", line) and "private" not in line.lower():
         return False, None
+    # Avoid flagging type/field metadata like `field_name = "password"` or `"type": "password"`
+    key_match = re.match(r'^\s*["\']?([A-Za-z0-9_.-]+)["\']?\s*(?::=|[:=]|=>)', line)
+    if key_match:
+        kname = key_match.group(1).lower()
+        if kname in ("type", "field", "input_type", "label", "placeholder", "name", "key_name"):
+            return False, None
     return True, None
 
 
@@ -107,6 +223,7 @@ _I18N_GENERIC_VALUES = {
     "password",
     "pass",
     "passwd",
+    "passphrase",
     "token",
     "secret",
     "api key",
@@ -160,23 +277,216 @@ def _check_fixed_iv_context(line: str, lines: list[str], idx: int, match: re.Mat
     return True, None
 
 
-def _is_unverified_jwt_decode_or_weak(line: str, lines: list[str], idx: int, _match: re.Match[str]) -> tuple[bool, str | None]:
-    """Verify whether JWT decode already sets explicit validation options or requires review."""
-    window = " ".join(lines[idx : min(len(lines), idx + 4)])
-    if "verify_signature" in window and "False" in window:
-        return False, None  # Handled by higher-severity verify_signature=False rule
-    if "algorithms=" in window and ("audience=" in window or "issuer=" in window):
+def _parse_jwt_call_details(call_text: str) -> dict[str, Any]:
+    """Parse structured JWT decode/verify arguments across positional, keyword, and JS options objects."""
+    open_p = call_text.find("(")
+    close_p = call_text.rfind(")")
+    inner = call_text[open_p + 1 : close_p] if (open_p != -1 and close_p > open_p) else call_text
+    args = _split_call_args(inner)
+
+    algs: list[str] = []
+    has_alg_param = False
+    has_audience = False
+    has_issuer = False
+    has_verify_false = False
+    ignore_exp = False
+    key_arg = args[1] if len(args) > 1 else ""
+
+    # Collect named kwargs or top-level dict keys inside options/{...}
+    kv_sources = list(args)
+    for arg in args:
+        stripped = arg.strip()
+        if stripped.startswith("{") and stripped.endswith("}"):
+            kv_sources.extend(_split_call_args(stripped[1:-1]))
+        elif re.match(r"^(?:options)\s*=\s*\{", stripped):
+            b_start = stripped.find("{")
+            b_end = stripped.rfind("}")
+            if b_start != -1 and b_end > b_start:
+                kv_sources.extend(_split_call_args(stripped[b_start + 1 : b_end]))
+
+    for item in kv_sources:
+        m = re.match(r"""^\s*['"]?([A-Za-z_][A-Za-z0-9_]*)['"]?\s*(?:=|:)\s*(.+)$""", item, re.DOTALL)
+        if not m:
+            continue
+        k = m.group(1).lower()
+        v = m.group(2).strip()
+        v_low = v.lower()
+        if k in ("algorithms", "algorithm"):
+            has_alg_param = True
+            algs.extend(re.findall(r"""['"]([A-Za-z0-9_-]+)['"]""", v))
+        elif k in ("key", "secret", "publickey", "secretorpublickey"):
+            key_arg = v
+        elif k in ("audience", "aud"):
+            has_audience = True
+        elif k in ("issuer", "iss"):
+            has_issuer = True
+        elif k in ("verify_signature", "verify") and v_low in ("false", "0"):
+            has_verify_false = True
+        elif k == "ignoresignature" and v_low == "true":
+            has_verify_false = True
+        elif k in ("verify_exp", "require") and v_low == "false":
+            ignore_exp = True
+        elif k == "ignoreexpiration" and v_low == "true":
+            ignore_exp = True
+
+    algs_upper = [a.upper() for a in algs]
+    has_none = "NONE" in algs_upper
+    has_sym = any(a.startswith("HS") for a in algs_upper)
+    has_asym = any(a.startswith(("RS", "ES", "PS", "ED")) for a in algs_upper)
+    key_looks_public = bool(re.search(r"(?i)(?:public_?key|pub_?key|pubkey|BEGIN PUBLIC KEY|\.pub\b|x509|cert)", key_arg))
+    alg_confusion = (has_sym and has_asym) or (has_sym and key_looks_public)
+
+    return {
+        "call_complete": open_p != -1 and close_p > open_p,
+        "has_alg_param": has_alg_param,
+        "algorithms": algs_upper,
+        "has_none": has_none,
+        "has_verify_false": has_verify_false,
+        "alg_confusion": alg_confusion,
+        "has_audience": has_audience,
+        "has_issuer": has_issuer,
+        "ignore_exp": ignore_exp,
+    }
+
+
+def _validate_jwt_critical(line: str, lines: list[str], idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
+    """Verify JWT critical rule fires ONLY on verified unsafe signatures/alg=none/alg-confusion (once per call)."""
+    matched = match.group(0)
+    if any(tok in matched for tok in ("Algorithm.none", ".parseClaimsJwt", "JWT.decode")):
+        return True, None
+    # If sub-token (`algorithms: ['none']`, `verify_signature: False`, etc.) appears inside a jwt.decode/verify call on the same line,
+    # avoid double-counting since `\bjwt.(?:decode|verify)(` on the same line evaluates the full call.
+    if not re.match(r"(?i)jwt\.(?:decode|verify)\s*\(", matched) and re.search(r"(?i)\bjwt\.(?:decode|verify)\s*\(", line[: match.start()]):
+        return False, None
+    call_text = _extract_balanced_call_from_context(line, lines, idx, match.start()) or line
+    details = _parse_jwt_call_details(call_text)
+    if details["has_verify_false"] or details["has_none"] or details["alg_confusion"]:
+        return True, None
+    if re.search(r"""(?i)(?:verify_signature['"]?\s*:\s*False|['"]alg['"]\s*:\s*['"]none['"]|ignoreSignature\s*:\s*true|algorithms\s*[:=]\s*\[[^\]\n]*['"]none['"])""", line):
+        return True, None
+    return False, None
+
+
+def _is_unverified_jwt_decode_or_weak(line: str, lines: list[str], idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
+    """Inspect actual JWT decode/verify arguments; avoid flagging verified safe calls or duplicating critical findings."""
+    call_text = _extract_balanced_call_from_context(line, lines, idx, match.start())
+    if call_text is None:
+        # If multi-line statement hasn't balanced yet on single-line pass, defer to multiline-statement pass
+        return False, None
+    details = _parse_jwt_call_details(call_text)
+    if details["has_verify_false"] or details["has_none"] or details["alg_confusion"]:
+        return False, None  # Covered by cses.jwt.alg-none-or-disabled-verify (critical)
+    if not details["has_alg_param"]:
+        return True, "high"  # Missing explicit algorithms allowlist is a confirmed misconfiguration
+    if details["ignore_exp"]:
+        return True, "high"
+    # If algorithms are constrained safely:
+    # - With both audience & issuer validated -> clean (0 findings)
+    # - With jwt.verify (jsonwebtoken) and no ignoreExpiration -> clean unless claims review needed; jwt.decode without iss/aud -> needs_investigation
+    if details["has_audience"] and details["has_issuer"]:
+        return False, None
+    if "jwt.verify" in call_text and not details["ignore_exp"]:
         return False, None
     return True, "needs_investigation"
 
 
-def _check_pbkdf2_iterations(line: str, _lines: list[str], _idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
-    """Flag PBKDF2 only when observable iteration literal is < 100000."""
-    try:
-        iters = int(match.group(1))
-    except (IndexError, ValueError):
+def _check_pbkdf2_iterations(line: str, lines: list[str], idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
+    """Parse PBKDF2 call signatures accurately across Python, Node.js, .NET, and Java (C-4)."""
+    call_text = _extract_balanced_call_from_context(line, lines, idx, match.start())
+    if call_text is None:
+        return False, None  # Defer unclosed multi-line call to multiline-statement pass
+    open_p = call_text.find("(")
+    close_p = call_text.rfind(")")
+    args = _split_call_args(call_text[open_p + 1 : close_p])
+    if not args:
         return False, None
-    return (iters < 100000), None
+
+    # 1. Explicit keyword argument `iterations=...`
+    iters_val: int | None = None
+    for a in args:
+        kw_m = re.match(r"^\s*iterations\s*=\s*(\d+)\s*$", a, re.IGNORECASE)
+        if kw_m:
+            iters_val = int(kw_m.group(1))
+            break
+
+    # 2. Positional parameter per API signature
+    if iters_val is None:
+        lower_call = call_text[:open_p].lower()
+        pos_idx: int | None = None
+        if "pbkdf2_hmac" in lower_call or "derive_key" in lower_call:
+            pos_idx = 3  # hashlib.pbkdf2_hmac(hash_name, password, salt, iterations[, dklen])
+        elif "pbkdf2sync" in lower_call or lower_call.endswith(".pbkdf2"):
+            pos_idx = 2  # crypto.pbkdf2Sync(password, salt, iterations, keylen, digest)
+        elif "rfc2898derivebytes" in lower_call or "pbekeyspec" in lower_call:
+            if len(args) == 2:
+                return True, None  # Legacy 2-arg Rfc2898DeriveBytes defaults to 1000 iterations
+            pos_idx = 2  # Rfc2898DeriveBytes(password, salt, iterations[, ...]) / PBEKeySpec(pwd, salt, iters, len)
+        elif "pbkdf2withhmac" in lower_call:
+            # Handle helper/wrapper calls like PBKDF2WithHmacSHA256(..., iterations)
+            for candidate in args:
+                if re.fullmatch(r"\d+", candidate.strip()):
+                    iters_val = int(candidate.strip())
+                    break
+
+        if pos_idx is not None and pos_idx < len(args):
+            raw_arg = args[pos_idx].strip()
+            if re.fullmatch(r"\d+", raw_arg):
+                iters_val = int(raw_arg)
+
+    if iters_val is None:
+        return False, None
+    return (iters_val < 100000), None
+
+
+def _shannon_entropy(text: str) -> float:
+    if not text:
+        return 0.0
+    from collections import Counter
+    import math
+    counts = Counter(text)
+    n = len(text)
+    return -sum((c / n) * math.log2(c / n) for c in counts.values())
+
+
+_KNOWN_CRED_NAME_RE = re.compile(
+    r"(?i)^(?:DB_PASSWORD|DB_PASS|DATABASE_PASSWORD|DATABASE_PASS|JWT_SECRET|JWT_KEY|SECRET_KEY|API_KEY|APIKEY|"
+    r"ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|BEARER_TOKEN|CLIENT_SECRET|PRIVATE_KEY|AWS_SECRET_ACCESS_KEY|"
+    r"AWS_ACCESS_KEY_ID|SIGNING_KEY|ENCRYPTION_KEY|MASTER_KEY|SESSION_SECRET|COOKIE_SECRET|SYNTHETIC_AES_KEY|SYNTHETIC_SECRET|"
+    r"password|passwd|passphrase|secret|token|"
+    r"[A-Za-z][A-Za-z0-9]*(?:Password|Passwd|Secret|ApiKey|SecretKey|JwtSecret|SigningKey|"
+    r"AccessToken|RefreshToken|AuthToken|ClientSecret|PrivateKey|MasterKey|SessionSecret|Token))$"
+)
+_NON_SECRET_VAR_RE = re.compile(
+    r"(?i)(?:^|_)(?:uuid|guid|trace_?id|request_?id|correlation_?id|span_?id|session_?id|user_?id|tenant_?id|"
+    r"hash|digest|checksum|sha256|sha512|etag|version|commit|fixture_?id|sample_?id|example|nonce_?len|public_?key|"
+    r"label|title|url|path|description|message|rationale|origin|rule_?id|finding_?id|benchmark_?name|id|name|file)$"
+)
+_UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.IGNORECASE)
+
+
+def _check_high_entropy_unknown_secret(line: str, _lines: list[str], _idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
+    """Flag high-entropy unknown assignments conservatively as needs_investigation without noisy FPs."""
+    var_name = match.group(1)
+    val = match.group(3)
+    if _KNOWN_CRED_NAME_RE.match(var_name) or _NON_SECRET_VAR_RE.search(var_name):
+        return False, None
+    keep, _ = _is_not_placeholder_secret(line, _lines, _idx, match)
+    if not keep:
+        return False, None
+    if len(val) < 20 or " " in val or "." in val or ":" in val or _UUID_RE.fullmatch(val):
+        return False, None
+    # Skip plain hex checksums/digests (32/40/64/128 chars) on unknown variables
+    if re.fullmatch(r"[0-9a-fA-F]{32,128}", val):
+        return False, None
+    # Require mixed classes (digits + upper + lower, or URL-safe base64 token characters with digits & letters)
+    has_digit = any(c.isdigit() for c in val)
+    has_upper = any(c.isupper() for c in val)
+    has_lower = any(c.islower() for c in val)
+    if not (has_digit and has_lower and (has_upper or any(c in "-_+=" for c in val))):
+        return False, None
+    if _shannon_entropy(val) < 3.5:
+        return False, None
+    return True, "needs_investigation"
 
 
 def _check_short_hmac_literal(line: str, _lines: list[str], _idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
@@ -267,10 +577,12 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             pattern=re.compile(
                 r"(?i)\b(?:"
                 r"DB_PASSWORD|DB_PASS|DATABASE_PASSWORD|DATABASE_PASS|JWT_SECRET|JWT_KEY|SECRET_KEY|API_KEY|APIKEY|"
-                r"ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|CLIENT_SECRET|PRIVATE_KEY|AWS_SECRET_ACCESS_KEY|"
-                r"AWS_ACCESS_KEY_ID|SIGNING_KEY|ENCRYPTION_KEY|MASTER_KEY|SESSION_SECRET|SYNTHETIC_AES_KEY|SYNTHETIC_SECRET|"
+                r"ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|BEARER_TOKEN|CLIENT_SECRET|PRIVATE_KEY|AWS_SECRET_ACCESS_KEY|"
+                r"AWS_ACCESS_KEY_ID|SIGNING_KEY|ENCRYPTION_KEY|MASTER_KEY|SESSION_SECRET|COOKIE_SECRET|SYNTHETIC_AES_KEY|SYNTHETIC_SECRET|"
+                r"password|passwd|passphrase|secret|token|"
+                r"[A-Za-z][A-Za-z0-9_]*_(?:PASSWORD|PASSWD|PASS|PASSPHRASE|SECRET|TOKEN|API_?KEY|PRIVATE_KEY|SIGNING_KEY|MASTER_KEY)|"
                 r"[A-Za-z][A-Za-z0-9]*(?:Password|Passwd|Secret|ApiKey|SecretKey|JwtSecret|SigningKey|"
-                r"AccessToken|RefreshToken|AuthToken|ClientSecret|PrivateKey|MasterKey|SessionSecret)"
+                r"AccessToken|RefreshToken|AuthToken|ClientSecret|PrivateKey|MasterKey|SessionSecret|Token)"
                 r")\s*(?::=|[:=]|=>)\s*b?(['\"`])([^'\"`\r\n]{4,})\1"
             ),
             scan_comments=False,
@@ -313,8 +625,8 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             safer_example='{"dbPassword": "${DB_PASSWORD}"}',
             verification_method="Confirm credential keys in committed JSON config reference secret injection rather than literal values.",
             pattern=re.compile(
-                r'(?i)"(?:db[_-]?password|db[_-]?pass|database[_-]?password|password|passwd|jwt[_-]?secret|jwt[_-]?key|'
-                r'secret[_-]?key|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|'
+                r'(?i)"(?:db[_-]?password|db[_-]?pass|database[_-]?password|password|passwd|passphrase|secret|token|jwt[_-]?secret|jwt[_-]?key|'
+                r'secret[_-]?key|api[_-]?key|apikey|access[_-]?token|refresh[_-]?token|auth[_-]?token|bearer[_-]?token|'
                 r'client[_-]?secret|private[_-]?key|signing[_-]?key|encryption[_-]?key|master[_-]?key|'
                 r'aws[_-]?secret[_-]?access[_-]?key|credentials?)"'
                 r'\s*:\s*"([^"\r\n]{4,})"'
@@ -363,11 +675,33 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             verification_method="Confirm file is excluded from VCS and secrets rotated.",
             pattern=re.compile(
                 r"(?im)^[ \t]*(?:-[ \t]+|export[ \t]+|ENV[ \t]+)?(?:DB_PASSWORD|DB_PASS|DATABASE_PASSWORD|JWT_SECRET|SECRET_KEY|API_KEY|"
-                r"ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|CLIENT_SECRET|PRIVATE_KEY|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY)"
+                r"ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|CLIENT_SECRET|PRIVATE_KEY|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|"
+                r"[A-Za-z][A-Za-z0-9_]*_(?:PASSWORD|PASSWD|PASS|PASSPHRASE|SECRET|TOKEN|API_?KEY|PRIVATE_KEY)|"
+                r"password|passwd|passphrase|secret|token)"
                 r"\s*[:=]\s*['\"]?([^\s'\"`#<{\[][^\r\n#]*?)['\"]?$"
             ),
             scan_comments=False,
             context_validator=_is_not_placeholder_secret,
+        ),
+        RuleSpec(
+            rule_id="cses.secret.high-entropy-literal",
+            title="High-entropy credential-like literal assigned to generic identifier (manual review)",
+            languages=("python", "javascript", "typescript", "go", "java", "kotlin", "php", "ruby", "yaml", "json", "env", "toml"),
+            severity="needs_investigation",
+            confidence="low",
+            classification="suspected_pattern",
+            verification_status="needs_investigation",
+            category="secret",
+            algorithm="High-Entropy Secret Candidate",
+            cwe_ids=("CWE-798",),
+            standards_references=("OWASP Secrets Management",),
+            why_it_matters="High-entropy opaque string literals in source or config files may represent API keys or signing secrets even under non-standard variable names.",
+            recommended_fix="Verify whether this literal is a real secret; if so, rotate it and inject via environment or secret manager.",
+            safer_example='VALUE = os.environ["APP_CREDENTIAL"]',
+            verification_method="Confirm whether literal is non-sensitive configuration or sensitive secret.",
+            pattern=re.compile(r"""^\s*(?:const|let|var|val|export)?\s*["']?([A-Za-z_][A-Za-z0-9_.-]{1,64})["']?\s*(?::=|[:=])\s*b?(['"`])([^\s'"`\r\n]{20,})\2"""),
+            scan_comments=False,
+            context_validator=_check_high_entropy_unknown_secret,
         ),
         RuleSpec(
             rule_id="cses.xml.hardcoded-credential",
@@ -736,7 +1070,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
         # --- E. JWT Security Mistakes ---
         RuleSpec(
             rule_id="cses.jwt.alg-none-or-disabled-verify",
-            title="JWT accepts 'alg: none' or disables signature verification",
+            title="JWT accepts 'alg: none', algorithm confusion, or disables signature verification",
             languages=("python", "javascript", "typescript", "java", "kotlin", "go", "csharp", "php", "ruby", "swift", "dart"),
             severity="critical",
             confidence="high",
@@ -746,16 +1080,17 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             algorithm="JWT",
             cwe_ids=("CWE-347",),
             standards_references=("RFC 8725 (JWT Best Current Practices)",),
-            why_it_matters="Accepting alg=none, unsigned parseClaimsJwt(), or verify_signature=False allows attackers to forge arbitrary JWT claims without knowing any key.",
-            recommended_fix="Require explicit asymmetric/HMAC algorithm allowlists (e.g. RS256, ES256, EdDSA, HS256) and enforce signature verification.",
-            safer_example='jwt.decode(token, key, algorithms=["HS256"], options={"verify_signature": True})',
-            verification_method="Unit-test forged unsigned and alg=none tokens and confirm rejection.",
+            why_it_matters="Accepting alg=none, algorithm confusion (HS256 with public key), unsigned parseClaimsJwt(), or verify_signature=False allows attackers to forge arbitrary JWT claims without knowing any private signing key.",
+            recommended_fix="Require explicit asymmetric/HMAC algorithm allowlists (e.g. RS256, ES256, EdDSA, HS256), never mix asymmetric+symmetric algorithms, and enforce signature verification.",
+            safer_example='jwt.decode(token, key, algorithms=["RS256"], audience="api", issuer="auth")',
+            verification_method="Unit-test forged unsigned, alg=none, and HS256-on-public-key tokens and confirm rejection.",
             pattern=re.compile(
-                r"(?i)(?:verify_signature['\"]?\s*:\s*False|verify\s*=\s*False\b.*jwt|"
+                r"(?i)(?:verify_signature['\"]?\s*[:=]\s*False|verify\s*=\s*False\b.*jwt|"
                 r"algorithms\s*[:=]\s*\[[^\]\n]*['\"]none['\"][^\]\n]*\]|"
-                r"Algorithm\.none\s*\(\s*\)|\.parseClaimsJwt\s*\(|JWT\.decode\s*\(|"
-                r"['\"]alg['\"]\s*:\s*['\"]none['\"]|ignoreSignature\s*:\s*true)"
+                r"Algorithm\.none\s*\(\s*\)|\.parseClaimsJwt\s*\(|(?-i:JWT\.decode\s*\()|"
+                r"['\"]alg['\"]\s*:\s*['\"]none['\"]|ignoreSignature\s*:\s*true|\bjwt\.(?:decode|verify)\s*\()"
             ),
+            context_validator=_validate_jwt_critical,
         ),
         RuleSpec(
             rule_id="cses.jwt.weak-hmac-secret-literal",
@@ -778,21 +1113,21 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
         ),
         RuleSpec(
             rule_id="cses.jwt.missing-claims-validation-review",
-            title="JWT decode call without explicit exp/iss/aud options (manual review)",
+            title="JWT decode/verify missing algorithm allowlist or exp/iss/aud options",
             languages=("python", "javascript", "typescript"),
             severity="needs_investigation",
-            confidence="low",
+            confidence="medium",
             classification="suspected_pattern",
             verification_status="needs_investigation",
             category="jwt",
             algorithm="JWT",
-            cwe_ids=("CWE-613", "CWE-287"),
+            cwe_ids=("CWE-613", "CWE-287", "CWE-347"),
             standards_references=("RFC 8725 §3.11",),
-            why_it_matters="JWT verification without issuer/audience/expiration enforcement can allow cross-service token replay depending on application context.",
-            recommended_fix="Confirm exp, aud, and iss claims are enforced if tokens cross trust boundaries.",
+            why_it_matters="JWT verification without an explicit algorithms allowlist or issuer/audience/expiration enforcement risks algorithm confusion or cross-service token replay.",
+            recommended_fix="Pass explicit algorithms=[...] allowlist and enforce exp, aud, and iss claims where applicable.",
             safer_example='jwt.decode(tok, key, algorithms=["RS256"], audience="api", issuer="auth")',
-            verification_method="Inspect caller context and test expired/wrong-audience token rejection.",
-            pattern=re.compile(r"\bjwt\.decode\s*\([^)\n]+\)"),
+            verification_method="Inspect caller context and test wrong-alg/expired/wrong-audience token rejection.",
+            pattern=re.compile(r"\bjwt\.(?:decode|verify)\s*\("),
             context_validator=_is_unverified_jwt_decode_or_weak,
         ),
 
@@ -893,7 +1228,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             recommended_fix="Use Argon2id (RFC 9106) or increase PBKDF2-HMAC-SHA256 iterations to >= 600,000.",
             safer_example="hashlib.pbkdf2_hmac('sha256', pwd, salt, 600000)",
             verification_method="Verify iteration parameter >= 600,000 or Argon2id hash output.",
-            pattern=re.compile(r"(?i)(?:pbkdf2|Rfc2898DeriveBytes|PBKDF2WithHmac)[A-Za-z0-9_]*\s*\([^)\n]*?\b(?:iterations\s*=\s*)?(\d{1,5})\b"),
+            pattern=re.compile(r"(?i)(?:hashlib\.pbkdf2_hmac|crypto\.pbkdf2(?:Sync)?|Rfc2898DeriveBytes|new\s+PBEKeySpec|PBKDF2WithHmac)[A-Za-z0-9_]*\s*\("),
             context_validator=_check_pbkdf2_iterations,
         ),
         RuleSpec(

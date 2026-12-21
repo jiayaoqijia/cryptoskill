@@ -7,6 +7,9 @@ authorization:
   authorized_by: "Alex Smith"
   authorization_reference: "CHG-2026-5000"
   scan_mode: "active-tls-authorized"
+  allowed_operations:
+    - "tls-handshake-check"
+    - "certificate-inspect"
   valid_from: "2026-01-01T00:00:00Z"
   valid_until: "2026-12-31T23:59:59Z"
 

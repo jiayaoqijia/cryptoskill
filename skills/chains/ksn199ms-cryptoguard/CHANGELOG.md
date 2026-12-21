@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
+### Added
+- Automated rule, Semgrep YAML, and shared rule-policy drift checker (`scripts/verify_rule_consistency.py`) enforcing unique IDs, complete metadata, and severity/CWE alignment across `40` built-in rules, `62` Semgrep rules, and `17` policy families (`L-2`).
+- Comprehensive 32-test remediation regression suite (`tests/test_remediation_regressions.py`) and expanded independent benchmark `cryptoguard-independent-v3` (`benchmarks/independent/manifest.json` + `auth_edge_cases.py`, `node_kdf_and_jwt.js`, `config_secrets.json`) covering `C-1`–`C-4`, `H-1`–`H-9`, `M-1`–`M-5`, and `L-2` (`M-6`).
+- Dedicated `write_cbom_csv` export (`scripts/generate_cbom.py`), URL query-parameter token & base64 PEM redaction with `audit_redaction_completeness` best-effort disclaimers (`scripts/redact_sensitive_output.py`), and `TLS_CAPABILITY_MATRIX` + leaf certificate expiry (`days_to_expiry`) and SAN metadata inspection (`scripts/tls_scanner.py`) (`H-6`, `H-7`, `H-9`).
+- SHA-pinned third-party GitHub Actions, Python `3.11` test matrix support, `compileall`, `verify_rule_consistency.py`, `run_benchmark.py`, and Python `3.12` `ruff` + `coverage` checks in `.github/workflows/test.yml`, plus tightened least-privilege permissions in `optional-security-scan.yml` (`L-1`).
+
+### Changed
+- Enforced explicit `allowed_operations` for network scope requests and canonical IPv4/IPv6/URL/host:port/wildcard exclusion normalization in `scripts/validate_scope.py` (`C-1`, `M-2`).
+- Hardened CI policy semantics in `scripts/cryptoguard.py`: `--fail-on any` blocks all findings, `--strict-review` fails on `needs_investigation` regardless of severity threshold, contradictory flag combinations exit `2`, and `nothing_scanned` exits `2` consistently unless `--allow-nothing-scanned` is supplied to `scan` (`H-2`).
+- Replaced counter-based CBOM UUIDv5 serials with canonical SHA-256 content-digest serials, omitted fabricated `cryptoProperties` on `library` entries in `schemas/cbom.schema.json`, and updated `crypto_classifier.py` to distinguish unauthenticated `ChaCha20` from `ChaCha20-Poly1305` and add `SHA-224`/`SHA3-224` (`H-6`, `M-3`).
+- Aligned `README.md` and `SKILL.md` capability counts (`14 languages + common`), scope requirements, TLS boundaries, exit codes, and best-effort redaction disclaimers (`M-7`).
+
+### Fixed
+- Reworked JWT argument analysis (`_parse_jwt_call_details`, `_validate_jwt_critical`, `_is_unverified_jwt_decode_or_weak`) so safe verified `RS256`/`HS256` decodes with `audience`+`issuer` are not falsely flagged critical while missing allowlists, `alg:none`, `verify_signature=False`, and algorithm confusion are accurately detected (`C-2`).
+- Fixed lowercase, JSON, `.env`/INI/YAML credential suffix (`_PASS`, `_SECRET`, `_TOKEN`, `_API_KEY`), and high-entropy secret detection while rejecting empty/UUID/placeholder values (`C-3`).
+- Made PBKDF2 iteration parsing signature-aware across Python, Node.js, .NET, and Java (`'sha-256'` and key-length args no longer trigger false positives) and removed broad `"build"`, `"guide"`, and `"ui"` substring suppressions (`C-4`).
+- Prevented SSLyze `ERROR_NO_CONNECTIVITY`, null results, and missing protocol checks from reporting `completed_clean`, enforced resolved `source_root` containment against absolute/relative/symlink escapes, and hardened SARIF/Semgrep/SSLyze adapter normalization (`H-1`, `H-4`, `M-1`).
+- Secured Markdown and HTML report generation with pre-render `redact_object`, dynamic backtick fences, table/inline escaping, `html.escape`, severity-first ranking, `partial` non-compliance status, and `inventory` schema validation (`H-3`, `H-5`).
+- Hardened directory walking (`followlinks=False`, symlink/size safety bounds, `finditer` multi-match deduplication), UTF-8 YAML escape decoding (`_unescape_yaml_double_quoted`), strict JSON Schema keyword/`format: uri`/`maxLength` checks, Python `tokenize` + AST docstring comment stripping, and >20-line call extraction (`H-8`, `M-4`, `M-5`).
+
 ## [0.3.1] - 2026-12-18
 
 ### Added

@@ -2,8 +2,10 @@
 """Authorized TLS/SSL verification module with safe socket error handling.
 
 Requires validated scope permission (host, port, protocol, approval, non-expiry)
-before opening network connections. Distinguishes verified negotiation failures
-from unexecuted/unreachable checks so untested TLS claims are never misreported.
+before opening network connections. Distinguishes genuinely disabled protocols
+from generic handshake failures and unreachable checks, inspects X.509 expiry &
+SAN metadata when available, and publishes an honest built-in vs external-tool
+capability matrix.
 """
 
 from __future__ import annotations
@@ -15,9 +17,60 @@ import warnings
 from pathlib import Path
 from typing import Any
 
-from _common import REPO_ROOT, load_json, load_yaml_or_json, utc_now_iso
+from _common import REPO_ROOT, load_json, utc_now_iso
 from redact_sensitive_output import safe_exception_message
 from validate_scope import assess_scope_data
+
+
+TLS_CAPABILITY_MATRIX: dict[str, list[str]] = {
+    "builtin_supported": [
+        "TLS 1.2 and TLS 1.3 handshake negotiation check",
+        "Negotiated protocol version & active cipher suite capture",
+        "Trust-store & hostname X.509 verification check",
+        "Peer certificate expiry (`notAfter`), near-expiry (<30d), and SAN list extraction when certificate is presented",
+        "TLS 1.0 / TLS 1.1 legacy probes (subject to host OpenSSL security level / build policy)",
+    ],
+    "external_tool_required": [
+        "SSLv2 / SSLv3 / disabled-in-OpenSSL protocol probing (use `sslyze`)",
+        "Exhaustive accepted cipher-suite enumeration per protocol version (use `sslyze`)",
+        "Named key-exchange / PQC hybrid group (`X25519MLKEM768`) inspection (use `openssl s_client` 3.5+ or `sslyze`)",
+        "Certificate signature algorithm OID & leaf/intermediate key-size inspection (use `openssl x509` or `sslyze`)",
+        "OCSP stapling / CRL revocation validation (use `sslyze` or `openssl s_client -status`)",
+    ],
+    "unsupported_in_tls_scanner": [
+        "HTTP Strict-Transport-Security (HSTS) and HTTP header policies (requires HTTP client audit)",
+    ],
+}
+
+
+def _extract_cert_metadata(cert: dict[str, Any] | None, *, verified: bool) -> dict[str, Any] | None:
+    """Extract expiry and SAN metadata safely from stdlib ssl getpeercert() dict."""
+    if not cert:
+        return None
+    not_after_raw = cert.get("notAfter")
+    not_before_raw = cert.get("notBefore")
+    days_remaining: int | None = None
+    expired = False
+    if isinstance(not_after_raw, str) and not_after_raw.strip():
+        try:
+            exp_epoch = ssl.cert_time_to_seconds(not_after_raw)
+            exp_dt = _dt.datetime.fromtimestamp(exp_epoch, tz=_dt.timezone.utc)
+            days_remaining = int((exp_dt - _dt.datetime.now(tz=_dt.timezone.utc)).total_seconds() // 86400)
+            expired = days_remaining < 0
+        except (ValueError, OSError):
+            days_remaining = None
+    sans = [f"{kind}:{val}" for (kind, val) in (cert.get("subjectAltName") or ()) if isinstance(val, str)]
+    return {
+        "verified_by_trust_store": verified,
+        "subject": str(cert.get("subject", "")),
+        "issuer": str(cert.get("issuer", "")),
+        "not_before": not_before_raw,
+        "not_after": not_after_raw,
+        "days_to_expiry": days_remaining,
+        "expired": expired,
+        "san_count": len(sans),
+        "san_entries_sample": sans[:10],
+    }
 
 
 def _probe_tls_version(
@@ -43,6 +96,7 @@ def _probe_tls_version(
             with ctx.wrap_socket(sock, server_hostname=host) as tls_sock:
                 cert = tls_sock.getpeercert()
                 cipher = tls_sock.cipher()
+                cert_meta = _extract_cert_metadata(cert, verified=verify_cert)
                 return {
                     "connected": True,
                     "negotiated_version": tls_sock.version(),
@@ -52,6 +106,7 @@ def _probe_tls_version(
                     "cert_subject": str(cert.get("subject", "")) if cert else None,
                     "cert_issuer": str(cert.get("issuer", "")) if cert else None,
                     "cert_not_after": cert.get("notAfter") if cert else None,
+                    "cert_metadata": cert_meta,
                     "error_type": None,
                     "error_message": None,
                 }
@@ -60,6 +115,13 @@ def _probe_tls_version(
             "connected": False,
             "negotiated_version": None,
             "error_type": "certificate_validation_error",
+            "error_message": safe_exception_message(exc),
+        }
+    except ssl.SSLEOFError as exc:
+        return {
+            "connected": False,
+            "negotiated_version": None,
+            "error_type": "tls_handshake_eof",
             "error_message": safe_exception_message(exc),
         }
     except ssl.SSLError as exc:
@@ -108,7 +170,7 @@ def _probe_legacy_tls_version(
     timeout: float,
     cafile: str | None = None,
 ) -> dict[str, Any]:
-    """Probe legacy protocol (SSLv3 / TLSv1.0 / TLSv1.1) and classify enabled/disabled/unsupported/not_tested."""
+    """Probe legacy protocol (SSLv3 / TLSv1.0 / TLSv1.1) and distinguish disabled vs handshake failure (H-9)."""
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", DeprecationWarning)
@@ -158,20 +220,20 @@ def _probe_legacy_tls_version(
                     "error_type": None,
                     "error_message": None,
                 }
+    except ssl.SSLEOFError as exc:
+        return {
+            "protocol": proto_label,
+            "status": "handshake_failed",
+            "connected": False,
+            "negotiated_version": None,
+            "error_type": "tls_handshake_eof",
+            "error_message": safe_exception_message(exc),
+        }
     except ssl.SSLError as exc:
         msg = safe_exception_message(exc)
         lowered = msg.lower()
-        if any(tok in lowered for tok in ("no protocols available", "unsupported protocol", "version too low", "internal error", "seclevel")):
-            # If server returned handshake/alert unsupported_protocol, OpenSSL alert string usually includes "tlsv1" / "sslv3" / "alert"
-            if "alert" in lowered or "wrong version number" in lowered or "handshake failure" in lowered:
-                return {
-                    "protocol": proto_label,
-                    "status": "disabled",
-                    "connected": False,
-                    "negotiated_version": None,
-                    "error_type": "tls_handshake_error",
-                    "error_message": msg,
-                }
+        # Local client OpenSSL rejection -> cannot test here
+        if any(tok in lowered for tok in ("no protocols available", "version too low", "seclevel")):
             return {
                 "protocol": proto_label,
                 "status": "not_testable_here",
@@ -180,9 +242,30 @@ def _probe_legacy_tls_version(
                 "error_type": "not_testable_here",
                 "error_message": msg,
             }
+        # Server explicitly rejected protocol via TLS alert / version negotiation
+        if any(
+            tok in lowered
+            for tok in (
+                "unsupported protocol",
+                "alert protocol version",
+                "tlsv1 alert protocol version",
+                "wrong version number",
+                "handshake failure",
+                "no ciphers available",
+            )
+        ):
+            return {
+                "protocol": proto_label,
+                "status": "disabled",
+                "connected": False,
+                "negotiated_version": None,
+                "error_type": "tls_protocol_rejected",
+                "error_message": msg,
+            }
+        # Other unrecognized SSLError -> report handshake_failed rather than asserting protocol is disabled (H-9)
         return {
             "protocol": proto_label,
-            "status": "disabled",
+            "status": "handshake_failed",
             "connected": False,
             "negotiated_version": None,
             "error_type": "tls_handshake_error",
@@ -204,6 +287,22 @@ def _not_tested_protocol_map(reason: str) -> dict[str, dict[str, Any]]:
         p: {"status": "not_tested", "details": reason}
         for p in ("SSLv3", "TLSv1.0", "TLSv1.1", "TLSv1.2", "TLSv1.3")
     }
+
+
+def _is_protocol_rejection(probe: dict[str, Any]) -> bool:
+    if probe.get("error_type") != "tls_handshake_error":
+        return False
+    msg = (probe.get("error_message") or "").lower()
+    return any(
+        tok in msg
+        for tok in (
+            "unsupported protocol",
+            "protocol version",
+            "wrong version number",
+            "handshake failure",
+            "no protocols available",
+        )
+    )
 
 
 def check_tls_endpoint(
@@ -232,7 +331,6 @@ def check_tls_endpoint(
         reference_time=reference_time,
     )
     if not scope_res["approved"]:
-        # Also allow `https` endpoints in scope manifest for TLS checks
         scope_https = assess_scope_data(
             scope_data,
             schema,
@@ -256,12 +354,13 @@ def check_tls_endpoint(
             "tls12_supported": None,
             "negotiated_protocol": None,
             "protocol_support": _not_tested_protocol_map("Blocked by permission policy."),
+            "cert_metadata": None,
+            "capability_matrix": TLS_CAPABILITY_MATRIX,
             "findings": [],
             "errors": scope_res["errors"],
             "note": "TLS scan blocked by permission policy; no network packets sent.",
         }
 
-    # Probe TLS 1.3 and TLS 1.2 independently with verified certificates first
     p13 = _probe_tls_version(
         host,
         port,
@@ -296,12 +395,13 @@ def check_tls_endpoint(
             "tls12_supported": None,
             "negotiated_protocol": None,
             "protocol_support": _not_tested_protocol_map(f"Endpoint unreachable ({p13['error_type']})."),
+            "cert_metadata": None,
+            "capability_matrix": TLS_CAPABILITY_MATRIX,
             "findings": [],
             "errors": errors,
             "note": "Server unreachable; TLS protocol support could NOT be tested.",
         }
 
-    # Handle cert error without falsely claiming TLS 1.3 unsupported
     if p13["error_type"] == "certificate_validation_error" or p12["error_type"] == "certificate_validation_error":
         cert_err = p13["error_message"] or p12["error_message"]
         findings.append(
@@ -333,7 +433,6 @@ def check_tls_endpoint(
                 "timestamp": ts,
             }
         )
-        # Re-probe protocol negotiation without cert validation ONLY to determine protocol versions factually
         p13_proto = _probe_tls_version(
             host, port, min_version=ssl.TLSVersion.TLSv1_3, max_version=ssl.TLSVersion.TLSv1_3, timeout=timeout, verify_cert=False
         )
@@ -344,11 +443,48 @@ def check_tls_endpoint(
         p13_proto = p13
         p12_proto = p12
 
-    tls13_supported: bool | None = True if p13_proto["connected"] else (False if p13_proto["error_type"] == "tls_handshake_error" and p12_proto["connected"] else None)
-    tls12_supported: bool | None = True if p12_proto["connected"] else (False if p12_proto["error_type"] == "tls_handshake_error" else None)
+    cert_meta = p13.get("cert_metadata") or p12.get("cert_metadata")
+    if isinstance(cert_meta, dict) and cert_meta.get("days_to_expiry") is not None:
+        days_left = cert_meta["days_to_expiry"]
+        if 0 <= days_left < 30:
+            findings.append(
+                {
+                    "finding_id": "CRYPTO-TLS-CERT-EXPIRY",
+                    "title": f"TLS certificate expiring soon ({days_left} day(s) remaining)",
+                    "classification": "misconfiguration",
+                    "verification_status": "verified",
+                    "file": endpoint,
+                    "line": 0,
+                    "symbol": "notAfter",
+                    "detected_implementation": "X.509 certificate validity window",
+                    "algorithm": "PKI",
+                    "why_it_matters": "Certificates nearing expiration risk service outages if automated rotation fails.",
+                    "evidence": f"{endpoint} certificate notAfter={cert_meta.get('not_after')} ({days_left} day(s) left)",
+                    "severity": "low",
+                    "business_priority": "p3_monitor",
+                    "quantum_exposure": "none",
+                    "confidence": "high",
+                    "remediation_complexity": "low",
+                    "assessment_rationale": "Verified peer certificate notAfter timestamp during TLS handshake.",
+                    "cwe_ids": ["CWE-298"],
+                    "standards_references": ["RFC 5280"],
+                    "recommended_fix": "Renew certificate via ACME / automated PKI issuance before expiry.",
+                    "safer_example": "Automated certificate renewal at <= 30 days remaining.",
+                    "verification_method": f"Inspect renewed certificate expiry on {endpoint}.",
+                    "source_tool": "cryptoguard-tls",
+                    "rule_id": "cses.tls.certificate-near-expiry",
+                    "timestamp": ts,
+                }
+            )
+
+    tls13_supported: bool | None = (
+        True if p13_proto["connected"] else (False if _is_protocol_rejection(p13_proto) and p12_proto["connected"] else None)
+    )
+    tls12_supported: bool | None = (
+        True if p12_proto["connected"] else (False if _is_protocol_rejection(p12_proto) else None)
+    )
     negotiated = p13_proto["negotiated_version"] or p12_proto["negotiated_version"]
 
-    # Probe deprecated legacy protocols (SSLv3, TLSv1.0, TLSv1.1) independently
     legacy_probes: dict[str, dict[str, Any]] = {}
     for proto_label, version_attr, sev, cwe in (
         ("SSLv3", "SSLv3", "critical", "CWE-327"),
@@ -395,6 +531,15 @@ def check_tls_endpoint(
                 }
             )
 
+    def _modern_status(sup: bool | None, probe: dict[str, Any]) -> str:
+        if sup is True:
+            return "enabled"
+        if sup is False:
+            return "disabled"
+        if probe.get("error_type") in ("tls_handshake_eof", "tls_handshake_error"):
+            return "handshake_failed"
+        return "not_tested"
+
     protocol_support: dict[str, dict[str, Any]] = {
         "SSLv3": {
             "status": legacy_probes["SSLv3"]["status"],
@@ -409,16 +554,15 @@ def check_tls_endpoint(
             "details": legacy_probes["TLSv1.1"].get("cipher_name") or legacy_probes["TLSv1.1"].get("error_message") or legacy_probes["TLSv1.1"]["status"],
         },
         "TLSv1.2": {
-            "status": "enabled" if tls12_supported is True else ("disabled" if tls12_supported is False else "not_tested"),
+            "status": _modern_status(tls12_supported, p12_proto),
             "details": p12_proto.get("cipher_name") or p12_proto.get("error_message") or "not_tested",
         },
         "TLSv1.3": {
-            "status": "enabled" if tls13_supported is True else ("disabled" if tls13_supported is False else "not_tested"),
+            "status": _modern_status(tls13_supported, p13_proto),
             "details": p13_proto.get("cipher_name") or p13_proto.get("error_message") or "not_tested",
         },
     }
 
-    # Only report TLS 1.3 not supported when we observed TLS 1.3 handshake rejection while TLS 1.2 actually connected
     if tls13_supported is False and tls12_supported is True:
         findings.append(
             {
@@ -471,6 +615,8 @@ def check_tls_endpoint(
         "tls11_supported": True if legacy_probes["TLSv1.1"]["status"] == "enabled" else (False if legacy_probes["TLSv1.1"]["status"] == "disabled" else None),
         "negotiated_protocol": negotiated or next((lp["negotiated_version"] for lp in legacy_probes.values() if lp.get("negotiated_version")), None),
         "protocol_support": protocol_support,
+        "cert_metadata": cert_meta,
+        "capability_matrix": TLS_CAPABILITY_MATRIX,
         "tls13_probe": p13_proto,
         "tls12_probe": p12_proto,
         "legacy_probes": legacy_probes,

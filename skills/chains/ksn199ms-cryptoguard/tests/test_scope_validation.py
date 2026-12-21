@@ -54,6 +54,7 @@ class TestScopeValidation(unittest.TestCase):
             self.schema,
             require_network=True,
             target_host="staging-api.example.test:8443",
+            target_protocol="https",
             reference_time=self.ref_time,
         )
         self.assertFalse(res["approved"])
@@ -80,6 +81,7 @@ class TestScopeValidation(unittest.TestCase):
             self.schema,
             require_network=True,
             target_host="unauthorized.example.test:443",
+            target_protocol="https",
             reference_time=self.ref_time,
         )
         self.assertTrue(any("NOT in authorized" in e for e in errors))
@@ -114,6 +116,7 @@ class TestScopeValidation(unittest.TestCase):
             self.schema,
             require_network=True,
             target_host="staging-api.example.test:443",
+            target_protocol="https",
             reference_time=self.ref_time,
         )
         self.assertTrue(any("exclusions.hosts" in e for e in errors))

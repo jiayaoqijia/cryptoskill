@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "thamara-risk": {
+      "type": "streamable-http",
+      "url": "https://thamara.onrender.com/mcp",
+      "headers": {
+        "x-api-key": "${THAMARA_API_KEY}"
+      },
+      "documentation": "https://thamara.onrender.com/docs",
+      "skill": "https://thamara.onrender.com/skills/thamara/SKILL.md"
+    }
+  }
+}
