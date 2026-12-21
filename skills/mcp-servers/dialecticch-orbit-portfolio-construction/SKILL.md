@@ -2,7 +2,7 @@
 name: orbit-portfolio-construction
 description: Help the user build or rethink a portfolio for their Safe. Load when the user asks what to buy or invest in, wants a plan, asks how to split their money, or picks "Build your portfolio" after onboarding. Covers goals, time horizon, comfort with risk, personal targets, diversification, position sizing and rebalancing. Guidance only; execution stays in orbit-portfolio.
 metadata:
-  version: 0.1.19-rc.1
+  version: 0.1.19-rc.2
   reviewed_against: 0.1.6
 ---
 
