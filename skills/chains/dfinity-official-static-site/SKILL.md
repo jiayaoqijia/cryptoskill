@@ -42,7 +42,7 @@ Static-site canisters are created per-project — there is no global canister ID
 canisters:
   - name: frontend
     recipe:
-      type: "@dfinity/static-site@v1.0.0"
+      type: "@dfinity/static-site@v1.1.0"
       configuration:
         build:
           - npm ci
@@ -83,7 +83,7 @@ The recipe takes four configuration fields:
 
 10. **Switching an existing project from the legacy asset canister to static-site.** Repointing `recipe:` at `@dfinity/static-site` and running a plain `icp deploy` **fails before anything is installed**: these are two unrelated canisters with unrelated Candid interfaces, so icp-cli's pre-install check aborts with `Candid interface compatibility check failed: '<canister>' … You are making a BREAKING change`. Run **`icp deploy --mode reinstall`** instead. That replaces the wasm with the certified-assets canister, **discards the old stable memory** — every legacy asset, permission, and `.ic-assets.json5`-derived setting is gone — and leaves the canister with empty state, after which the sync plugin uploads your whole `dir` from scratch. Deploying static-site as a brand-new canister avoids the question entirely. Do **not** silence the check with `--yes`: that pushes the in-place upgrade through onto stable memory certified-assets cannot read, leaving a live canister that serves nothing. See the migration reference.
 
-11. **Assuming a recipe version bump re-installs itself.** Moving between certified-assets' **own** releases is gentler than the legacy switch above — the Candid interface is stable across a release series, so nothing blocks the deploy — but a breaking bump still needs a reinstall **you run yourself**. The canister and plugin are version-locked, so after bumping the recipe `icp deploy` upgrades in place and the sync plugin then refuses, reporting `assets canister version mismatch: canister is X, this plugin is Y` plus the fix: `icp canister install --mode upgrade` for a **non-breaking** bump (state preserved) or `icp canister install --mode reinstall` for a **breaking** one, which wipes state so the next sync re-uploads every asset and redirect rule. From `v1.0.0` on, a **major** bump is breaking and minor/patch bumps upgrade in place; before 1.0 a minor bump was breaking. **`v0.4.x` counts as part of the 1.x series, so `v0.4.x` → `v1.0.0` is non-breaking**: upgrade, then `icp deploy`. It keeps all canister state, so **never reinstall for it**. `v0.3.x` or older → `v1.0.0` crosses a series and is breaking: reinstall, then `icp deploy`. A reinstall wipes everything the canister holds that your `dir` doesn't re-create: access protection and its tokens, principals added with `authorize`, the governance approver, and files written with `upload_asset`/`upload_assets` or kept by `_preserve`. Note them before reinstalling. **For a protected app, run `enable_protection` on the empty reinstalled canister before `icp deploy`** — the reinstall turned the gate off, so a plain deploy would publish the gated site (Pitfall 13) — then re-issue tokens; re-create the rest after the sync. A failed sync right after a version bump is expected — this, not a bug.
+11. **Assuming a recipe version bump re-installs itself.** Moving between certified-assets' **own** releases is gentler than the legacy switch above — the Candid interface is stable across a release series, so nothing blocks the deploy — but a breaking bump still needs a reinstall **you run yourself**. The canister and plugin are version-locked, so after bumping the recipe `icp deploy` upgrades in place and the sync plugin then refuses, reporting `assets canister version mismatch: canister is X, this plugin is Y` plus the fix: `icp canister install --mode upgrade` for a **non-breaking** bump (state preserved) or `icp canister install --mode reinstall` for a **breaking** one, which wipes state so the next sync re-uploads every asset and redirect rule. From `v1.0.0` on, a **major** bump is breaking and minor/patch bumps upgrade in place; before 1.0 a minor bump was breaking. **`v0.4.x` counts as part of the 1.x series, so `v0.4.x` → `v1.0.0` is non-breaking**: upgrade, then `icp deploy`. It keeps all canister state, so **never reinstall for it**. The same holds for `v0.4.x` or `v1.0.x` → `v1.1.0`. From a `v1.1.0` beta, beta.5 upgrades plainly, but beta.1 to beta.4 stop at icp-cli's Candid compatibility check: `on_config_update` changed its types since then. State is unchanged, so upgrade past the check with `icp deploy --yes`, then send `on_config_update` again in the v1.1.0 shape (see [Config updates](#config-updates-on_config_update)). This is the one break where `--yes` is safe. `v0.3.x` or older → `v1.0.0` crosses a series and is breaking: reinstall, then `icp deploy`. A reinstall wipes everything the canister holds that your `dir` doesn't re-create: access protection and its tokens, principals added with `authorize`, the governance approver, and files written with `upload_asset`/`upload_assets` or kept by `_preserve`. Note them before reinstalling. **For a protected app, run `enable_protection` on the empty reinstalled canister before `icp deploy`** — the reinstall turned the gate off, so a plain deploy would publish the gated site (Pitfall 13) — then re-issue tokens; re-create the rest after the sync. A failed sync right after a version bump is expected — this, not a bug.
 
 12. **`.well-known/` is uploaded automatically — no config needed.** The plugin skips dotfiles and dot-directories *except* `.well-known/`, which it traverses normally. So `dir/.well-known/ic-domains` is served at `/.well-known/ic-domains` with no extra setting. (This is the opposite of the legacy canister, which needed an explicit `.ic-assets.json5` un-ignore rule.)
 
@@ -177,7 +177,7 @@ example.com
 www.example.com
 ```
 
-`.well-known/` is uploaded automatically (Pitfall 12), so the file is served where the IC boundary nodes look. Registering the domain itself (DNS records, ACME challenge, TLS provisioning) is a separate IC platform step — see the `custom-domains` skill.
+`.well-known/` is uploaded automatically (Pitfall 12), so the file is served where the IC boundary nodes look. A [config update](#config-updates-on_config_update) also writes this file: use one or the other, not both. Registering the domain itself (DNS records, ACME challenge, TLS provisioning) is a separate IC platform step — see the `custom-domains` skill.
 
 ## Access Protection (private apps)
 
@@ -207,7 +207,11 @@ icp canister call frontend issue_token '(record { label = "owner"; ttl_secs = 31
 
 Always pass the argument explicitly — `'()'` for the methods that take none. Called with no argument, `icp canister call` opens an interactive prompt instead of sending an empty one.
 
-This is **access gating, not confidentiality**: node operators can read asset bytes and the token store, there is no rate-limiting, and it relies on the honest-replica/honest-gateway assumption. The gate runs canister-side on every hostname, but its redirect and login page are only verified through a verifying gateway, so never send people to a `raw` URL of a protected app (Pitfall 14). Use high-entropy random tokens for share links; enable *before* the first sync for a new private app (Pitfall 13). Full details in the [certified-assets access-protection docs](https://github.com/dfinity/certified-assets/blob/v1.0.0/docs/access-protection.md).
+Turning the gate on or off re-certifies every page, so it can't overlap a deploy: the toggle is rejected while a deploy runs, and a deploy started during a toggle is rejected too (retry it once the toggle returns). On a large site the toggle takes a few seconds and takes effect all at once at the end; until then the site is served under the old setting. `disable_protection` drops every token at once, so for those seconds visitors land on the login page. An interrupted toggle finishes on the next `refresh_env` or deploy.
+
+The gate does not exempt `/.well-known/`: without a valid access cookie those files get a certified `401` like any other non-HTML asset, including the ones `on_config_update` writes.
+
+This is **access gating, not confidentiality**: node operators can read asset bytes and the token store, there is no rate-limiting, and it relies on the honest-replica/honest-gateway assumption. The gate runs canister-side on every hostname, but its redirect and login page are only verified through a verifying gateway, so never send people to a `raw` URL of a protected app (Pitfall 14). Use high-entropy random tokens for share links; enable *before* the first sync for a new private app (Pitfall 13). Full details in the [certified-assets access-protection docs](https://github.com/dfinity/certified-assets/blob/v1.1.0/docs/access-protection.md).
 
 ## Authorizing Uploaders
 
@@ -228,7 +232,7 @@ icp canister call frontend deauthorize '(principal "<principal-id>")'
 
 ## Files Written Outside a Deploy (`upload_asset` and `_preserve`)
 
-**Avoid this if you can.** A deploy makes the canister match `dir` exactly, which is what makes its state hash reproducible from source. If a file should be served, have your `build` write it into `dir`. The escape hatch below is for platforms that deploy a fixed, prebuilt bundle and must customize a file per canister afterwards (a cloud engine writing `/.well-known/ic-domains` is the main user, see the `custom-domains` skill).
+**Avoid this if you can.** A deploy makes the canister match `dir` exactly, which is what makes its state hash reproducible from source. If a file should be served, have your `build` write it into `dir`. The escape hatch below is for platforms that deploy a fixed, prebuilt bundle and must customize a file per canister afterwards. A cloud engine is the main user: from v1.1.0 it sends `on_config_update` (below) and the canister writes its own domain and sign-in files, see the `custom-domains` and `deploy-to-cloud-engine` skills.
 
 Any principal that can sync (a controller or an `authorize`d principal) can write files directly:
 
@@ -242,7 +246,7 @@ icp canister call frontend upload_assets '(vec { record { key = "/a.txt"; conten
 
 - The whole call is one ingress message, about 2 MB in total. An error-page file (e.g. `/404.html`) must stay under 1.9 MB.
 - Stored uncompressed, and `_headers` does not apply: pass headers and the content type in the call.
-- Rejected while a deploy is in progress, and on a canister that deploys by proposal.
+- Rejected while a deploy or an access-protection toggle is in progress (and after an interrupted toggle, until `refresh_env` or a deploy finishes it), and on a canister that deploys by proposal.
 - `upload_assets` rejects the whole call if any entry is invalid or a path appears twice.
 
 **The next deploy deletes these files** unless a `_preserve` file at the root of `dir` names them, one path per line (same pattern syntax as `_headers`, `#` comments allowed):
@@ -255,6 +259,27 @@ icp canister call frontend upload_assets '(vec { record { key = "/a.txt"; conten
 
 `_preserve` only affects files **missing** from `dir`: a listed file that is in `dir` deploys normally. Like `_redirects`/`_headers`, it is configuration, never served. A kept file can't be verified from source: `state-hash <dir>` no longer matches the canister.
 
+### Config updates (`on_config_update`)
+
+From v1.1.0, `on_config_update` tells the canister the configuration of the group of canisters it belongs to, and the canister rewrites three files about itself. Send the same description of the whole group to every canister in it:
+
+```bash
+icp canister call frontend on_config_update '(vec { record { "launchpad"; record { canister_id = principal "ryjl3-tyaaa-aaaaa-aaaba-cai"; domains = vec { "example.com"; "www.example.com" }; derivation_origin = opt "example.com" } }; record { "openhr"; record { canister_id = principal "rdmx6-jaaaa-aaaaa-aaadq-cai"; domains = vec { "hr.example.com" }; derivation_origin = opt "example.com" } } })'
+```
+
+Each entry has a name of your choosing, the `canister_id`, its custom `domains` (bare hostnames, no `https://`), and a `derivation_origin` (a bare hostname, or `null` to delete the file). The canister finds the entry with its own ID and writes only what the description lists, not even its own `<canister-id>.icp.net` address:
+
+| File | Contents |
+|------|----------|
+| `/.well-known/ic-domains` | Its own `domains` |
+| `/.well-known/ii-derivation-origin` | `https://` and its own `derivation_origin`; deleted when that is `null` |
+| `/.well-known/ii-alternative-origins` | Its own `domains`, then the `domains` of every other canister whose `derivation_origin` is one of its own domains, each as `https://<domain>` |
+
+- It answers `(variant { Ok })`, or `(variant { Err = record { code = "CAC-00N"; message = "..." } })` with nothing written. Match on `code`, never `message`: `CAC-001` no entry has its ID, `CAC-002` an ID appears twice, `CAC-003` a domain or derivation origin is not a bare hostname, `CAC-004` a derivation origin is in the `domains` of more than one canister, `CAC-005` more than 100 alternative origins (Internet Identity's limit), `CAC-006` the canister deploys by proposal, `CAC-007` a deploy or another upload is in progress (retry), `CAC-000` anything else.
+- The three files are written all or none, like an upload, so the next deploy deletes them unless `_preserve` lists all three. Do not ship any of them in `dir`: a shipped copy replaces what the call wrote on the next deploy.
+- Names are lowercased and a domain listed twice is written once.
+- A caller written for v1.1.0-beta.1 to beta.4 sends the derivation origin in an older shape. A v1.1.0 canister still accepts the call, reads no derivation origin and **deletes** its `ii-derivation-origin`. A beta canister given the v1.1.0 shape reads no derivation origin either, so neither order is clean: upgrade the canisters, move the caller to the v1.1.0 shape, then send the config again. Sign-in across the group is off until that call lands, so do it in one go.
+
 ## Deploy by Proposal (DAO-governed apps)
 
 For a frontend controlled by an SNS, **governance mode** splits a deploy in two: an authorized developer's sync only **prepares** (content is uploaded, nothing served changes), and a governance proposal **commits** it in one message. The proposal payload is the state hash the canister will report after the commit, so voters reproduce it from source with `state-hash` before voting.
@@ -264,9 +289,10 @@ For a frontend controlled by an SNS, **governance mode** splits a deploy in two:
 - Register an SNS generic function with target `commit_proposed_state` and validator `validate_commit_proposed_state`.
 - Release with `icp sync frontend -e ic` (not `icp deploy`, which needs a controller), check the printed hash against `state-hash ./dist`, and propose it.
 - A prepared batch blocks further syncs. If the proposal is rejected, run `icp canister call frontend discard_proposed_state '()'`.
-- `upload_asset`/`upload_assets` and `_preserve` are refused in this mode.
+- `upload_asset`/`upload_assets`, `on_config_update` and `_preserve` are refused in this mode.
+- A commit re-checks every redirect rule, about five per HTML page, and re-certifies those the batch changes, all in one message. A batch that changes most pages of a site with several thousand HTML pages can exceed that message and the commit traps. Ordinary syncs spread this work across messages, but such a site can't yet be deployed through governance in one batch.
 
-The full flow, including the proposal payload encoding and moving an existing canister under governance, is in the [certified-assets governance docs](https://github.com/dfinity/certified-assets/blob/v1.0.0/docs/governance.md).
+The full flow, including the proposal payload encoding and moving an existing canister under governance, is in the [certified-assets governance docs](https://github.com/dfinity/certified-assets/blob/v1.1.0/docs/governance.md).
 
 ## Building Against Canister IDs (`presync` vs `build`)
 
@@ -276,7 +302,7 @@ The full flow, including the proposal payload encoding and moving an existing ca
 canisters:
   - name: frontend
     recipe:
-      type: "@dfinity/static-site@v1.0.0"
+      type: "@dfinity/static-site@v1.1.0"
       configuration:
         dir: dist
         presync:
@@ -351,8 +377,8 @@ Certification proves responses match what the canister committed to; the **state
 #    Not published as a binary or on crates.io. --locked is required: Cargo.lock pins the
 #    compressor builds whose output bytes the hash covers; without it the hash differs.
 icp canister call <canister-id> version '()' -n ic --query
-# (record { major = 1 : nat32; minor = 0 : nat32; patch = 0 : nat32 })
-cargo install --git https://github.com/dfinity/certified-assets --tag v1.0.0 --locked state-hash-cli
+# (record { major = 1 : nat32; minor = 1 : nat32; patch = 0 : nat32 })
+cargo install --git https://github.com/dfinity/certified-assets --tag v1.1.0 --locked state-hash-cli
 
 # 3. Compute the hash locally (prints 64 hex chars)
 state-hash ./dist
@@ -364,7 +390,7 @@ icp canister call <canister-id> state_hash '()' -n ic -o hex | tail -c 65
 - Target the canister by **principal** with `-n <network>`; `-e <environment>` resolves a canister *name* from a local project, which a third-party verifier doesn't have. Pass `'()'` explicitly.
 - **32 zero bytes is not a hash**: the canister has never finished a sync, or one is in progress (a sync drops the cached hash when it starts). Re-read after the deploy completes.
 - A mismatch means content, headers, or redirects differ from the source — or the canister was prepared with non-standard compressors (platforms embedding the crates may do this; the tool only reproduces what `icp deploy` does).
-- **Files written outside a deploy** (`upload_asset`/`upload_assets`, or kept by `_preserve` while missing from `dir`) are in the canister's hash but not in your build, so the two won't match. Such a canister can't be verified from source alone.
+- **Files written outside a deploy** (`upload_asset`/`upload_assets`/`on_config_update`, or kept by `_preserve` while missing from `dir`) are in the canister's hash but not in your build, so the two won't match. Such a canister can't be verified from source alone.
 - **Not covered by the hash:** the `ic_env` cookie (a controller can repoint a frontend's backend canister ID via env vars with a byte-identical build) and access protection (a matching hash says the canister holds your build, not that a visitor can reach it).
 
 ## Legacy Asset Canister and Migration
@@ -377,4 +403,4 @@ icp canister call <canister-id> state_hash '()' -n ic -o hex | tail -c 65
 - Load `icp-cli` for the recipe system, `icp.yaml` structure, canister-ID injection, and the `ic_env` cookie / `safeGetCanisterEnv()` pattern.
 - Load `custom-domains` for DNS records, ACME challenge, and TLS provisioning of a custom domain.
 - Load `user-sign-in` for reading the root key and canister IDs from `ic_env` in a frontend.
-- Full upstream user docs: [certified-assets docs](https://github.com/dfinity/certified-assets/blob/v1.0.0/docs/overview.md).
+- Full upstream user docs: [certified-assets docs](https://github.com/dfinity/certified-assets/blob/v1.1.0/docs/overview.md).

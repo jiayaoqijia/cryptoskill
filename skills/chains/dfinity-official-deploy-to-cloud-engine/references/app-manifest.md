@@ -65,7 +65,7 @@ for example `openhr-mysuite.myengine--ab1.opencloud.me`. It works the same from 
 - A canister that already has a subdomain under the engine's domain keeps it.
 - Installing the same bundle a second time on one engine gives the second suite a key such as `mysuite (2)`, which is not a DNS label, so that install gets no subdomains.
 - While the switch is on, a subdomain removed by hand comes back at the next pass. Turning the switch off removes nothing: names already given stay until removed.
-- Each asset canister needs `on_config_update` (certified-assets v1.1.0-beta.5 or later, see `engine-config.md`) to write the new name into its `/.well-known/ic-domains`, which the HTTP gateway checks before it serves the name.
+- Each asset canister needs `on_config_update` (certified-assets v1.1.0 or later, see `engine-config.md`) to write the new name into its `/.well-known/ic-domains`, which the HTTP gateway checks before it serves the name.
 
 ## How canisters are named
 
@@ -151,6 +151,6 @@ Before you send it, check that every canister of the id map is in exactly one ap
 A project that set `__META_*` variables or called `setApp` by hand moves to the manifest without a reinstall:
 
 1. Write `icp_appmanifest.yaml` with one app per group of canisters that was one app before, keeping each app's main canister. Name as `suite.signIn` the app every page already derives its principals for. Naming another app gives every person a new principal.
-2. Move every asset canister to certified-assets v1.1.0-beta.5 or later (`engine-config.md`). This is an upgrade and keeps the canister's files.
+2. Move every asset canister to certified-assets v1.1.0 or later (`engine-config.md`). This is an upgrade and keeps the canister's files.
 3. Deploy to the same canisters with `icp deploy`, then call `applyManifest` with the ids they already have and the app keys they are already recorded under. Do not upload the bundle in the console for this: an upload creates new canisters, so the sign-in canister gets a new id and every person a new principal.
 4. A sync step of the project's own that writes the sign-in files keeps working against the upgraded canister. Make sure it writes the same derivation origin the manifest names.

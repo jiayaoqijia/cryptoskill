@@ -46,9 +46,10 @@ orders, `ai` for chat and the AI gateway.
    returns `definition`, `notes` (assumptions the parser made: read them back to the user) and `risk_review`.
    Save it with `POST /api/strategies {"name", "definition"}`.
 3. **Backtest it**: `POST /api/backtests {"strategy_id", "days": 30}` returns a job id; poll
-   `GET /api/backtests/{id}` until `status` is `done` or `failed`. Price history begins on 2026-06-26 at the
-   earliest, and later for markets that were listed later; the answer's `first_day` (unix ms) is the first day a
-   test of these rules can start. Costs without other settings: fee 0%, slippage 0.05% for each fill. Key metrics: `total_return_pct`,
+   `GET /api/backtests/{id}` until `status` is `done` or `failed`. Before a market opened on Robinhood Chain
+   (2026-06-26 or later) the prices and funding are those of Lighter's main exchange, and `warnings` says so; the
+   answer's `first_day` (unix ms) is the first day a test of these rules can start. Hourly funding is counted.
+   Costs without other settings: fee 0%, slippage 0.05% for each fill. Key metrics: `total_return_pct`,
    `buy_hold_return_pct`, `vs_hold_pct`, `max_drawdown_pct`, `total_trades`, `steady` (traded and beat
    buy-and-hold in both halves of the window).
 4. **Compare before committing**: `POST /api/strategies/showdown {"coin", "timeframe", "days"}` ranks five core

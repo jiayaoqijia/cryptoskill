@@ -7,30 +7,29 @@ The engine-operator configures every app on the engine the same way: it calls `o
 
 This holds for **every app**, in a suite or not: a frontend and a backend recorded with `setApp` (SKILL.md, Step 2) get their app's config. Build every app for it:
 
-1. Every asset canister runs certified-assets **v1.1.0-beta.5** or later, with a `_preserve` file (below).
+1. Every asset canister runs certified-assets **v1.1.0** or later (`@dfinity/static-site@v1.1.0`), with a `_preserve` file (below).
 2. Every other canister of the app, backends included, implements `on_config_update` (below). A backend with no use for the config still implements it and answers `Ok`.
 3. The frontend reads `derivationOrigin` from `/.well-known/ii-derivation-origin` at page load.
 
 A canister without `on_config_update` shows `unsupported`. For an asset canister of an app in no suite, the engine then falls back to writing its `ic-domains` and `ii-alternative-origins` itself with `upload_asset`. Do not build new apps on that fallback: `on_config_update` is the way the engine configures apps.
 
-## Asset canisters: certified-assets v1.1.0-beta.5
+## Asset canisters: certified-assets v1.1.0
 
-Only certified-assets v1.1.0-beta.5 and later take the config the engine sends. `@dfinity/static-site` in the recipe registry is v1.0.0, which has no `on_config_update`, so point at the release's own recipe. A recipe given by URL needs its `sha256`:
+Only certified-assets v1.1.0 and later take the config the engine sends. `@dfinity/static-site` v1.0.0 and older have no `on_config_update`. Build every frontend with the registry's `@dfinity/static-site@v1.1.0` recipe:
 
 ```yaml
 # icp.yaml
 canisters:
   - name: frontend
     recipe:
-      type: https://github.com/dfinity/certified-assets/releases/download/v1.1.0-beta.5/recipe.hbs
-      sha256: 9a077e063b0f3090de860bf453f6cece0d04f4120c0718d7bcebc29e43cc2a43
+      type: "@dfinity/static-site@v1.1.0"
       configuration:
         dir: dist
         build:
           - npm run build
 ```
 
-Moving a deployed canister from `@dfinity/static-site` v0.4.x or v1.0.0, or from an earlier v1.1.0 beta, to this recipe is an upgrade that keeps its files. Run `icp deploy -e ic` with the engine's subnet as usual. Do not use v1.1.0-beta.1 to beta.4: they take the call but read `derivation_origin` as another type or not at all, so each canister signs in on its own and a suite's apps get different principals, while the engine still shows `applied`.
+Moving a deployed canister from `@dfinity/static-site` v0.4.x or v1.0.0, or from a v1.1.0 beta (including one built from a release URL with a `sha256`), to this recipe is an upgrade that keeps its files. Run `icp deploy -e ic` with the engine's subnet as usual. If the sync stops with `assets canister version mismatch`, run `icp canister install <frontend> --mode upgrade -e ic`, then `icp deploy -e ic` again. A canister still on v1.1.0-beta.5 reads the config as v1.1.0 does, and has the same interface. From v1.1.0-beta.1 to beta.4, `icp deploy` stops at its Candid compatibility check, because `on_config_update` changed its types since then. The engine-operator already sends the v1.1.0 shape and v1.1.0 keeps the canister's state, so this one break is expected: run `icp deploy -e ic --yes` to upgrade past the check. Never pass `--yes` for any other break (the `static-site` skill, pitfalls 10 and 11). Do not use v1.1.0-beta.1 to beta.4: they take the call but read `derivation_origin` as another type or not at all, so each canister signs in on its own and a suite's apps get different principals, while the engine still shows `applied`.
 
 Keep the three written files across deploys. A deploy deletes every file the build does not ship, so list them in a `_preserve` file at the root of `dir`. With Vite, put it in `public/` so it lands in `dist/`:
 

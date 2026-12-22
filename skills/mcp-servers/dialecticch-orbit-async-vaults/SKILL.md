@@ -2,7 +2,7 @@
 name: orbit-async-vaults
 description: Explain vaults that take deposits and pay out withdrawals through a queue. Load when the user asks about depositing into a vault, why a withdrawal is pending or takes time, request-then-collect redemptions, share price versus what the vault holds, or what a vault is really exposed to. Guidance only; execution stays in orbit-portfolio.
 metadata:
-  version: 0.1.19-rc.2
+  version: 0.1.19-rc.3
   reviewed_against: 0.1.4
 ---
 

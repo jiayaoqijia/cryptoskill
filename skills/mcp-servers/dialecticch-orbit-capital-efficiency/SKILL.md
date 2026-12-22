@@ -2,7 +2,7 @@
 name: orbit-capital-efficiency
 description: Explain how to put idle money in the Safe to work while keeping enough easy to reach. Load when the user asks how to earn on cash or idle tokens, where yield comes from, about carry trades, about planning cash flow, or how much to keep easy to reach. Guidance only; execution stays in orbit-portfolio.
 metadata:
-  version: 0.1.19-rc.2
+  version: 0.1.19-rc.3
   reviewed_against: 0.1.8
 ---
 

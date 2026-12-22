@@ -2,7 +2,7 @@
 name: orbit-onboarding
 description: Set up Dialectic Orbit, or resume setup from its onboarding status. Use for installation, onboarding, or adding a Safe or chain. Billing, upgrades and day-to-day operation have their own guides.
 metadata:
-  version: 0.1.19-rc.2
+  version: 0.1.19-rc.3
   reviewed_against: 0.1.6
   author: Dialectic Atelier AG
 ---
@@ -14,7 +14,7 @@ How to ask: send the facts first as a short list, one `Label: value` per line, e
 Say "a Safe smart wallet that you control". Speak plainly to the owner: no tool names, no technical terms.
 The owner's steps on the owner page can also be taken from chat. Never tell the owner the page is the only way. Offer both when both work, and let the owner choose. A step that loosens a protection, undoes a change or approves spending needs the owner's signature through a sign link: paste the link in chat in full, then pass back what they paste. Their reply in chat is not enough, and your own wallet never counts. The one exception is the recovery backup, which never goes through chat: the owner saves it on the owner page or with `orbit-mcp recovery-export` in a terminal.
 Follow `ask_first.choices` and record the choice with `record_onboarding_surface`. When it offers both, ask once: "Use the browser wizard or continue in chat? On a remote host or VM the browser link may be unreachable from your device; you can switch to chat and keep your progress." The read-only build offers chat only.
-Initial setup starts on the network whose `initial_setup_available` is true; say so once, and that other networks are added afterwards. Ask create-new or connect-existing. Preserve paused networks and never reuse a credential or plan across Safes.
+Initial setup starts on the network whose `initial_setup_available` is true; say so once, and that other networks are added afterwards. Setup creates a new Safe. If the user asks to use a Safe they already have, say that isn't possible yet, and that the new one can have the same approval keys. Preserve paused networks and never reuse a credential or plan across Safes.
 ## The 0.1.4 flow: two transfers, one signature, one spending plan
 1. Gas. On Base, one figure covers the whole setup on every configured network. The owner sends it once to the agent's wallet. Other networks are paid from it later, so the owner needs gas on no other network. While the Safe still needs package access, the figure includes the most it can cost (the `package_access` row; `package_access_included_wei`).
 2. Dollars. Setup creates the Safe owned by the owner's wallets from the start, at the threshold they chose. The agent's key creates it and pays, and is never one of its owners. Its address is known early (`predicted_safe`); the owner sends dollars there once it exists.

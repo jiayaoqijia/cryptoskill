@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T12:31:27.772494+00:00",
+  "generated_at": "2026-12-22T18:28:47.113326+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -290944,6 +290944,68 @@
       },
       "hosted_operators": []
     },
+    "trading/speedalchemistremain-vizier": {
+      "name": "vizier",
+      "execution_model": "router_orchestrator",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "trading/sperax-defi-trader": {
       "name": "sperax-defi-trader",
       "execution_model": "read_only",
@@ -302399,12 +302461,12 @@
     }
   },
   "summary": {
-    "discovered": 4859,
-    "processed": 4859,
+    "discovered": 4860,
+    "processed": 4860,
     "skipped_no_skill_md": 0,
     "execution_models": {
       "read_only": 3314,
-      "router_orchestrator": 280,
+      "router_orchestrator": 281,
       "unknown": 613,
       "analysis_only": 310,
       "unsigned_tx_builder": 137,
@@ -302414,16 +302476,16 @@
     },
     "capability_counts": {
       "auto_invocable": 3,
-      "can_execute_shell": 1918,
-      "can_install_code": 928,
-      "can_write_files": 369,
-      "can_browse_web": 459,
-      "can_spawn_subagents": 453,
+      "can_execute_shell": 1919,
+      "can_install_code": 929,
+      "can_write_files": 370,
+      "can_browse_web": 460,
+      "can_spawn_subagents": 454,
       "can_move_funds": 375,
       "requires_private_key": 747,
       "requires_hosted_operator": 508,
       "uses_remote_install_script": 61,
-      "mutable_remote_runtime": 928
+      "mutable_remote_runtime": 929
     }
   }
 }
