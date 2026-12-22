@@ -1,27 +1,25 @@
-# ChainGuard MCP v1.5.0 — Web3 Security CI Gate (SARIF 2.1.0), 24/7 Hijack Watchdog, Verified Audit Badges & 15-Tool DeFi MCP Server
+# ChainGuard MCP v1.5.0 — Web3 Security CI Gate (SARIF 2.1.0) & 15-Tool DeFi MCP Server
 
-[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-ChainGuard%20Web3%20%26%20MCP%20Security%20Gate-10b981.svg)](https://github.com/marketplace/actions/chainguard-web3-mcp-security-gate)
-[![ChainGuard Security](https://chainguard-studio-production.up.railway.app/api/v1/repo-badge/EzequielLech/chainguard-mcp.svg)](https://chainguard-studio-production.up.railway.app/audit-github/EzequielLech/chainguard-mcp)
 [![CI](https://github.com/EzequielLech/chainguard-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/EzequielLech/chainguard-mcp/actions/workflows/ci.yml)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.EzequielLech%2Fchainguard--mcp-2563eb.svg)](https://registry.modelcontextprotocol.io/v0/servers?search=EzequielLech)
 [![ChainGuard MCP server](https://glama.ai/mcp/servers/EzequielLech/chainguard-mcp/badges/score.svg)](https://glama.ai/mcp/servers/EzequielLech/chainguard-mcp)
 [![ChainGuard MCP connector](https://glama.ai/mcp/connectors/io.github.EzequielLech/chainguard-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.EzequielLech/chainguard-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![MCP: 2025-06-18](https://img.shields.io/badge/MCP-Streamable%20HTTP%20%2B%20Stdio-38bdf8.svg)](https://chainguard-studio-production.up.railway.app/mcp)
+[![MCP: 2026-07-28 stateless](https://img.shields.io/badge/MCP-2026-07-28%20stateless-38bdf8.svg)](https://chainguard-studio-production.up.railway.app/mcp)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](https://python.org)
 
 **Equip GitHub Actions CI Pipelines, Claude Desktop, Cursor, Windsurf, OpenCode, and Autonomous AI Agents with 15 Web3 Security Firewalls, EIP-7702 Hijack Detectors, Solana Token-2022 Auditors, 24/7 Frontend Drainer Watchdogs, ERC-20 Allowance Revokers, and Non-Custodial Checkout Tools.**
 
-- **Live Security Console & 1-Click GitHub Repo Scanner:** [https://chainguard-studio-production.up.railway.app](https://chainguard-studio-production.up.railway.app)
-- **Official 1-Click GitHub Starter Template (`Use this template`):** [EzequielLech/solidity-sarif-security-starter](https://github.com/EzequielLech/solidity-sarif-security-starter)
-- **Live Hosted MCP Endpoint (Zero Install, 5 Free Calls/Hr):** `https://chainguard-studio-production.up.railway.app/mcp`
-- **Production Upgrades (1-Click Multi-Chain Settlement — Zero Signup or KYC):**
-  - [On-Chain Verified SVG Security Badge + Investor Remediation Dossier ($19) ->](https://chainguard-studio-production.up.railway.app/#console)
-  - [24/7 DeFi Frontend Drainer & EIP-1967 Proxy Upgrade Watchdog ($29/mo) ->](https://chainguard-studio-production.up.railway.app/#console)
-  - [30-Day Unlimited Cloud Pro MCP & API Pass ($9/mo) ->](https://chainguard-studio-production.up.railway.app/paygate/pay?merchant=0x4Ed4D0750453C027FA8398067d5af980Bcc9B6eD&amount=9&network=base&title=ChainGuard+Unlimited+MCP+Pass&issue_pass=1&billing_days=30)
-  - [Complete Protocol Fix Kit + 5,000 Pro Calls ($49) ->](https://chainguard-studio-production.up.railway.app/#console)
-- **Zero-Cost Wallet Rent & Dust Recovery (+88% Net SOL Back):** [https://chainguard-studio-production.up.railway.app/recover](https://chainguard-studio-production.up.railway.app/recover)
-- **Sister Non-Custodial Payment Gateway (`EzequielLech/paygate-usdt`):** [https://github.com/marketplace/actions/paygate-x402-crypto-checkout-gate](https://github.com/marketplace/actions/paygate-x402-crypto-checkout-gate)
+## MCP Boundary Guard — stateless `2026-07-28` compatible
+
+Deterministic, stdlib-only boundary audits in `chainguard_mcp/boundary_guard.py` (Python 3.10–3.12), aligned with MCP stateless `2026-07-28` deployments:
+
+- `validate_openapi_path_and_query` — rejects path values containing `/` (including `%2F`) and undeclared query keys that could override fixed HTTP client parameters.
+- `check_proxy_auth_bleed` — case-insensitive detection of caller `Authorization` forwarding through authenticated MCP proxies without explicit credential isolation.
+- `audit_tool_annotations` — flags tools missing `readOnlyHint` and write/destructive tools without an `idempotency_key` field.
+- `audit_server_manifest` — requires exact pinned `pypi`/`npm` versions; floating executables (`latest`, ranges, wildcards) are rejected.
+
+**Test scorecard:** `pytest -v` — 43 passed (5 existing + 38 boundary-guard cases), 0 failed.
 
 ---
 
@@ -65,7 +63,7 @@ claude --plugin-dir .
 
 ## 1-Line Remote Setup (Claude Desktop · Cursor · Windsurf · OpenCode)
 
-Connect directly to the hosted Streamable-HTTP MCP server (`2025-03-26` + `2024-11-05` compliant, `tools`, `resources`, `prompts`, free tier: 5 calls/hour with zero signup):
+Connect directly to the hosted Streamable-HTTP MCP server (`2025-03-26` + `2024-11-05` compliant, `tools`, `resources`, `prompts`):
 
 ```json
 {
@@ -93,7 +91,7 @@ chainguard-mcp mcp --offline
       "command": "chainguard-mcp",
       "args": ["mcp"],
       "env": {
-        "CHAINGUARD_API_KEY": "cg_live_optional_for_unlimited_calls"
+        "CHAINGUARD_API_KEY": ""
       }
     }
   }
@@ -102,7 +100,7 @@ chainguard-mcp mcp --offline
 
 ---
 
-## All 15 Live MCP Tools (Grade-A TDQS `4.2 / 5.0` on Glama)
+## All 15 MCP Tools
 
 | Tool | Category | What It Does |
 |---|---|---|
@@ -119,8 +117,8 @@ chainguard-mcp mcp --offline
 | `build_cross_chain_consolidation` | Cross-Chain DeFi | Build 1-click LI.FI Diamond consolidation calldata bridging tokens across EVM L2s |
 | `find_best_defi_yields` | DeFi Alpha | Scan 15,000+ live DeFiLlama pools ranked by risk-adjusted APY |
 | `analyze_token_alpha` | Trading Alpha | Pre-trade EVM & Solana token intel combining live DexScreener price, liquidity, FDV & 24h volume |
-| `create_usdt_invoice` | Payments (`PayGate`) | Create non-custodial multi-chain USDT/USDC checkout invoices settling 100% straight to your wallet |
-| `verify_usdt_invoice` | Payments (`PayGate`) | Verify on-chain USDT/USDC tx hashes against an invoice ID via live JSON-RPC |
+| `create_usdt_invoice` | Payments | Create non-custodial multi-chain USDT/USDC checkout invoices settling directly to the specified wallet |
+| `verify_usdt_invoice` | Payments | Verify on-chain USDT/USDC tx hashes against an invoice ID via live JSON-RPC |
 
 ---
 
@@ -137,14 +135,9 @@ chainguard-mcp tools
 
 ---
 
-## Upgrade Limits & Managed Plans (100% Non-Custodial USDC/USDT)
+## Hosted Endpoint & Offline Mode
 
-- **Free Diagnostic Tier (`$0`)**: **5 MCP diagnostic calls/hour** per IP + unlimited offline CLI scans (`scan-tx`, `scan-mcp`, `--offline`).
-- **24-Hour Impulse Micro-Unlock Pass (`$0.50 USDC/USDT`, 50 calls)**: Unlocks full vulnerability remediation patches, 25 DeFi pools & 8-chain portfolios -> [Pay $0.50 (Base/Polygon/Arbitrum/BSC/Solana)](https://chainguard-studio-production.up.railway.app/paygate/pay?merchant=0x4Ed4D0750453C027FA8398067d5af980Bcc9B6eD&amount=0.5&network=base&title=ChainGuard+24h+Micro+Unlock+Pass&issue_pass=1&billing_days=1).
-- **7-Day Starter MCP & Pro API Pass (`$2.00 USDC/USDT`, 250 calls)**: -> [Pay $2.00 (Base/Polygon/Arbitrum/BSC/Solana)](https://chainguard-studio-production.up.railway.app/paygate/pay?merchant=0x4Ed4D0750453C027FA8398067d5af980Bcc9B6eD&amount=2&network=base&title=ChainGuard+7-Day+Starter+MCP+Pass&issue_pass=1&billing_days=7).
-- **30-Day Unlimited MCP & Pro API Pass (`$9.00 USDC/USDT`, 1,000 REST calls + unlimited `/mcp`)**: Auto-mints your `cg_live_...` key immediately upon 1 block confirmation -> [Pay $9.00 (Base/Polygon/Arbitrum/BSC/Solana)](https://chainguard-studio-production.up.railway.app/paygate/pay?merchant=0x4Ed4D0750453C027FA8398067d5af980Bcc9B6eD&amount=9&network=base&title=ChainGuard+Unlimited+MCP+Pass&issue_pass=1&billing_days=30).
-- **In-IDE Direct On-Chain Unlock**: Send `>= $0.50` USDT/USDC on Base, Polygon, Arbitrum, BSC, Ethereum, or Solana to `0x4Ed4D0750453C027FA8398067d5af980Bcc9B6eD` (Solana: `3fZSMAyCEMhZwWiynbJDjoYNUT97aiV9BLzoUNroEMAz`) and pass header `X-Payment-Tx: <tx_hash>` on `POST /mcp` to auto-mint your `cg_live_` key inside the MCP response.
-- **Custom Enterprise Security / White-Label MCP Deployment (`$79–$499 USDT`)**: [Launch PayGate Checkout](https://chainguard-studio-production.up.railway.app/paygate#b2b).
+Hosted Streamable-HTTP deployments may enforce rate limits. Offline CLI scans (`scan-tx`, `scan-mcp`, `--offline`) run locally with no network calls and no API key.
 
 ## Local Testing
 
