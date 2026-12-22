@@ -1,6 +1,6 @@
 {
-  "benchmark_name": "cryptoguard-independent-v3",
-  "origin": "Authored separately under benchmarks/independent/ for N1, N3, N4, N6, N7, N9, Phase 4, and remediation M-6 evaluation.",
+  "benchmark_name": "cryptoguard-independent-v4",
+  "origin": "Authored separately under benchmarks/independent/ for N1-N9, Phase 4, M-6, and v0.4.0 remediation evaluation.",
   "expected_findings": [
     {"id": "js-01-camel-secret", "file": "node_billing_api.js", "line": 20, "rule_id": "cses.secret.hardcoded-credential-assignment", "severity": "high"},
     {"id": "js-02-session-secret", "file": "node_billing_api.js", "line": 21, "rule_id": "cses.secret.hardcoded-session-secret", "severity": "high"},
@@ -27,7 +27,14 @@
     {"id": "py-md5-near-build", "file": "auth_edge_cases.py", "line": 14, "rule_id": "cses.hash.legacy-md5-sha1", "severity": "high"},
     {"id": "js-pbkdf2-weak", "file": "node_kdf_and_jwt.js", "line": 10, "rule_id": "cses.crypto.weak-pbkdf2-iterations", "severity": "high"},
     {"id": "js-jwt-missing-alg", "file": "node_kdf_and_jwt.js", "line": 11, "rule_id": "cses.jwt.missing-claims-validation-review", "severity": "high"},
-    {"id": "json-lowercase-password", "file": "config_secrets.json", "line": 5, "rule_id": "cses.secret.json-hardcoded-credential", "severity": "high"}
+    {"id": "json-lowercase-password", "file": "config_secrets.json", "line": 5, "rule_id": "cses.secret.json-hardcoded-credential", "severity": "high"},
+    {"id": "v4-py-tuple-jwt-1", "file": "v4_remediation_bench.py", "line": 13, "rule_id": "cses.jwt.weak-hmac-secret-literal", "severity": "high"},
+    {"id": "v4-py-tuple-jwt-2", "file": "v4_remediation_bench.py", "line": 14, "rule_id": "cses.jwt.weak-hmac-secret-literal", "severity": "high"},
+    {"id": "v4-py-unaliased-jwt", "file": "v4_remediation_bench.py", "line": 16, "rule_id": "cses.jwt.weak-hmac-secret-literal", "severity": "high"},
+    {"id": "v4-py-unaliased-hmac", "file": "v4_remediation_bench.py", "line": 17, "rule_id": "cses.crypto.short-literal-hmac-key", "severity": "high"},
+    {"id": "v4-js-node-createhmac", "file": "v4_remediation_bench.js", "line": 9, "rule_id": "cses.crypto.short-literal-hmac-key", "severity": "high"},
+    {"id": "v4-js-bcrypt-callback", "file": "v4_remediation_bench.js", "line": 10, "rule_id": "cses.crypto.weak-bcrypt-cost", "severity": "high"},
+    {"id": "v4-js-sameline-ecb", "file": "v4_remediation_bench.js", "line": 11, "rule_id": "cses.js.deprecated-or-ecb-cipher", "severity": "high"}
   ],
   "safe_controls": [
     {"id": "js-safe-tls-comment", "file": "node_billing_api.js", "line": 9},
@@ -57,6 +64,9 @@
     {"id": "js-safe-pbkdf2-100k", "file": "node_kdf_and_jwt.js", "line": 6},
     {"id": "js-safe-jwt-rs256", "file": "node_kdf_and_jwt.js", "line": 7},
     {"id": "json-safe-empty", "file": "config_secrets.json", "line": 3},
-    {"id": "json-safe-help-label", "file": "config_secrets.json", "line": 4}
+    {"id": "json-safe-help-label", "file": "config_secrets.json", "line": 4},
+    {"id": "v4-py-shadowed-def-new", "file": "v4_remediation_bench.py", "line": 9},
+    {"id": "v4-js-strong-hmac-key", "file": "v4_remediation_bench.js", "line": 5},
+    {"id": "v4-js-safe-bcrypt-callback", "file": "v4_remediation_bench.js", "line": 6}
   ]
 }

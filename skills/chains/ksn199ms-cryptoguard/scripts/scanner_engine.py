@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from _common import REPO_ROOT, utc_now_iso
-from ast_analyzer import extract_logical_statements, strip_comments_with_diagnostics
+from ast_analyzer import extract_logical_statements_with_diagnostics, strip_comments_with_diagnostics
 from crypto_classifier import classify_algorithm
 from redact_sensitive_output import redact_context_snippet, redact_secret_line_literals, redact_text, safe_exception_message
 from scanner_rules import RuleSpec, build_rule_registry
@@ -320,14 +320,15 @@ def _collect_inventory_items(
                         "component_name": f"{algo_name} ({language})",
                         "algorithm": algo_name,
                         "cryptographic_purpose": purpose,
-                        "implementation_library": lib_hint,
-                        "library_version": "detected-in-source",
+                        "implementation_library": f"heuristic:{lib_hint}",
+                        "library_version": "unspecified",
                         "programming_language": language,
                         "source_file": rel_path,
                         "location": {"line": line_no, "column": m.start() + 1, "symbol": ""},
                         "configuration": {
                             "classifier_status": cls.status,
                             "nist_quantum_category": cls.nist_quantum_category,
+                            "detector_hint": lib_hint,
                         },
                         "parameters": params,
                         "associated_asset": rel_path,
@@ -462,8 +463,8 @@ def scan_target(
         parser_warnings.append({"file": ".", "reason": msg})
         errors.append(msg)
 
-    seen_line_spans: dict[tuple[str, str, int], list[tuple[int, int]]] = {}
-    seen_stmt_ranges: dict[tuple[str, str], list[tuple[int, int]]] = {}
+    seen_line_hits: dict[tuple[str, str, int], list[tuple[int, int, str]]] = {}
+    seen_stmt_hits: dict[tuple[str, str], list[tuple[int, int, int, int, int, int, str]]] = {}
 
     def _is_duplicate_span(
         rule_id: str,
@@ -473,24 +474,60 @@ def scan_target(
         col_start: int,
         col_end: int,
         syntax_mode: str,
+        *,
+        matched_norm: str = "",
+        st_start_col: int = 0,
+        st_end_col: int = 0,
+        stmt_key: tuple[Any, ...] | None = None,
+        consumed_for_stmt: set[tuple[str, int]] | None = None,
     ) -> bool:
+        del stmt_key
         if syntax_mode == "line":
-            spans = seen_line_spans.setdefault((rule_id, rel_file, s_ln), [])
-            for prev_cs, prev_ce in spans:
+            spans = seen_line_hits.setdefault((rule_id, rel_file, s_ln), [])
+            for prev_cs, prev_ce, _ in spans:
                 if not (col_end <= prev_cs or col_start >= prev_ce):
                     return True
-            spans.append((col_start, col_end))
+            spans.append((col_start, col_end, matched_norm))
             return False
-        # Multi-line / AST-alias statement check
-        if s_ln == e_ln and seen_line_spans.get((rule_id, rel_file, s_ln)):
-            return True
-        stmt_spans = seen_stmt_ranges.setdefault((rule_id, rel_file), [])
-        for prev_s, prev_e in stmt_spans:
-            if not (e_ln < prev_s or s_ln > prev_e):
-                return True
-        if s_ln < e_ln and seen_line_spans.get((rule_id, rel_file, s_ln)):
-            return True
-        stmt_spans.append((s_ln, e_ln))
+
+        stmt_hits = seen_stmt_hits.setdefault((rule_id, rel_file), [])
+        # 1. Deduplicate overlapping matches inside the exact same statement span
+        for prev_s, prev_e, prev_sc, prev_ec, prev_ms, prev_me, _ in stmt_hits:
+            if prev_s == s_ln and prev_e == e_ln and prev_sc == st_start_col and prev_ec == st_end_col:
+                if not (col_end <= prev_ms or col_start >= prev_me):
+                    return True
+
+        # 2. Consume matching single-line hits already covered within [s_ln, e_ln] (1-for-1 per statement)
+        used = consumed_for_stmt if consumed_for_stmt is not None else set()
+        for ln_check in range(s_ln, e_ln + 1):
+            for l_idx, (_, _, prev_norm) in enumerate(seen_line_hits.get((rule_id, rel_file, ln_check), [])):
+                tok = ("line", (ln_check << 20) + l_idx)
+                if tok in used:
+                    continue
+                if prev_norm == matched_norm or (prev_norm and matched_norm and (prev_norm in matched_norm or matched_norm in prev_norm)):
+                    used.add(tok)
+                    return True
+
+        # 3. Consume strictly narrower inner AST/multiline hits already covered inside this enclosing statement
+        cur_width = (e_ln - s_ln, (st_end_col - st_start_col) if e_ln == s_ln else 10**6)
+        for s_idx, (prev_s, prev_e, prev_sc, prev_ec, _, _, prev_norm) in enumerate(stmt_hits):
+            if prev_s == s_ln and prev_e == e_ln and prev_sc == st_start_col and prev_ec == st_end_col:
+                continue
+            if prev_s >= s_ln and prev_e <= e_ln:
+                prev_width = (prev_e - prev_s, (prev_ec - prev_sc) if prev_e == prev_s else 10**6)
+                is_strictly_inner = prev_width < cur_width and (
+                    e_ln > s_ln or (prev_sc >= st_start_col and prev_ec <= st_end_col)
+                )
+                if not is_strictly_inner:
+                    continue
+                tok = ("stmt", s_idx)
+                if tok in used:
+                    continue
+                if prev_norm == matched_norm or (prev_norm and matched_norm and (prev_norm in matched_norm or matched_norm in prev_norm)):
+                    used.add(tok)
+                    return True
+
+        stmt_hits.append((s_ln, e_ln, st_start_col, st_end_col, col_start, col_end, matched_norm))
         return False
 
     for fpath in candidate_files:
@@ -588,16 +625,21 @@ def scan_target(
         languages_seen.add(lang)
         raw_lines = raw_text.splitlines()
         stripped_text, prep_warnings, malformed = strip_comments_with_diagnostics(raw_text, lang)
-        if malformed or prep_warnings:
-            for pw in prep_warnings:
-                msg = f"Parser warning in {rel}: {pw}"
-                parser_warnings.append({"file": rel, "reason": msg})
-                errors.append(msg)
         code_lines = stripped_text.splitlines()
         while len(code_lines) < len(raw_lines):
             code_lines.append("")
 
-        logical_stmts = extract_logical_statements(raw_text, code_lines, lang)
+        logical_stmts, stmt_warnings, stmt_malformed = extract_logical_statements_with_diagnostics(raw_text, code_lines, lang)
+        seen_warn_msgs: set[str] = set()
+        for pw in list(prep_warnings) + list(stmt_warnings):
+            if pw in seen_warn_msgs:
+                continue
+            seen_warn_msgs.add(pw)
+            msg = f"Parser warning in {rel}: {pw}"
+            parser_warnings.append({"file": rel, "reason": msg})
+            errors.append(msg)
+        if stmt_malformed:
+            malformed = True
         ast_lines: set[int] = set()
         if lang not in ("json", "key"):
             inv_lines = list(code_lines)
@@ -643,6 +685,9 @@ def scan_target(
                 ctx_idx: int,
                 match_obj: re.Match[str],
                 syntax_mode: str,
+                st_start_col: int = 0,
+                st_end_col: int = 0,
+                consumed_for_stmt: set[tuple[str, int]] | None = None,
             ) -> None:
                 eff_sev = rule.severity
                 eff_ver = rule.verification_status
@@ -660,6 +705,7 @@ def scan_target(
                         eff_ver = "verified"
                         eff_cls = "misconfiguration" if rule.category == "jwt" else "verified_vulnerability"
 
+                matched_norm = re.sub(r"\s+", " ", match_obj.group(0)).strip()
                 if _is_duplicate_span(
                     rule.rule_id,
                     rel,
@@ -668,6 +714,10 @@ def scan_target(
                     match_obj.start(),
                     match_obj.end(),
                     syntax_mode,
+                    matched_norm=matched_norm,
+                    st_start_col=st_start_col,
+                    st_end_col=st_end_col,
+                    consumed_for_stmt=consumed_for_stmt,
                 ):
                     return
 
@@ -732,11 +782,12 @@ def scan_target(
                         syntax_mode="line",
                     )
 
-            # 2. Syntax-aware multi-line / alias-normalized statement scan (M5 + H-8)
+            # 2. Syntax-aware multi-line / alias-normalized statement scan (M5 + H-8 + V4-H1)
             if not rule.scan_comments:
                 for st in logical_stmts:
+                    mode_tag = "ast-alias" if st.via_alias else "multiline-statement"
+                    stmt_consumed: set[tuple[str, int]] = set()
                     for match in rule.pattern.finditer(st.normalized_text):
-                        mode_tag = "ast-alias" if st.via_alias else "multiline-statement"
                         _record_rule_match(
                             s_ln=st.start_line,
                             e_ln=st.end_line,
@@ -745,6 +796,9 @@ def scan_target(
                             ctx_idx=0,
                             match_obj=match,
                             syntax_mode=mode_tag,
+                            st_start_col=st.start_col,
+                            st_end_col=st.end_col,
+                            consumed_for_stmt=stmt_consumed,
                         )
 
     rules_skipped = [

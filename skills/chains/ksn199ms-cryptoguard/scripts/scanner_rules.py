@@ -489,11 +489,93 @@ def _check_high_entropy_unknown_secret(line: str, _lines: list[str], _idx: int, 
     return True, "needs_investigation"
 
 
-def _check_short_hmac_literal(line: str, _lines: list[str], _idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
-    val = match.group(1)
-    if val.startswith("[REDACTED"):
+def _check_short_hmac_literal(line: str, lines: list[str], idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
+    """Validate short hardcoded HMAC key literals by API argument position (Python arg0, JS/TS/Go arg1) (V4-M6)."""
+    call_text = _extract_balanced_call_from_context(line, lines, idx, match.start())
+    if call_text is None:
+        return False, None
+    open_p = call_text.find("(")
+    close_p = call_text.rfind(")")
+    if open_p == -1 or close_p <= open_p:
+        return False, None
+    args = _split_call_args(call_text[open_p + 1 : close_p])
+    if not args:
+        return False, None
+
+    head = call_text[:open_p].strip().lower()
+    if "createhmac" in head or head.endswith(".new") and "hmac.new" == head:
+        pass
+    key_expr = ""
+    if "createhmac" in head or (head == "hmac.new" and len(args) >= 2 and re.search(r"\.new\b", args[0], re.IGNORECASE)):
+        # Node.js crypto.createHmac(algorithm, key) or Go hmac.New(sha256.New, key)
+        if len(args) < 2:
+            return False, None
+        key_expr = args[1].strip()
+    else:
+        # Python hmac.new(key, msg, digestmod) or keyword key=...
+        key_expr = args[0].strip()
+        for a in args:
+            km = re.match(r"^\s*key\s*=\s*(.+)$", a, re.DOTALL)
+            if km:
+                key_expr = km.group(1).strip()
+                break
+
+    # Extract direct string/bytes literal (`'sec'`, `b'sec'`, `[]byte("sec")`, `Buffer.from('sec')`)
+    lit_m = re.match(r"""^(?:b|u)?(['"`])([^'"`\r\n]*)\1$""", key_expr)
+    if not lit_m:
+        buf_m = re.match(r"""^(?:\[\]byte|bytes|Buffer\.from)\s*\(\s*b?(['"`])([^'"`\r\n]*)\1""", key_expr)
+        val = buf_m.group(2) if buf_m else ""
+    else:
+        val = lit_m.group(2)
+
+    if not val or val.startswith("[REDACTED"):
         return False, None
     return (len(val) < 16), None
+
+
+def _check_weak_bcrypt_cost(line: str, lines: list[str], idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
+    """Validate bcrypt cost factor < 10 across sync, async, callback, and language-specific signatures (V4-M6)."""
+    matched_text = match.group(0)
+    # Ruby `cost: 4` / `BCrypt::Engine.cost = 4`, PHP `['cost' => 4]`
+    kv_m = re.search(r"""(?i)(?:['"]cost['"]\s*=>|\bcost\s*[:=])\s*(\d+)\b""", matched_text)
+    if kv_m:
+        cost = int(kv_m.group(1))
+        return (1 <= cost < 10), None
+
+    call_text = _extract_balanced_call_from_context(line, lines, idx, match.start())
+    if call_text is None:
+        return False, None
+    open_p = call_text.find("(")
+    close_p = call_text.rfind(")")
+    if open_p == -1 or close_p <= open_p:
+        return False, None
+    args = _split_call_args(call_text[open_p + 1 : close_p])
+    if not args:
+        return False, None
+
+    head = call_text[:open_p].strip().lower()
+    cost_str: str | None = None
+    if "hashtostring" in head:
+        # Kotlin/Java at.favre.lib.crypto.BCrypt: hashToString(cost, password)
+        cost_str = args[0].strip()
+    elif "gensalt" in head:
+        # bcrypt.genSalt(4), bcrypt.genSalt(4, cb), bcrypt.gensalt(rounds=4), BCrypt.gensalt(4)
+        for a in args:
+            rm = re.match(r"^\s*rounds\s*=\s*(\d+)\s*$", a)
+            if rm:
+                cost_str = rm.group(1)
+                break
+        if cost_str is None:
+            cost_str = args[0].strip()
+    elif "hash" in head:
+        # bcrypt.hashSync(password, 4) or bcrypt.hash(password, 4, (err, hash) => {})
+        if len(args) >= 2:
+            cost_str = args[1].strip()
+
+    if cost_str and cost_str.isdigit():
+        cost = int(cost_str)
+        return (1 <= cost < 10), None
+    return False, None
 
 
 def build_rule_registry() -> tuple[RuleSpec, ...]:
@@ -1247,7 +1329,14 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             recommended_fix="Use Argon2id or increase bcrypt cost factor to >= 10 (12 recommended where latency permits).",
             safer_example="bcrypt.hashSync(password, 12)",
             verification_method="Verify bcrypt cost parameter is >= 10.",
-            pattern=re.compile(r"(?i)\bbcrypt\.(?:(?:hashSync|hash)\s*\([^)\n]*,\s*([1-9])\s*\)|genSalt(?:Sync)?\s*\(\s*([1-9])\s*(?:,|\)))"),
+            pattern=re.compile(
+                r"(?i)(?:\b(?:bcrypt(?:js)?|BCrypt)\.(?:hashSync|hash|genSaltSync|genSalt|gensalt)\s*\(|"
+                r"\bhashToString\s*\(|"
+                r"\bpassword_hash\s*\([^;\n]*PASSWORD_BCRYPT[^;\n]*['\"]cost['\"]\s*=>\s*\d+|"
+                r"\bBCrypt::Password\.create\s*\([^;\n]*\bcost\s*:\s*\d+|"
+                r"\bBCrypt::Engine\.cost\s*=\s*\d+)"
+            ),
+            context_validator=_check_weak_bcrypt_cost,
         ),
         RuleSpec(
             rule_id="cses.crypto.short-literal-hmac-key",
@@ -1265,7 +1354,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             recommended_fix="Inject a >= 32-byte CSPRNG key from a secrets manager.",
             safer_example="hmac.new(os.environ['HMAC_KEY'].encode(), msg, hashlib.sha256)",
             verification_method="Confirm HMAC key length >= 32 bytes loaded from runtime secrets.",
-            pattern=re.compile(r"(?i)hmac\.(?:new|createHmac)\s*\([^,\n]*?b?['\"]([^'\"]{1,15})['\"]"),
+            pattern=re.compile(r"(?i)(?:\bhmac\.new|\bcrypto\.createHmac|\bcreateHmac)\s*\("),
             context_validator=_check_short_hmac_literal,
         ),
 

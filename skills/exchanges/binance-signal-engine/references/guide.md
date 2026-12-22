@@ -253,7 +253,7 @@ Volume is the number of units traded during a given period. The tool calculates 
 
 **Why it matters:** Volume confirms or denies price moves. A bullish candle on 2× average volume is much more significant than the same candle on 0.5× average volume. High volume means more market participants agree with the direction of the move. Low volume on a breakout is a warning that the move might fail.
 
-**How the tool uses it:** On the 15-minute chart, if the volume ratio exceeds the spike threshold (1.5× by default), the tool checks whether the candle was bullish (close > open) or bearish (close < open). A bullish candle with a volume spike adds +5 points; a bearish one subtracts 5. A high-volume doji (open ≈ close) is noted but not scored because the direction is ambiguous.
+**How the tool uses it:** On the 15-minute chart, if the volume ratio exceeds the spike threshold (1.5× by default), the tool checks whether the candle was bullish (close > open) or bearish (close < open). A bullish candle with a volume spike adds +5 points; a bearish one subtracts 5. A high-volume doji (open ≈ close) is not scored and produces no reason line, because the direction is ambiguous.
 
 ### RSI Divergence
 
@@ -261,7 +261,7 @@ Divergence occurs when price and an oscillator (here, RSI) disagree about direct
 
 **Why it matters:** Divergence is one of the most reliable early warning signs of a potential trend change or at least a significant pullback. It's not a timing signal on its own (divergence can persist for many bars), but combined with other triggers it adds confidence.
 
-**How the tool uses it:** The divergence detector scans the last 20 bars of the 15-minute chart using a simplified comparison method. It finds the lowest close (for bullish divergence) or highest close (for bearish divergence) within the window and compares the RSI at that point to the current RSI. This is a pragmatic approximation rather than a swing-point-based detector — it does not identify discrete pivot highs and lows in the way a manual chart reader would, but it catches the most prominent divergences effectively. If bullish divergence is found, +5 points are added. If bearish divergence is found, -5 points are subtracted. The specific price and RSI values are reported in the reasons.
+**How the tool uses it:** The divergence detector scans the last 20 bars of the 15-minute chart using a simplified comparison method. It finds the lowest close among the **prior** bars (for bullish divergence) or the highest close (for bearish divergence) and checks whether the **current** bar exceeds that extreme while RSI refuses to follow: a new closing lower low with a higher RSI than at the prior low is bullish divergence; a new closing higher high with a lower RSI is bearish. Excluding the current bar from the extreme is essential — a window that includes it would make the "new extreme" condition impossible to satisfy. This is a pragmatic approximation rather than a swing-point-based detector — it does not identify discrete pivot highs and lows in the way a manual chart reader would, but it catches the most prominent divergences effectively. If bullish divergence is found, +5 points are added. If bearish divergence is found, -5 points are subtracted. The specific price and RSI values are reported in the reasons.
 
 ---
 
@@ -423,12 +423,12 @@ When you run the tool with default output, you'll see something like this:
 
 ```
 ============================================================
-  BTC/USDT  |  SPOT  |  Score: 38.0
+  BTC/USDT  |  SPOT  |  Score: 60.0
 ============================================================
   Regime : bullish
   Bias   : STRONG BULLISH
   Action : BUY
-  Trend  : +25.0  |  Momentum: +10.0  |  Trigger: +3.0
+  Trend  : +35.0  |  Momentum: +15.0  |  Trigger: +10.0
 
   Signal Reasons:
     • Price > EMA50 (1D)
@@ -456,9 +456,9 @@ When you run the tool with default output, you'll see something like this:
 
 Here's how to read it.
 
-The header shows the symbol, market mode, and total score. A score of 38 is above the strong bullish threshold of 30, hence the "STRONG BULLISH" bias and "BUY" action.
+The header shows the symbol, market mode, and total score. A score of 60 is above the strong bullish threshold of 30, hence the "STRONG BULLISH" bias and "BUY" action.
 
-The sub-scores show where the conviction comes from. Trend is +25 (almost maxed out — the daily chart is solidly bullish). Momentum is +10 (positive but not extreme). Trigger is +3 (the 15-minute entry conditions are only partially met). This tells you the trade idea is strong from a top-down perspective but the precise entry moment hasn't arrived yet — which is why the plan status is "WAITING" rather than "READY."
+The sub-scores show where the conviction comes from. Trend is +35 (maxed out — all three daily checks are bullish). Momentum is +15 (MACD above signal for +10, rising histogram for +5; no stochastic signal fired). Trigger is +10 (partially met — the "Price re-entered above lower BB" line is worth +10; the "RSI still oversold" line explains why the +15 reclaim did *not* score, so that reason contributes zero points). This tells you the trade idea is strong from a top-down perspective but the precise entry moment hasn't fully arrived yet — which is why the plan status is "WAITING" rather than "READY."
 
 The reasons list every scored component in plain English, letting you audit the logic.
 
@@ -690,7 +690,7 @@ Plan status: REJECT. Tradeable: false. The tool is saying: "The signal is fine, 
 
 **The support/resistance calculation is simplistic.** Rolling min/max captures obvious levels but misses volume-weighted zones, pivot point clusters, and multi-timeframe confluence. Professional traders typically layer multiple S/R methods. Consider these levels as a starting point, not gospel.
 
-**The divergence detector is a simplified approximation.** It compares the current bar's price and RSI against the extreme point within a 20-bar window, rather than identifying discrete swing highs and swing lows. This catches prominent divergences effectively but may miss subtler patterns or occasionally flag coincidental alignments. For higher-confidence divergence signals, consider layering this with manual chart inspection.
+**The divergence detector is a simplified approximation.** It compares the current bar's price and RSI against the most extreme close among the prior bars of a 20-bar window, rather than identifying discrete swing highs and swing lows. This catches prominent divergences effectively but may miss subtler patterns or occasionally flag coincidental alignments. For higher-confidence divergence signals, consider layering this with manual chart inspection.
 
 **The tool does not account for fundamental analysis.** Major news events, regulatory changes, exchange hacks, protocol upgrades, and macroeconomic shifts can override any technical signal instantly. Always be aware of the news environment.
 

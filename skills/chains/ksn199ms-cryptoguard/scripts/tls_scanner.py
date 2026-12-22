@@ -242,16 +242,17 @@ def _probe_legacy_tls_version(
                 "error_type": "not_testable_here",
                 "error_message": msg,
             }
-        # Server explicitly rejected protocol via TLS alert / version negotiation
-        if any(
+        # Server explicitly rejected protocol via unambiguous TLS protocol-version alert (V4-H3)
+        if not any(
+            ambig in lowered
+            for ambig in ("handshake failure", "no ciphers available", "no shared cipher", "internal error", "wrong version number", "certificate")
+        ) and any(
             tok in lowered
             for tok in (
                 "unsupported protocol",
                 "alert protocol version",
                 "tlsv1 alert protocol version",
-                "wrong version number",
-                "handshake failure",
-                "no ciphers available",
+                "protocol version",
             )
         ):
             return {
@@ -293,14 +294,31 @@ def _is_protocol_rejection(probe: dict[str, Any]) -> bool:
     if probe.get("error_type") != "tls_handshake_error":
         return False
     msg = (probe.get("error_message") or "").lower()
+    if not msg:
+        return False
+    # Inconclusive TLS negotiation failures (cipher mismatch, generic handshake failure,
+    # cert error, internal alert, malformed framing) must NEVER be treated as definitive protocol rejection (V4-H3).
+    if any(
+        ambig in msg
+        for ambig in (
+            "handshake failure",
+            "no ciphers available",
+            "no shared cipher",
+            "internal error",
+            "wrong version number",
+            "no protocols available",
+            "certificate",
+            "unknown ca",
+            "eof",
+        )
+    ):
+        return False
     return any(
         tok in msg
         for tok in (
             "unsupported protocol",
+            "alert protocol version",
             "protocol version",
-            "wrong version number",
-            "handshake failure",
-            "no protocols available",
         )
     )
 
@@ -478,7 +496,7 @@ def check_tls_endpoint(
             )
 
     tls13_supported: bool | None = (
-        True if p13_proto["connected"] else (False if _is_protocol_rejection(p13_proto) and p12_proto["connected"] else None)
+        True if p13_proto["connected"] else (False if _is_protocol_rejection(p13_proto) else None)
     )
     tls12_supported: bool | None = (
         True if p12_proto["connected"] else (False if _is_protocol_rejection(p12_proto) else None)
@@ -563,6 +581,22 @@ def check_tls_endpoint(
         },
     }
 
+    untested_checks: list[str] = []
+    modern_unresolved: list[str] = []
+    for proto_label, sup, probe in (("TLSv1.3", tls13_supported, p13_proto), ("TLSv1.2", tls12_supported, p12_proto)):
+        if sup is None:
+            st = _modern_status(sup, probe)
+            detail = probe.get("error_message") or probe.get("error_type") or st
+            msg = f"{proto_label} probe unresolved on {endpoint} ({st}: {detail})."
+            modern_unresolved.append(proto_label)
+            untested_checks.append(msg)
+            errors.append(msg)
+
+    for lp_name, lp_info in legacy_probes.items():
+        if lp_info["status"] in ("handshake_failed", "not_tested", "not_testable_here"):
+            detail = lp_info.get("error_message") or lp_info["status"]
+            untested_checks.append(f"{lp_name} NOT TESTED ({lp_info['status']}: {detail})")
+
     if tls13_supported is False and tls12_supported is True:
         findings.append(
             {
@@ -593,16 +627,57 @@ def check_tls_endpoint(
                 "timestamp": ts,
             }
         )
+    elif tls13_supported is False and tls12_supported is False:
+        findings.append(
+            {
+                "finding_id": "CRYPTO-TLS-PROTO-002",
+                "title": "Neither TLS 1.3 nor TLS 1.2 accepted on endpoint",
+                "classification": "verified_vulnerability",
+                "verification_status": "verified",
+                "file": endpoint,
+                "line": 0,
+                "symbol": "tls_modern",
+                "detected_implementation": "Modern TLS probes rejected",
+                "algorithm": "TLS",
+                "why_it_matters": "Rejecting both TLS 1.2 and TLS 1.3 forces clients onto deprecated legacy protocols or prevents secure transport.",
+                "evidence": f"{endpoint} rejected TLS 1.3 ({p13_proto.get('error_message')}) and TLS 1.2 ({p12_proto.get('error_message')}).",
+                "severity": "high",
+                "business_priority": "p1_urgent",
+                "quantum_exposure": "high_hndl",
+                "confidence": "high",
+                "remediation_complexity": "medium",
+                "assessment_rationale": "Confirmed by explicit protocol rejection on both TLS 1.3 and TLS 1.2 handshake probes.",
+                "cwe_ids": ["CWE-326"],
+                "standards_references": ["RFC 8446", "RFC 8996"],
+                "recommended_fix": "Enable TLS 1.3 and TLS 1.2 (AEAD + ECDHE) and disable SSLv3/TLS 1.0/TLS 1.1.",
+                "safer_example": "ssl_protocols TLSv1.2 TLSv1.3;",
+                "verification_method": f"Re-run TLS 1.2/1.3 probes against {endpoint}.",
+                "source_tool": "cryptoguard-tls",
+                "rule_id": "cses.tls.no-modern-tls-supported",
+                "timestamp": ts,
+            }
+        )
 
-    if tls13_supported is None and tls12_supported is None and not any(
-        lp["status"] == "enabled" for lp in legacy_probes.values()
-    ):
+    any_legacy_enabled = any(lp["status"] == "enabled" for lp in legacy_probes.values())
+    if tls13_supported is None and tls12_supported is None and not any_legacy_enabled:
         errors.append(f"Handshake failed across TLS/SSL probes on {endpoint}.")
         scan_status = "failed"
+    elif modern_unresolved:
+        scan_status = "partial"
     elif findings:
         scan_status = "completed_with_findings"
     else:
         scan_status = "completed_clean"
+
+    if scan_status == "partial":
+        note_text = (
+            f"Partial TLS assessment: modern protocol(s) unresolved ({', '.join(modern_unresolved)}); "
+            "incomplete probe coverage prevents completed_clean."
+        )
+    elif negotiated or any_legacy_enabled:
+        note_text = "Negotiated protocol observed directly via TLS handshake."
+    else:
+        note_text = "TLS negotiation did not succeed."
 
     return {
         "endpoint": endpoint,
@@ -620,7 +695,8 @@ def check_tls_endpoint(
         "tls13_probe": p13_proto,
         "tls12_probe": p12_proto,
         "legacy_probes": legacy_probes,
+        "untested_checks": untested_checks,
         "findings": findings,
         "errors": errors,
-        "note": "Negotiated protocol observed directly via TLS handshake." if (negotiated or any(lp["status"] == "enabled" for lp in legacy_probes.values())) else "TLS negotiation did not succeed.",
+        "note": note_text,
     }

@@ -71,9 +71,7 @@ def _evaluate_ci_policy(
             continue
         if fail_on == "confirmed" and ver_status != "verified":
             continue
-        if sev in sev_triggers or (
-            not eff_allow_review and (sev == "needs_investigation" or ver_status in ("suspected", "needs_investigation"))
-        ):
+        if sev in sev_triggers or (not eff_allow_review and sev == "needs_investigation" and fail_on == "low"):
             failing_ids.append(f["finding_id"])
 
     return len(failing_ids) > 0, failing_ids
@@ -291,7 +289,7 @@ def _run_tls_check_command(args: argparse.Namespace) -> int:
             "schema_version": "1.0.0",
             "generated_at": res["timestamp"],
             "assessment_id": scope_data.get("assessment_id", "tls-check"),
-            "coverage_limitations": [res["note"]],
+            "coverage_limitations": [res["note"], *list(res.get("untested_checks") or [])],
             "components": [],
         }
         _write_all_outputs(

@@ -122,7 +122,7 @@ No proprietary model API or specific LLM is required.
 python scripts/cryptoguard.py scan examples/sample-vulnerable-code --audience combined --output-dir out/reports/
 
 # 2. Run in CI mode (exits 1 when policy threshold exceeded; exits 2 on nothing_scanned, partial, or scope/flag errors;
-#    supports --fail-on {critical,high,medium,low,confirmed,any,none}, --strict-review, --allow-partial)
+#    supports --fail-on {critical,high,medium,low,confirmed,any,none}, --strict-review [respects --fail-on threshold], --allow-partial)
 python scripts/cryptoguard.py ci examples/sample-secure-code --fail-on high --output-dir out/ci/
 
 # 3. Inspect algorithm & NIST PQC classification

@@ -120,51 +120,88 @@ _STRING_LITERAL_RE = re.compile(r"(b?)(['\"`])((?:\\.|(?!\2)[^\\\r\n])*)\2")
 # Normalized JSON keys (lowercase, strip underscores/hyphens/spaces)
 _SENSITIVE_NORMALIZED_KEYS = {
     "password",
+    "passwords",
     "passwd",
+    "passwds",
+    "passphrase",
+    "passphrases",
     "pwd",
     "dbpassword",
     "databasepassword",
     "secret",
+    "secrets",
     "secretkey",
+    "secretkeys",
     "jwtsecret",
+    "jwtsecrets",
     "jwtkey",
+    "jwtkeys",
     "clientsecret",
+    "clientsecrets",
     "apikey",
+    "apikeys",
     "privatekey",
+    "privatekeys",
     "privatekeypem",
     "signingkey",
+    "signingkeys",
     "encryptionkey",
+    "encryptionkeys",
     "aeskey",
+    "aeskeys",
     "hmackey",
+    "hmackeys",
     "masterkey",
+    "masterkeys",
     "token",
+    "tokens",
     "accesstoken",
+    "accesstokens",
     "refreshtoken",
+    "refreshtokens",
     "authtoken",
+    "authtokens",
     "bearertoken",
+    "bearertokens",
     "credential",
     "credentials",
     "awsaccesskeyid",
     "awssecretaccesskey",
     "awssessiontoken",
     "sessionsecret",
+    "sessionsecrets",
     "rawkey",
+    "rawkeys",
 }
 _SENSITIVE_NORMALIZED_SUFFIXES = (
     "password",
+    "passwords",
     "passwd",
+    "passwds",
+    "passphrase",
+    "passphrases",
     "secret",
+    "secrets",
     "token",
+    "tokens",
     "credential",
     "credentials",
     "apikey",
+    "apikeys",
     "privatekey",
+    "privatekeys",
     "signingkey",
+    "signingkeys",
     "encryptionkey",
+    "encryptionkeys",
     "masterkey",
+    "masterkeys",
     "sessionkey",
+    "sessionkeys",
     "aeskey",
+    "aeskeys",
     "hmackey",
+    "hmackeys",
 )
 _SAFE_METADATA_NORMALIZED_KEYS = {
     "passwordpolicy",
@@ -311,15 +348,28 @@ def redact_context_snippet(snippet: str) -> str:
     return redacted
 
 
+def _is_safe_metadata_key(key: str | None) -> bool:
+    if not key:
+        return False
+    norm = re.sub(r"[-_\s]+", "", key.strip().lower())
+    return norm in _SAFE_METADATA_NORMALIZED_KEYS
+
+
 def _is_sensitive_json_key(key: str | None) -> bool:
     if not key:
         return False
     norm = re.sub(r"[-_\s]+", "", key.strip().lower())
     if not norm or norm in _SAFE_METADATA_NORMALIZED_KEYS:
         return False
-    if norm in _SENSITIVE_NORMALIZED_KEYS:
+    if re.match(r"^(?:is|has|allow|enable|require|supports?)", norm):
+        return False
+    if norm in _SENSITIVE_NORMALIZED_KEYS or norm.endswith(_SENSITIVE_NORMALIZED_SUFFIXES):
         return True
-    return norm.endswith(_SENSITIVE_NORMALIZED_SUFFIXES)
+    if norm.endswith("s") and not norm.endswith("ss"):
+        singular = norm[:-1]
+        if singular in _SENSITIVE_NORMALIZED_KEYS or singular.endswith(_SENSITIVE_NORMALIZED_SUFFIXES):
+            return True
+    return False
 
 
 def redact_secret_line_literals(line: str) -> str:
@@ -464,28 +514,64 @@ def safe_exception_message(exc: BaseException) -> str:
     return redacted
 
 
-def redact_object(value: Any, parent_key: str | None = None) -> tuple[Any, int]:
-    """Recursively redact normalized sensitive keys and secret patterns in JSON-compatible structures."""
+def _is_safe_placeholder_value(val: str) -> bool:
+    """Return True if a string under a sensitive key is an already-redacted or explicit non-secret placeholder."""
+    stripped = val.strip()
+    if not stripped:
+        return True
+    if stripped.startswith("[REDACTED"):
+        return True
+    if stripped.startswith(("${", "os.environ", "os.getenv", "process.env", "System.getenv", "ENV[")):
+        return True
+    if re.match(r"^(?:REPLACE_WITH_|CHANGE_?ME(?:_|$)|<[^>]+>$)", stripped, re.IGNORECASE):
+        return True
+    return stripped.lower() in {"change-me-in-env", "placeholder"}
+
+
+def redact_object(
+    value: Any,
+    parent_key: str | None = None,
+    *,
+    in_sensitive_context: bool = False,
+) -> tuple[Any, int]:
+    """Recursively redact plural/nested/scalar secrets while preserving safe metadata & placeholders (V4-H6)."""
     if isinstance(value, dict):
         total = 0
         out: dict[str, Any] = {}
         for k, v in value.items():
-            redacted_v, hits = redact_object(v, parent_key=str(k))
+            k_str = str(k)
+            if _is_safe_metadata_key(k_str):
+                child_sensitive = False
+            else:
+                child_sensitive = in_sensitive_context or _is_sensitive_json_key(k_str)
+            redacted_v, hits = redact_object(v, parent_key=k_str, in_sensitive_context=child_sensitive)
             out[k] = redacted_v
             total += hits
         return out, total
-    if isinstance(value, list):
+    if isinstance(value, (list, tuple)):
         total = 0
-        out_list = []
+        out_items = []
         for item in value:
-            redacted_item, hits = redact_object(item, parent_key=parent_key)
-            out_list.append(redacted_item)
+            redacted_item, hits = redact_object(
+                item,
+                parent_key=parent_key,
+                in_sensitive_context=in_sensitive_context,
+            )
+            out_items.append(redacted_item)
             total += hits
-        return out_list, total
+        return (tuple(out_items) if isinstance(value, tuple) else out_items), total
     if isinstance(value, str):
-        if _is_sensitive_json_key(parent_key) and value and not value.startswith("[REDACTED"):
+        if in_sensitive_context and not _is_safe_placeholder_value(value):
             return REDACTED, 1
         return redact_text(value)
+    if isinstance(value, bool):
+        if in_sensitive_context:
+            return REDACTED, 1
+        return value, 0
+    if isinstance(value, (int, float)):
+        if in_sensitive_context:
+            return REDACTED, 1
+        return value, 0
     return value, 0
 
 

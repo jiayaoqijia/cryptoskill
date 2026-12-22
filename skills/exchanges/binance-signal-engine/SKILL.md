@@ -1,7 +1,7 @@
 ---
 name: binance-signal-engine
 description: Multi-timeframe crypto technical analysis with scored trading signals, structured trade plans, and position sizing via Binance public API. Use when user asks to "analyze BTC", "what's the signal on ETH/USDT", "crypto analysis", "trade setup for SOL", "scan crypto pairs", "check the trend on BTC", "multi-timeframe analysis", "generate a trading signal", "what's the bias on ETH", "TA on BTC/USDT", "is it a good time to buy BTC", or "position size for a crypto trade".
-version: 1.0.2
+version: 1.0.4
 homepage: https://github.com/eplt/binance-signal-engine
 metadata:
   openclaw:
@@ -94,7 +94,7 @@ The JSON output contains four sections:
 
 **signal** — composite score, per-layer breakdown (trend/momentum/trigger), bias, regime, action recommendation, and an array of human-readable reasoning strings explaining every scoring decision.
 
-**trade_plan** — side (long/short), entry type (market/limit), entry price, stop-loss, take-profit, support, resistance, effective risk-reward ratio, tradeable flag, and plan status (ready/waiting/reject/invalid).
+**trade_plan** — side (long/short), entry type (market/limit), entry price, stop-loss, take-profit, support, resistance, effective risk-reward ratio, tradeable flag, and plan status (ready/waiting/reject/none/invalid).
 
 **position_size** — units, notional value, risk budget, actual dollar risk, potential dollar reward, position as a percentage of account, and whether the position was capped by the notional limit.
 
@@ -113,7 +113,7 @@ All parameters are configurable via a JSON file passed with `--config`. Key area
 - ATR period and stop-loss multiplier (14, 1.5)
 - Volume MA period and spike threshold (20, 1.5x)
 - Support/resistance lookback and buffer multipliers
-- Per-layer scoring weights (15 weights total)
+- Per-layer scoring weights (10 configurable weights; the divergence bonus is fixed at ±5)
 - Score thresholds for weak/strong signals (10/30)
 - Risk-reward ratio, minimum acceptable RR, slippage buffer
 - Account balance, risk percentage, max notional, leverage

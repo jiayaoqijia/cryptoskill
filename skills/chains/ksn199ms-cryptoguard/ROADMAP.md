@@ -18,7 +18,7 @@ This roadmap tracks implemented milestones and planned future priorities for **C
 - Context-line secret redaction across inline calls, empty-username URIs, session objects, normalized JSON keys, XML tags, and PEM blocks across all report formats (`scripts/redact_sensitive_output.py`).
 - Shared rule policy (`schemas/rule-policy.json`), enforced pinned `semgrep==1.99.0` CLI validation in `.github/workflows/test.yml`, separated independent benchmark (`benchmarks/independent/` + `scripts/run_benchmark.py`), fail-closed authorization (`scripts/validate_scope.py`), and `not_testable_here` legacy TLS status reporting (`scripts/tls_scanner.py`).
 
-## Phase 3: Security Remediation, Drift Enforcement, and Trust Boundaries (v0.4.0 — Implemented)
+## Phase 3: Security Remediation, Drift Enforcement, and Trust Boundaries (v0.4.0 – v0.4.1 — Implemented)
 
 - Strict authorization scope enforcement (`allowed_operations`, canonical IPv4/IPv6/URL/host:port normalization), balanced JWT call analysis, signature-aware PBKDF2 checks, and SHA-256 content-derived CBOM serials.
 - SSLyze completeness tracking, canonical `--source-root` path containment, dynamic Markdown/HTML escaping with pre-render redaction, `TLS_CAPABILITY_MATRIX` + leaf cert expiry/SAN inspection, and `tokenize`/AST comment stripping.

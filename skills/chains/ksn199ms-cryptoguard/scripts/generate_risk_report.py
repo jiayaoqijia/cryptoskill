@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 import re
 from typing import Any
+from urllib.parse import unquote
 
 from _common import CRYPTOGUARD_VERSION, REPO_ROOT, load_json, load_yaml_or_json, save_json, utc_now_iso, validate_against_schema
 from crypto_classifier import classify_algorithm
@@ -66,25 +67,98 @@ def _md_code_span(value: Any) -> str:
     return f"{ticks}{cleaned}{ticks}"
 
 
-def _sanitize_md_html(text: str) -> str:
-    """Neutralize potentially executable raw HTML tags in Markdown prose without mangling math like `< 2048`."""
-    return re.sub(
-        r"<\s*(/?\s*(?:script|iframe|object|embed|svg|style|link|meta|img|body|form|details|a)\b)",
-        r"&lt;\1",
-        text,
-        flags=re.IGNORECASE,
+def _is_unsafe_markdown_uri(dest: str) -> bool:
+    """Return True if a Markdown link/image destination uses a dangerous or obfuscated URI scheme (V4-H5)."""
+    raw = "" if dest is None else str(dest).strip()
+    if raw.startswith("<") and raw.endswith(">"):
+        raw = raw[1:-1].strip()
+    # Iteratively HTML-unescape and percent-decode, stripping ASCII control/whitespace bypass chars
+    candidate = raw
+    for _ in range(3):
+        candidate = html.unescape(candidate)
+        candidate = unquote(candidate)
+    compact = re.sub(r"[\x00-\x20\x7f]+", "", candidate)
+    if not compact:
+        return False
+    m = re.match(r"^([a-z][a-z0-9+.-]*):", compact, re.IGNORECASE)
+    if m:
+        return m.group(1).lower() not in ("http", "https")
+    return False
+
+
+def _neutralize_unsafe_markdown_links(text: str) -> str:
+    """Neutralize dangerous Markdown link/image destinations (including nested parentheses) and ref defs (V4-H5)."""
+    if not text:
+        return text
+
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        # Check for `![label](...)` or `[label](...)`
+        is_img = text.startswith("![", i)
+        if is_img or text[i] == "[":
+            bracket_start = i + (2 if is_img else 1)
+            close_b = text.find("]", bracket_start)
+            if close_b != -1 and close_b + 1 < n and text[close_b + 1] == "(":
+                # Walk balanced parentheses starting at close_b + 1
+                depth = 1
+                j = close_b + 2
+                while j < n and depth > 0:
+                    if text[j] == "\\":
+                        j += 2
+                        continue
+                    if text[j] == "(":
+                        depth += 1
+                    elif text[j] == ")":
+                        depth -= 1
+                    j += 1
+                if depth == 0:
+                    label = text[bracket_start:close_b]
+                    inner = text[close_b + 2 : j - 1].strip()
+                    if inner.startswith("<") and ">" in inner:
+                        dest_token = inner[1 : inner.find(">")]
+                    else:
+                        # Strip optional Markdown link title suffix (`"title"` / `'title'`) WITHOUT splitting on embedded tabs inside `java\tscript:`
+                        title_m = re.match(r"""^(.+?)(?:\s+(?:"[^"]*"|'[^']*'))\s*$""", inner, re.DOTALL)
+                        dest_token = title_m.group(1) if title_m else inner
+                    if _is_unsafe_markdown_uri(dest_token):
+                        prefix = "!" if is_img else ""
+                        safe_lbl = _neutralize_unsafe_markdown_links(label)
+                        out.append(f"{prefix}\\[{safe_lbl}\\]\\([blocked-unsafe-uri]\\)")
+                        i = j
+                        continue
+        out.append(text[i])
+        i += 1
+
+    cleaned = "".join(out)
+    # Neutralize reference-style link definitions `[ref]: javascript:...`
+    cleaned = re.sub(
+        r"(?im)^(\s*\[[^\]]+\]:\s*)(\S+)",
+        lambda m: f"{m.group(1)}[blocked-unsafe-uri]" if _is_unsafe_markdown_uri(m.group(2)) else m.group(0),
+        cleaned,
     )
+    return cleaned
+
+
+def _sanitize_md_html(text: str) -> str:
+    """Escape raw HTML/XML/autolink tags and active markup in untrusted Markdown prose/tables (V4-H5)."""
+    # Escape any `<` starting an HTML tag, closing tag, comment, declaration, or autolink (`<script`, `<div`, `<video`, `<input`, `<base`, `<javascript:...>`),
+    # while keeping numeric comparisons like `RSA < 2048` readable.
+    return re.sub(r"<(?=\s*[A-Za-z/?!])", "&lt;", text)
 
 
 def _md_inline(value: Any) -> str:
-    """Sanitize untrusted inline Markdown prose against heading/list/HTML injection (H-3)."""
+    """Sanitize untrusted inline Markdown prose against heading/list/HTML/URI injection (V4-H5)."""
     text = re.sub(r"[\r\n]+", " ", "" if value is None else str(value)).strip()
+    text = _neutralize_unsafe_markdown_links(text)
     return _sanitize_md_html(text)
 
 
 def _md_table_cell(value: Any) -> str:
-    """Sanitize untrusted text inside Markdown table cells (H-3)."""
+    """Sanitize untrusted text inside Markdown table cells (V4-H5)."""
     text = re.sub(r"[\r\n]+", " ", "" if value is None else str(value)).strip()
+    text = _neutralize_unsafe_markdown_links(text)
     text = text.replace("\\", "\\\\").replace("|", "\\|")
     return _sanitize_md_html(text)
 

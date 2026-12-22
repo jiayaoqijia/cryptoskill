@@ -321,20 +321,25 @@ class DivergenceDetector:
         current_close = close.iloc[-1]
         current_rsi = rsi.iloc[-1]
 
-        # Check Bullish Divergence
-        price_low_idx = close.idxmin()
-        price_at_low = close.loc[price_low_idx]
-        rsi_at_low = rsi.loc[price_low_idx]
+        # Compare the current bar against the extremes of the PRIOR bars only.
+        # Including the current bar in the min/max made "current < lowest" and
+        # "current > highest" impossible to satisfy, so the detector never fired.
+        prior_close, prior_rsi = close.iloc[:-1], rsi.iloc[:-1]
 
-        if price_low_idx != close.index[-1] and current_close < price_at_low and current_rsi > rsi_at_low:
+        # Check Bullish Divergence (price makes a new low, RSI makes a higher low)
+        price_low_idx = prior_close.idxmin()
+        price_at_low = prior_close.loc[price_low_idx]
+        rsi_at_low = prior_rsi.loc[price_low_idx]
+
+        if not pd.isna(rsi_at_low) and current_close < price_at_low and current_rsi > rsi_at_low:
             return "bullish", f"Bullish RSI divergence: price {current_close:.2f} vs {price_at_low:.2f}, RSI {current_rsi:.1f} vs {rsi_at_low:.1f}"
 
-        # Check Bearish Divergence (FIXED UNBOUND ERROR HERE)
-        price_high_idx = close.idxmax()
-        price_at_high = close.loc[price_high_idx]
-        rsi_at_high = rsi.loc[price_high_idx]
+        # Check Bearish Divergence (price makes a new high, RSI makes a lower high)
+        price_high_idx = prior_close.idxmax()
+        price_at_high = prior_close.loc[price_high_idx]
+        rsi_at_high = prior_rsi.loc[price_high_idx]
 
-        if price_high_idx != close.index[-1] and current_close > price_at_high and current_rsi < rsi_at_high:
+        if not pd.isna(rsi_at_high) and current_close > price_at_high and current_rsi < rsi_at_high:
             return "bearish", f"Bearish RSI divergence: price {current_close:.2f} vs {price_at_high:.2f}, RSI {current_rsi:.1f} vs {rsi_at_high:.1f}"
 
         return None, "No divergence detected"
@@ -405,10 +410,10 @@ class SignalEngine:
             elif row["rsi"] > c.rsi_overbought: reasons.append(f"RSI still overbought ({row['rsi']:.1f}) — waiting")
             if bearish_bb_reentry: score -= c.weight_trigger_bb; reasons.append("Price re-entered below upper BB")
         else:
-            if bullish_rsi_reclaim: score += c.weight_trigger_rsi
-            elif bearish_rsi_reject: score -= c.weight_trigger_rsi
-            if bullish_bb_reentry: score += c.weight_trigger_bb
-            elif bearish_bb_reentry: score -= c.weight_trigger_bb
+            if bullish_rsi_reclaim: score += c.weight_trigger_rsi; reasons.append(f"RSI reclaimed above oversold ({row['rsi']:.1f}, neutral regime)")
+            elif bearish_rsi_reject: score -= c.weight_trigger_rsi; reasons.append(f"RSI rolled below overbought ({row['rsi']:.1f}, neutral regime)")
+            if bullish_bb_reentry: score += c.weight_trigger_bb; reasons.append("Price re-entered above lower BB (neutral regime)")
+            elif bearish_bb_reentry: score -= c.weight_trigger_bb; reasons.append("Price re-entered below upper BB (neutral regime)")
 
         if row["vol_ratio"] > c.volume_spike_threshold:
             if row["close"] > row["open"]: score += c.weight_trigger_volume; reasons.append(f"Bullish volume spike ({row['vol_ratio']:.2f}x)")
@@ -469,7 +474,7 @@ class TradePlanner:
         price, atr, support, resistance = safe_float(row["close"]), safe_float(row["atr"]), safe_float(row.get("sr_support")), safe_float(row.get("sr_resistance"))
 
         if price is None or atr is None or atr <= 0:
-            return self._empty_plan(price=price, support=support, resistance=resistance, status="invalid", notes=["Invalid price or ATR"])
+            return self._empty_plan(price=price, support=support, resistance=resistance, plan_status=PlanStatus.INVALID.value, notes=["Invalid price or ATR"])
 
         side = self._infer_side(signal)
         if side is None:
@@ -493,7 +498,7 @@ class TradePlanner:
         stop_loss = min(stop_from_atr, stop_from_sr) if stop_from_sr is not None else stop_from_atr
 
         risk_per_unit = entry - stop_loss
-        if risk_per_unit <= 0: return self._empty_plan(side="long", price=price, status="invalid", notes=notes + ["Non-positive risk distance (long)"])
+        if risk_per_unit <= 0: return self._empty_plan(side="long", price=price, plan_status=PlanStatus.INVALID.value, notes=notes + ["Non-positive risk distance (long)"])
 
         target_rr = entry + (risk_per_unit * c.risk_reward_ratio)
         target_sr = (resistance - target_buffer) if resistance is not None and resistance > entry else None
@@ -513,7 +518,7 @@ class TradePlanner:
         stop_loss = max(stop_from_atr, stop_from_sr) if stop_from_sr is not None else stop_from_atr
 
         risk_per_unit = stop_loss - entry
-        if risk_per_unit <= 0: return self._empty_plan(side="short", price=price, status="invalid", notes=notes + ["Non-positive risk distance (short)"])
+        if risk_per_unit <= 0: return self._empty_plan(side="short", price=price, plan_status=PlanStatus.INVALID.value, notes=notes + ["Non-positive risk distance (short)"])
 
         target_rr = entry - (risk_per_unit * c.risk_reward_ratio)
         target_sr = (support + target_buffer) if support is not None and support < entry else None
@@ -547,8 +552,11 @@ class PositionSizer:
         if None in (entry, stop_loss, take_profit) or (stop_distance := abs(entry - stop_loss)) <= 0: return {"units": None, "notional": None, "risk_budget": None, "actual_risk": None, "potential_reward": None, "position_pct_of_account": None, "capped_by_notional_limit": None}
 
         risk_budget = c.account_balance * (c.account_risk_pct / 100.0)
-        units = min(risk_budget / stop_distance, (c.account_balance * (c.max_position_notional_pct / 100.0) * c.leverage) / entry if entry > 0 else 0.0)
-        
+        risk_units = risk_budget / stop_distance
+        notional_cap_units = (c.account_balance * (c.max_position_notional_pct / 100.0) * c.leverage) / entry if entry > 0 else 0.0
+        units = min(risk_units, notional_cap_units)
+        capped_by_notional = notional_cap_units < risk_units
+
         if self.exchange and symbol: units = self.exchange.apply_lot_size(symbol, units)
         notional = units * entry
         
@@ -559,7 +567,7 @@ class PositionSizer:
             "units": round(units, 8), "notional": round(notional, 2), "risk_budget": round(risk_budget, 2),
             "actual_risk": round(units * stop_distance, 2), "potential_reward": round(units * abs(take_profit - entry), 2),
             "position_pct_of_account": round((notional / c.account_balance) * 100, 2) if c.account_balance > 0 else None,
-            "capped_by_notional_limit": (risk_budget / stop_distance) > units,
+            "capped_by_notional_limit": capped_by_notional,
         }
 
 

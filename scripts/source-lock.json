@@ -2508,18 +2508,18 @@
     "exchanges/bybit-official-skills": {
       "repo": "bybit-exchange/skills",
       "path": "SKILL.md",
-      "revision": "d4bcf4531d9517c3e5a9712017d48221e1de44e3",
+      "revision": "f4802267123f6c7b026b1d40bfac3720676d6e1c",
       "files": {
-        ".claude-plugin/plugin.json": "cbeef87f2c6c46afe2129954289a6ced54775827f97f722bb084f3d2899f547f",
+        ".claude-plugin/plugin.json": "c68e4bbcffc430775c8f724392de09dad6aa91c8a1fb40bb916e34fc0309b50f",
         ".gitignore": "f8ba36885737024239dd19aa29999932ec3fc25bd04bb7b0fa22e72949fa2b86",
         "LICENSE": "aaaed664f33c52eb0b5bfa94b77a6fa2f1856204bbb7a85ffe691fc725fd3263",
         "MANIFEST": "43b136abf00c501dc0df44cfcab57e67dab185b711aa7f62d6377aeba6a4b390",
-        "README.md": "e1d59b7e58e51c678a6f045efa2c06b752b2681759c85daace2d5f423645642d",
-        "SKILL.md": "3eda748d10bd940d5d371b9771355ca091fca08ae992c477b42760594a0d4939",
-        "VERSION": "aca6fd73aee55b2a0b2b53cfa1ad67254adf9b501417ff348b11f4f3b76261c5",
+        "README.md": "7e882eaf808367fd922c1a7f1bbe64ae32a01f1611e9a19d9e9526a52b4d9253",
+        "SKILL.md": "317beb180677c6dff3ca4955c9c77e4e6d8b2a9d53c416ab207b1df0e47d4f5d",
+        "VERSION": "9a217992d955c5f13b3e071ce0c6acbb9183643fcb720cffc0992be8cae0fd69",
         "modules/account.md": "20fdddd4f98bfd1fca23a495997759d2b45e369da2c1a74b05c219882cde3efd",
         "modules/activity.md": "e7bb0865ab08b8a6fbe42be585f41f4f99aabb8874a3a563620a1514edac8fab",
-        "modules/advanced.md": "2150f105ea72f9ee08c53e75585412407af535075ff60cccd9e5d6c75b93e9b7",
+        "modules/advanced.md": "3f11bf358edc907cd6a142dff325b610ad03c014be954bd8a16172eafc9fa68a",
         "modules/alpha-trade.md": "04f56eeb73bdcff035b4aeb176719cecb67e3c16afaffbe6f48bbeec3114f141",
         "modules/card.md": "e553261fa41fb72900f199b2f71c1c86f0d672375e9854641605d681ada7ce47",
         "modules/copy-trading.md": "52086b93b6fb061a1c0e32e04d64bd30964a990ff7d0e85e518ad84648732553",
@@ -2527,14 +2527,15 @@
         "modules/earn.md": "b4412af0261cb9d7ef189da4d9985635916b7b089e6999f0a8d32f49b82bc0e7",
         "modules/fiat.md": "0eed776f6f2687369b7a03770ef65ed6969bdedb0102c9f54c6eb50810acd225",
         "modules/market.md": "1d60f0d3ed311c76dcc96377c5c8d0028f8741c6b25d7285bef93cd63fa8148e",
-        "modules/oauth.js": "7fca44a9cb6afa4dfd1ed15475d5de774468add0b53933eebfa3de4f4158a390",
-        "modules/oauth.md": "b3b0e41b5abd5fd31dc3c40fcb0b8ee7b4356ece693ef3018390ccf6cc2aab64",
+        "modules/oauth.js": "02d7ee1972c0747e6b92fbc603e6913751ab8e05b8819404c61d8cdd44ba1b4f",
+        "modules/oauth.md": "879cf21d4da265fbd902a806c68891eca939d1b54294f64c23d990437080ffa5",
         "modules/spot.md": "44d7f45ec76c7adc2987e7ea3b021211c8d4f4233962c6c6f8dcc78fcf40e7a1",
         "modules/strategy.md": "88ce71af6626839a33e3a4420e95c4810c3d4bb614addcecfc6cf0c930a60b58",
         "modules/tradfi.md": "0138a4f51be0b03620caa54f5bfba9732fde58347c3ed5f1d1914b067210a2a9",
         "modules/trading-bot.md": "e278af58f2aa4cdd021e8e30e183f6615d0164ce5c20182b225db0bc6353ab6a",
         "tests/fixtures/contracts-v1.7.15.json": "08302d782d8e3f731f29195e5c04f0697593bc7ec2bdfb9d388aaf31bfd7864e",
         "tests/fixtures/manifest-v1.7.15.json": "efeb5f83f1ad6b0f9cbbf7b7e7a95daf5dd3b8025cf3da55ab4687a00e4f10e9",
+        "tests/oauth-files.test.js": "34e1709b41e775100889615272b1a033a9113fead9070e6503c6063f4632fbd0",
         "tests/security-contract-cases.md": "5849b2570ed4508fe80f637ad5cffb740b97df4bb16563941448b8690aaf0eed",
         "tests/verify-v1.7.15.py": "8ead9c9081a3f59c74494c1a3753f638a65ac5ddd41e22ce0515daa4e09ddd11"
       },
@@ -2564,6 +2565,7 @@
         "modules/trading-bot.md": 420,
         "tests/fixtures/contracts-v1.7.15.json": 420,
         "tests/fixtures/manifest-v1.7.15.json": 420,
+        "tests/oauth-files.test.js": 420,
         "tests/security-contract-cases.md": 420,
         "tests/verify-v1.7.15.py": 420
       }
@@ -17518,7 +17520,7 @@
     "dev-tools/eth2-quickstart": {
       "repo": "chimera-defi/eth2-quickstart",
       "path": "skills/eth2-quickstart/SKILL.md",
-      "revision": "994019c1dbea8cc75fee53b5eaaf15d6c9703027",
+      "revision": "32107f1f7b38c702c1f4173843a1183e6664b376",
       "files": {
         "SKILL.md": "25ed67128f0ffabed71ea3095a6111b5efad181b0498dd31effa200e2aae06e9",
         "evals/evals.json": "24af89da13714e05dbeee8eb97198468ce5bdc7e9e686941aa8c54fe376f29ac",
@@ -20816,20 +20818,16 @@
     "exchanges/binance-signal-engine": {
       "repo": null,
       "path": "SKILL.md",
-      "revision": "1.0.2",
+      "revision": "1.0.4",
       "files": {
-        "README.md": "9571ef2793cf0fb9ba4ca7803ef702be2705cede3844da4db9ec0ffb87dad9be",
-        "references/guide.md": "1c6a9d6e6d9265f47970f1702d75b6b7954b4feb879aaa707204db6ac8281b30",
-        "scripts/binance_signal_engine.py": "3b29459c11692d708075bec3cec457efb18827c702420feb11920b7a05b7a9f0",
-        "skill-card.md": "5fc2368ce0b3c5ae16e1fbb853547e56954d39345dabda73df05f32290ddc05b",
-        "SKILL.md": "ff83bfd4a58f7355d7d41542c31e4a45b690352b3565545e47b867f3217da2c2",
-        "_meta.json": "8f22e7774c1a45cc4529cb7b314a13d402615e38a78eeaae835fa388f96c341f"
+        "references/guide.md": "8b22a0927a944f9164a59665269d20022267bf0329b6505ebf356ca4da738c29",
+        "scripts/binance_signal_engine.py": "cce2a42772ec5ca02bc5a94fc5d823d88d8dfc58eb5a65c9c1499c0dca6166a3",
+        "SKILL.md": "f29bd51e432963253bc0a900184add74b9a9d5bd9c723dba8abd72fea04d6d83",
+        "_meta.json": "0ec7be822cd070d9075e6ed7ece854360ee1ea2864fead6894cd5cf9c64b788e"
       },
       "modes": {
-        "README.md": 420,
         "references/guide.md": 420,
         "scripts/binance_signal_engine.py": 420,
-        "skill-card.md": 420,
         "SKILL.md": 420,
         "_meta.json": 420
       }
@@ -23297,7 +23295,7 @@
     "dev-tools/ljagiello-ctf-ai-ml": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-ai-ml/SKILL.md",
-      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
+      "revision": "64e914a66e4496963723918c0ad254b4e390e258",
       "files": {
         "SKILL.md": "5b9911c99ff161de1b584251824b9cccc31c02f6a3e467cae5e503032f55c1a4",
         "adversarial-ml.md": "075dc01a0d8993eaffca7e55c75e0fe23c886ef722406540cc9309136bd1caf3",
@@ -23316,7 +23314,7 @@
     "dev-tools/ljagiello-ctf-forensics": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-forensics/SKILL.md",
-      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
+      "revision": "64e914a66e4496963723918c0ad254b4e390e258",
       "files": {
         "3d-printing.md": "692cbb9502427693aab97be70a06cb84b7db7c777e9f37d9554dd9ffa595d3f8",
         "SKILL.md": "73178aea93d958dab713805c88cd52501c3140b74780821356bc3294741a8a5d",
@@ -23359,7 +23357,7 @@
     "dev-tools/ljagiello-ctf-malware": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-malware/SKILL.md",
-      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
+      "revision": "64e914a66e4496963723918c0ad254b4e390e258",
       "files": {
         "SKILL.md": "3ed9ee9fe58097957021adfbf18bcca73ff6214fdedacc5cc13a2687583a74b3",
         "c2-and-protocols.md": "99531543f925c5681ad123747f0f92e1a3680229652e46800a0169fa65015cf0",
@@ -23380,7 +23378,7 @@
     "dev-tools/ljagiello-ctf-misc": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-misc/SKILL.md",
-      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
+      "revision": "64e914a66e4496963723918c0ad254b4e390e258",
       "files": {
         "SKILL.md": "9ca4f2e3178c01cb16c8b1472b9f54a9adf03a7d0b341d35d23c208a69f46e40",
         "audio.md": "58d5caebffb5450353e6a8faeb513f9aab26fff96a76add9352b9872a1ea1a6a",
@@ -23421,7 +23419,7 @@
     "dev-tools/ljagiello-ctf-osint": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-osint/SKILL.md",
-      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
+      "revision": "64e914a66e4496963723918c0ad254b4e390e258",
       "files": {
         "SKILL.md": "465ff8c0537b23edbc1f1d63a9588b2e181cc3a6369a309929690f0a31c90a3c",
         "geolocation-and-media.md": "506ac15a6f395f50b5919db213cc8208ddc63513a8b225c9adadb937393e499a",
@@ -23442,7 +23440,7 @@
     "dev-tools/ljagiello-ctf-pwn": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-pwn/SKILL.md",
-      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
+      "revision": "64e914a66e4496963723918c0ad254b4e390e258",
       "files": {
         "SKILL.md": "ca3b7254d973c18d2b30fd1f07db1ea30a2a032560031589786d1a3cfa0d4237",
         "advanced-exploits-2.md": "519ab81fe6ba6203b7f1ad5fa6ed34cc82f1060cf6775933ce1eb39d765bea25",
@@ -23595,7 +23593,7 @@
     "dev-tools/ljagiello-ctf-reverse": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-reverse/SKILL.md",
-      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
+      "revision": "64e914a66e4496963723918c0ad254b4e390e258",
       "files": {
         "SKILL.md": "f8df1575e6e0d2452058de2529901a60755e03d2ab8b65cb89bd68cb840229a0",
         "anti-analysis-ctf.md": "765391aea65cc073bf805622c5b6e77b18f130501865f73e4592224087bdc22c",
@@ -23652,7 +23650,7 @@
     "dev-tools/ljagiello-ctf-writeup": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-writeup/SKILL.md",
-      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
+      "revision": "64e914a66e4496963723918c0ad254b4e390e258",
       "files": {
         "SKILL.md": "09633dc2d75f6c4dc3377337391844ac883041c739d80fe4b72d90d73bc4fa23",
         "LICENSE": "25fb2cfc684b4f1e510e8ecf2deeeedfe9ee80ebae4c41b806baa439857a394b"
@@ -23665,7 +23663,7 @@
     "dev-tools/ljagiello-solve-challenge": {
       "repo": "ljagiello/ctf-skills",
       "path": "solve-challenge/SKILL.md",
-      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
+      "revision": "64e914a66e4496963723918c0ad254b4e390e258",
       "files": {
         "SKILL.md": "a18d5aa7cee44bfdfb9d9b6cbf9e464595cca546162101405471f625fec077aa",
         "difficulty-routing.md": "9dd234b05cedd48158a083f7e50f5a3b63ad010119bd674dd2fa2b3ca2d741d2",
@@ -30893,7 +30891,7 @@
     "mcp-servers/priors-agents-priors": {
       "repo": "priors-agents/priors",
       "path": "skills/priors/SKILL.md",
-      "revision": "7b1d02e78d9010124f45d5353cc11bea425e9562",
+      "revision": "84930ed086ca08e1a6b665c75af9296e5d914e87",
       "files": {
         "SKILL.md": "af277cf77071ffbdc94448a31f5a49b0244595ff685cfb5fdac8da6306ad3354",
         "LICENSE": "8c3d1e9e897b0fd0890bc7d1f05a73f822934c6439368b2e57d6f1707e9d1981"
@@ -44697,9 +44695,9 @@
     "ai-crypto/hashlock-mcp": {
       "repo": "hashlock-tech/hashlock-mcp",
       "path": "skills/hashlock-markets/SKILL.md",
-      "revision": "6ecbf8e9a5705a29d7e4536f7b7797129547cbfa",
+      "revision": "d5a6a9803de662ff85c14532a82d5a7a821d33b7",
       "files": {
-        "SKILL.md": "ace012cd59702a7633148f4423fa007f10cf7e327f2c4c7c0ef81a720328f456",
+        "SKILL.md": "99e0b3e744b1a3c72312dcf242b8f8f8eaea296e6baff654cbeb5b17caeb5273",
         "catalog.json": "808590c858262a3726d0dbaedd24aa93bdbe3cbb2ba881766057fe18498647b0",
         "logo.svg": "e962357f46293dba66e5ceb1778a97c737a290db5b02c01134ad6474843d5aa6",
         "references/bankr.md": "a5ae670cd2d5b76b31e5f894033dc65c95302904f810af13b79018e006c27049",
@@ -45919,7 +45917,7 @@
     "dev-tools/ljagiello-ctf-similar-search": {
       "repo": "ljagiello/ctf-skills",
       "path": "ctf-similar-search/SKILL.md",
-      "revision": "2454bf231ce42316a78aa31d6f677519ffc8aad1",
+      "revision": "64e914a66e4496963723918c0ad254b4e390e258",
       "files": {
         "SKILL.md": "4155f71827a004111dec13a13e090ce9094f94c4e237c3d81b992382a4cf5f39",
         "search.py": "dceba9fee01a8bd06a259f2d5d9d0fc4d890ab390b528457ed7a5a9043165f12",
@@ -47148,7 +47146,7 @@
     "ai-crypto/mystenlabs-setup": {
       "repo": "mystenlabs/walrus-memory",
       "path": "packages/mcp/plugin/skills/setup/SKILL.md",
-      "revision": "b68e907973ddd88bc0db21c5aac7e0782ea6f227",
+      "revision": "a30918986a9cd83c301bbabd77bcb1b7e65edc17",
       "files": {
         "SETUP.md": "c582b617a8599080e564dab637dac92e95c385f465461db7361475f9683c8b39",
         "SKILL.md": "cebf44b2be56b15a7da0fc1c9e18e0ca59178b5b536c0679812874df2ded7311",
@@ -54339,7 +54337,7 @@
     "mcp-servers/jerryliu369-alpha-zoo": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/alpha-factors/alpha-zoo/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "2baf801bf73eb04c62f051befa8cd8ac0d0af996c601993264eb0d8a89face13",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54352,7 +54350,7 @@
     "mcp-servers/jerryliu369-breadth-chart-analyst": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/alpha-factors/breadth-chart-analyst/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "9c705a03fc63d34f1dbdcb8e34fa1ccf52cd0fa1b01e30a17421c3fa33b71bc5",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54365,7 +54363,7 @@
     "mcp-servers/jerryliu369-canslim-screener": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/alpha-factors/canslim-screener/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "9393e8878798a8d25faebcca3790f1b4e326bfafe5505f8090445a4f78507da1",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54378,7 +54376,7 @@
     "mcp-servers/jerryliu369-factor-mining-pandaai": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/alpha-factors/factor-mining-pandaai/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "34d83fe64e7cdd6f6946622e7c375e0fe06126952ccc8f54eefe35ed1218a4fb",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54391,7 +54389,7 @@
     "mcp-servers/jerryliu369-backtest-review": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/backtest-review/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "19ad476e18fee8a198a0bda3dd99caccdd3c74f1e44d877f098dbacbebb53b7d",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54404,7 +54402,7 @@
     "mcp-servers/jerryliu369-backtesting-bias-avoidance": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/backtesting-bias-avoidance/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "c468397130c7bc3b774b00ecfd7715c8f47ecc3b39a1c522526f5af24c2f52db",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54417,7 +54415,7 @@
     "mcp-servers/jerryliu369-data-quality-audit": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/data-quality-audit/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "99616eedf15de90657925653f1a76c9a98756e0026e8e9ddd9f33146a8ef51d6",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54430,7 +54428,7 @@
     "mcp-servers/jerryliu369-paper-repro": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/paper-repro/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "6004c66b6204c614d9f538b83c56d45d1865bc50d3dabc7e2f36a38a51d0b3c7",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54443,7 +54441,7 @@
     "mcp-servers/jerryliu369-pine-backtester": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/pine-backtester/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "97af63eb5c06fa1653ea88ed887ceb3bcff2ede3515373ce2a6a72efc27611f2",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54456,7 +54454,7 @@
     "mcp-servers/jerryliu369-stats-test-picker": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/stats-test-picker/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "94557838c82d6ce147b666ad44f0625c7baf685fa9a9065b04e01c2e9f6ca6bc",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54469,7 +54467,7 @@
     "mcp-servers/jerryliu369-vectorbt-backtest": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/vectorbt-backtest/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "4a026c0f9ba3bd69be2283774d3bd45750277de0d171132c4a10a73f9b4c12f6",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54482,7 +54480,7 @@
     "mcp-servers/jerryliu369-vectorbt-optimize": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/backtesting-audit/vectorbt-optimize/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "b14fb27eb12cf843a40b8535e88b37eb4d35791f395f4f2c1a6e997b733b6b25",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54495,7 +54493,7 @@
     "mcp-servers/jerryliu369-a-stock-data": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/a-stock-data/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "7b23679f69a094ecbd802c66e72fc4aa8e309f12ba13b85f319c48784222f4a2",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54508,7 +54506,7 @@
     "mcp-servers/jerryliu369-akquant": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/akquant/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "1502f2ff168cc8bf5b5ec22d41e5c8b5cdd0c234a4249d6f7dadf23885c22350",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54521,7 +54519,7 @@
     "mcp-servers/jerryliu369-ashare-pre-st-filter": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/ashare-pre-st-filter/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "81aabf5e9fae054b437d07155278aa4124db1e52f0c97263f926785c9d46663f",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54534,7 +54532,7 @@
     "mcp-servers/jerryliu369-cninfo-disclosure": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/cninfo-disclosure/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "7ac84d4b97c498bb602d5a9b873e5f3fbf0edbfb86fcd076cc01b35a42fe96c8",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54547,7 +54545,7 @@
     "mcp-servers/jerryliu369-ctp-api": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/ctp-api/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "7f5ab645579eb6653e52fc071ae59d29c8ff15aeb54dc7a9323aa4bf6d32a615",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54560,7 +54558,7 @@
     "mcp-servers/jerryliu369-hithink-finance-financials": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/hithink-finance-financials/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "2ca0f8764ee398c11c12c8ec451f8ab38e3a7ee18b4077209a71e552c83c7d00",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54573,7 +54571,7 @@
     "mcp-servers/jerryliu369-hithink-finance-market": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/hithink-finance-market/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "a38d02689ce0cf6c406ee2638255111171c5dcf1d0fc706c36580caf0106da92",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54586,7 +54584,7 @@
     "mcp-servers/jerryliu369-longbridge-derivatives": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/longbridge-derivatives/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "d620f654050d71676a9fc26ca08e8d32a7404c2673c88036a68f74bde5477179",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54599,7 +54597,7 @@
     "mcp-servers/jerryliu369-longbridge-market-data": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/longbridge-market-data/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "21ecfa5866d4bf3eefd68fb57735ac7c1c8b3f010f84cc3e30edc2d863dfbbe3",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54612,7 +54610,7 @@
     "mcp-servers/jerryliu369-ptrade-strategy-writing": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/ptrade-strategy-writing/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "2bc530ab771c0a9c81c9de124459a0426428a92042b03d45548f8a8e7d61d589",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54625,7 +54623,7 @@
     "mcp-servers/jerryliu369-quant-buddy": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/quant-buddy/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "6e220dd6b29ff9095a5953f9ac7cf397dc6450371953d78c0946f18f506e4795",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54638,7 +54636,7 @@
     "mcp-servers/jerryliu369-ssquant-futures": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/ssquant-futures/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "44c64d0ddc2673e9fcc8ceaa71ba8d993c4c195f099765922dc1a7c28da1feb3",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54651,7 +54649,7 @@
     "mcp-servers/jerryliu369-tdxquant": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/tdxquant/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "35a32d9c9a2cc225f7fa169212661c9efc334570745b28492082e1a2bf51a940",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54664,7 +54662,7 @@
     "mcp-servers/jerryliu369-tqsdk-trading": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/tqsdk-trading/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "a35985e4ee4b9ffbe5b6f389d4137f443fd7d761a39196b182bad07f5df92501",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54677,7 +54675,7 @@
     "mcp-servers/jerryliu369-uzi-deep-analysis": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/uzi-deep-analysis/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "e57340f76454feca94863b7542bbfe965997d5cc68de78bf9f6222bc571cbbbb",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54690,7 +54688,7 @@
     "mcp-servers/jerryliu369-wencai-screener": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/china-markets/wencai-screener/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "f09207f7b64eb188f5cd67f200263993e55d402da7dc9c3be1c6ca5ae3df71b8",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54703,7 +54701,7 @@
     "mcp-servers/jerryliu369-ccxt-python": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/ccxt-python/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "35b84af014cb0bf9d6cd25e9f85aa5a0ec58d65a0e60306d2711ea667e78654f",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54716,7 +54714,7 @@
     "mcp-servers/jerryliu369-defillama-data": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/defillama-data/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "789c4fcb3126ccf860f99d26203c77b5e22684e7a65f6cdcd60e36d85251cee1",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54729,7 +54727,7 @@
     "mcp-servers/jerryliu369-defillama-flows": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/defillama-flows/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "ea32bf305d4323855f57d12500021c7377c08d9f151496a7144d1675a213f9fd",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54742,7 +54740,7 @@
     "mcp-servers/jerryliu369-defillama-yields": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/defillama-yields/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "ed9687954b295db09f89fa1cc4f7d28d0cd79d09ed15d8f481d1eac70014bef3",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54755,7 +54753,7 @@
     "mcp-servers/jerryliu369-okx-dex-market": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/okx-dex-market/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "b52c7aeffb38a58156b362e2659bead11de399e08bb5ade908e1be1237914ed6",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54768,7 +54766,7 @@
     "mcp-servers/jerryliu369-perp-funding-basis": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/perp-funding-basis/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "23cb802e585b8a2367490fb582f9843eb3981ed65636adce92cf4f1e6f80ea9c",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54781,7 +54779,7 @@
     "mcp-servers/jerryliu369-pine-debugger": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/pine-debugger/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "9d1151336dd16e5a4b64dc146da26b715f4c60f66fa4040cd14d5a65a66c4d61",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54794,7 +54792,7 @@
     "mcp-servers/jerryliu369-pine-developer": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/crypto-web3/pine-developer/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "c00c1d671825fc26d9d2aa84f8bba86b58c618805c866a24805c1efe229f00f3",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54807,7 +54805,7 @@
     "mcp-servers/jerryliu369-alphagbm-greeks": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/global-equities/alphagbm-greeks/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "a3bf16c89ff7bf692d8b258dee4ca963d227564b4d895e5614da6525ca33b55e",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54820,7 +54818,7 @@
     "mcp-servers/jerryliu369-alphagbm-vol-surface": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/global-equities/alphagbm-vol-surface/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "c10e9d407583d74696e075d8bdfe432ce984efa8de3db08726f72509bed5d57e",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54833,7 +54831,7 @@
     "mcp-servers/jerryliu369-comps-analysis": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/global-equities/comps-analysis/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "d7bdcc3c4c706b43d0e3bf78c59f04577f4cf3a3cddeb06a72dc6498ae40fcb6",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54846,7 +54844,7 @@
     "mcp-servers/jerryliu369-dcf-model": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/global-equities/dcf-model/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "d0a57f1aef74547d2a9969a9ab99053b028ae146874de24411e2041144e7b3e8",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54859,7 +54857,7 @@
     "mcp-servers/jerryliu369-edgar-financials": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/global-equities/edgar-financials/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "19aec2776c6d795a158ddce851687fc7ce3b69c9139e3076da99d0e6e813ced2",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54872,7 +54870,7 @@
     "mcp-servers/jerryliu369-llmquant-equities": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/global-equities/llmquant-equities/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "5936b504c5b13362ff75ff5d25f2cdeeddeee43d06b53b2492cbea6fa70a7dc5",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54885,7 +54883,7 @@
     "mcp-servers/jerryliu369-llmquant-macro": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/global-equities/llmquant-macro/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "8edd3875e1e51a97b9baf5e951b559cd2ef9072af47b1e39a5c557cf45edf8b4",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54898,7 +54896,7 @@
     "mcp-servers/jerryliu369-llmquant-risk": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/portfolio-risk/llmquant-risk/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "02be2c38fcc8e9f517f5f204c01c23aaa374a8f20325cf579ed5ef84ec13a3b3",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -54911,7 +54909,7 @@
     "mcp-servers/jerryliu369-openquant-trading": {
       "repo": "jerryliu369/awesome-quant-skills",
       "path": "skills/portfolio-risk/openquant-trading/SKILL.md",
-      "revision": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+      "revision": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
       "files": {
         "SKILL.md": "b8d760abd7985d21c9f35282106d03d0708739bba50980ca168783a204516f19",
         "LICENSE": "c4ff4e04d8fe0b335a7b36c08811e51d48af9a8acd7913e3ab092b9e85ecc9b9"
@@ -67467,7 +67465,7 @@
     "chains/ksn199ms-cryptoguard": {
       "repo": "ksn199ms/cryptoguard",
       "path": "SKILL.md",
-      "revision": "90a732a2ea6742f95a303dbe0023e6211036d157",
+      "revision": "1a0baf82d2147cfd19dd4c98658cd43cafa40d8d",
       "files": {
         ".github/ISSUE_TEMPLATE/bug_report.yml": "dce819ff4f23858f47370d1463118168c20765e953b80ec7d0f63724a3487d65",
         ".github/ISSUE_TEMPLATE/feature_request.yml": "5ee1f4e75060bb08c47247a76dff25509c4048205aec2ab16f5a625001624a92",
@@ -67475,14 +67473,14 @@
         ".github/workflows/optional-security-scan.yml": "ba5a2b21db2b467a9e99306a8d77d518f7932516e1eefb8ed5ec5cb8f2f8e18e",
         ".github/workflows/test.yml": "ea8f03320f369b90fdff418ae03287ff7dd675b0e75e04fb6a0a55b81ce15f08",
         ".gitignore": "d24a55bace07fa5ad727f55a1572c6951857b69551d209aba665f7b4d67150a3",
-        "CHANGELOG.md": "bed1ef8bfa61c44efe87b8291bb6e72514e70d4aa2008ed51a2cd30313b5206c",
+        "CHANGELOG.md": "b9a49ed02345cc7fb9e4852b17ee4f90ffbacde50a84c46455cf8447337f9045",
         "CODE_OF_CONDUCT.md": "411c332d658de06ea8471f4b1a1a7f5790f16bf1c5d0fc9ab32e21ad825df592",
         "CONTRIBUTING.md": "2713bcb04fcd72062c32daa5dfa2833045c6f11355ce4adbb8e2665fabacfa10",
         "CRYPTGUARD_REMEDIATION_REPORT.md": "2edfd4b9ae2cfb14fca6208e62fd7c1ff600764314febc462d5276e40ea50db9",
         "LICENSE": "7197ae24563d76929c6f3fb8b3eb65b216bb90de00b52eef1459dbc174271ea4",
         "NOTICE": "c98820eabe7d2161442ced69292ed548a1a06939bd80140b2ff44f5065276930",
-        "README.md": "9e7e6de28fb4f8e0e21df19a39caf34ed8da8ac77506c16a3694d0e2784fce3b",
-        "ROADMAP.md": "45778927dfbd028767aabb9752b39eb1c77376d16cdfc33239a6820126f960fe",
+        "README.md": "882f2e9208a74d058641d710984549b417d47241c7f4cb9315d315879439bb56",
+        "ROADMAP.md": "ef0a160461c9b73c90330b03cee81792de91a40382d28f2d392139bc3f047199",
         "SECURITY.md": "fc676313b566f4a8b10845dec274e05f80e914217683e86367da45bf0efabb92",
         "SKILL.md": "89917910ab0e36ce1bdb570dc5257a9f3174ae13afa6fd69c0b4053634835b06",
         "agents/openai.yaml": "05404e0aa13a04606392bbe5ede1af2e88dcab45168d40305bb06c04c0344155",
@@ -67492,10 +67490,12 @@
         "benchmarks/independent/config_secrets.json": "7e2b9f4b067a62de5ebfec3fe29d7f5b466804627a5252b2cab6333c0570d0ff",
         "benchmarks/independent/infra_main.tf": "06fa15bd40d1d1f060d151eb3c4fe084b6a9e84837d8e0c6df408e556f63ceae",
         "benchmarks/independent/locales/en.json": "a7fd4c243f4188d1cde80427ea84ae0f1aa32ff18177cfd33752c03cbdf4ddd3",
-        "benchmarks/independent/manifest.json": "6cc0a5f7b790b019f485ba9e193433d07bb7d74cb873097752c99faca5345f0f",
+        "benchmarks/independent/manifest.json": "8fbd5427dbffb767c4a14ed2766cd779c3bb7093abfcb8f1e07e8f2969857ec7",
         "benchmarks/independent/node_billing_api.js": "08e9846fc14e3833d9fe36764b1081648e2bef234e5aa1f7f89da05cbd32ffcd",
         "benchmarks/independent/node_kdf_and_jwt.js": "e928e36169f59924f1065bb79b83b0c894238cd2517f82ec9a96e7abaa4f6a7d",
         "benchmarks/independent/proxy_ssh.conf": "22392970771620735a016f6da98a0e243e4facb0b166165e7396e3b23001a1ce",
+        "benchmarks/independent/v4_remediation_bench.js": "2e3b7541664b6e9ffdf99e5401cba60c9720e40143235548ff30a725169d3000",
+        "benchmarks/independent/v4_remediation_bench.py": "048b2480aef713c1712373b344908d00911b199900603e54d8d846b04469100d",
         "benchmarks/independent/worker_crypto.py": "876aeb7272d8a8fa19f5b05cd88f994d8e2a54b12eb2c85b25f0df39af8586a0",
         "examples/sample-findings/normalized-findings.json": "7570ebf8f4f6893f00738e22492ba8f218c34dd0e03276847863fac69cf15fff",
         "examples/sample-findings/sarif-sample.sarif": "8c9c4d2860bfb24e2a019e6402ff2c68e169dadaef2ff56073667621de6a96c9",
@@ -67576,24 +67576,24 @@
         "schemas/inventory.schema.json": "6f28bca2efdd4d69f776221ef484dbf9dccba548ed3b8fcd25f559abba61bf10",
         "schemas/report.schema.json": "4b66e57ae5ff36ab5152f0e808401b5173921f56496f8575e56e3edb750c4f66",
         "schemas/risk-register.schema.json": "e2b89708ee6017b5d6a8c812e4299fb31a1d81efadc350c182845d1ce46160e6",
-        "schemas/rule-policy.json": "ab3dc45b42625291cc74ed1af696087e3df9089ca814274391250baedc29152a",
+        "schemas/rule-policy.json": "ee474a02b57051306b4703b37122956bd44fb3d9f479e8289e474c5e6945aa70",
         "schemas/scope.schema.json": "c612d263bf4df0723050dbb39cb44ac5f63e1e7610e13930b2e37e64dca0e7e6",
-        "scripts/_common.py": "4fd732f431766e1846d7b100565efd21fea72f1125fa0470e0e858589f9688c6",
-        "scripts/ast_analyzer.py": "d304a517cf84d83c6b8645ef838b0e5b40d369bcc753d1adb39cc7f2df3ffef0",
+        "scripts/_common.py": "5ab78824cc255e624a60b2780fe845ea50a1bb6061dc0ce2ad2a5da4ee586edf",
+        "scripts/ast_analyzer.py": "d83573052634e2f93e8545d43855655d12f17fc76e0ccedbd0d91104e2f889cb",
         "scripts/crypto_classifier.py": "660353f7a5395240380160844a18373b17a10357c259e7d8d8e8f0ef35163c5e",
-        "scripts/cryptoguard.py": "3e6c00937771a6b9243985e6afa0acc8b9f969243672c40ef7cf250abf37f8b0",
-        "scripts/generate_cbom.py": "1ae91e7d5d53683bf3b67639f09dd984f0e5e5fe463cf87d755cd394baa3fa4c",
-        "scripts/generate_risk_report.py": "e0cb8cf2baa24ad725f9d96c4908732a72f90c6911cc9785cb46b2a41068db50",
-        "scripts/normalize_findings.py": "254a769ec489fcece3ba78cadbf9ec36a91c18f5608ac4cb37fea76fa803e466",
-        "scripts/redact_sensitive_output.py": "4fbdc9b79715a18315e4638df3f7efc86b4b985e4dff78062423f3a305702592",
+        "scripts/cryptoguard.py": "fdb01ef67086bed4c7cd7f88272e29f2bc995823c681060971b0978d5b2062fd",
+        "scripts/generate_cbom.py": "a98091a43d33b82e6ee3cfc8549b7f95c0582643711d4478f063d9e70870f807",
+        "scripts/generate_risk_report.py": "e06680fcde843f3478556d74324f71387d6e7489637f8f4aab89df531248f5e5",
+        "scripts/normalize_findings.py": "ad1ff401ea6243ba87a4421b4f58f4c06acc88fbfbd6e3060f61b03975672e32",
+        "scripts/redact_sensitive_output.py": "0e0b9102decb527723012e4358b058f73686da0d8d28895caf6648f14a6d6fc0",
         "scripts/run_benchmark.py": "935e8000ae07866d0394802bc97b79a49d7c87bf3cb1d45eec254a8013d75aab",
-        "scripts/scanner_engine.py": "210ed92f2ef4c35f58a1008135b5005f1df3831dd377aebeba3a8ef163229942",
-        "scripts/scanner_rules.py": "d6b19be213238f9032ba71e605e0029139cdc54e03dc1c0831fd845e280f7747",
-        "scripts/tls_scanner.py": "a283e3347ea831992511e556ab3042977459c230a17faaacef497a51c50a4cc5",
+        "scripts/scanner_engine.py": "6d18ea81fb4329b0f50a6c39b6f03b2b9a378255d9c65175f505350ec3e6a3f8",
+        "scripts/scanner_rules.py": "7fd893c36cd8a451bd3f3afd6c0172dfcfd6f2babf08ee3d635a94f0603cd039",
+        "scripts/tls_scanner.py": "19e2d7ca95b67ab64850c7b778ecb7bb2f045275b36cff16c8ecf439879a22c0",
         "scripts/validate_inventory.py": "253985ecfe6ea6f381f1165d8a0c966a9e64fb0bad5c803967a1d93cd64e99c2",
         "scripts/validate_scope.py": "9b8b6c41044456e8e6239b9274f8e29146dd9179b0bbf5b53dc9071fe9de6990",
         "scripts/validate_skill.py": "aa985402d92faeea52d40d82ce8ebeeb968cbbb2ddc65fd240247bf76c678172",
-        "scripts/verify_rule_consistency.py": "59ea207fb6de61427de381c6c745064d1e1485e4fcebf00c03ac569d97167233",
+        "scripts/verify_rule_consistency.py": "2cb79419a47fa22d4fdad872a94b01823337112c0c543d18925de0aed6ea6fec",
         "scripts/verify_semgrep_ci.py": "f3bf54124481ed644415ae519c9b453d2f23160ee9b89002bf6b4f8979953a11",
         "templates/cbom-template.json": "02d2e39e4901b854b353c2355ac456a3bb5e2f08c91235b5a47204de3e0090fb",
         "templates/inventory-template.json": "3a3fcb67587e97664a258ac38856e1bae43da4e24bd68f3e14ef459093622aae",
@@ -67624,9 +67624,9 @@
         "tests/test_n1_n12_and_phase4_regressions.py": "c301d3644fcf7d7dc90313204ff90e094e81b17ce5220f8038e61d603371652b",
         "tests/test_normalization_and_rules.py": "e79af8719142616858076cba165979f60e69fe6ea6d8655b9b2e4aa2607535b5",
         "tests/test_phase1_regressions.py": "2bdd390c137fd9c89b1d6e6e23e0c0dbe8c4274d4c7c5a14231909bf9db5afb3",
-        "tests/test_phase2_phase3_regressions.py": "2cc0726ee71a5f94cbc8f286999778aba946635d2d2cba92cf1c3d8e84896d05",
+        "tests/test_phase2_phase3_regressions.py": "32688e73d23047f5c14d06d26049fe6dc61c3014adbffd62c9d7bd3b8e3b4ad0",
         "tests/test_redaction.py": "f0f2caf9ec1e2f5ce13ddf4e78c7d53ca078dd52ac8b3114af38a8cf3c3322b8",
-        "tests/test_remediation_regressions.py": "7d473eebff7f8083d3e2bc0ffdc529852c96618bad7f16143b0447d30cc50906",
+        "tests/test_remediation_regressions.py": "acfc3137870ca07343eaa2bf2895110cf7a067cf8508277bba583a33288e63d7",
         "tests/test_risk_assessment.py": "b8468894039d8f0dce9ce5d50e6e1557e72ba49f03e4bac5c3c4f6175fb90f2f",
         "tests/test_scope_validation.py": "053134c94951b10a4aae7ea433b054633ddcfde9de55701914a59e4cf61bdae6",
         "tests/test_skill_format.py": "62128753e7c9c11d75ee5941c857cd36d7f8171d29b723b110e247f093f4b599",
@@ -67671,6 +67671,8 @@
         "benchmarks/independent/node_billing_api.js": 420,
         "benchmarks/independent/node_kdf_and_jwt.js": 420,
         "benchmarks/independent/proxy_ssh.conf": 420,
+        "benchmarks/independent/v4_remediation_bench.js": 420,
+        "benchmarks/independent/v4_remediation_bench.py": 420,
         "benchmarks/independent/worker_crypto.py": 420,
         "examples/sample-findings/normalized-findings.json": 420,
         "examples/sample-findings/sarif-sample.sarif": 420,
@@ -70473,7 +70475,7 @@
     "mcp-servers/dextermos-dev-genesis-x402-firewall": {
       "repo": "dextermos-dev/genesis-bounty-hunter",
       "path": "skills/genesis-x402-firewall/SKILL.md",
-      "revision": "4c373698c4917c4e0eb6561db4087922f2a6bd86",
+      "revision": "dde6c80d48cd4a05f04713bf6ee5d926c042c49a",
       "files": {
         "SKILL.md": "464b4829879fdebec4088786e07b3e77433b8d13ffd30c5572aa9ce637c17c40",
         "LICENSE": "a0f8e0bdb726ee2590a65d9a239e7a6f13be5a57281a65e3e2ae0affece77439"
@@ -70501,7 +70503,7 @@
     "mcp-servers/hristovdimitri2-hub-verify-x402-seller": {
       "repo": "hristovdimitri2-hub/kristo-intelligence-6",
       "path": "skills/verify-x402-seller/SKILL.md",
-      "revision": "dc25dd8bf5774e40ef7d3ae3ab6430b2bfaaeab3",
+      "revision": "fd67935b9b5369bbdf6f09130da513a29ebc0c05",
       "files": {
         "SKILL.md": "8c316ae76f2ce21e3da9f034721d52e57df6d33830e0656755703bb42dd80b19",
         "LICENSE": "7b1470b58a8c1208b43d06c29bda25025001dba92934eb697d6d8bfffda3c5ea"
@@ -70836,7 +70838,7 @@
     "mcp-servers/btb-finance-add-liquidity": {
       "repo": "btb-finance/btbfrontend",
       "path": "plugins/btb-finance/skills/add-liquidity/SKILL.md",
-      "revision": "b70ebe1546146c37fce3472bf1cce6381daa6c50",
+      "revision": "892667d23f30f6f5111f4313fb26804c0e360775",
       "files": {
         "SKILL.md": "12fc133ea546c638e59eb8d526c5eda1d8f0157517a77f1a6aeffaab0229aa55",
         "LICENSE": "86c5d24ed3efc011abcd12757fba4da2da6398af0cdad7f7f8fef36fa0f5103f"
@@ -70849,7 +70851,7 @@
     "mcp-servers/btb-finance-compare-pools": {
       "repo": "btb-finance/btbfrontend",
       "path": "plugins/btb-finance/skills/compare-pools/SKILL.md",
-      "revision": "b70ebe1546146c37fce3472bf1cce6381daa6c50",
+      "revision": "892667d23f30f6f5111f4313fb26804c0e360775",
       "files": {
         "SKILL.md": "3a072f4b2fe71f5113f256f75729d2e7e49802a1eae2b5c2b5081e6d70e9354c",
         "LICENSE": "86c5d24ed3efc011abcd12757fba4da2da6398af0cdad7f7f8fef36fa0f5103f"
@@ -70862,7 +70864,7 @@
     "mcp-servers/btb-finance-manage-lps": {
       "repo": "btb-finance/btbfrontend",
       "path": "plugins/btb-finance/skills/manage-lps/SKILL.md",
-      "revision": "b70ebe1546146c37fce3472bf1cce6381daa6c50",
+      "revision": "892667d23f30f6f5111f4313fb26804c0e360775",
       "files": {
         "SKILL.md": "1ca3c3af8109c30cfcdccfd797bc93b62c09e80d0f2dbcfc58e9c705f6754c67",
         "LICENSE": "86c5d24ed3efc011abcd12757fba4da2da6398af0cdad7f7f8fef36fa0f5103f"
@@ -71077,7 +71079,7 @@
     "mcp-servers/warden-protocol-warden": {
       "repo": "warden-protocol/warden-mcp",
       "path": "hermes-plugin/skills/warden/SKILL.md",
-      "revision": "270dead15946e4aa602eaf2c18f74c3082f515ff",
+      "revision": "573beeec3ee0980782601f04f5e62fbd32b2c840",
       "files": {
         "SKILL.md": "616e5fcb7905416faf603dbd7f0df27399085f67b432bf0e40a48163244abf6a",
         "LICENSE": "b70e338bc1449526cb4f32c033954f6fd2ee6aabbc12bf36381d9ba89a65d1b7"
@@ -75944,7 +75946,7 @@
     "mcp-servers/cryptuon-polybot-review": {
       "repo": "cryptuon/polybot",
       "path": "skills/polybot-review/SKILL.md",
-      "revision": "751112a7f17183184945b8799ea5f5b6b6500613",
+      "revision": "d74e6f1b635a4f8234a4d47069668d8b509107e2",
       "files": {
         "SKILL.md": "8809edc387c02d1bba883f4a3a225269e6c5d03656940ff303b7f729d895f372",
         "LICENSE": "87c8e679d8f33e45ef5909cd9e2d5df8e553549b617d80829d3628c48f5ecc9d"
@@ -75957,7 +75959,7 @@
     "mcp-servers/cryptuon-polybot-strategy": {
       "repo": "cryptuon/polybot",
       "path": "skills/polybot-strategy/SKILL.md",
-      "revision": "751112a7f17183184945b8799ea5f5b6b6500613",
+      "revision": "d74e6f1b635a4f8234a4d47069668d8b509107e2",
       "files": {
         "SKILL.md": "e2fbac8548c341db60b145488257911691cf626e0ecc1b5653f28ae3701f5acb",
         "LICENSE": "87c8e679d8f33e45ef5909cd9e2d5df8e553549b617d80829d3628c48f5ecc9d"
@@ -75970,7 +75972,7 @@
     "mcp-servers/cryptuon-polybot": {
       "repo": "cryptuon/polybot",
       "path": "skills/polybot/SKILL.md",
-      "revision": "751112a7f17183184945b8799ea5f5b6b6500613",
+      "revision": "d74e6f1b635a4f8234a4d47069668d8b509107e2",
       "files": {
         "SKILL.md": "0d608516c31645fbc75abb1d2ab91ef7afd82a8916f63162dc15e5dba7bac01f",
         "LICENSE": "87c8e679d8f33e45ef5909cd9e2d5df8e553549b617d80829d3628c48f5ecc9d"
@@ -76337,7 +76339,7 @@
     "mcp-servers/bgdnkor-agent-skill-guard": {
       "repo": "bgdnkor/agent-skill-guard",
       "path": "skills/agent-skill-guard/SKILL.md",
-      "revision": "91da47143b1c524f4a32306fbfeb21ba619994c7",
+      "revision": "79599797c7ff59a749e4a394a6bbe12247718e69",
       "files": {
         "SKILL.md": "f3d4fc899afbe1b5e010f5f0f985eee5ca1496ea75b44480377ac81a1b1936bf",
         "LICENSE": "9c4f89799b30d61d0381f60bdc0d2d4f449f3ed5381b775014f058a3602865ed"
@@ -77104,7 +77106,7 @@
     "mcp-servers/collab-homes-tokenlens-watchlist": {
       "repo": "collab-homes/tokenlens-ai-mcp",
       "path": "skills/tokenlens-watchlist/SKILL.md",
-      "revision": "ba4c530bf1c429ceb6a1bcc8be82db208fe36afa",
+      "revision": "d01d2303f9f02aa4a396aec2f7db4de853d1c1f9",
       "files": {
         "SKILL.md": "68fcb0ed547617a940791c94a285d0c2b65f6435be46e610480bf8ce31b3033f"
       },
@@ -77212,7 +77214,7 @@
     "mcp-servers/collab-homes-tokenlens-page-changes": {
       "repo": "collab-homes/tokenlens-ai-mcp",
       "path": "skills/tokenlens-page-changes/SKILL.md",
-      "revision": "ba4c530bf1c429ceb6a1bcc8be82db208fe36afa",
+      "revision": "d01d2303f9f02aa4a396aec2f7db4de853d1c1f9",
       "files": {
         "SKILL.md": "088d20b3bde688f7d49f61a754c8e727689a78ac7c365e5dd700de4fb447b278"
       },
@@ -77692,7 +77694,7 @@
     "mcp-servers/sriharideveloper-thamara-risk-oracle": {
       "repo": "sriharideveloper/thamara-mcp",
       "path": "SKILL.md",
-      "revision": "967d60987e641489165a10efab971f0fc0fec4ac",
+      "revision": "a203d327659af25f8bcf6a9c504a7b07e8297d7a",
       "files": {
         ".github/workflows/alpaca-receipts.yml": "0a5f994c56a36b18d6bca61ef7650714a9ad769d3b7d567f0e436d2e4ad2c4f7",
         ".github/workflows/ci.yml": "b91372a830a0126c5f02785580ee4a092ad73029b1c12f6968ebd79b97fef113",
@@ -77718,9 +77720,9 @@
         "benchmarks/README.md": "3b573e89a0e62f7fa0725a4e9dd60c76e41fe8b48b1e9dbf48545d9cee1bd04a",
         "benchmarks/history.jsonl": "991be508354bbf9e440180708a8c3b13ba64e6d33171b862b807a95a84764c82",
         "benchmarks/latest.json": "906b4146397ba393ad2ac79180328f6b420082020a7a9c9bb7c52f07d2681be7",
-        "broker/README.md": "96b53c7b456de7b7864560dddc9717c9051a1872eeabc5c85eeaee032ac7b894",
-        "broker/equity_ledger.jsonl": "86bb9ab9ff635224677d0eb5ead33c6a5aabe86e4e7a693f5d72f49f2eadd44c",
-        "broker/fills.jsonl": "834c172e647572bffa413593c7e23b50bc92a49e97bc75b901cd6daa70ef7f31",
+        "broker/README.md": "6bb54ad3988a3d0884893662e2e6382a0c58eba96aaa24d3ef2ce152f0c168cb",
+        "broker/equity_ledger.jsonl": "f66443032256c08310b73d301b19b04f9d191535233522fa224faed2a57550c0",
+        "broker/fills.jsonl": "9d5977a18eb18d3fd46149dfe9ef5401a9d0dd5db12b93eca035abfb0600263b",
         "broker/stamps/2026-12-14_receipt.json": "3957cf978d65de7b1592285a95b6926c7e911a78b78b101d8aef6b4f0e5223f5",
         "broker/stamps/2026-12-14_receipt.json.ots": "daa43a918dd1baaf03dfbb3146601e603d4b2b6696c776d1dbbfb551821d8b81",
         "broker/stamps/2026-12-14_receipt.json.ots.bak": "95acee33ad4d46df9f650dcb5486d1669bf2447405a6963ec33520565ce46326",
@@ -77737,8 +77739,11 @@
         "broker/stamps/2026-12-18_receipt.json.ots": "08c5ff62ae734e2b3e7bcd55bf94bc51f535fc4b036b2f480dfa94f1ad96a59b",
         "broker/stamps/2026-12-18_receipt.json.ots.bak": "407168c5dcf18ecf09fa63bddbc3840cc2c8f300e10afa7502f626de51f02cbc",
         "broker/stamps/2026-12-19_receipt.json": "272521112df94d1fe8140facb34ea03defeeb18b94274fa1d5b2d6050c48bd18",
-        "broker/stamps/2026-12-19_receipt.json.ots": "6f915c26fd9ab435f6bacda47b4c4c646a9b08c9f8670a32db4df21a665bfc9e",
-        "broker/summary.json": "91b9b5bf80cb4e8b67389f99037397e961a04e1e23b4565a7e533eaa44f11e79",
+        "broker/stamps/2026-12-19_receipt.json.ots": "22b8267030199b18af5e6e1db4db7cd30ca487290360e931e845f441aede4481",
+        "broker/stamps/2026-12-19_receipt.json.ots.bak": "6f915c26fd9ab435f6bacda47b4c4c646a9b08c9f8670a32db4df21a665bfc9e",
+        "broker/stamps/2026-12-22_receipt.json": "5ad4f25cf45008f97f7d9a36979c8d07094af51209eb2a93251b8b5157628212",
+        "broker/stamps/2026-12-22_receipt.json.ots": "5bb7f40e823be6dbb83e3826b0fb38de27fd8549b91571f3b708019034f17f30",
+        "broker/summary.json": "20bb4534117af9b0a30c43d56c413e82433107a4d130c489675d949e37810686",
         "examples/bot_guardrail.mjs": "8a6b8b6ad2cf0e5ab931c4b6f4855ad1ce0e02550c33b45ee35a1398c66f5427",
         "examples/bot_guardrail.py": "8f9eea75c3c24a6ca0ab8b1c26d9e0080c75d6d73aae9582589c8de4733ea076",
         "glama.json": "91a1b7512f90e8eee213f8866319df376868666aee518e7888244b1d13d7b2e0",
@@ -77746,9 +77751,9 @@
         "integrations/orion-skfolio/benchmark_vs_skfolio.py": "7292b1beaac3e892ff30605c146907b75116ffa56daacf05859d08282ef4a58f",
         "integrations/orion-skfolio/orion_risk_oracle.py": "ad3fa0b56266f99974c0be0d639de4cd3c085c01c5b72dc4b3b318b0e52d86e8",
         "mcp.json": "69b93c1a1caf17098d06f4ca23a05ebc9cd4db242407a14538d5788cf6770bf5",
-        "oracle/README.md": "d1fa58a9981b9a48b1304e45360ddbaf7de0cf954885ae72a78b8bccbbdf6fdd",
-        "oracle/forecasts.jsonl": "d59753b6ad8a8c937c7e673c65c128be735cad2c30d13b87a122ee0dd4c4928b",
-        "oracle/scoreboard.json": "f5d63baf1c4bd8bc1f0f1e79b290950668386ab0f2b937e5dfd03a12644bc708",
+        "oracle/README.md": "7652384c027d207e668802154e3c081a913d9f835230bb94ebfce4558dbef9a6",
+        "oracle/forecasts.jsonl": "475941f7685ad33e0fb864b7b658d453fffd1fe2e9f5fdc01b3f6e3b8b3501ff",
+        "oracle/scoreboard.json": "bbbfc8b54e567684dbb3a0ba6aa77570b9f3c873ea9b9a6948369be86752c8d4",
         "oracle/stamps/2026-12-14T041150Z_batch.json": "8abb55503cf9124806ad6140c52b4e5bfb1de0aab6cec641acb9f3b2f55e8688",
         "oracle/stamps/2026-12-14T041150Z_batch.json.ots": "fc2b31313c14048e0f211039a0e409afed6865ea4d7f227640f3275131cd82ce",
         "oracle/stamps/2026-12-14T041150Z_batch.json.ots.bak": "a4aef84dae152d5a5f5eff8ce7046109d26793198590a18936cb677e94eeb90c",
@@ -77822,7 +77827,10 @@
         "oracle/stamps/2026-12-21T185844Z_batch.json.ots": "04672ffea69bce295e898a0a9909cf818a2b4e308601b8b8eb61b54d6c30f32b",
         "oracle/stamps/2026-12-21T185844Z_batch.json.ots.bak": "8266a72bcd68bbc3e229056a1c2cc5a36e97e7e8125497d8c31616759accfc79",
         "oracle/stamps/2026-12-22T012714Z_batch.json": "de7a1451df47906d4ca79b3d8e9040caf6701747f09ea24ed46f10202b49aa9a",
-        "oracle/stamps/2026-12-22T012714Z_batch.json.ots": "d173bcccd1f31f10d36f0a7584028e40750902288f533521280f1062ef157005",
+        "oracle/stamps/2026-12-22T012714Z_batch.json.ots": "d88889033d80af3ef4ad5729250ebdc5d89baa035e3e466aac3956b77ce05a66",
+        "oracle/stamps/2026-12-22T012714Z_batch.json.ots.bak": "d173bcccd1f31f10d36f0a7584028e40750902288f533521280f1062ef157005",
+        "oracle/stamps/2026-12-22T085545Z_batch.json": "a49fc824eb0cf8511376a3a3f878b013889c0b3a59fcc15739217bc09ec5fe1f",
+        "oracle/stamps/2026-12-22T085545Z_batch.json.ots": "857d4a3b359a4261dbecfa944ea5fc7e78679e8b30944f076d847daa524dbdf6",
         "publish_to_github.ps1": "a65447801c0ac660c335c5c7e5579f9afc80234567cc9fa168af2c8952531e74",
         "scripts/_common.py": "cc7d4a7fb3b66987965547ed2fb894070c9bcafd16f81152519d911aaedb984a",
         "scripts/alpaca_receipts.py": "1116f60ccdae395a8ae9338d24a213551b17f887dd292b540722b6f849597e04",
@@ -77885,6 +77893,9 @@
         "broker/stamps/2026-12-18_receipt.json.ots.bak": 420,
         "broker/stamps/2026-12-19_receipt.json": 420,
         "broker/stamps/2026-12-19_receipt.json.ots": 420,
+        "broker/stamps/2026-12-19_receipt.json.ots.bak": 420,
+        "broker/stamps/2026-12-22_receipt.json": 420,
+        "broker/stamps/2026-12-22_receipt.json.ots": 420,
         "broker/summary.json": 420,
         "examples/bot_guardrail.mjs": 420,
         "examples/bot_guardrail.py": 420,
@@ -77970,6 +77981,9 @@
         "oracle/stamps/2026-12-21T185844Z_batch.json.ots.bak": 420,
         "oracle/stamps/2026-12-22T012714Z_batch.json": 420,
         "oracle/stamps/2026-12-22T012714Z_batch.json.ots": 420,
+        "oracle/stamps/2026-12-22T012714Z_batch.json.ots.bak": 420,
+        "oracle/stamps/2026-12-22T085545Z_batch.json": 420,
+        "oracle/stamps/2026-12-22T085545Z_batch.json.ots": 420,
         "publish_to_github.ps1": 420,
         "scripts/_common.py": 420,
         "scripts/alpaca_receipts.py": 420,
@@ -78894,6 +78908,110 @@
         "SKILL.md": 420,
         "LICENSE": 420
       }
+    },
+    "mcp-servers/fere-ai-fere-earn": {
+      "repo": "fere-ai/fere-skills",
+      "path": "skills/fere-earn/SKILL.md",
+      "revision": "f560d2662d12e68a895744dc62d5303427a06e70",
+      "files": {
+        "SKILL.md": "34e4c954ca8f2910a598a78d868ca478c6af08209024756ba4b0d370066958e2",
+        "LICENSE": "52feddc1958c071213dca04419a73a278730ff35e2c7f4966f283cfd83ebc3a0"
+      },
+      "modes": {
+        "SKILL.md": 420,
+        "LICENSE": 420
+      }
+    },
+    "mcp-servers/fere-ai-fere-getting-started": {
+      "repo": "fere-ai/fere-skills",
+      "path": "skills/fere-getting-started/SKILL.md",
+      "revision": "f560d2662d12e68a895744dc62d5303427a06e70",
+      "files": {
+        "SKILL.md": "cf26ad8fda638bf88439490544973b808256bf608643cb6f9a05bd18405b3400",
+        "LICENSE": "52feddc1958c071213dca04419a73a278730ff35e2c7f4966f283cfd83ebc3a0"
+      },
+      "modes": {
+        "SKILL.md": 420,
+        "LICENSE": 420
+      }
+    },
+    "mcp-servers/fere-ai-fere-momentum-buys": {
+      "repo": "fere-ai/fere-skills",
+      "path": "skills/fere-momentum-buys/SKILL.md",
+      "revision": "f560d2662d12e68a895744dc62d5303427a06e70",
+      "files": {
+        "SKILL.md": "9c0d537b51cfb91ebbabb0f8951fb8908b72344a227513cf7bab8faf185b0d00",
+        "LICENSE": "52feddc1958c071213dca04419a73a278730ff35e2c7f4966f283cfd83ebc3a0"
+      },
+      "modes": {
+        "SKILL.md": 420,
+        "LICENSE": 420
+      }
+    },
+    "mcp-servers/fere-ai-fere-options": {
+      "repo": "fere-ai/fere-skills",
+      "path": "skills/fere-options/SKILL.md",
+      "revision": "f560d2662d12e68a895744dc62d5303427a06e70",
+      "files": {
+        "SKILL.md": "c6fc22219ee4a8fdc727d1c9342915f1909ffd45d71590eca9b2d72dd012ca96",
+        "LICENSE": "52feddc1958c071213dca04419a73a278730ff35e2c7f4966f283cfd83ebc3a0"
+      },
+      "modes": {
+        "SKILL.md": 420,
+        "LICENSE": 420
+      }
+    },
+    "mcp-servers/fere-ai-fere-perps": {
+      "repo": "fere-ai/fere-skills",
+      "path": "skills/fere-perps/SKILL.md",
+      "revision": "f560d2662d12e68a895744dc62d5303427a06e70",
+      "files": {
+        "SKILL.md": "967bd47ea1d3f8661ae28a483745d76a1b5d3cfef1684246761d54b4ed890d88",
+        "LICENSE": "52feddc1958c071213dca04419a73a278730ff35e2c7f4966f283cfd83ebc3a0"
+      },
+      "modes": {
+        "SKILL.md": 420,
+        "LICENSE": 420
+      }
+    },
+    "mcp-servers/fere-ai-fere-polymarket": {
+      "repo": "fere-ai/fere-skills",
+      "path": "skills/fere-polymarket/SKILL.md",
+      "revision": "f560d2662d12e68a895744dc62d5303427a06e70",
+      "files": {
+        "SKILL.md": "661576b810fd8a1ef1fde888562949689daa416be6f5f97a7ac9d261e9392d2b",
+        "LICENSE": "52feddc1958c071213dca04419a73a278730ff35e2c7f4966f283cfd83ebc3a0"
+      },
+      "modes": {
+        "SKILL.md": 420,
+        "LICENSE": 420
+      }
+    },
+    "mcp-servers/fere-ai-fere-signals": {
+      "repo": "fere-ai/fere-skills",
+      "path": "skills/fere-signals/SKILL.md",
+      "revision": "f560d2662d12e68a895744dc62d5303427a06e70",
+      "files": {
+        "SKILL.md": "6fe631d84d531dfa9292daafa0f3c8fdea5b45776fb5ec07d01fcd1afedb0ba4",
+        "LICENSE": "52feddc1958c071213dca04419a73a278730ff35e2c7f4966f283cfd83ebc3a0"
+      },
+      "modes": {
+        "SKILL.md": 420,
+        "LICENSE": 420
+      }
+    },
+    "mcp-servers/fere-ai-fere-trade-safely": {
+      "repo": "fere-ai/fere-skills",
+      "path": "skills/fere-trade-safely/SKILL.md",
+      "revision": "f560d2662d12e68a895744dc62d5303427a06e70",
+      "files": {
+        "SKILL.md": "c495a5cea7161820789ed57a6bba2859f945e187dea1ac6c40eae932f5fd68f6",
+        "LICENSE": "52feddc1958c071213dca04419a73a278730ff35e2c7f4966f283cfd83ebc3a0"
+      },
+      "modes": {
+        "SKILL.md": 420,
+        "LICENSE": 420
+      }
     }
   },
   "repositories": {
@@ -78925,7 +79043,7 @@
     "crytic/building-secure-contracts": "0e679905ce336d81b1eade9cfe924011e9073339",
     "stanleythegoat/aegis": "56e1b884df0599aaccd4bce65bd1d0f92f62f917",
     "foreztgump/apify-crypto-skill": "327de7c8e4a5335898bc3e0b957a739ce28ed4a1",
-    "bybit-exchange/skills": "d4bcf4531d9517c3e5a9712017d48221e1de44e3",
+    "bybit-exchange/skills": "f4802267123f6c7b026b1d40bfac3720676d6e1c",
     "crypto-com/cdcx-cli": "4d1112e86b061f8bdd8a6d92c3fd9aeb55b3b7bc",
     "jiayaoqijia/cryptoskill": "410a361361c524a997ad27be58cde809b67ae0fa",
     "kucoin/kucoin-skills-hub": "a9bda62ce7f6cbf1d848b48eb489781fe874f962",
@@ -79052,10 +79170,10 @@
     "gemachdao/gdex-skill": "536e90ff1c30bd38d72dd9ecc13d5d1e6011ce12",
     "blockchains/blockchainlab-mcp": "4d7ff1b1934c02cbca347d4e3d597d0c1c00668a",
     "kant19801201behax5/silicon-dna-release": "7527693f4e27e38f5f319433fc7b3f531b26d46c",
-    "priors-agents/priors": "7b1d02e78d9010124f45d5353cc11bea425e9562",
+    "priors-agents/priors": "84930ed086ca08e1a6b665c75af9296e5d914e87",
     "ox31461/gasless-anygas-robyn-relay": "b2ac270d6f7e55a685db3efa987684e2e2913f04",
     "pokiehead/sic-crypto-kit": "40608e3ed0286b32596aa6c5704c63a643971cb5",
-    "hristovdimitri2-hub/kristo-intelligence-6": "dc25dd8bf5774e40ef7d3ae3ab6430b2bfaaeab3",
+    "hristovdimitri2-hub/kristo-intelligence-6": "fd67935b9b5369bbdf6f09130da513a29ebc0c05",
     "loomdesk-hq/agents": "ac16b1d8a37acf2f3c7b39c781031d3299c5bcd0",
     "abhi15724/quantforge-ai": "bcae9b2d00ece4449d5ccdf202300cb49ee92973",
     "aveetechapp/avee-skills": "fe4b9338c4f341043b3115ab07bf72664f0005c0",
@@ -79087,7 +79205,7 @@
     "narekgevorgyan/crypto-mcp-servers": "49c10bc82fa5fd459177c6b459961e183e03daf8",
     "bck-stack/sitecheck-x402": "24acae3ecda1302a5e4064099f2d3b3fd3b29e4a",
     "jimbob1414/web3juice-mcp": "72a2c2c5cfda691669d77fb1fa7ffb8630f98f7a",
-    "hashlock-tech/hashlock-mcp": "6ecbf8e9a5705a29d7e4536f7b7797129547cbfa",
+    "hashlock-tech/hashlock-mcp": "d5a6a9803de662ff85c14532a82d5a7a821d33b7",
     "covennetwork/mcp": "808d3c671586d2afe36298aa05abed3b4e34a1fb",
     "gentech-labs/gentech-agent-kit": "2bf211824f9773d75b69f41c90460870929d2ede",
     "lpsignals/lpsignal-mcp": "a9cd4b4f9eab4853519667d46fb214c352fe0990",
@@ -79106,7 +79224,7 @@
     "c-viper-work/omniroute-bridge-mcp": "072e1d2c51f49f3599c49cfa926ebb501ebc40e4",
     "dfm-finance/dfm-agent": "d017d0c1de87fc87f7ce84ab43aa2ca30ba927b1",
     "lendwise-fi/lendwise-mcp": "56d9020e95ce24f800c909e8b38911340a1bdf32",
-    "warden-protocol/warden-mcp": "270dead15946e4aa602eaf2c18f74c3082f515ff",
+    "warden-protocol/warden-mcp": "573beeec3ee0980782601f04f5e62fbd32b2c840",
     "dalee66/crypto-chart-agent": "9bf7c901a2d5ac629abedaba6e2f19b7aa824d2c",
     "nirium-protocol/nirium": "3a512be9cdd927bdd61bb8387672f43072747a39",
     "rezearcher/greyridge-x402-tools": "47013d5152d94da9945a70ba297a61d9ede126b5",
@@ -79163,7 +79281,7 @@
     "ericchengech/xynaptic-catalog": "dfa7b3d03c3d4d6e6cd8decc27aa3cc1c2caa399",
     "anoscranel/agent-skills-subskills": "158c81b623127dfd5144fe1a47c40188646dd798",
     "tljooo1130-lab/crypto-deleverage-watch": "061570630718d88e0391cb6b06fe84998eae5304",
-    "jerryliu369/awesome-quant-skills": "74c7a2d175832af27159147b9d9e5564e2d1b361",
+    "jerryliu369/awesome-quant-skills": "a298e72a52e8119d2b48efd08ec998398bbf5e94",
     "ahmetenesdur/starkfi": "3d952c7fbcaa9adb3936e4df08e802d8caa206d3",
     "reddygopalkrishna/trading-skills": "df92aab5437202810a8fc1a7b666d35c539e0b63",
     "kerne-protocol/honesty-index-mcp": "5f239db6e7297ecf2ed1c59ce4861b3234c4c1a8",
@@ -79261,7 +79379,7 @@
     "shivamani-ragipani/binance-day-trader-skill": "ab1e087d3336cf6b42c362086e2476d958f3ed67",
     "lumo-2100/lumo-research": "b17bd34ece0ad9e978d9701094fbcd3bda383265",
     "radarbg/radar-mcp-server": "57072ef6f7df2e31cf71ee7707a13d981b39b495",
-    "ksn199ms/cryptoguard": "90a732a2ea6742f95a303dbe0023e6211036d157",
+    "ksn199ms/cryptoguard": "1a0baf82d2147cfd19dd4c98658cd43cafa40d8d",
     "mahmuodmurad/security-pqc-hardening": "f903a9a7318ae6db90e6f1222fab08228486d3c9",
     "foredstudio/oleg-x402-tools": "a9fb304365dec7857d87468cd7c8721ec67b681b",
     "fetchanything/fetchanything-mcp": "5f1bd852e767a70dce2a4ccbf21043684d1b7fa7",
@@ -79277,12 +79395,12 @@
     "nirholas/pump-fun-sdk": "b3aacc7a8c6c3e2ad66cb950aef3e6d8cd574f39",
     "leyingwei03-ux/timeblock-x402-intel": "f27cfccbb7e32ae679d210eab86c7c67dff56c3d",
     "avrahamadvisory/safetocall-mcp": "3836dca28e0834c27e8a5a665c74b03877c61d73",
-    "dextermos-dev/genesis-bounty-hunter": "4c373698c4917c4e0eb6561db4087922f2a6bd86",
+    "dextermos-dev/genesis-bounty-hunter": "dde6c80d48cd4a05f04713bf6ee5d926c042c49a",
     "vectorialdata/terminal-mcp": "a898f410df400ba79d267e2791f194cbf2a2ebd5",
     "unitxfi/unitx-mcp": "b18fb8188a370ca39b4151b25ed5418ca96cfc5f",
     "buibuibui9527/b2b-x402-mcp-gateway": "8dc278f9bd3ad2b76b35fc93d420b6c449fc9f7f",
     "terragent/mcp": "c8a7c0ffbd2f9da3d74e72d51d90faa4b7abf2b7",
-    "btb-finance/btbfrontend": "b70ebe1546146c37fce3472bf1cce6381daa6c50",
+    "btb-finance/btbfrontend": "892667d23f30f6f5111f4313fb26804c0e360775",
     "xgbtxy/solana-perps-funding-guard": "d4272dfb35b628ebbbe6a5255dcd54dcce8612ba",
     "zxzinn/financial-intelligence-mcp": "44958dd7f147b30a4958b388c810d889a624d25f",
     "x402lab/aegis-402-mcp": "566f5a0dd5deef8b508fb2e6387f0df3d6045d34",
@@ -79294,7 +79412,7 @@
     "marketcalls/vectorbt-backtesting-skills": "91b26b9e5e9d0be12132ebac39bc93d04fa32f6b",
     "adityawirawan002/agentroute": "2f128fb9dd6aa1487418c311c8688e6534bb606b",
     "dextradingapp/dextrading-skills": "5b8a7f387d72f5c68afb1a33733c3648c9af7fc5",
-    "cryptuon/polybot": "751112a7f17183184945b8799ea5f5b6b6500613",
+    "cryptuon/polybot": "d74e6f1b635a4f8234a4d47069668d8b509107e2",
     "5xbb/exitreality-mcp": "c2dc07693c5ec515601bda1393ddc75264c1f57c",
     "viper402dev/viper402": "08c68d904d258232f870866b13772eefe449ce5f",
     "zhang-zac/flap-sh": "ca14dc50c94de1ab431479f41363d647b5a7348d",
@@ -79307,7 +79425,7 @@
     "bitpont/mcp-server": "bcd7224ef57aaabeb43ff1c93663615849251344",
     "tokpie/crypto-founder-skills": "975bc97df5f2975531ff80a8efff80b73bbb47b7",
     "collab-homes/tokenlens-ai-mcp": "ba4c530bf1c429ceb6a1bcc8be82db208fe36afa",
-    "bgdnkor/agent-skill-guard": "91da47143b1c524f4a32306fbfeb21ba619994c7",
+    "bgdnkor/agent-skill-guard": "79599797c7ff59a749e4a394a6bbe12247718e69",
     "hirakoxv/faucet-bot-builder": "bcb2d25f48a1d3528b4319120d127ee505bf1a1d",
     "minjuuuun/kdata-works-mcp-servers": "20c090adbfe15fd551d702b0432314a0c40452a5",
     "akgod/marsedge-mcp": "a546325cbf6287481cfcb91b6ff969204689186f",
@@ -79324,7 +79442,7 @@
     "hibrahimates/public-data-tools-catalog": "520a12a5b3a7d6272226373cd98f8587eda9b79c",
     "cosmicstudentload/lygoej": "e2fa4a0e91111c2c5a05b435e8ab2be0df0ea15a",
     "huntersenseirope/qhdmrz": "78497976be73a51b72af1c5cb9227435d2f04b1c",
-    "sriharideveloper/thamara-mcp": "967d60987e641489165a10efab971f0fc0fec4ac",
+    "sriharideveloper/thamara-mcp": "a203d327659af25f8bcf6a9c504a7b07e8297d7a",
     "hiddendestroyer/fuuqvm": "cc60e6cbcd7ecf77d4a19850cefc9ebdba0f34e0",
     "rapidshaterminal46/bjusvn": "652cc24863aa3264276193ff4aa609827c094bad",
     "hypercopy-co/hyperliquid-mcp": "59e731804c70d727076ca28d82e3f8bdfb4f60b7",

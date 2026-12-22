@@ -103,14 +103,43 @@ def _infer_classical_level(algorithm: str, key_bits: int | None, mode: str | Non
     return cls.classical_security_bits
 
 
+_DETECTOR_HINT_NAMES = {
+    "aead",
+    "blockcipher",
+    "hash",
+    "pqc-kem",
+    "pqc-sig",
+    "os-csprng",
+    "asymmetric",
+    "argon2id",
+    "hkdf",
+    "scrypt",
+    "cryptography/aead",
+    "hmac",
+}
+_UNSPECIFIED_LIBRARY_VERSIONS = {"", "unknown", "detected-in-source", "unspecified", "n/a", "none"}
+
+
+def _is_verified_library_component(lib_name: str, lib_ver: str) -> bool:
+    """Return True only when implementation_library is a real library/package with a meaningful version (V4-M3)."""
+    name_low = lib_name.strip().lower()
+    ver_low = lib_ver.strip().lower()
+    if not name_low or name_low in _DETECTOR_HINT_NAMES or name_low.startswith(("heuristic:", "detector:")):
+        return False
+    if ver_low in _UNSPECIFIED_LIBRARY_VERSIONS:
+        return False
+    return True
+
+
 def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | None = None) -> dict[str, Any]:
-    """Convert validated canonical inventory into a CycloneDX 1.6-structured CBOM object."""
+    """Convert validated canonical inventory into a CycloneDX 1.6-structured CBOM strictly from redacted data (V4-M3, V4-M7)."""
+    redacted_inventory, _ = redact_object(inventory)
     ts = timestamp or utc_now_iso()
-    assessment_id = inventory.get("assessment_id", "unknown")
+    assessment_id = redacted_inventory.get("assessment_id", "unknown")
     cbom_components: list[dict[str, Any]] = []
     lib_refs: dict[str, tuple[str, list[str]]] = {}
 
-    for item in inventory.get("components", []):
+    for item in redacted_inventory.get("components", []):
         cid = item["component_id"]
         purpose = item["cryptographic_purpose"]
         algo = item["algorithm"]
@@ -170,7 +199,20 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
                 "algorithmProperties": alg_props,
             }
 
+        hint_val = str(config.get("detector_hint") or item.get("implementation_library") or "").strip()
         bom_ref = f"crypto-{cid}"
+        props_list = [
+            {"name": "cses:algorithm", "value": algo},
+            {"name": "cses:purpose", "value": purpose},
+            {"name": "cses:language", "value": item["programming_language"]},
+            {"name": "cses:associated_asset", "value": item["associated_asset"]},
+            {"name": "cses:discovery_method", "value": item["discovery_method"]},
+            {"name": "cses:confidence", "value": item["confidence"]},
+            {"name": "cses:assessment_status", "value": item["assessment_status"]},
+        ]
+        if hint_val:
+            props_list.append({"name": "cses:implementation_hint", "value": hint_val})
+
         comp_entry: dict[str, Any] = {
             "type": "cryptographic-asset",
             "bom-ref": bom_ref,
@@ -184,50 +226,44 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
                     }
                 ]
             },
-            "properties": [
-                {"name": "cses:algorithm", "value": algo},
-                {"name": "cses:purpose", "value": purpose},
-                {"name": "cses:language", "value": item["programming_language"]},
-                {"name": "cses:associated_asset", "value": item["associated_asset"]},
-                {"name": "cses:discovery_method", "value": item["discovery_method"]},
-                {"name": "cses:confidence", "value": item["confidence"]},
-                {"name": "cses:assessment_status", "value": item["assessment_status"]},
-            ],
+            "properties": props_list,
         }
         cbom_components.append(comp_entry)
 
-        lib_name = item["implementation_library"]
-        lib_ver = item.get("library_version") or "unknown"
-        lib_key = f"{lib_name}@{lib_ver}"
-        if lib_key not in lib_refs:
-            lib_ref_id = f"lib-{len(lib_refs) + 1:03d}"
-            lib_refs[lib_key] = (lib_ref_id, [])
-            # Ordinary library entries must NOT fabricate cryptoProperties
-            cbom_components.append(
-                {
-                    "type": "library",
-                    "bom-ref": lib_ref_id,
-                    "name": lib_name,
-                    "version": lib_ver,
-                    "properties": [
-                        {"name": "cses:library_version_inferred", "value": str(lib_ver == "detected-in-source").lower()},
-                    ],
-                }
-            )
-        lib_refs[lib_key][1].append(bom_ref)
+        lib_name = str(item.get("implementation_library") or "").strip()
+        lib_ver = str(item.get("library_version") or "").strip()
+        if _is_verified_library_component(lib_name, lib_ver):
+            lib_key = f"{lib_name}@{lib_ver}"
+            if lib_key not in lib_refs:
+                lib_ref_id = f"lib-{len(lib_refs) + 1:03d}"
+                lib_refs[lib_key] = (lib_ref_id, [])
+                # Ordinary library entries must NOT fabricate cryptoProperties
+                cbom_components.append(
+                    {
+                        "type": "library",
+                        "bom-ref": lib_ref_id,
+                        "name": lib_name,
+                        "version": lib_ver,
+                    }
+                )
+            lib_refs[lib_key][1].append(bom_ref)
 
     dependencies = [
         {"ref": lib_ref_id, "provides": provided_refs}
         for _, (lib_ref_id, provided_refs) in sorted(lib_refs.items())
     ]
 
-    # Deterministic content-derived UUIDv5 over canonical CBOM payload (H-6)
+    # Redact components and dependencies BEFORE computing digest & serialNumber (V4-M7)
+    redacted_components, _ = redact_object(cbom_components)
+    redacted_dependencies, _ = redact_object(dependencies)
+
+    # Deterministic content-derived UUIDv5 over canonical redacted CBOM payload
     canonical_digest = hashlib.sha256(
         json.dumps(
             {
                 "assessment_id": assessment_id,
-                "components": cbom_components,
-                "dependencies": dependencies,
+                "components": redacted_components,
+                "dependencies": redacted_dependencies,
             },
             sort_keys=True,
             separators=(",", ":"),
@@ -261,11 +297,10 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
                 },
             ],
         },
-        "components": cbom_components,
-        "dependencies": dependencies,
+        "components": redacted_components,
+        "dependencies": redacted_dependencies,
     }
-    redacted_cbom, _ = redact_object(cbom)
-    return redacted_cbom
+    return cbom
 
 
 def write_inventory_csv(inventory: dict[str, Any], csv_path: Path) -> None:

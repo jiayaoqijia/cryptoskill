@@ -21,6 +21,8 @@ class LogicalStatement:
     end_line: int    # 1-based inclusive
     normalized_text: str
     via_alias: bool = False
+    start_col: int = 0
+    end_col: int = 0
 
 
 _CRYPTO_MODULE_PREFIXES = (
@@ -39,7 +41,45 @@ _CRYPTO_MODULE_PREFIXES = (
     "urllib",
 )
 
-# Short leaf names commonly imported as `from pkg import X as alias`
+# Canonical module.member map for explicit `from <module> import <symbol> [as <alias>]`
+_CRYPTO_FROM_MEMBERS: dict[str, dict[str, str]] = {
+    "jwt": {
+        "encode": "jwt.encode",
+        "decode": "jwt.decode",
+    },
+    "hmac": {
+        "new": "hmac.new",
+    },
+    "hashlib": {
+        "md5": "hashlib.md5",
+        "sha1": "hashlib.sha1",
+        "sha224": "hashlib.sha224",
+        "sha256": "hashlib.sha256",
+        "sha384": "hashlib.sha384",
+        "sha512": "hashlib.sha512",
+        "pbkdf2_hmac": "hashlib.pbkdf2_hmac",
+        "scrypt": "hashlib.scrypt",
+        "new": "hashlib.new",
+    },
+    "ssl": {
+        "_create_unverified_context": "ssl._create_unverified_context",
+        "create_default_context": "ssl.create_default_context",
+    },
+    "random": {
+        "random": "random.random",
+        "randint": "random.randint",
+        "choice": "random.choice",
+        "randrange": "random.randrange",
+        "getrandbits": "random.getrandbits",
+        "randbytes": "random.randbytes",
+    },
+    "bcrypt": {
+        "hashpw": "bcrypt.hashpw",
+        "gensalt": "bcrypt.gensalt",
+    },
+}
+
+# Short leaf names commonly imported as `from pkg import X [as alias]`
 _KNOWN_FROM_ALIASES: dict[str, tuple[str, str]] = {
     "AES": ("AES", "AES"),
     "DES": ("DES", "DES"),
@@ -48,7 +88,9 @@ _KNOWN_FROM_ALIASES: dict[str, tuple[str, str]] = {
     "Blowfish": ("Blowfish", "Blowfish"),
     "AESGCM": ("AESGCM", "AESGCM"),
     "ChaCha20Poly1305": ("ChaCha20Poly1305", "ChaCha20Poly1305"),
+    "PBKDF2HMAC": ("PBKDF2HMAC", "PBKDF2HMAC"),
     "modes": ("modes", "modes"),
+    "algorithms": ("algorithms", "algorithms"),
     "Cipher": ("Cipher", "Cipher"),
     "rsa": ("rsa", "rsa"),
     "ec": ("ec", "ec"),
@@ -81,6 +123,7 @@ def _apply_alias_map(expr: str, alias_map: dict[str, str]) -> tuple[str, bool]:
 
 
 def _collect_python_aliases(tree: ast.AST) -> dict[str, str]:
+    """Collect module and symbol import mappings across aliased and unaliased Python imports (V4-M2)."""
     alias_map: dict[str, str] = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -93,73 +136,123 @@ def _collect_python_aliases(tree: ast.AST) -> dict[str, str]:
                     alias_map[bound] = canonical
         elif isinstance(node, ast.ImportFrom):
             mod = node.module or ""
+            top = mod.split(".")[0] if mod else ""
             for al in node.names:
                 orig = al.name
+                if orig == "*":
+                    continue
                 bound = al.asname or orig
-                if not al.asname and mod in ("hashlib", "ssl", "jwt", "Crypto.Cipher", "Cryptodome.Cipher", "cryptography.hazmat.primitives.ciphers"):
-                    # Unaliased `from hashlib import md5` -> rewrite `md5(...)` -> `hashlib.md5(...)`
+                member_map = _CRYPTO_FROM_MEMBERS.get(mod) or _CRYPTO_FROM_MEMBERS.get(top)
+                if member_map and orig in member_map and (
+                    mod == top or mod.startswith(_CRYPTO_MODULE_PREFIXES)
+                ):
+                    alias_map[bound] = member_map[orig]
+                    continue
+                if not al.asname and mod in ("hashlib", "hmac", "ssl", "jwt", "Crypto.Cipher", "Cryptodome.Cipher", "cryptography.hazmat.primitives.ciphers"):
                     if orig in _KNOWN_FROM_ALIASES:
                         alias_map[bound] = _KNOWN_FROM_ALIASES[orig][0]
                     continue
                 if al.asname:
-                    if orig in _KNOWN_FROM_ALIASES:
+                    if orig in _KNOWN_FROM_ALIASES and mod.startswith(_CRYPTO_MODULE_PREFIXES):
                         alias_map[bound] = _KNOWN_FROM_ALIASES[orig][0]
                     elif mod.startswith(_CRYPTO_MODULE_PREFIXES):
-                        top = mod.split(".")[0]
-                        if orig in ("decode", "encode") and top == "jwt":
-                            alias_map[bound] = f"jwt.{orig}"
-                        elif orig in ("md5", "sha1", "sha256", "pbkdf2_hmac") and top == "hashlib":
-                            alias_map[bound] = f"hashlib.{orig}"
-                        else:
-                            alias_map[bound] = orig
+                        alias_map[bound] = orig
     return alias_map
 
 
-def extract_python_logical_statements(source: str) -> list[LogicalStatement]:
-    """Parse Python source via `ast` and extract normalized call/assignment statements."""
+def _collect_local_shadowed_names(func_node: ast.FunctionDef | ast.AsyncFunctionDef) -> set[str]:
+    """Identify local parameters, nested defs, and assignments that shadow module-level imports."""
+    shadowed: set[str] = set()
+    args = func_node.args
+    for arg in list(args.posonlyargs) + list(args.args) + list(args.kwonlyargs):
+        shadowed.add(arg.arg)
+    if args.vararg:
+        shadowed.add(args.vararg.arg)
+    if args.kwarg:
+        shadowed.add(args.kwarg.arg)
+    for child in ast.walk(func_node):
+        if child is func_node:
+            continue
+        if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            shadowed.add(child.name)
+        elif isinstance(child, ast.Assign):
+            for tgt in child.targets:
+                if isinstance(tgt, ast.Name):
+                    shadowed.add(tgt.id)
+        elif isinstance(child, ast.AnnAssign) and isinstance(child.target, ast.Name):
+            shadowed.add(child.target.id)
+    return shadowed
+
+
+def extract_python_logical_statements_with_diagnostics(
+    source: str,
+) -> tuple[list[LogicalStatement], list[str], bool]:
+    """Parse Python source via `ast`, preserving scope-aware aliases and reporting SyntaxError (V4-H1, V4-H2, V4-M2)."""
     try:
         tree = ast.parse(source)
-    except SyntaxError:
-        return []
+    except SyntaxError as exc:
+        msg = f"Python SyntaxError at line {exc.lineno or '?'}, column {exc.offset or '?'}: {exc.msg}"
+        return [], [msg], True
 
     alias_map = _collect_python_aliases(tree)
     statements: list[LogicalStatement] = []
     seen_spans: set[tuple[int, int, int, int, str]] = set()
 
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
-            continue  # Skip docstrings
-        if not isinstance(node, (ast.Call, ast.Assign, ast.AnnAssign)):
-            continue
-        start = getattr(node, "lineno", None)
-        end = getattr(node, "end_lineno", start)
-        col_s = getattr(node, "col_offset", 0)
-        col_e = getattr(node, "end_col_offset", 0) or 0
-        if not start or not end:
-            continue
-        # Emit if statement spans multiple lines OR file contains relevant aliases
-        if start == end and not alias_map:
-            continue
-        try:
-            unparsed = ast.unparse(node)
-        except Exception:
-            continue
-        collapsed = re.sub(r"\s+", " ", unparsed).strip()
-        rewritten, used_alias = _apply_alias_map(collapsed, alias_map)
-        if start == end and not used_alias:
-            continue
-        span_key = (start, col_s, end, col_e, rewritten)
-        if span_key not in seen_spans:
-            seen_spans.add(span_key)
-            statements.append(
-                LogicalStatement(
-                    start_line=start,
-                    end_line=end,
-                    normalized_text=rewritten,
-                    via_alias=used_alias,
-                )
-            )
-    statements.sort(key=lambda s: (s.start_line, s.end_line))
+    def _visit(node: ast.AST, active_aliases: dict[str, str]) -> None:
+        next_aliases = active_aliases
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and active_aliases:
+            shadowed = _collect_local_shadowed_names(node)
+            # Keep imports overridden ONLY inside nested Import/ImportFrom if none shadowed, else exclude shadowed bindings
+            local_reimports: set[str] = set()
+            for child in node.body:
+                if isinstance(child, (ast.Import, ast.ImportFrom)):
+                    for al in child.names:
+                        local_reimports.add(al.asname or al.name.split(".")[0])
+            effective_shadowed = shadowed - local_reimports
+            if effective_shadowed:
+                next_aliases = {k: v for k, v in active_aliases.items() if k not in effective_shadowed}
+
+        if not (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)):
+            if isinstance(node, (ast.Call, ast.Assign, ast.AnnAssign)):
+                start = getattr(node, "lineno", None)
+                end = getattr(node, "end_lineno", start)
+                col_s = getattr(node, "col_offset", 0)
+                col_e = getattr(node, "end_col_offset", 0) or 0
+                if start and end and (start != end or next_aliases):
+                    try:
+                        unparsed = ast.unparse(node)
+                    except Exception:
+                        unparsed = ""
+                    if unparsed:
+                        collapsed = re.sub(r"\s+", " ", unparsed).strip()
+                        rewritten, used_alias = _apply_alias_map(collapsed, next_aliases)
+                        if start != end or used_alias:
+                            span_key = (start, col_s, end, col_e, rewritten)
+                            if span_key not in seen_spans:
+                                seen_spans.add(span_key)
+                                statements.append(
+                                    LogicalStatement(
+                                        start_line=start,
+                                        end_line=end,
+                                        normalized_text=rewritten,
+                                        via_alias=used_alias,
+                                        start_col=col_s,
+                                        end_col=col_e,
+                                    )
+                                )
+
+        for child in ast.iter_child_nodes(node):
+            _visit(child, next_aliases)
+
+    _visit(tree, alias_map)
+    # Sort narrowest source occurrences first so inner Calls precede enclosing Assign/Calls (V4-H1)
+    statements.sort(key=lambda s: (s.end_line - s.start_line, s.end_col - s.start_col if s.end_line == s.start_line else 10**6, s.start_line, s.start_col))
+    return statements, [], False
+
+
+def extract_python_logical_statements(source: str) -> list[LogicalStatement]:
+    """Parse Python source via `ast` and extract normalized call/assignment statements."""
+    statements, _, _ = extract_python_logical_statements_with_diagnostics(source)
     return statements
 
 
@@ -595,8 +688,11 @@ def strip_comments_with_diagnostics(source: str, language: str) -> tuple[str, li
                     e_ln = getattr(node, "end_lineno", 0)
                     for r in range(max(1, s_ln), min(len(lines_buf), e_ln) + 1):
                         lines_buf[r - 1] = [" " for _ in lines_buf[r - 1]]
-        except SyntaxError:
-            pass
+        except SyntaxError as exc:
+            malformed = True
+            warnings.append(
+                f"Python SyntaxError at line {exc.lineno or '?'}, column {exc.offset or '?'}: {exc.msg}"
+            )
 
         return "\n".join("".join(chars).rstrip() for chars in lines_buf), warnings, malformed
 
@@ -764,6 +860,21 @@ def _paren_delta_outside_strings(line: str) -> int:
     return delta
 
 
+def extract_logical_statements_with_diagnostics(
+    raw_source: str,
+    code_lines: list[str],
+    language: str,
+) -> tuple[list[LogicalStatement], list[str], bool]:
+    """Extract logical statements alongside parser warnings/malformed flags (V4-H2)."""
+    if language in ("env", "config", "yaml", "json", "toml", "terraform", "xml", "gradle", "dockerfile", "key"):
+        return [], [], False
+    if language == "python":
+        return extract_python_logical_statements_with_diagnostics(raw_source)
+
+    stmts = extract_logical_statements(raw_source, code_lines, language)
+    return stmts, [], False
+
+
 def extract_logical_statements(
     raw_source: str,
     code_lines: list[str],
@@ -791,7 +902,7 @@ def extract_logical_statements(
                 key = (ln, ln, rewritten)
                 if key not in seen:
                     seen.add(key)
-                    statements.append(LogicalStatement(ln, ln, rewritten, via_alias=True))
+                    statements.append(LogicalStatement(ln, ln, rewritten, via_alias=True, start_col=0, end_col=len(line_str)))
 
     # 2. Multi-line parenthesis continuation statements (e.g., Cipher.getInstance(\n "AES/ECB/PKCS5Padding"\n))
     n = len(code_lines)
@@ -812,7 +923,6 @@ def extract_logical_statements(
             end_ln = j
             if end_ln > start_ln and depth <= 0:
                 joined = re.sub(r"\s+", " ", " ".join(part for part in buf if part)).strip()
-                # Also normalize space directly inside empty parens / around dots/commas if helpful
                 rewritten, used_alias = _apply_alias_map(joined, alias_map)
                 key = (start_ln, end_ln, rewritten)
                 if key not in seen:
@@ -823,6 +933,8 @@ def extract_logical_statements(
                             end_line=end_ln,
                             normalized_text=rewritten,
                             via_alias=used_alias,
+                            start_col=0,
+                            end_col=len(code_lines[end_ln - 1]),
                         )
                     )
                 i = j

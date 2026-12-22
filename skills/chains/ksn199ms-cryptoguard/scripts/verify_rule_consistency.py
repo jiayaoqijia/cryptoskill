@@ -170,13 +170,18 @@ def check_rule_consistency(
         seen_families.add(fname)
 
         bspec = builtin_by_id.get(bid)
+        expected_builtin_sev = str(fam.get("builtin_severity") or psev).lower()
+        expected_semgrep_sev = str(fam.get("semgrep_severity") or psev).lower()
+        if "builtin_severity" in fam and expected_builtin_sev != psev and not str(fam.get("severity_rationale") or "").strip():
+            errors.append(
+                f"Policy family {fname!r} defines builtin_severity={expected_builtin_sev!r} != {psev!r} without severity_rationale"
+            )
         if bspec is None:
             errors.append(f"Policy family {fname!r} references missing built-in rule {bid!r}")
         else:
-            # Generic context-evaluated PRNG rule uses needs_investigation intentionally while Go Semgrep rule is medium.
-            if bspec.severity != psev and not (bid == "cses.prng.non-crypto-random" and bspec.severity == "needs_investigation"):
+            if bspec.severity != expected_builtin_sev:
                 errors.append(
-                    f"Policy family {fname!r} severity {psev!r} diverges from built-in rule {bid!r} ({bspec.severity!r})"
+                    f"Policy family {fname!r} expected built-in severity {expected_builtin_sev!r} diverges from rule {bid!r} ({bspec.severity!r})"
                 )
             if pcwe and pcwe not in bspec.cwe_ids:
                 errors.append(
@@ -190,9 +195,9 @@ def check_rule_consistency(
             _, srule = sentry
             smeta = srule.get("metadata") or {}
             scsev = str(smeta.get("crypto_severity") or "").lower()
-            if scsev != psev:
+            if scsev != expected_semgrep_sev:
                 errors.append(
-                    f"Policy family {fname!r} severity {psev!r} diverges from Semgrep rule {sid!r} ({scsev!r})"
+                    f"Policy family {fname!r} expected Semgrep severity {expected_semgrep_sev!r} diverges from rule {sid!r} ({scsev!r})"
                 )
             scwe = str(smeta.get("cwe") or "")
             if pcwe and scwe != pcwe:

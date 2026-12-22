@@ -126,6 +126,9 @@
       "builtin_id": "cses.prng.non-crypto-random",
       "semgrep_id": "cses.go.insecure-math-rand",
       "severity": "medium",
+      "builtin_severity": "needs_investigation",
+      "semgrep_severity": "medium",
+      "severity_rationale": "Built-in cross-language rule defers non-crypto PRNG context triage to needs_investigation; Go Semgrep rule targets Go math/rand at medium severity.",
       "cwe": "CWE-338"
     }
   ]

@@ -358,7 +358,7 @@ def adapt_semgrep(
         )
 
     if scanner_errors:
-        scan_status = "failed" if not findings else "partial_with_errors"
+        scan_status = "failed" if not findings else "partial"
     elif findings:
         scan_status = "completed_with_findings"
     else:
@@ -392,12 +392,19 @@ def adapt_sarif(
     tool_versions: dict[str, str] = {}
     counter = 0
 
-    for run in raw.get("runs", []):
+    raw_runs = raw.get("runs", [])
+    if not raw_runs:
+        scanner_errors.append("SARIF payload contains empty 'runs' array; no tool execution data recorded.")
+
+    for run in raw_runs:
         if not isinstance(run, dict):
             scanner_errors.append("Malformed SARIF run entry (expected object).")
             continue
-        tool_obj = run.get("tool") if isinstance(run.get("tool"), dict) else {}
-        driver = tool_obj.get("driver") if isinstance(tool_obj.get("driver"), dict) else {}
+        tool_obj = run.get("tool")
+        driver = tool_obj.get("driver") if isinstance(tool_obj, dict) else None
+        if not isinstance(tool_obj, dict) or not isinstance(driver, dict):
+            scanner_errors.append("SARIF run entry missing valid 'tool.driver' metadata.")
+            driver = {}
         tool_name = str(driver.get("name") or "sarif-tool")
         tool_versions[tool_name] = str(driver.get("semanticVersion") or driver.get("version") or "unknown")
         raw_rules = driver.get("rules") if isinstance(driver.get("rules"), list) else []
@@ -407,8 +414,11 @@ def adapt_sarif(
             if isinstance(inv, dict) and inv.get("executionSuccessful") is False:
                 scanner_errors.append(f"SARIF invocation reported executionSuccessful=false for {tool_name}.")
 
+        if "results" not in run or run.get("results") is None:
+            scanner_errors.append(f"SARIF run missing 'results' list for {tool_name}.")
+            continue
         results_list = run.get("results")
-        if results_list is not None and not isinstance(results_list, list):
+        if not isinstance(results_list, list):
             scanner_errors.append(f"Malformed SARIF results list for {tool_name}.")
             continue
 
@@ -760,33 +770,49 @@ def adapt_sslyze(
                         quantum_exposure="medium_signature_migration",
                     )
 
-        heartbleed_entry = scan.get("heartbleed") if isinstance(scan.get("heartbleed"), dict) else {}
-        heartbleed = heartbleed_entry.get("result") or {}
-        if isinstance(heartbleed, dict) and heartbleed.get("is_vulnerable_to_heartbleed") is True:
-            _add_tls_finding(
-                title="OpenSSL Heartbleed memory disclosure (CVE-2014-0160)",
-                classification="verified_vulnerability",
-                verification_status="verified",
-                file_path=endpoint,
-                line=0,
-                symbol="heartbleed",
-                detected_implementation="OpenSSL TLS heartbeat",
-                algorithm="TLS",
-                why_it_matters="Allows unauthenticated remote disclosure of server memory including private keys and credentials.",
-                evidence=f"{endpoint} reported is_vulnerable_to_heartbleed=true",
-                severity="critical",
-                confidence="high",
-                remediation_complexity="medium",
-                assessment_rationale="Verified Heartbleed response from live target.",
-                recommended_fix="Upgrade OpenSSL immediately, revoke and reissue all keys/certificates, rotate session secrets.",
-                safer_example="OpenSSL 3.x+ supported release",
-                verification_method=f"Re-run sslyze --heartbleed {endpoint}",
-                source_tool="sslyze",
-                rule_id="sslyze.heartbleed",
-                cwe_ids=["CWE-125"],
-                standards_references=["CVE-2014-0160"],
-                quantum_exposure="none",
-            )
+        heartbleed_entry = scan.get("heartbleed")
+        if not isinstance(heartbleed_entry, dict):
+            untested_checks.append(f"{endpoint}: Heartbleed NOT TESTED (missing from scan_result)")
+        else:
+            hb_status = heartbleed_entry.get("status")
+            hb_res = heartbleed_entry.get("result")
+            if hb_status not in (None, "COMPLETED"):
+                msg = f"{endpoint}: Heartbleed failed or incomplete (status={hb_status})"
+                if isinstance(hb_status, str) and (hb_status.startswith("ERROR") or "TIMEOUT" in hb_status.upper()):
+                    scanner_errors.append(msg)
+                    failed_checks += 1
+                untested_checks.append(f"{endpoint}: Heartbleed NOT TESTED (status={hb_status})")
+            elif not isinstance(hb_res, dict) or not isinstance(hb_res.get("is_vulnerable_to_heartbleed"), bool):
+                msg = f"{endpoint}: Heartbleed result missing boolean is_vulnerable_to_heartbleed"
+                scanner_errors.append(msg)
+                untested_checks.append(f"{endpoint}: Heartbleed NOT TESTED (missing result field)")
+            else:
+                completed_checks += 1
+                if hb_res["is_vulnerable_to_heartbleed"] is True:
+                    _add_tls_finding(
+                        title="OpenSSL Heartbleed memory disclosure (CVE-2014-0160)",
+                        classification="verified_vulnerability",
+                        verification_status="verified",
+                        file_path=endpoint,
+                        line=0,
+                        symbol="heartbleed",
+                        detected_implementation="OpenSSL TLS heartbeat",
+                        algorithm="TLS",
+                        why_it_matters="Allows unauthenticated remote disclosure of server memory including private keys and credentials.",
+                        evidence=f"{endpoint} reported is_vulnerable_to_heartbleed=true",
+                        severity="critical",
+                        confidence="high",
+                        remediation_complexity="medium",
+                        assessment_rationale="Verified Heartbleed response from live target.",
+                        recommended_fix="Upgrade OpenSSL immediately, revoke and reissue all keys/certificates, rotate session secrets.",
+                        safer_example="OpenSSL 3.x+ supported release",
+                        verification_method=f"Re-run sslyze --heartbleed {endpoint}",
+                        source_tool="sslyze",
+                        rule_id="sslyze.heartbleed",
+                        cwe_ids=["CWE-125"],
+                        standards_references=["CVE-2014-0160"],
+                        quantum_exposure="none",
+                    )
 
     # Deterministic scan completeness state (H-1): NEVER return completed_clean when any check failed or went untested
     if (failed_checks > 0 or scanner_errors) and completed_checks == 0:

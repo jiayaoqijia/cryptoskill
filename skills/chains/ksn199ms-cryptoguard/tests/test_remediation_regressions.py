@@ -6,11 +6,13 @@ import datetime as _dt
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -636,9 +638,15 @@ class TestRemediationRegressions(unittest.TestCase):
             rc_bad2 = cryptoguard.main(["ci", str(src), "--fail-on", "confirmed", "--strict-review", "--output-dir", str(out)])
             self.assertEqual(rc_bad2, 2)
 
-            (src / "review.py").write_text("import random\nid_val = random.randint(1, 100)\n", encoding="utf-8")
-            rc_strict = cryptoguard.main(["ci", str(src), "--fail-on", "high", "--strict-review", "--output-dir", str(out)])
-            self.assertEqual(rc_strict, 1)
+            (src / "review_high.py").write_text("import hashlib, jwt\nh = jwt.decode(tok, key)\n", encoding="utf-8")
+            # Under --fail-on high --strict-review: needs_investigation (severity=needs_investigation) does NOT bypass threshold,
+            # while high-severity suspected/needs_investigation finding DOES fail when matched by --fail-on high!
+            (src / "review_only.py").write_text("import random\nid_val = random.randint(1, 100)\n", encoding="utf-8")
+            (src / "review_high.py").unlink()
+            rc_strict_high_only_low_sev = cryptoguard.main(["ci", str(src), "--fail-on", "high", "--strict-review", "--output-dir", str(out)])
+            self.assertEqual(rc_strict_high_only_low_sev, 0)
+            rc_strict_low_threshold = cryptoguard.main(["ci", str(src), "--fail-on", "low", "--strict-review", "--output-dir", str(out)])
+            self.assertEqual(rc_strict_low_threshold, 1)
 
     def test_h3_html_script_injection_unicode_and_entity_escaping(self) -> None:
         findings = [
@@ -886,6 +894,476 @@ class TestRemediationRegressions(unittest.TestCase):
         drifted = verify_rule_consistency.check_rule_consistency(policy_override=pol)
         self.assertFalse(drifted["ok"])
         self.assertTrue(drifted["errors"])
+
+    # --- V4-H1: Source-occurrence deduplication ---
+    def test_v4_h1_deduplication_retains_distinct_occurrences_and_dedups_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # 1 & 2: Tuple expression + aliased same-line + multi-line + overlapping spans + cross-pass dedup
+            (root / "h1.py").write_text(
+                "import hashlib\n"
+                "import jwt as j\n"
+                "same_line = (j.encode({'sub': 'a'}, 'sec1', algorithm='HS256'), j.encode({'sub': 'b'}, 'sec2', algorithm='HS256'))\n"
+                "result = (\n"
+                "    j.encode({'sub': 'user1'}, 'secret', algorithm='HS256'),\n"
+                "    j.encode({'sub': 'user2'}, 'secret', algorithm='HS256'),\n"
+                ")\n"
+                "dup_check = hashlib.md5(b'x')\n",
+                encoding="utf-8",
+            )
+            # Overlapping multi-line expression in JS + two distinct calls on same line
+            (root / "h1.js").write_text(
+                "const crypto = require('crypto');\n"
+                "const pair = [crypto.createCipheriv('aes-128-ecb', k, null), crypto.createCipheriv('aes-192-ecb', k, null)];\n"
+                "const md5AndEcb = [crypto.createHash('md5').update(x), crypto.createCipheriv('aes-128-ecb', k, null)];\n",
+                encoding="utf-8",
+            )
+            res = scanner_engine.scan_target(root, assessment_id="v4-h1")
+            py_jwt = [f for f in res["findings"] if f["file"] == "h1.py" and f["rule_id"] == "cses.jwt.weak-hmac-secret-literal"]
+            self.assertEqual([f["line"] for f in py_jwt], [3, 3, 5, 6])
+            py_md5 = [f for f in res["findings"] if f["file"] == "h1.py" and f["rule_id"] == "cses.hash.legacy-md5-sha1"]
+            self.assertEqual(len(py_md5), 1)
+            js_ecb = [f for f in res["findings"] if f["file"] == "h1.js" and f["rule_id"] == "cses.js.deprecated-or-ecb-cipher"]
+            self.assertEqual([f["line"] for f in js_ecb], [2, 2, 3])
+            js_md5 = [f for f in res["findings"] if f["file"] == "h1.js" and f["rule_id"] == "cses.hash.legacy-md5-sha1"]
+            self.assertEqual(len(js_md5), 1)
+
+    # --- V4-H2: Python SyntaxError never silent clean ---
+    def test_v4_h2_python_syntax_error_reported_as_partial_with_recoverable_findings(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            p1 = root / "bad_only.py"
+            p1.write_text("def ok():\n    return 1\n\nif True print(1)\n", encoding="utf-8")
+            r1 = scanner_engine.scan_target(p1, assessment_id="v4-h2-only")
+            self.assertEqual(r1["scan_status"], "partial")
+            self.assertTrue(r1["parser_warnings"])
+            reason1 = r1["parser_warnings"][0]["reason"]
+            self.assertIn("bad_only.py", reason1)
+            self.assertIn("line 4", reason1)
+            self.assertIn("column", reason1)
+
+            p2 = root / "bad_with_finding.py"
+            p2.write_text("import hashlib\nh = hashlib.md5(data).hexdigest()\nif True print(1)\n", encoding="utf-8")
+            r2 = scanner_engine.scan_target(p2, assessment_id="v4-h2-finding")
+            self.assertEqual(r2["scan_status"], "partial")
+            self.assertTrue(any(f["rule_id"] == "cses.hash.legacy-md5-sha1" and f["line"] == 2 for f in r2["findings"]))
+            self.assertTrue(any("line 3" in w["reason"] for w in r2["parser_warnings"]))
+
+    # --- V4-H3: Inconclusive TLS errors never misclassified as protocol rejection ---
+    def test_v4_h3_inconclusive_tls_errors_never_emit_protocol_rejected_finding(self) -> None:
+        scope = _common.load_yaml_or_json(REPO_ROOT / "tests" / "fixtures" / "scope-valid-network.yaml")
+        host = scope["targets"]["endpoints"][0]["host"]
+
+        ambiguous_errors = [
+            ("tls_handshake_error", "sslv3 alert handshake failure"),
+            ("tls_handshake_error", "no ciphers available"),
+            ("tls_handshake_error", "tlsv1 alert internal error"),
+            ("tls_handshake_eof", "SSLEOFError: EOF occurred in violation of protocol"),
+            ("tls_handshake_error", "certificate verify failed: unable to get local issuer certificate"),
+        ]
+        for err_type, err_msg in ambiguous_errors:
+            with mock.patch.object(
+                tls_scanner,
+                "_probe_tls_version",
+                side_effect=[
+                    {"connected": False, "negotiated_version": None, "error_type": err_type, "error_message": err_msg},
+                    {"connected": True, "negotiated_version": "TLSv1.2", "cipher_name": "ECDHE-RSA-AES256-GCM-SHA384", "error_type": None, "error_message": None},
+                ],
+            ), mock.patch.object(
+                tls_scanner,
+                "_probe_legacy_tls_version",
+                return_value={"protocol": "L", "status": "disabled", "connected": False, "negotiated_version": None},
+            ):
+                res = tls_scanner.check_tls_endpoint(host, 443, scope_data=scope, scope_schema=self.scope_schema, reference_time=self.ref_time)
+            self.assertIsNone(res["tls13_supported"], msg=f"Ambiguous error {err_msg!r} falsely set tls13_supported")
+            self.assertEqual(res["protocol_support"]["TLSv1.3"]["status"], "handshake_failed")
+            self.assertFalse(any(f["finding_id"] == "CRYPTO-TLS-PROTO-001" for f in res["findings"]))
+            self.assertEqual(res["scan_status"], "partial")
+
+        # Explicit protocol rejection on legacy probe vs inconclusive failure on legacy probe
+        with mock.patch.object(tls_scanner.ssl.SSLContext, "wrap_socket", side_effect=tls_scanner.ssl.SSLError("sslv3 alert handshake failure")), \
+             mock.patch.object(tls_scanner.socket, "create_connection"):
+            lp_ambig = tls_scanner._probe_legacy_tls_version("127.0.0.1", 443, proto_label="TLSv1.0", version_attr="TLSv1", timeout=0.2)
+            self.assertEqual(lp_ambig["status"], "handshake_failed")
+        with mock.patch.object(tls_scanner.ssl.SSLContext, "wrap_socket", side_effect=tls_scanner.ssl.SSLError("tlsv1 alert protocol version")), \
+             mock.patch.object(tls_scanner.socket, "create_connection"):
+            lp_rej = tls_scanner._probe_legacy_tls_version("127.0.0.1", 443, proto_label="TLSv1.0", version_attr="TLSv1", timeout=0.2)
+            self.assertEqual(lp_rej["status"], "disabled")
+
+    # --- V4-H4: Unresolved modern TLS probes cannot report completed_clean ---
+    def test_v4_h4_unresolved_modern_tls_probes_never_report_completed_clean(self) -> None:
+        scope = _common.load_yaml_or_json(REPO_ROOT / "tests" / "fixtures" / "scope-valid-network.yaml")
+        host = scope["targets"]["endpoints"][0]["host"]
+        ok13 = {"connected": True, "negotiated_version": "TLSv1.3", "cipher_name": "TLS_AES_256_GCM_SHA384", "error_type": None, "error_message": None}
+        ok12 = {"connected": True, "negotiated_version": "TLSv1.2", "cipher_name": "ECDHE-RSA-AES256-GCM-SHA384", "error_type": None, "error_message": None}
+        rej = {"connected": False, "negotiated_version": None, "error_type": "tls_handshake_error", "error_message": "unsupported protocol"}
+        unres = {"connected": False, "negotiated_version": None, "error_type": "tls_handshake_error", "error_message": "handshake failure"}
+        leg_dis = {"protocol": "L", "status": "disabled", "connected": False, "negotiated_version": None}
+        leg_en = {"protocol": "TLSv1.0", "status": "enabled", "connected": True, "negotiated_version": "TLSv1", "cipher_name": "AES128-SHA"}
+
+        # 1. Both succeed -> completed_clean
+        with mock.patch.object(tls_scanner, "_probe_tls_version", side_effect=[ok13, ok12]), \
+             mock.patch.object(tls_scanner, "_probe_legacy_tls_version", return_value=leg_dis):
+            r = tls_scanner.check_tls_endpoint(host, 443, scope_data=scope, scope_schema=self.scope_schema, reference_time=self.ref_time)
+            self.assertEqual(r["scan_status"], "completed_clean")
+
+        # 2. Both conclusively unsupported -> non-clean with modern TLS finding
+        with mock.patch.object(tls_scanner, "_probe_tls_version", side_effect=[rej, rej]), \
+             mock.patch.object(tls_scanner, "_probe_legacy_tls_version", return_value=leg_dis):
+            r = tls_scanner.check_tls_endpoint(host, 443, scope_data=scope, scope_schema=self.scope_schema, reference_time=self.ref_time)
+            self.assertEqual(r["scan_status"], "completed_with_findings")
+            self.assertFalse(r["tls13_supported"])
+            self.assertFalse(r["tls12_supported"])
+
+        # 3 & 4 & 6. One resolves/rejected while other unresolved -> partial (never completed_clean)
+        for seq in ([ok13, unres], [unres, ok12], [rej, unres]):
+            with mock.patch.object(tls_scanner, "_probe_tls_version", side_effect=seq), \
+                 mock.patch.object(tls_scanner, "_probe_legacy_tls_version", return_value=leg_dis):
+                r = tls_scanner.check_tls_endpoint(host, 443, scope_data=scope, scope_schema=self.scope_schema, reference_time=self.ref_time)
+                self.assertEqual(r["scan_status"], "partial")
+                self.assertTrue(r["errors"])
+
+        # 5. Both probes fail -> failed
+        with mock.patch.object(tls_scanner, "_probe_tls_version", side_effect=[unres, unres]), \
+             mock.patch.object(tls_scanner, "_probe_legacy_tls_version", return_value=leg_dis):
+            r = tls_scanner.check_tls_endpoint(host, 443, scope_data=scope, scope_schema=self.scope_schema, reference_time=self.ref_time)
+            self.assertEqual(r["scan_status"], "failed")
+
+        # 7. Legacy succeeds while modern probes unresolved -> partial with legacy finding
+        with mock.patch.object(tls_scanner, "_probe_tls_version", side_effect=[unres, unres]), \
+             mock.patch.object(tls_scanner, "_probe_legacy_tls_version", side_effect=[leg_dis, leg_en, leg_dis]):
+            r = tls_scanner.check_tls_endpoint(host, 443, scope_data=scope, scope_schema=self.scope_schema, reference_time=self.ref_time)
+            self.assertEqual(r["scan_status"], "partial")
+            self.assertTrue(r["findings"])
+
+    # --- V4-H5: Markdown HTML tag escaping & dangerous link/image neutralization ---
+    def test_v4_h5_markdown_and_html_neutralize_active_html_and_unsafe_uris(self) -> None:
+        payloads = [
+            "<div onclick=alert(1)>x</div>",
+            "<video><source onerror=alert(1)></video>",
+            "<input autofocus onfocus=alert(1)>",
+            '<base href="javascript:alert(1)//">',
+            "<math><mi>x</mi></math>",
+            "[click](javascript:alert(1))",
+            "![img](data:image/svg+xml;base64,PHN2Zy8+)",
+            "[mixed](JaVaScRiPt:alert(1))",
+            "[ent](&#106;avascript:alert(1))",
+            "[ctrl](java\tscript:alert(1))",
+        ]
+        fdoc = {
+            "schema_version": "1.0.0",
+            "assessment_id": "v4-h5",
+            "generated_at": "2026-06-15T12:00:00Z",
+            "scan_status": "completed_with_findings",
+            "findings": [
+                {
+                    "finding_id": f"CG-H5-{idx}",
+                    "rule_id": "cses.test",
+                    "title": f"Finding {p}",
+                    "severity": "high",
+                    "confidence": "high",
+                    "classification": "misconfiguration",
+                    "verification_status": "verified",
+                    "file": f"f{idx}.py",
+                    "line": 1,
+                    "symbol": "",
+                    "detected_implementation": "test",
+                    "algorithm": "AES < 2048",
+                    "business_priority": "p1_urgent",
+                    "quantum_exposure": "none",
+                    "remediation_complexity": "low",
+                    "assessment_rationale": "r",
+                    "why_it_matters": f"Desc {p}",
+                    "evidence": f"line: {p}",
+                    "recommended_fix": f"Avoid RSA < 2048; Fix {p}",
+                    "safer_example": "safe()",
+                    "verification_method": "Check",
+                    "cwe_ids": ["CWE-79"],
+                    "standards_references": ["OWASP"],
+                    "source_tool": "cryptoguard-scanner",
+                }
+                for idx, p in enumerate(payloads, 1)
+            ],
+        }
+        reg = generate_risk_report.build_risk_register(fdoc, timestamp="2026-06-15T12:00:00Z")
+        rep = generate_risk_report.build_report_data(
+            findings_doc=fdoc,
+            register=reg,
+            scan_metadata={"scan_status": "completed_with_findings", "files_scanned": 1, "errors": []},
+            timestamp="2026-06-15T12:00:00Z",
+        )
+        md_txt = generate_risk_report.render_markdown_report(rep)
+        html_txt = generate_risk_report.render_html_report(rep)
+        md_outside_fences = re.sub(r"```text\n.*?\n```", "", md_txt, flags=re.DOTALL)
+        for bad in ("<div onclick", "<video>", "<source onerror", "<input autofocus", "<base href", "<math>"):
+            self.assertNotIn(bad, md_outside_fences)
+            self.assertNotIn(bad, html_txt)
+        for bad_link in ("](javascript:", "](data:", "](JaVaScRiPt:", "](&#106;avascript:", "](java\tscript:"):
+            self.assertNotIn(bad_link, md_outside_fences)
+        self.assertIn("[blocked-unsafe-uri]", md_outside_fences)
+        self.assertIn("RSA < 2048", md_txt)
+
+    # --- V4-H6: Recursive plural, nested, and scalar redaction ---
+    def test_v4_h6_recursive_redaction_plural_nested_scalar_and_safe_placeholders(self) -> None:
+        sample = {
+            "secrets": ["topsecret1"],
+            "tokens": ["tok1abcd"],
+            "passwords": ["pw1abcd"],
+            "apiKeys": ["custom-key-value-abcdef"],
+            "password": 123456,
+            "nested_pw": {"password": {"value": "hunter2", "algorithm": "Argon2id"}},
+            "api_key": {"value": "abcd1234efgh5678"},
+            "items": [{"clientSecrets": [{"raw": "deepNestedSecret99"}]}],
+            "placeholder_secret": "${ENV_SECRET}",
+            "safe_metadata": {"algorithm": "AES-256-GCM", "key_size_bits": 256},
+        }
+        red, hits = redact_sensitive_output.redact_object(sample)
+        self.assertGreaterEqual(hits, 8)
+        dumped = json.dumps(red)
+        for sec in ("topsecret1", "tok1abcd", "pw1abcd", "custom-key-value-abcdef", "123456", "hunter2", "abcd1234efgh5678", "deepNestedSecret99"):
+            self.assertNotIn(sec, dumped)
+        self.assertEqual(red["nested_pw"]["password"]["algorithm"], "Argon2id")
+        self.assertEqual(red["placeholder_secret"], "${ENV_SECRET}")
+        self.assertEqual(red["safe_metadata"]["algorithm"], "AES-256-GCM")
+
+    # --- V4-M1: --strict-review respects --fail-on threshold ---
+    def test_v4_m1_strict_review_respects_fail_on_severity_threshold(self) -> None:
+        findings = [
+            {"finding_id": "CG-H-REV", "severity": "high", "verification_status": "needs_investigation"},
+            {"finding_id": "CG-M-REV", "severity": "medium", "verification_status": "suspected"},
+            {"finding_id": "CG-NI-REV", "severity": "needs_investigation", "verification_status": "needs_investigation"},
+        ]
+        self.assertEqual(cryptoguard._evaluate_ci_policy(findings, fail_on="critical", allow_needs_review=False), (False, []))
+        self.assertEqual(cryptoguard._evaluate_ci_policy(findings, fail_on="high", allow_needs_review=False), (True, ["CG-H-REV"]))
+        self.assertEqual(cryptoguard._evaluate_ci_policy(findings, fail_on="medium", allow_needs_review=False), (True, ["CG-H-REV", "CG-M-REV"]))
+        self.assertEqual(cryptoguard._evaluate_ci_policy(findings, fail_on="low", allow_needs_review=False), (True, ["CG-H-REV", "CG-M-REV", "CG-NI-REV"]))
+        self.assertEqual(cryptoguard._evaluate_ci_policy(findings, fail_on="any", allow_needs_review=None), (True, ["CG-H-REV", "CG-M-REV", "CG-NI-REV"]))
+
+    # --- V4-M2: Python import canonicalization ---
+    def test_v4_m2_python_import_canonicalization_aliased_unaliased_and_shadowed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "imports.py").write_text(
+                "from jwt import encode, decode as dec\n"
+                "from hmac import new as hnew\n"
+                "from other_lib import encode as other_enc\n"
+                "def handler(tok, key):\n"
+                "    t1 = encode({'sub': 'u'}, 'shortkey', algorithm='HS256')\n"
+                "    c1 = dec(tok, options={'verify_signature': False})\n"
+                "    m1 = hnew(b'short', b'msg', 'sha256')\n"
+                "    o1 = other_enc({'sub': 'u'}, 'shortkey', algorithm='HS256')\n"
+                "    return t1, c1, m1, o1\n"
+                "def benign_local():\n"
+                "    def new(a, b, c):\n"
+                "        return (a, b, c)\n"
+                "    return new(b'short', b'msg', 'sha256')\n",
+                encoding="utf-8",
+            )
+            res = scanner_engine.scan_target(root, assessment_id="v4-m2")
+            hits = {(f["line"], f["rule_id"]) for f in res["findings"]}
+            self.assertIn((5, "cses.jwt.weak-hmac-secret-literal"), hits)
+            self.assertIn((6, "cses.jwt.alg-none-or-disabled-verify"), hits)
+            self.assertIn((7, "cses.crypto.short-literal-hmac-key"), hits)
+            self.assertFalse(any(ln in (8, 13) for ln, _ in hits))
+
+    # --- V4-M3: CBOM excludes detector hints from library components ---
+    def test_v4_m3_cbom_excludes_detector_hints_from_libraries(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "crypto.py").write_text(
+                "import hashlib\n"
+                "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n"
+                "h = hashlib.sha256(b'abc').hexdigest()\n"
+                "ct = AESGCM(key).encrypt(nonce, b'data', None)\n",
+                encoding="utf-8",
+            )
+            scan_res = scanner_engine.scan_target(root, assessment_id="v4-m3")
+            cbom = generate_cbom.build_cbom_from_inventory(scan_res["inventory"], timestamp="2026-06-15T12:00:00Z")
+            self.assertEqual([c for c in cbom["components"] if c["type"] == "library"], [])
+            self.assertEqual(cbom["dependencies"], [])
+            self.assertTrue(
+                any(
+                    any(p["name"] == "cses:implementation_hint" for p in c.get("properties", []))
+                    for c in cbom["components"]
+                )
+            )
+
+    # --- V4-M4: Semgrep partial_with_errors eliminated; validates report schema ---
+    def test_v4_m4_semgrep_errors_emit_canonical_partial_validating_report_schema(self) -> None:
+        raw = {
+            "version": "1.99.0",
+            "errors": [{"message": "parse timeout on one file"}],
+            "results": [
+                {
+                    "check_id": "rules.python.cses.python.ecb-mode",
+                    "path": "a.py",
+                    "start": {"line": 1, "col": 1},
+                    "extra": {"severity": "ERROR", "message": "ECB mode", "metadata": {"crypto_severity": "high"}},
+                }
+            ],
+        }
+        norm = normalize_findings.adapt_semgrep(raw, "v4-m4", "2026-06-15T12:00:00Z")
+        self.assertEqual(norm["scan_status"], "partial")
+        reg = generate_risk_report.build_risk_register(norm, timestamp="2026-06-15T12:00:00Z")
+        rep = generate_risk_report.build_report_data(
+            findings_doc=norm,
+            register=reg,
+            scan_metadata={"scan_status": norm["scan_status"], "files_scanned": 1, "errors": norm["scanner_errors"]},
+            timestamp="2026-06-15T12:00:00Z",
+        )
+        rep_schema = _common.load_json(REPO_ROOT / "schemas" / "report.schema.json")
+        self.assertEqual(_common.validate_against_schema(rep, rep_schema), [])
+
+    # --- V4-M5: SSLyze Heartbleed completeness tracking ---
+    def test_v4_m5_sslyze_heartbleed_all_seven_completeness_states(self) -> None:
+        base_ok_suites = {
+            k: {"status": "COMPLETED", "result": {"accepted_cipher_suites": []}}
+            for k in ("ssl_2_0_cipher_suites", "ssl_3_0_cipher_suites", "tls_1_0_cipher_suites", "tls_1_1_cipher_suites")
+        }
+        base_ok_suites["tls_1_2_cipher_suites"] = {
+            "status": "COMPLETED",
+            "result": {"accepted_cipher_suites": [{"cipher_suite": {"name": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"}}]},
+        }
+        base_ok_suites["tls_1_3_cipher_suites"] = {
+            "status": "COMPLETED",
+            "result": {"accepted_cipher_suites": [{"cipher_suite": {"name": "TLS_AES_256_GCM_SHA384"}}]},
+        }
+        base_ok_suites["certificate_info"] = {
+            "status": "COMPLETED",
+            "result": {"certificate_deployments": [{"path_validation_results": [{"was_validation_successful": True}]}]},
+        }
+
+        def _run_hb(hb_entry: Any) -> dict:
+            cmds = dict(base_ok_suites)
+            if hb_entry is not None:
+                cmds["heartbleed"] = hb_entry
+            return normalize_findings.adapt_sslyze(
+                {"server_scan_results": [{"server_location": {"hostname": "app.test", "port": 443}, "scan_status": "COMPLETED", "scan_result": cmds}]},
+                "v4-m5",
+                "2026-06-15T12:00:00Z",
+            )
+
+        self.assertEqual(_run_hb(None)["scan_status"], "partial")  # 1. missing
+        self.assertEqual(_run_hb({"status": "ERROR_RUNTIME"})["scan_status"], "partial")  # 2. error
+        self.assertEqual(_run_hb({"status": "TIMEOUT"})["scan_status"], "partial")  # 3. timeout
+        self.assertEqual(_run_hb({"status": "COMPLETED", "result": None})["scan_status"], "partial")  # 4. null result
+        self.assertEqual(_run_hb({"status": "COMPLETED", "result": {}})["scan_status"], "partial")  # 5. missing bool
+        self.assertEqual(_run_hb({"status": "COMPLETED", "result": {"is_vulnerable_to_heartbleed": False}})["scan_status"], "completed_clean")  # 6. false
+        r_vuln = _run_hb({"status": "COMPLETED", "result": {"is_vulnerable_to_heartbleed": True}})  # 7. true
+        self.assertEqual(r_vuln["scan_status"], "completed_with_findings")
+        self.assertEqual(r_vuln["findings"][0]["rule_id"], "sslyze.heartbleed")
+
+    # --- V4-M6: HMAC & bcrypt API coverage ---
+    def test_v4_m6_hmac_and_bcrypt_across_all_advertised_languages(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "mac.py").write_text(
+                "import hmac, hashlib\n"
+                "hmac.new(b'tiny', msg, hashlib.sha256)\n"
+                "hmac.new(os.environ['HMAC_KEY'].encode(), msg, hashlib.sha256)\n",
+                encoding="utf-8",
+            )
+            (root / "mac.js").write_text(
+                "const crypto = require('crypto');\n"
+                "const bcrypt = require('bcrypt');\n"
+                "crypto.createHmac('sha256', 'tiny');\n"
+                "crypto.createHmac('sha256', 'very_long_synthetic_secret_key_for_hmac_tests');\n"
+                "bcrypt.hash(pwd, 4, (err, h) => {});\n"
+                "bcrypt.hash(pwd, 12, (err, h) => {});\n",
+                encoding="utf-8",
+            )
+            (root / "mac.go").write_text(
+                "package main\n"
+                "func f() { _ = hmac.New(sha256.New, []byte(\"tiny\")) }\n",
+                encoding="utf-8",
+            )
+            (root / "extra.py").write_text("import bcrypt\nbcrypt.gensalt(rounds=4)\n", encoding="utf-8")
+            (root / "Extra.java").write_text("class E { String s = BCrypt.gensalt(4); }\n", encoding="utf-8")
+            (root / "Extra.kt").write_text("val s = BCrypt.withDefaults().hashToString(4, pwd)\n", encoding="utf-8")
+            (root / "extra.php").write_text("<?php password_hash($p, PASSWORD_BCRYPT, ['cost' => 4]);\n", encoding="utf-8")
+            (root / "extra.rb").write_text("BCrypt::Password.create(pwd, cost: 4)\n", encoding="utf-8")
+
+            res = scanner_engine.scan_target(root, assessment_id="v4-m6")
+            hits = {(f["file"], f["line"], f["rule_id"]) for f in res["findings"]}
+            self.assertIn(("mac.py", 2, "cses.crypto.short-literal-hmac-key"), hits)
+            self.assertNotIn(("mac.py", 3, "cses.crypto.short-literal-hmac-key"), hits)
+            self.assertIn(("mac.js", 3, "cses.crypto.short-literal-hmac-key"), hits)
+            self.assertNotIn(("mac.js", 4, "cses.crypto.short-literal-hmac-key"), hits)
+            self.assertIn(("mac.js", 5, "cses.crypto.weak-bcrypt-cost"), hits)
+            self.assertNotIn(("mac.js", 6, "cses.crypto.weak-bcrypt-cost"), hits)
+            self.assertIn(("mac.go", 2, "cses.crypto.short-literal-hmac-key"), hits)
+            for fname in ("extra.py", "Extra.java", "Extra.kt", "extra.php", "extra.rb"):
+                self.assertTrue(any(f == fname and r == "cses.crypto.weak-bcrypt-cost" for f, _, r in hits), msg=fname)
+
+    # --- V4-M7: CBOM digest & serial computed AFTER redaction ---
+    def test_v4_m7_cbom_digest_and_serial_computed_after_redaction(self) -> None:
+        import hashlib, uuid
+        def _inv(sec: str) -> dict:
+            return {
+                "schema_version": "1.0.0",
+                "assessment_id": "v4-m7",
+                "generated_at": "2026-06-15T12:00:00Z",
+                "components": [
+                    {
+                        "component_id": "inv-1",
+                        "component_name": "HMAC",
+                        "algorithm": "HMAC-SHA256",
+                        "cryptographic_purpose": "message-authentication",
+                        "implementation_library": "cryptography",
+                        "library_version": "44.0.0",
+                        "programming_language": "python",
+                        "source_file": "app.py",
+                        "location": {"line": 2},
+                        "associated_asset": "app.py",
+                        "evidence": {"snippet_redacted": f'JWT_SECRET = "{sec}"'},
+                        "discovery_method": "cryptoguard-scanner",
+                        "confidence": "high",
+                        "assessment_status": "assessed",
+                        "timestamp": "2026-06-15T12:00:00Z",
+                    }
+                ],
+            }
+
+        cbom_a = generate_cbom.build_cbom_from_inventory(_inv("SecretOne_123456"), timestamp="2026-06-15T12:00:00Z")
+        cbom_b = generate_cbom.build_cbom_from_inventory(_inv("SecretTwo_999999"), timestamp="2026-06-15T12:00:00Z")
+        self.assertEqual(cbom_a["serialNumber"], cbom_b["serialNumber"])
+        expected_digest = hashlib.sha256(
+            json.dumps(
+                {"assessment_id": "v4-m7", "components": cbom_a["components"], "dependencies": cbom_a["dependencies"]},
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        ).hexdigest()
+        props = {p["name"]: p["value"] for p in cbom_a["metadata"]["properties"]}
+        self.assertEqual(props["cses:content_sha256"], expected_digest)
+        self.assertEqual(cbom_a["serialNumber"], f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_DNS, f'cryptoguard:cbom:{expected_digest}')}")
+
+    # --- V4-L1: Empty/malformed SARIF never completed_clean ---
+    def test_v4_l1_empty_and_malformed_sarif_never_completed_clean(self) -> None:
+        r_empty = normalize_findings.adapt_sarif({"runs": []}, "v4-l1", "2026-06-15T12:00:00Z")
+        self.assertEqual(r_empty["scan_status"], "failed")
+        self.assertTrue(r_empty["scanner_errors"])
+
+        r_no_driver = normalize_findings.adapt_sarif({"runs": [{"results": []}]}, "v4-l1", "2026-06-15T12:00:00Z")
+        self.assertEqual(r_no_driver["scan_status"], "failed")
+
+        r_no_results = normalize_findings.adapt_sarif({"runs": [{"tool": {"driver": {"name": "Tool"}}}]}, "v4-l1", "2026-06-15T12:00:00Z")
+        self.assertEqual(r_no_results["scan_status"], "failed")
+
+        r_clean = normalize_findings.adapt_sarif({"runs": [{"tool": {"driver": {"name": "Tool"}}, "results": []}]}, "v4-l1", "2026-06-15T12:00:00Z")
+        self.assertEqual(r_clean["scan_status"], "completed_clean")
+
+    # --- V4-L2: Rule consistency rejects undocumented PRNG drift ---
+    def test_v4_l2_rule_consistency_rejects_undocumented_prng_drift(self) -> None:
+        pol = _common.load_json(REPO_ROOT / "schemas" / "rule-policy.json")
+        prng = [f for f in pol["rule_families"] if f["family"] == "go_math_rand"][0]
+        prng.pop("severity_rationale", None)
+        no_rationale = verify_rule_consistency.check_rule_consistency(policy_override=pol)
+        self.assertFalse(no_rationale["ok"])
+
+        prng.pop("builtin_severity", None)
+        undocumented = verify_rule_consistency.check_rule_consistency(policy_override=pol)
+        self.assertFalse(undocumented["ok"])
 
 
 if __name__ == "__main__":

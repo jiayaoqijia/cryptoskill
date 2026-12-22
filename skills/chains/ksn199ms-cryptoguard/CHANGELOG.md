@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-22
+
+### Security & Reliability Fixes
+- **Occurrence-Based Deduplication (`V4-H1`):** Replaced broad line/statement overlap checks in `scripts/scanner_engine.py` and `scripts/ast_analyzer.py` with exact source-occurrence and 1-for-1 multiset containment so multiple vulnerable calls on one line or inside tuples/multiline expressions are preserved without losing cross-pass deduplication.
+- **Explicit Python `SyntaxError` Diagnostics (`V4-H2`):** Stopped silently ignoring `SyntaxError` in `ast_analyzer.py`; invalid Python syntax now records filename, line, column, and parser message in `parser_warnings` and marks `scan_status="partial"` while keeping recoverable line scanning active.
+- **TLS Handshake & Completeness Integrity (`V4-H3`, `V4-H4`):** Restricted definitive TLS protocol rejection in `scripts/tls_scanner.py` to explicit protocol-version alerts (leaving `handshake failure`, cipher mismatches, internal errors, EOFs, and cert errors as `handshake_failed` / unresolved) and ensured unresolved modern TLS probes report `partial` or `failed` instead of `completed_clean`.
+- **Markdown Sanitization (`V4-H5`):** Upgraded `scripts/generate_risk_report.py` to escape HTML-like tags and neutralize unsafe/obfuscated Markdown link and image URI schemes (`javascript:`, `data:`, `vbscript:`, control-char/entity bypasses) across inline prose and tables.
+- **Recursive Secret Redaction (`V4-H6`):** Updated `scripts/redact_sensitive_output.py` to handle pluralized keys (`secrets`, `tokens`, `passwords`, `apiKeys`), propagate sensitive parent context through nested dicts/lists/tuples, and redact numeric/scalar secret values while preserving safe metadata/placeholders.
+- **CI Policy Alignment (`V4-M1`):** Aligned `_evaluate_ci_policy` in `scripts/cryptoguard.py` with CLI help so `--strict-review` makes review findings eligible to fail CI when matched by `--fail-on` rather than bypassing the configured severity threshold.
+- **Python Import Canonicalization (`V4-M2`):** Expanded `_collect_python_aliases` with scope-aware resolution for unaliased and aliased imports (`from jwt import encode, decode`, `from hmac import new`, `hashlib`, `ssl`, `random`, `bcrypt`) while ignoring shadowed local definitions.
+- **CBOM Library Accuracy & Redacted Identity (`V4-M3`, `V4-M7`):** Separated heuristic/detector hints (`cses:implementation_hint`) from verified package library components (`scripts/scanner_engine.py`, `scripts/generate_cbom.py`) and computed SHA-256 digests and UUIDv5 serials strictly over the redacted CBOM payload.
+- **External Adapters & Consistency Checker (`V4-M4`, `V4-M5`, `V4-L1`, `V4-L2`):** Normalized Semgrep error states to canonical `partial` (validating against `schemas/report.schema.json`), added full Heartbleed check-completeness tracking to `adapt_sslyze`, treated empty/malformed SARIF `runs` as `failed`/`partial`, and replaced hard-coded PRNG drift exemptions in `scripts/verify_rule_consistency.py` with explicit documented `severity_rationale` policy metadata in `schemas/rule-policy.json`.
+- **HMAC & bcrypt Rule Coverage (`V4-M6`):** Added balanced-argument validation in `scripts/scanner_rules.py` covering Python `hmac.new`, Node.js `crypto.createHmac`, Go `hmac.New`, and sync/async/callback/keyword bcrypt APIs across all advertised languages.
+
 ## [0.4.0] - 2026-12-21
 
 ### Added
@@ -17,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Enforced explicit `allowed_operations` for network scope requests and canonical IPv4/IPv6/URL/host:port/wildcard exclusion normalization in `scripts/validate_scope.py` (`C-1`, `M-2`).
-- Hardened CI policy semantics in `scripts/cryptoguard.py`: `--fail-on any` blocks all findings, `--strict-review` fails on `needs_investigation` regardless of severity threshold, contradictory flag combinations exit `2`, and `nothing_scanned` exits `2` consistently unless `--allow-nothing-scanned` is supplied to `scan` (`H-2`).
+- Hardened CI policy semantics in `scripts/cryptoguard.py`: `--fail-on any` blocks all findings, `--strict-review` makes review findings eligible to fail CI when matched by the configured `--fail-on` threshold, contradictory flag combinations exit `2`, and `nothing_scanned` exits `2` consistently unless `--allow-nothing-scanned` is supplied to `scan` (`H-2`, `V4-M1`).
 - Replaced counter-based CBOM UUIDv5 serials with canonical SHA-256 content-digest serials, omitted fabricated `cryptoProperties` on `library` entries in `schemas/cbom.schema.json`, and updated `crypto_classifier.py` to distinguish unauthenticated `ChaCha20` from `ChaCha20-Poly1305` and add `SHA-224`/`SHA3-224` (`H-6`, `M-3`).
 - Aligned `README.md` and `SKILL.md` capability counts (`14 languages + common`), scope requirements, TLS boundaries, exit codes, and best-effort redaction disclaimers (`M-7`).
 
