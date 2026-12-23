@@ -14,18 +14,18 @@
        even if `'unsafe-inline'` allows inline ones. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://api.cryptoskill.org; font-src 'self'; base-uri 'self'; form-action 'self';">
   <title>Keel Trade Keel Component Discovery - CryptoSkill | Crypto AI Agent Skill</title>
-  <meta name="description" content="Find the Keel component(s) that implement a concept the user names: search by concept, batch the candidates&#x27; schemas, show what precedes and follows the be">
+  <meta name="description" content="Use when the person asks whether Keel can express a concept or which building block does something: &quot;is there a component for X?&quot;, &quot;what does Y i">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://cryptoskill.org/skills/mcp-servers/keel-trade-keel-component-discovery.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Keel Trade Keel Component Discovery - CryptoSkill">
-  <meta property="og:description" content="Find the Keel component(s) that implement a concept the user names: search by concept, batch the candidates&#x27; schemas, show what precedes and follows the be">
+  <meta property="og:description" content="Use when the person asks whether Keel can express a concept or which building block does something: &quot;is there a component for X?&quot;, &quot;what does Y i">
   <meta property="og:url" content="https://cryptoskill.org/skills/mcp-servers/keel-trade-keel-component-discovery.html">
   <meta property="og:site_name" content="CryptoSkill">
   <meta property="og:image" content="https://cryptoskill.org/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Keel Trade Keel Component Discovery - CryptoSkill">
-  <meta name="twitter:description" content="Find the Keel component(s) that implement a concept the user names: search by concept, batch the candidates&#x27; schemas, show what precedes and follows the be">
+  <meta name="twitter:description" content="Use when the person asks whether Keel can express a concept or which building block does something: &quot;is there a component for X?&quot;, &quot;what does Y i">
   <meta name="twitter:site" content="@cryptaborgs">
   <meta name="twitter:image" content="https://cryptoskill.org/og-image.png">
   <link rel="icon" href="../../favicon.ico" sizes="any">
@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="../../styles.css?v=1d7d1559">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-3VP1G7H67L"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-3VP1G7H67L');</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Keel Trade Keel Component Discovery", "description": "Find the Keel component(s) that implement a concept the user names: search by concept, batch the candidates' schemas, show what precedes and follows the best one. Use when the user asks \"what component does X\", \"is there a way to Z\", \"find a component for Y\", or names a trading concept and wants what implements it. Not for composing a strategy (strategy-creation) or for one already-named component (keel_components_get).", "applicationCategory": "DeveloperApplication", "url": "https://cryptoskill.org/skills/mcp-servers/keel-trade-keel-component-discovery.html", "author": {"@type": "Organization", "name": "keel-trade"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Keel Trade Keel Component Discovery", "description": "Use when the person asks whether Keel can express a concept or which building block does something: \"is there a component for X?\", \"what does Y in Keel?\", \"can Keel do Z?\", or names a trading concept and wants what implements it. Covers searching by concept, reading the candidates' contracts in one batch, and where the pick sits in a pipeline. Not for writing a whole strategy (strategy-creation) or for a strategy's own result (backtest-and-analyze).", "applicationCategory": "DeveloperApplication", "url": "https://cryptoskill.org/skills/mcp-servers/keel-trade-keel-component-discovery.html", "author": {"@type": "Organization", "name": "keel-trade"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 </head>
 <body>
   <nav class="navbar"><div class="container">
@@ -69,7 +69,7 @@
       <span class="skill-badge" style="background:rgba(34,197,94,0.12);color:#22c55e">PASS</span>
       <span class="skill-badge trust-flag-badge trust-flag-mostly-unknown" title="0 true, 1 unknown of 11 capability flags">0 known &middot; 1 unknown</span>
     </div>
-    <p class="skill-page-desc">Find the Keel component(s) that implement a concept the user names: search by concept, batch the candidates&#x27; schemas, show what precedes and follows the best one. Use when the user asks &quot;what component does X&quot;, &quot;is there a way to Z&quot;, &quot;find a component for Y&quot;, or names a trading concept and wants what implements it. Not for composing a strategy (strategy-creation) or for one already-named component (keel_components_get).</p>
+    <p class="skill-page-desc">Use when the person asks whether Keel can express a concept or which building block does something: &quot;is there a component for X?&quot;, &quot;what does Y in Keel?&quot;, &quot;can Keel do Z?&quot;, or names a trading concept and wants what implements it. Covers searching by concept, reading the candidates&#x27; contracts in one batch, and where the pick sits in a pipeline. Not for writing a whole strategy (strategy-creation) or for a strategy&#x27;s own result (backtest-and-analyze).</p>
 
     <h2>Install</h2>
     <div class="install-cmd"><span class="prompt">$</span> <code>cp -r cryptoskill/skills/mcp-servers/keel-trade-keel-component-discovery .claude/skills/</code></div>
@@ -83,7 +83,7 @@
 
     <h2>Quality Score</h2>
     <div class="skill-meta" style="margin-top:8px">
-      <span>Score: <strong>45/100</strong></span>
+      <span>Score: <strong>48/100</strong></span>
       <span>Grade: <strong>C</strong></span>
       <span>Risk Gate: <strong>PASS</strong></span>
     </div>
@@ -113,7 +113,7 @@
       <p class="trust-foot">Auto-generated by cryptoskill/extract-capabilities/0.3.1 &middot; hosted-service list version 2026-09-06 &middot; <a href="../../TRUST.md" target="_blank" rel="noopener">how this is computed</a></p>
     </div>
 
-    <section class="related-strip"><h2>Other by @keel-trade</h2><div class="related-strip-list"><a class="related-strip-card" href="../mcp-servers/keel-trade-strategy-creation.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Keel Trade Strategy Creation</span></a><a class="related-strip-card" href="../mcp-servers/keel-trade-keel-strategy-creation.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Keel Trade Keel Strategy Creation</span></a><a class="related-strip-card" href="../mcp-servers/keel-trade-keel-indicators.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Keel Trade Keel Indicators</span></a><a class="related-strip-card" href="../mcp-servers/keel-trade-recover-from-error.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Keel Trade Recover From Error</span></a><a class="related-strip-card" href="../mcp-servers/keel-trade-deploy-and-monitor.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Keel Trade Deploy And Monitor</span></a><a class="related-strip-card" href="../mcp-servers/keel-trade-keel-backtest-and-analyze.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Keel Trade Keel Backtest And Analyze</span></a></div></section>
+    <section class="related-strip"><h2>Other by @keel-trade</h2><div class="related-strip-list"><a class="related-strip-card" href="../mcp-servers/keel-trade-strategy-creation.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Keel Trade Strategy Creation</span></a><a class="related-strip-card" href="../mcp-servers/keel-trade-keel-indicators.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Keel Trade Keel Indicators</span></a><a class="related-strip-card" href="../mcp-servers/keel-trade-keel-strategy-creation.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Keel Trade Keel Strategy Creation</span></a><a class="related-strip-card" href="../mcp-servers/keel-trade-recover-from-error.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Keel Trade Recover From Error</span></a><a class="related-strip-card" href="../mcp-servers/keel-trade-deploy-and-monitor.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Keel Trade Deploy And Monitor</span></a><a class="related-strip-card" href="../mcp-servers/keel-trade-strategy-fork-and-iterate.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Keel Trade Strategy Fork And Iterate</span></a></div></section>
 <section class="related-strip"><h2>Other in MCP Servers</h2><div class="related-strip-list"><a class="related-strip-card" href="../mcp-servers/celo-official-mcp.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Celo Official Mcp</span></a><a class="related-strip-card" href="../mcp-servers/aibtc-official-mcp-server.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Aibtc Official Mcp Server</span></a><a class="related-strip-card" href="../mcp-servers/blockscout-implementation-plan-review.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Blockscout Implementation Plan Review</span></a><a class="related-strip-card" href="../mcp-servers/gemachdao-gdex-onboarding.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Gemachdao Gdex Onboarding</span></a><a class="related-strip-card" href="../mcp-servers/tuantqse90-moltnode.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Tuantqse90 Moltnode</span></a><a class="related-strip-card" href="../mcp-servers/vike-io-vike.html"><span class="related-strip-icon" aria-hidden="true">🔌</span><span class="related-strip-name">Vike Io Vike</span></a></div></section>
 
     <h2>Source</h2>

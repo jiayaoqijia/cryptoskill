@@ -25,13 +25,13 @@ references:
     why: "Universe selectors and resolved semantics behind EMPTY_UNIVERSE / unknown-symbol errors"
 level1:
   description: >
-    Get past a Keel refusal or a run of failures, and keep the person's
-    standing rules where Keel keeps them: each refusal's code and fix, the
-    connection and account checks, preferences recorded. Use when a call keeps
-    failing, someone pastes an error or asks "what's wrong?", or says
-    "remember how I work", "always ...", "never ..." or "what do you have
-    written about me?". Not for a single refusal whose answer already names its
-    fix.
+    Use when a Keel call keeps failing or being refused, or the person pastes
+    a Keel error or asks "what's wrong?"; and when the person states a standing
+    rule for every later Keel run (its costs, period, coins or report) or asks
+    what Keel has kept about how they work. Covers each refusal's code and fix,
+    the connection and account checks, and keeping those rules as preferences
+    where Keel keeps them. Not for a single refusal whose answer already names
+    its fix.
   references:
     - step: 0
       topic: "rule:<CODE>"

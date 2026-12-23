@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T12:32:16.436826+00:00",
+  "generated_at": "2026-12-23T18:30:28.308254+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -172882,6 +172882,68 @@
       },
       "hosted_operators": []
     },
+    "mcp-servers/keel-trade-keel-deploy-and-monitor": {
+      "name": "keel-deploy-and-monitor",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "mcp-servers/keel-trade-keel-indicators": {
       "name": "keel-indicators",
       "execution_model": "read_only",
@@ -173194,7 +173256,7 @@
     },
     "mcp-servers/keel-trade-keel-strategy-creation": {
       "name": "keel-strategy-creation",
-      "execution_model": "unknown",
+      "execution_model": "read_only",
       "capabilities": {
         "auto_invocable": {
           "value": null,
@@ -173212,7 +173274,7 @@
           "source": "extracted"
         },
         "can_write_files": {
-          "value": true,
+          "value": false,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -173256,7 +173318,7 @@
     },
     "mcp-servers/keel-trade-keel-strategy-fork-and-iterate": {
       "name": "keel-strategy-fork-and-iterate",
-      "execution_model": "unsigned_tx_builder",
+      "execution_model": "read_only",
       "capabilities": {
         "auto_invocable": {
           "value": null,
@@ -173289,7 +173351,7 @@
           "source": "extracted"
         },
         "can_move_funds": {
-          "value": true,
+          "value": false,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -293706,6 +293768,68 @@
       },
       "hosted_operators": []
     },
+    "wallets/espectrosint-espectrosint": {
+      "name": "espectrosint",
+      "execution_model": "unknown",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "wallets/exo-wallet": {
       "name": "exo-wallet",
       "execution_model": "read_only",
@@ -302461,28 +302585,28 @@
     }
   },
   "summary": {
-    "discovered": 4860,
-    "processed": 4860,
+    "discovered": 4862,
+    "processed": 4862,
     "skipped_no_skill_md": 0,
     "execution_models": {
-      "read_only": 3314,
+      "read_only": 3317,
       "router_orchestrator": 282,
       "unknown": 617,
       "analysis_only": 309,
-      "unsigned_tx_builder": 133,
+      "unsigned_tx_builder": 132,
       "local_executor": 123,
       "installer_bootstrap": 60,
       "custodial_executor": 22
     },
     "capability_counts": {
       "auto_invocable": 3,
-      "can_execute_shell": 1919,
+      "can_execute_shell": 1920,
       "can_install_code": 929,
       "can_write_files": 370,
-      "can_browse_web": 460,
+      "can_browse_web": 461,
       "can_spawn_subagents": 455,
-      "can_move_funds": 371,
-      "requires_private_key": 759,
+      "can_move_funds": 370,
+      "requires_private_key": 760,
       "requires_hosted_operator": 508,
       "uses_remote_install_script": 61,
       "mutable_remote_runtime": 929

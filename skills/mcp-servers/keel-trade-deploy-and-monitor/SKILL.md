@@ -23,13 +23,14 @@ references:
     why: "leverage is a risk decision: the caps and what to say once"
 level1:
   description: >
-    Start a saved strategy on paper, or hand it to the Keel web app to trade
-    with real money, and say when the person will know: what it rests on,
-    Keel's size in dollars, the paper run's finish line, the first reads. Use
-    when someone says "run it forward", "paper trade this", "try it without real
-    money", "tell me when I'll know", "can my account even trade this?", "I have
-    a few hundred dollars", "take it live", "put real money on it, but small" or
-    "deploy". Not for building, changing or backtesting a strategy.
+    Use when the person wants a tested strategy running, on paper or with real
+    money: "run it forward", "paper trade this", "try it without real money",
+    "tell me when I'll know", "can my account even trade this?", "I have a few
+    hundred dollars", "take it live", "put real money on it, but small" or
+    "deploy". Covers starting a paper run in one call, what it rests on, Keel's
+    size in dollars, the paper run's finish line and first reads, and the
+    hand-off to the Keel web app for real money. Not for building, changing or
+    backtesting a strategy.
   references:
     - step: 0
       topic: capability_boundaries
@@ -71,8 +72,11 @@ what they will decide there. This tool places no orders.
 
 <!-- profile: full -->
 
-`direct=true` is an operator path (inert unless `KEEL_ALLOW_DIRECT_DEPLOY=1`)
-and not the normal way to go live, however slow the handoff feels.
+With the live scope and an `account_id`, `keel_live_deploy` previews from here
+instead: the sizing, what blocks it, and a confirmation. `direct=true` with that
+confirmation starts the strategy, inside the limit the account's owner set.
+Without the scope or the account it returns the web link, and a hosted
+connection always returns the link.
 
 <!-- /profile -->
 

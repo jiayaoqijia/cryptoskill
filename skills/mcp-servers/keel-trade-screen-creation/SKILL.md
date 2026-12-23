@@ -38,13 +38,13 @@ references:
     why: "the lesson behind any validation issue code the dry run returns"
 level1:
   description: >
-    Build a Keel screen: a table of coins ranked now on a measure (funding,
-    returns, open interest, an indicator), the values it stores and the view
-    that shows them. Use when someone asks which coins are highest or lowest on
-    something right now ("which coins are paying the most funding, and is that
-    unusual for them?", "top movers this week", "who is paying for the losing
-    side"), wants a list of coins to look at again tomorrow, or asks to filter,
-    sort, label or retitle a screen. Not for a strategy that trades
+    Use when the person asks which coins are highest or lowest on something
+    right now ("which coins are paying the most funding, and is that unusual for
+    them?", "top movers this week", "who is paying for the losing side"), wants
+    a list of coins to look at again tomorrow, or asks to filter, sort, label or
+    retitle a screen. Covers building a Keel screen: a table of coins ranked now
+    on a measure (funding, returns, open interest, an indicator), the values it
+    stores and the view that shows them. Not for a strategy that trades
     (strategy-creation) or for what a saved strategy holds today.
   references:
     - step: 0

@@ -20,13 +20,14 @@ references:
     why: "leverage caps; why Sharpe over a short sample is noise"
 level1:
   description: >
-    Read the person's running books together: what needs attention, each
-    book's age, return and gap to the backtest it rests on, broken or a bad
-    stretch, and how a new strategy would sit beside them. Use when someone
-    asks "how are my books?", "anything need me today?", "is my paper book
-    still running?", "which one is the weakest?", "is it the same bet as what I
+    Use when the person asks how their running strategies are doing together:
+    "how are my books?", "anything need me today?", "is my paper book still
+    running?", "which one is the weakest?", "is it the same bet as what I
     already run?", "broken, or a bad stretch?", or about several running
-    strategies at once. Not for one backtest (backtest-and-analyze).
+    strategies at once. Covers reading the running books in one overview: what
+    needs attention, each book's age, return and gap to the backtest it rests
+    on, and how a new strategy would sit beside them. Not for one backtest
+    (backtest-and-analyze).
   references:
     - step: 0
       topic: capability_boundaries

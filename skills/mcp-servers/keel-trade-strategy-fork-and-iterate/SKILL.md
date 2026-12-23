@@ -42,14 +42,14 @@ references:
     why: "structural mistakes to flag (not fix) when you meet them in the existing source"
 level1:
   description: >
-    Change a strategy the person has, or start from one Keel has tested: the
-    smallest edit that does what they asked, saved as its next version with
-    the earlier ones kept, or a Library entry or share copied first. Use when
-    someone names a strategy and asks for a change ("it trades too much",
-    "give it a no-trade band", "size it properly", "no more than 2x", "use 28,
-    make that the new version"), asks whether a setting is right ("is 20 days
-    the right lookback?"), or wants "something tested I can run", a fork, or
-    "like that but ...". Not for a strategy from scratch (strategy-creation).
+    Use when the person names a strategy and asks for a change ("it trades too
+    much", "give it a no-trade band", "size it properly", "no more than 2x",
+    "use 28, make that the new version"), asks whether a setting is right ("is
+    20 days the right lookback?"), or wants "something tested I can run", a
+    fork, or "like that but ...". Covers the smallest edit that does what they
+    asked, saved as the strategy's next version with the earlier ones kept, or a
+    Library entry or share copied first. Not for a strategy from scratch
+    (strategy-creation).
   references:
     - step: 0
       topic: dsl_syntax

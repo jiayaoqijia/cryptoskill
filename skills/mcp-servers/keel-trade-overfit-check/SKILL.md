@@ -25,14 +25,13 @@ references:
     why: "each transform once; signal diversity over parameter variants when reading a fragile result"
 level1:
   description: >
-    Check whether a strategy's result holds beyond the period and settings it
-    was built on, with Keel's Check study: costs, delay, chance, its best coins
-    left out and the stretch after its split, each read against the person's
-    own bar. Use when someone asks "is it real?", "is this overfit?", "does
-    this actually work?", "did I get lucky?", "is it fragile?", "what if costs
-    double?", "out-of-sample" or "walk-forward", or wants a robustness check
-    of a strategy. Not for a first read of a backtest (backtest-and-analyze) or
-    for writing the strategy (strategy-creation).
+    Use when the person asks whether a result is real: "is it real?", "is this
+    overfit?", "does this actually work?", "did I get lucky?", "is it fragile?",
+    "what if costs double?", "out-of-sample" or "walk-forward", or wants a
+    robustness check of a strategy. Covers Keel's Check study: costs, delay,
+    chance, its best coins left out and the stretch after its split, each read
+    against the person's own bar. Not for a first read of a backtest
+    (backtest-and-analyze) or for writing the strategy (strategy-creation).
   references:
     - step: 0
       topic: research_recipes
@@ -147,8 +146,8 @@ subjects=[<strategy id>])` plans it on one strategy version: the backtest,
 - **A rule that loses before costs** is answered by that: costs, delay and
   chance can only make it smaller. The idea is tested with a control: the
   same exits after entries on other days.
-- **Windows.** With no dates the Check reads the strategy's default window and
-  splits it two thirds of the way through. A stretch the person names is first
+- **Windows.** With no dates the Check reads the last 365 days and splits them
+  two thirds of the way through. A stretch the person names is first
   one backtest on it beside the stretch the strategy was built on, on the same
   coins and costs: the built-on result first, then the new one. The Check on
   that stretch (`days={"start": ..., "end": ...}`, `split="YYYY-MM-DD"`) is the

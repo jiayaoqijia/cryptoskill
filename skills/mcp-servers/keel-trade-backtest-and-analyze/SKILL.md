@@ -37,14 +37,15 @@ references:
     why: "structural mistakes behind a zero-trade or wrong-direction result"
 level1:
   description: >
-    Read a Keel backtest so the person sees what a strategy did and why: the
+    Use when the person asks how a strategy performs or what it would have done:
+    "how does it perform?", "what's the Sharpe or drawdown?", "what do you
+    get?", "my own backtest says it does very well, what do you get?", "with and
+    without", "against just holding BTC", or to run or test it on a period or
+    coins it has not seen. Covers running a Keel backtest and reading it: the
     window, return, drawdown and costs, the result by coin and month by month,
-    funding apart from price, and the mechanism behind it. Use when someone asks
-    what a strategy would have done, how it performs, what its Sharpe or
-    drawdown is, "what do you get?", "my own backtest says it does very well,
-    what do you get?", "with and without", "against just holding BTC", to run or
-    test it, or to try it on a period or coins it has not seen. Not for writing
-    or changing the strategy (strategy-creation).
+    funding apart from price, and the mechanism behind it. Not for writing or
+    changing the strategy (strategy-creation) or for whether the result is real
+    (overfit-check).
   references:
     - step: 0
       topic: platform_operations

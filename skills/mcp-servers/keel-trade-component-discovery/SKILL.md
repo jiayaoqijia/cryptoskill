@@ -27,12 +27,12 @@ references:
     why: "the pattern a candidate usually lives in"
 level1:
   description: >
-    Find the Keel component or pattern that does a concept the person names:
-    search by concept, read the candidates' contracts in one batch, and say
-    where the pick sits in a pipeline. Use when someone asks "is there a
-    component for X?", "what does Y in Keel?", "can Keel do Z?", or names a
-    trading concept and wants what implements it. Not for writing a whole
-    strategy (strategy-creation) or for a strategy's own result
+    Use when the person asks whether Keel can express a concept or which
+    building block does something: "is there a component for X?", "what does Y
+    in Keel?", "can Keel do Z?", or names a trading concept and wants what
+    implements it. Covers searching by concept, reading the candidates'
+    contracts in one batch, and where the pick sits in a pipeline. Not for
+    writing a whole strategy (strategy-creation) or for a strategy's own result
     (backtest-and-analyze).
   references:
     - step: 0

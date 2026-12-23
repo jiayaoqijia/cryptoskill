@@ -60,16 +60,16 @@ references:
     why: "pipeline completeness: a backtest refuses a pipeline that does not end in weights, and names the missing step"
 level1:
   description: >
-    Write a Keel strategy or signal in the DSL from what the person describes:
-    find the parts, read their contracts, compose a rule no single component
-    does, dry-run until clean, save. Use when someone asks to build, make, write
-    or code a strategy, a trading system, a set of rules or a signal ("rank the
-    coins on momentum, long the top two, short the bottom two, only trade when
-    BTC is trending up", "put momentum on one scale at a few speeds", "long when
-    price dips under yesterday's low and comes back"), brings rules from another
-    platform to rebuild in Keel, or asks to change the rules of a strategy they
-    saved. Not for a ranking of coins now (screen-creation) or for reading a
-    backtest (backtest-and-analyze).
+    Use when the person describes a trading idea and wants it built: to build,
+    make, write or code a strategy, a trading system, a set of rules or a signal
+    ("rank the coins on momentum, long the top two, short the bottom two, only
+    trade when BTC is trending up", "put momentum on one scale at a few speeds",
+    "long when price dips under yesterday's low and comes back"), to rebuild
+    rules from another platform in Keel, or to change the rules of a strategy
+    they saved. Covers writing it in Keel's DSL: finding the parts, reading
+    their contracts, composing a rule no single component does, a clean dry run
+    and the save. Not for a ranking of coins now (screen-creation) or for
+    reading a backtest (backtest-and-analyze).
   references:
     - step: 1
       topic: strategy_paths
