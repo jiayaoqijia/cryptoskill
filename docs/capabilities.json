@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T18:28:47.113326+00:00",
+  "generated_at": "2026-12-23T00:43:34.261646+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -184943,7 +184943,7 @@
     },
     "mcp-servers/nirium-protocol-nirium-agentic-payments": {
       "name": "nirium-agentic-payments",
-      "execution_model": "unknown",
+      "execution_model": "router_orchestrator",
       "capabilities": {
         "auto_invocable": {
           "value": null,
@@ -184971,7 +184971,7 @@
           "source": "extracted"
         },
         "can_spawn_subagents": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -184981,12 +184981,12 @@
           "source": "extracted"
         },
         "requires_private_key": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
         "requires_hosted_operator": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -185001,7 +185001,9 @@
           "source": "extracted"
         }
       },
-      "hosted_operators": []
+      "hosted_operators": [
+        "circle.com"
+      ]
     },
     "mcp-servers/nodit-mcp": {
       "name": "nodit-mcp",
@@ -302466,8 +302468,8 @@
     "skipped_no_skill_md": 0,
     "execution_models": {
       "read_only": 3314,
-      "router_orchestrator": 281,
-      "unknown": 613,
+      "router_orchestrator": 282,
+      "unknown": 612,
       "analysis_only": 310,
       "unsigned_tx_builder": 137,
       "local_executor": 123,
@@ -302480,10 +302482,10 @@
       "can_install_code": 929,
       "can_write_files": 370,
       "can_browse_web": 460,
-      "can_spawn_subagents": 454,
+      "can_spawn_subagents": 455,
       "can_move_funds": 375,
-      "requires_private_key": 747,
-      "requires_hosted_operator": 508,
+      "requires_private_key": 748,
+      "requires_hosted_operator": 509,
       "uses_remote_install_script": 61,
       "mutable_remote_runtime": 929
     }
