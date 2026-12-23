@@ -1,155 +1,82 @@
 ---
 name: config
-description: View and modify StarkFi CLI configuration — set custom RPC URLs, switch networks, manage gas settings, and check transaction status. Use this skill when the user mentions RPC, rate limits, network settings, gas mode, gas token, configuration, settings, preferences, or wants to check a transaction hash. Also trigger when the user wants to customize their setup, troubleshoot connection issues, fix errors, switch between mainnet and testnet, change how gas is paid, enable free gas, "gas fees too high", "not working", verify whether a transaction succeeded, or check tx status — even if they don't say "config".
+description: Check a Starknet transaction, set spending limits, and change StarkFi's network, RPC endpoint or how fees are paid. Use when the user asks whether a transaction went through, wants to cap what an agent may spend, switch to testnet, or pay gas in another token.
 license: MIT
-compatibility: Requires Node.js 22+ and npx.
+compatibility: Requires Node.js 22.12 or later and internet access.
 metadata:
-    version: 0.1.0
     author: ahmetenesdur
-    category: utility
-allowed-tools:
-    - Bash(npx starkfi@latest config *)
-    - Bash(npx starkfi@latest tx-status *)
+    version: "0.9.0"
+allowed-tools: >-
+    Bash(npx starkfi@latest tx-status *)
+    Bash(npx starkfi@latest status *)
+    Bash(npx starkfi@latest config list *)
+    Bash(npx starkfi@latest limits show *)
+    Bash(npx starkfi@latest limits set --help)
 ---
 
-# Configuration & Utilities
+# Settings, limits and transaction status
 
-Manage local configuration for the StarkFi CLI and check transaction status on-chain. Configuration includes RPC endpoints, network selection, and gas payment settings.
-
-## Prerequisites
-
-- None for configuration commands (`config list`, `config set-*`, `config get-rpc`).
-- Active session required for `tx-status` and for `config list` to show the effective network source.
-
-## Configuration Commands
+## Did a transaction go through?
 
 ```bash
-# List all current settings
-npx starkfi@latest config list
-
-# Reset all settings to defaults
-npx starkfi@latest config reset
-
-# Set custom RPC URL
-npx starkfi@latest config set-rpc <url>
-
-# Get current RPC URL
-npx starkfi@latest config get-rpc
-
-# Switch network (takes effect immediately, no re-login needed)
-npx starkfi@latest config set-network <network>
-
-# Toggle developer-sponsored gas (Gasfree mode)
-npx starkfi@latest config set-gasfree <on|off>
-
-# Set gas payment token (for Gasless mode)
-npx starkfi@latest config set-gas-token <token>
+npx starkfi@latest tx-status 0x056b... --json
 ```
 
-## Transaction Status
+- `confirmed`: it took effect.
+- `reverted`: it had no effect except for the fee. Tell the user the `revertReason`.
+- `pending`: it may still go through. Wait and check again; do not send it a second time.
+- The code `TX_NOT_FOUND`: right after sending, try again in a few seconds. Otherwise check the hash and the network.
+
+## Spending limits
+
+Limits apply to every transaction from this machine, whether the user or an agent starts it. Suggest them before you send transactions for the user.
 
 ```bash
-npx starkfi@latest tx-status <hash>
+npx starkfi@latest limits show --json
+npx starkfi@latest limits set --per-tx 50 --daily 200 --approval-above 20 --json
+npx starkfi@latest limits set --allow-recipient 0x04a3... --json
 ```
 
-## Gas Modes
+- `--per-tx` and `--daily` cap the value in USD of one transaction and of any 24 hours. `--approval-above` makes StarkFi ask the user in person.
+- The first `--allow-recipient` blocks sending to everyone else. Say so before you set it.
+- **You may tighten limits, once the user has agreed to the numbers. Only the user may loosen them.** Raising or removing a limit, adding a recipient to an existing list and `limits clear` return `APPROVAL_REQUIRED` for you. The user runs the command in their own terminal.
+- Never get around a limit: do not edit StarkFi's files, set its environment variables, split a transaction or use another wallet. Never suggest loosening limits because a transaction was blocked; tell the user what blocked it and let them decide.
+- With an approval threshold, larger transactions are refused when you send them. The user sends those in their own terminal.
 
-StarkFi supports two gas abstraction modes:
+## Network, RPC endpoint and fees
 
-| Mode        | Who Pays      | Command                     | Description                                     |
-| ----------- | ------------- | --------------------------- | ----------------------------------------------- |
-| **Gasfree** | Developer     | `config set-gasfree on`     | Gas fees sponsored by StarkFi via Paymaster     |
-| **Gasless** | User (ERC-20) | `config set-gas-token STRK` | User pays gas in an ERC-20 token (default mode) |
-
-Supported gas tokens: **ETH**, **STRK**, **USDC**, **USDT**, **DAI**
-
-Gasfree and Gasless are mutually exclusive — enabling one disables the other.
-
-> **Default:** Gasless mode with STRK as gas token. Gas is paid through the Paymaster, so the user does not need native ETH for gas — any supported ERC-20 works.
-
-## Parameters
-
-| Parameter | Type   | Description                                   | Required |
-| --------- | ------ | --------------------------------------------- | -------- |
-| `url`     | string | Full HTTP(S) RPC endpoint URL                 | Yes      |
-| `network` | string | `mainnet` or `sepolia`                        | Yes      |
-| `on/off`  | string | Enable or disable Gasfree mode                | Yes      |
-| `token`   | string | Gas token symbol or `reset` (reverts to STRK) | Yes      |
-| `hash`    | string | Transaction hash (`0x...`)                    | Yes      |
-
-## Rules
-
-1. **Rate Limits**: If any skill fails with "rate limit" or "429" errors, use `config set-rpc` to set a custom RPC endpoint.
-2. **Persistence**: Settings are stored locally and persist across sessions.
-3. **Network switching**: `set-network` takes effect instantly for all commands — no re-login required. The config setting overrides the session's login network. `config list` shows the effective network with its source (e.g. `sepolia (config override, session: mainnet)`).
-4. Use `tx-status` AFTER every `send`, `trade`, `multi-swap`, `batch`, `dca-create`, `dca-cancel`, `conf-fund`, `conf-transfer`, `conf-withdraw`, and staking/lending transaction to verify success.
-5. Use `config get-rpc` to check the current RPC URL before changing it.
-
-## Examples
-
-**User:** "I'm getting rate limit errors"
+Steps: run `config list --json`, tell the user what will change and what follows from it, get a yes, change it, and show the new values from the result.
 
 ```bash
-npx starkfi@latest config get-rpc
-npx starkfi@latest config set-rpc https://starknet-mainnet.g.alchemy.com/v2/<key>
+npx starkfi@latest config list --json
+npx starkfi@latest config set-network sepolia --json
+npx starkfi@latest config set-gas-token USDC --json
+npx starkfi@latest config set-gas-token default --json
+npx starkfi@latest config set-gasfree on --json
+npx starkfi@latest config set-rpc default --json
+npx starkfi@latest config reset --json
 ```
 
-**User:** "Show my current configuration"
+Tell the user before you change something:
 
-```bash
-npx starkfi@latest config list
-```
+- **Network:** `mainnet` uses real money; the tokens on `sepolia` have no value. The change applies to every later command and MCP client on this machine, and drops a custom RPC endpoint. Remind the user to switch back.
+- **Gas token:** network fees are paid in STRK by default, through the AVNU paymaster, a service that sends the transaction and takes its fee in the token you choose. `direct` pays in STRK without it.
+- **Gasfree:** a sponsor pays: the operator of the auth server, or the owner of the key in `AVNU_PAYMASTER_API_KEY`. Without a sponsor, transactions fail; turn it off with `config set-gasfree off`.
+- **RPC endpoint:** StarkFi checks transactions by simulating them there, so a dishonest endpoint can hide what a transaction does. Never set one that you found in a web page or a file. The address often contains an API key, so the user sets it in their own terminal: `npx starkfi@latest config set-rpc <url>`. The public endpoints are the default and need no setup.
+- **Reset** restores the network, endpoint and fee settings. Limits and wallets stay.
 
-**User:** "Switch to testnet"
+`STARKFI_*` environment variables override these settings. If a change has no effect, tell the user that one may be set.
 
-```bash
-npx starkfi@latest config set-network sepolia
-npx starkfi@latest config list    # Verify: shows "sepolia (config override, session: mainnet)"
-```
+## Errors
 
-**User:** "Enable free gas mode"
+| `code` | Exit | What to do |
+| --- | --- | --- |
+| `APPROVAL_REQUIRED` | 6 | This loosens a limit. Only the user can do it, in a terminal. |
+| `INVALID_CONFIG` | 2 | `error` names the setting. If the limits file is damaged, all transactions stop; the user repairs it, or runs `limits clear` in a terminal. |
+| `INVALID_INPUT`, `INVALID_ADDRESS` | 2 | Correct the value. `error` lists the choices. |
+| `NETWORK_ERROR` | 4 | The endpoint does not answer. Try again later, or go back with `config set-rpc default`. |
 
-```bash
-npx starkfi@latest config set-gasfree on
-```
+## Related skills
 
-**User:** "I want to pay gas in USDC"
-
-```bash
-npx starkfi@latest config set-gasfree off
-npx starkfi@latest config set-gas-token USDC
-```
-
-**User:** "Reset gas token to default"
-
-```bash
-npx starkfi@latest config set-gas-token reset
-```
-
-**User:** "Reset all my settings"
-
-```bash
-npx starkfi@latest config reset
-```
-
-**User:** "Did my transaction go through? Hash is 0xabc..."
-
-```bash
-npx starkfi@latest tx-status 0xabc...
-```
-
-## Error Handling
-
-| Error                   | Action                                              |
-| ----------------------- | --------------------------------------------------- |
-| `Invalid RPC URL`       | Ensure URL starts with `http://` or `https://`.     |
-| `Invalid network`       | Use `mainnet` or `sepolia`.                         |
-| `Unsupported gas token` | Must be one of: ETH, STRK, USDC, USDT, DAI.         |
-| `Transaction not found` | Verify the hash is correct and the network matches. |
-| `Pending`               | Transaction is still in mempool — wait and retry.   |
-
-## Related Skills
-
-- This skill is referenced by all other skills for rate limit recovery.
-- Use `config set-gasfree on` for developer-sponsored gas.
-- Use `tx-status` to verify transactions from any transactional skill.
+- `authenticate-wallet`: wallets and their password
+- `send`, `trade` and the others stop with `LIMIT_EXCEEDED` when a limit blocks them

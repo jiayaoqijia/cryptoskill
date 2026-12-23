@@ -2,7 +2,7 @@
 name: orbit-portfolio
 description: Portfolio reporting and (in read-write builds) mandate-governed execution for Safes. Use when the user asks about NAV, positions, idle balances, guardrails, curator market context, or wants to act (rebalance, deposit, withdraw, swap, harvest, exit). Read-only builds only report. You cannot approve reviews or activate a mandate.
 metadata:
-  version: 0.1.19-rc.3
+  version: 0.1.19-rc.4
   reviewed_against: 0.1.4
 ---
 
@@ -47,7 +47,7 @@ don't stop at "not possible". Search for a route:
 Call a goal impossible only when no route passes the checks, and say which check stopped each.
 
 How value moves (packages decide what this Safe may do; confirm with `list_actions`):
-- Base ↔ HyperEVM: the USDC bridge (`bridge_id` 3) or Across for other tokens (`bridge_id` 1); below.
+- Between networks: the USDC bridge (`bridge_id` 3); another token is swapped to USDC first; below.
 - On one network: swaps the quote supports.
   Swaps pay the module's swap fee on top of the owner's swap-loss limit; read it from the swap preview's `swap_fee_rate_pct` (`swap_fee_note` words it, and says nothing when there is no fee). That read is the fee the next swap pays: never quote a plan's fee as the wallet's fee. A wallet created with Orbit 0.1.9 or later has a fee that follows its Orbit plan, and each plan states its fee; a wallet created earlier keeps its own fee, and a plan does not change it. One owner can have both, on different networks. When `swap_fee_note` says a subscription lowers it, say so in the same sentence whenever you mention the fee (`present_subscription_quote` shows the plans); otherwise never promise that a subscription lowers it. Right after setup or a plan change the preview can still show the earlier fee: the plan's fee applies shortly, with nothing for the owner to do. Say that, and that the preview shows the current fee; never add a waiting step for it.
 - HyperEVM ↔ the Hyperliquid trading account: deposit USDC, perp ↔ spot transfers, withdraw
@@ -144,12 +144,10 @@ required), `amount`, and `min_output` (the least that must arrive).
   `amount` is a 1:1 transfer that any Orbit that starts claims on the destination, with nothing
   to sign; follow it in `health_check`'s `bridge_transfers`. Here `amount` and `min_output` are in
   token units ("10" is 10 USDC, never base units). Arrival time to HyperEVM is unknown.
-- Other tokens use Across (`bridge_id: 1`); that eligibility check does not cover them, and
-  the simulation is the route check. A relayer delivers the money and takes a fee, so
-  `min_output` must sit below `amount` by enough for that fee, within the Safe's bridge loss
-  limit. A floor equal to the amount is unlikely to be filled, and the money comes back on the source
-  network only after the fill deadline. Follow it in `list_incomplete_operations` by
-  `disposition`.
+- Other tokens can't be sent directly: swap to USDC, send the USDC, then swap back on the other
+  network. Say what both swaps cost before you start. Orbit no longer starts transfers through
+  Across (`bridge_id: 1`), even if a package lists that route. One sent earlier is still
+  followed, and so is its refund: see `list_incomplete_operations` by `disposition`.
 Relay `in_words`, then `execute_action`. A successful send means the money has left, not that
 it has arrived. Moves between the owner's own Safes stay inside the owner's limits like any
 other action.

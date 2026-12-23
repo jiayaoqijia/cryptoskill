@@ -1,7 +1,7 @@
 ---
 name: orbit-verify
 description: Agentic semantic verification of a rootfile or strategy package BEFORE adopting it — verify every call target, token, approval, and oracle feed against explorers and the protocol's own published deployments, and answer the custody question for every instruction. Use when the user receives a new/updated rootfile, before setting rootfile_pin, or when a curator ships a package. Produces a structured per-item report with confidence levels and open questions.
-version: 0.1.19-rc.3
+version: 0.1.19-rc.4
 reviewed_against: 0.1.6
 author: Dialectic Atelier AG
 ---
