@@ -59,11 +59,14 @@ def wallets(market, symbols, limit):
         "symbol": s.get("symbol"), "chain": chain_label(s.get("chain")), "address": s.get("address"),
         "priceUsd": num(s.get("priceUsd"), 6), "change24hPct": num(s.get("change24hPct")), "buyers": s.get("buyers"), "sellers": s.get("sellers"),
     } for s in (d.get("standouts") or []) if want(s.get("symbol"))]
-    return {
+    res = {
         "source": "wallets", "market": market, "asOf": iso(d.get("updatedAt")), "windowHours": d.get("windowHours"),
         "chains": [chain_label(x) for x in d.get("chains") or []], "wallets": d.get("wallets"), "totals": d.get("totals"),
         "standouts": standouts, "calls": rows, "callsMatched": len(calls),
     }
+    if d.get("reading") is False:
+        res["note"] = d.get("note") or f"Chord is not reading wallets' {market} calls at the moment, so nothing is listed."
+    return res
 
 
 def posts(market, symbols, limit):

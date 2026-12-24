@@ -8,7 +8,7 @@ import { MarsEdgeBotClient } from "./botClient.js";
 import { MarsEdgeCloudClient } from "./cloudClient.js";
 import { EXCHANGE_IDS, MEAN_WINDOWS } from "./types.js";
 
-const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 
 const cloud = new MarsEdgeCloudClient();
 const bot = new MarsEdgeBotClient();
@@ -37,7 +37,12 @@ function errorContent(err: unknown) {
   };
 }
 
-export function createMarsEdgeMcpServer(): McpServer {
+export interface MarsEdgeServerOptions {
+  includeBotTools?: boolean;
+}
+
+export function createMarsEdgeMcpServer(options?: MarsEdgeServerOptions): McpServer {
+  const includeBotTools = options?.includeBotTools ?? true;
   const server = new McpServer({
     name: "marsedge-mcp",
     version: VERSION,
@@ -46,7 +51,7 @@ export function createMarsEdgeMcpServer(): McpServer {
   // Tool 1: marsedge_scan_spreads
   server.tool(
     "marsedge_scan_spreads",
-    "Scan live 1-second perpetual futures spread arbitrage opportunities across 15 CEX & Perp DEX venues (Crypto + tokenized US Stocks/ETFs like NVDA, TSLA, QQQ, TLT), ranked by deviation above 1h-30d directional historical mean with sample coverage, top-of-book liquidity, and 4-leg fee estimates.",
+    "Scan live 1-second perpetual futures spread arbitrage opportunities across 15 CEX & Perp DEX venues (Crypto + tokenized US Stocks/ETFs like NVDA, TSLA, QQQ, TLT), ranked by deviation above 1h-30d directional historical mean with bilateral funding rates, FUNDING_TRAP detection, sample coverage, top-of-book liquidity, and 4-leg fee estimates.",
     {
       category: z
         .enum(["all", "crypto", "stocks_etf"])
@@ -113,6 +118,12 @@ export function createMarsEdgeMcpServer(): McpServer {
         .describe(
           "If true, excludes discovery-only venues (polymarket, kalshi) not supported by Bot execution."
         ),
+      exclude_funding_traps: z
+        .boolean()
+        .default(false)
+        .describe(
+          "If true, automatically hides pairs with imminent (<= 45m) adverse funding settlements (FUNDING_TRAP)."
+        ),
       sort_by: z
         .enum(["deviation_desc", "gross_spread_desc", "top_book_desc"])
         .default("deviation_desc"),
@@ -142,7 +153,7 @@ export function createMarsEdgeMcpServer(): McpServer {
   // Tool 2: marsedge_get_pair_history
   server.tool(
     "marsedge_get_pair_history",
-    "Fetch 1-second sampled historical spread distribution percentiles (p10-p99), sample coverage, z-score, reversion statistics, and top historical excursion events for a specific directional perpetual pair.",
+    "Fetch 1-second sampled historical spread distribution percentiles (p10-p99), sample coverage, z-score, bilateral funding carry snapshot, reversion statistics, and top historical excursion events for a specific directional perpetual pair.",
     {
       symbol: z
         .string()
@@ -182,7 +193,7 @@ export function createMarsEdgeMcpServer(): McpServer {
   // Tool 3: marsedge_simulate_net_pnl
   server.tool(
     "marsedge_simulate_net_pnl",
-    "Simulate expected net round-trip arbitrage profit for a given per-leg USDT size after deducting 4-leg exchange trading fees, top-of-book depth impact, and MarsEdge Bot 0.002%/leg execution service fee.",
+    "Simulate expected net round-trip arbitrage profit for a given per-leg USDT size after deducting 4-leg exchange trading fees, top-of-book depth impact, MarsEdge Bot 0.002%/leg execution service fee, and projected bilateral funding settlements across expected_holding_mins.",
     {
       symbol: z.string().describe("Ticker or asset ID, e.g. 'BTC' or 'NVDA'."),
       long_exchange: z.string(),
@@ -194,6 +205,15 @@ export function createMarsEdgeMcpServer(): McpServer {
         .min(10)
         .describe(
           "Notional USDT size per leg (e.g. 1000 = 1000 Long + 1000 Short = 4000 USDT 4-leg volume)."
+        ),
+      expected_holding_mins: z
+        .number()
+        .int()
+        .min(0)
+        .max(10080)
+        .default(60)
+        .describe(
+          "Expected holding horizon in minutes (default 60) used to project discrete funding settlements crossed before exit."
         ),
       target_exit_spread_pct: z
         .number()
@@ -222,6 +242,10 @@ export function createMarsEdgeMcpServer(): McpServer {
       }
     }
   );
+
+  if (!includeBotTools) {
+    return server;
+  }
 
   // Tool 4: marsedge_bot_overview
   server.tool(
@@ -357,12 +381,12 @@ async function runSelfTest() {
     limit: 3,
   });
   console.log(
-    `Market summary: ${scan.market_summary.online_exchanges} online exchanges, ${scan.market_summary.live_assets} live assets, ${scan.market_summary.matched_pairs_total} qualifying pairs.`
+    `Market summary: ${scan.market_summary.online_exchanges} online exchanges, ${scan.market_summary.funding_venues_online} funding feeds, ${scan.market_summary.live_assets} live assets, ${scan.market_summary.matched_pairs_total} qualifying pairs.`
   );
   if (scan.opportunities.length > 0) {
     const top = scan.opportunities[0];
     console.log(
-      `Top opportunity: ${top.pair_id} | gross=${top.gross_open_spread_pct}% | mean=${top.hist_mean_pct}% | dev=+${top.deviation_pct}% | book=${top.min_top_book_usdt} USDT`
+      `Top opportunity: ${top.pair_id} | gross=${top.gross_open_spread_pct}% | mean=${top.hist_mean_pct}% | dev=+${top.deviation_pct}% | net8hFund=${top.net_funding_8h_equiv_pct}% | book=${top.min_top_book_usdt} USDT`
     );
     const [hist, sim] = await Promise.all([
       cloud.getPairHistory({
@@ -381,13 +405,14 @@ async function runSelfTest() {
         short_exchange: top.short_leg.exchange,
         short_contract: top.short_leg.contract,
         per_leg_usdt: 500,
+        expected_holding_mins: 60,
       }),
     ]);
     console.log(
       `History check: valid_samples=${hist.sampling_spec.valid_samples} (${hist.sampling_spec.coverage_pct}%), p90=${hist.distribution.p90_pct}%, episodes=${hist.reversion_stats.qualifying_episodes}`
     );
     console.log(
-      `Net PnL sim (500 USDT/leg): verdict=${sim.verdict}, net_pnl=${sim.expected_net_pnl_usdt} USDT (${sim.expected_net_roi_pct}%), chart=${sim.chart_url}`
+      `Net PnL sim (500 USDT/leg, 60m hold): verdict=${sim.verdict}, net_pnl=${sim.expected_net_pnl_usdt} USDT (${sim.expected_net_roi_pct}%), funding=${sim.cost_breakdown_usdt.projected_funding_net_usdt} USDT, chart=${sim.chart_url}`
     );
   }
   const botCheck = await bot.getOverview();

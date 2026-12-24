@@ -53,7 +53,8 @@ Example: `python3 scripts/x_calls.py stocks`
   of tokens in profit (`winRatePct`), over `window`.
 - `after48h`: the price 48 hours after the call and the move to it; null while the 48 hours are not over.
 - `streak`: of a caller's graded calls in the window, how many were right after 48 hours (shown from three).
-- `asOf`: when the list was built, UTC. A `note` says when a market has no tracked accounts.
+- `asOf`: when the list was built, UTC. A `note` says when a market has no tracked accounts, or when Chord is not reading
+  its wallet calls at the moment: an empty list then does not mean that nobody traded. Say so.
 
 ## How to answer the user
 
@@ -65,6 +66,6 @@ Example: `python3 scripts/x_calls.py stocks`
 
 ## Cost
 
-One call per source: the default (`both`) is 2 calls. 300 calls a month are free; then $0.006 a call from your ChordSI
+One call per source: the default (`both`) is 2 calls. 10,000 calls a month are free; then $0.0003 a call from your ChordSI
 credit. If the script exits with code 4, show the person the message: their credit is empty or a limit was reached,
 and chordsi.xyz/me is where they top up. A `WARMING` error means the list is being built; try again in a few minutes.

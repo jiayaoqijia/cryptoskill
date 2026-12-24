@@ -56,6 +56,6 @@ Example: `python3 scripts/market_map.py stocks`
 
 ## Cost
 
-One call per map: `all` (the default) is 2 calls, `stocks` or `crypto` is 1. 300 calls a
-month are free; then $0.006 a call from your ChordSI credit. If the script exits with code 4, show the person the
+One call per map: `all` (the default) is 2 calls, `stocks` or `crypto` is 1. 10,000 calls a
+month are free; then $0.0003 a call from your ChordSI credit. If the script exits with code 4, show the person the
 message: their credit is empty or a limit was reached, and chordsi.xyz/me is where they top up.

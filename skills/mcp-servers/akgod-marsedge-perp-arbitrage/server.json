@@ -1,42 +1,18 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
-  "name": "io.github.akgod/marsedge-mcp",
-  "description": "1s perpetual spread arbitrage across 15 CEX & Perp DEX venues (Crypto + US Stocks) & self-hosted Bot control.",
-  "version": "1.0.0",
-  "websiteUrl": "https://marsedge.vip/en/",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "vip.marsedge/marsedge",
+  "title": "MarsEdge Perpetual Arbitrage MCP",
+  "description": "1s perpetual spread arbitrage, funding-trap detection & net PnL across 15 CEX & Perp DEX venues.",
+  "version": "1.1.0",
+  "websiteUrl": "https://marsedge.vip/en/spread/",
   "repository": {
     "url": "https://github.com/akgod/marsedge-mcp",
     "source": "github"
   },
-  "packages": [
+  "remotes": [
     {
-      "registryType": "npm",
-      "registryBaseUrl": "https://registry.npmjs.org",
-      "identifier": "@marsedge/mcp-server",
-      "version": "1.0.0",
-      "transport": {
-        "type": "stdio"
-      },
-      "environmentVariables": [
-        {
-          "name": "MARSEDGE_API_KEY",
-          "description": "Optional Pro Cloud API key for 1s uncached snapshots and 25-row scans (omit for zero-key free tier).",
-          "isRequired": false,
-          "isSecret": true
-        },
-        {
-          "name": "MARSEDGE_BOT_URL",
-          "description": "Optional URL of your self-hosted MarsEdge Bot v1.2.4+ (e.g. http://127.0.0.1:8787).",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "MARSEDGE_BOT_TOKEN",
-          "description": "Optional scoped Agent Token (mebot_ro_* or mebot_rw_*) generated in MarsEdge Bot Console.",
-          "isRequired": false,
-          "isSecret": true
-        }
-      ]
+      "type": "streamable-http",
+      "url": "https://marsedge.vip/mcp"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T06:34:42.364122+00:00",
+  "generated_at": "2026-12-24T12:30:01.960225+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -52733,7 +52733,7 @@
     },
     "defi/jup-ag-jupiter-swap-migration": {
       "name": "jupiter-swap-migration",
-      "execution_model": "read_only",
+      "execution_model": "unsigned_tx_builder",
       "capabilities": {
         "auto_invocable": {
           "value": null,
@@ -52766,7 +52766,7 @@
           "source": "extracted"
         },
         "can_move_funds": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -302651,11 +302651,11 @@
     "processed": 4863,
     "skipped_no_skill_md": 0,
     "execution_models": {
-      "read_only": 3318,
+      "read_only": 3317,
       "router_orchestrator": 282,
       "unknown": 617,
       "analysis_only": 309,
-      "unsigned_tx_builder": 132,
+      "unsigned_tx_builder": 133,
       "local_executor": 123,
       "installer_bootstrap": 60,
       "custodial_executor": 22
@@ -302667,7 +302667,7 @@
       "can_write_files": 370,
       "can_browse_web": 461,
       "can_spawn_subagents": 455,
-      "can_move_funds": 370,
+      "can_move_funds": 371,
       "requires_private_key": 761,
       "requires_hosted_operator": 508,
       "uses_remote_install_script": 61,

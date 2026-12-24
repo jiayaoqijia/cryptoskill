@@ -112,6 +112,39 @@ export interface RawBaselineResponse {
   routes: Array<[string, string, string, string, string, number, number]>;
 }
 
+/** [rateBps, intervalHours, nextFundingMs] */
+export type RawFundingTuple = [number, number, number];
+
+export interface RawFundingResponse {
+  updatedAt: number;
+  venueCount: number;
+  contractCount: number;
+  venues: Record<string, Record<string, RawFundingTuple>>;
+}
+
+export interface LegFundingInfo {
+  /** Per-settlement funding rate in % (+0.01 = +1 bps; positive => Long pays Short) */
+  rate_pct: number;
+  /** Settlement interval in hours (e.g. 1, 4, 8) */
+  interval_h: number;
+  /** Minutes remaining until the next funding settlement (>= 0) */
+  next_settlement_mins: number;
+  /** Epoch timestamp (ms) of the next funding settlement */
+  next_funding_ts_ms: number;
+}
+
+export interface PairFundingEvaluation {
+  long_funding: LegFundingInfo | null;
+  short_funding: LegFundingInfo | null;
+  /** Normalized 8-hour equivalent net funding carry % for Long A + Short B (+ earns, - pays) */
+  net_funding_8h_equiv_pct: number | null;
+  /** Expected net funding % settling within the next 45 minutes (- means adverse imminent payout) */
+  imminent_45m_net_funding_pct: number;
+  /** True when imminent (<= 45m) adverse funding <= -0.15% (-15 bps) or wipes out >= 50% of edge */
+  is_funding_trap: boolean;
+  trap_reason: string | null;
+}
+
 export interface RawHistoryBucket {
   time: number;
   lowBps: number;
@@ -157,6 +190,9 @@ export interface SpreadOpportunity {
     ask1: number;
     ask1_usdt: number;
     default_taker_bps: number;
+    funding_rate_pct: number | null;
+    funding_interval_h: number | null;
+    next_funding_mins: number | null;
   };
   short_leg: {
     exchange: ExchangeId;
@@ -165,11 +201,16 @@ export interface SpreadOpportunity {
     bid1: number;
     bid1_usdt: number;
     default_taker_bps: number;
+    funding_rate_pct: number | null;
+    funding_interval_h: number | null;
+    next_funding_mins: number | null;
   };
   gross_open_spread_pct: number;
   hist_mean_pct: number | null;
   deviation_pct: number | null;
   est_roundtrip_fee_pct: number;
+  net_funding_8h_equiv_pct: number | null;
+  imminent_45m_net_funding_pct: number;
   coverage_pct: number;
   valid_samples: number;
   min_top_book_usdt: number;

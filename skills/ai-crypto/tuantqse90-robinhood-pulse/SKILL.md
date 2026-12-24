@@ -90,7 +90,7 @@ Example: `python3 scripts/robinhood_pulse.py`
 
 ## Cost
 
-Three billable calls a run (the stock-token list is free). 300 calls a month are free; then $0.006 a call from your
+Three billable calls a run (the stock-token list is free). 10,000 calls a month are free; then $0.0003 a call from your
 ChordSI credit. If the script exits with code 4, show the person the message: their credit is empty or a limit was
 reached, and chordsi.xyz/me is where they top up.
 

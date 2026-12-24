@@ -7,12 +7,19 @@ import {
   round6,
 } from "./fees.js";
 import {
+  buildPairChartUrl,
+  evaluatePairFunding,
+  lookupLegFunding,
+  projectHoldingFunding,
+} from "./funding.js";
+import {
   EXECUTABLE_EXCHANGES,
   ExchangeId,
   HISTORY_THRESHOLDS_BPS,
   MeanWindow,
   RawBaselineResponse,
   RawCatalogResponse,
+  RawFundingResponse,
   RawHistoryResponse,
   RawMarketQuote,
   RawMarketSnapshot,
@@ -37,6 +44,7 @@ export interface ScanSpreadsParams {
   min_coverage_pct?: number;
   min_top_book_usdt?: number;
   executable_only?: boolean;
+  exclude_funding_traps?: boolean;
   sort_by?: "deviation_desc" | "gross_spread_desc" | "top_book_desc";
   limit?: number;
 }
@@ -58,6 +66,7 @@ export interface SimulateNetPnlParams {
   short_exchange: string;
   short_contract?: string;
   per_leg_usdt: number;
+  expected_holding_mins?: number;
   target_exit_spread_pct?: number;
   long_fee_bps?: number;
   short_fee_bps?: number;
@@ -156,9 +165,26 @@ export class MarsEdgeCloudClient {
       process.env.MARSEDGE_LANG?.trim().toLowerCase() === "zh" ? "zh" : "en";
   }
 
-  private chartUrl(asset: string): string {
-    const prefix = this.lang === "zh" ? "/spread/" : "/en/spread/";
-    return `${this.webUrl}${prefix}?asset=${encodeURIComponent(asset)}`;
+  private chartUrl(
+    symbol: string,
+    opts?: {
+      longVenue?: string;
+      longContract?: string;
+      shortVenue?: string;
+      shortContract?: string;
+      range?: MeanWindow;
+    }
+  ): string {
+    return buildPairChartUrl({
+      webUrl: this.webUrl,
+      lang: this.lang,
+      symbol,
+      longVenue: opts?.longVenue,
+      longContract: opts?.longContract,
+      shortVenue: opts?.shortVenue,
+      shortContract: opts?.shortContract,
+      range: opts?.range,
+    });
   }
 
   private async fetchJson<T>(
@@ -179,7 +205,7 @@ export class MarsEdgeCloudClient {
     const task = (async () => {
       const headers: Record<string, string> = {
         Accept: "application/json",
-        "User-Agent": "@marsedge/mcp-server/1.0.0",
+        "User-Agent": "@marsedge/mcp-server/1.1.0",
       };
       if (this.apiKey) {
         headers["Authorization"] = `Bearer ${this.apiKey}`;
@@ -224,6 +250,14 @@ export class MarsEdgeCloudClient {
   async getMarket(): Promise<RawMarketSnapshot> {
     const ttl = this.apiKey ? 1_000 : 3_000;
     return this.fetchJson<RawMarketSnapshot>("/market?slim=1", ttl);
+  }
+
+  async getFunding(): Promise<RawFundingResponse | null> {
+    try {
+      return await this.fetchJson<RawFundingResponse>("/funding", 15_000);
+    } catch {
+      return null;
+    }
   }
 
   async getBaselineMap(
@@ -294,6 +328,7 @@ export class MarsEdgeCloudClient {
     const minCov = params.min_coverage_pct ?? 85;
     const minBook = params.min_top_book_usdt ?? 500;
     const executableOnly = params.executable_only ?? true;
+    const excludeFundingTraps = params.exclude_funding_traps ?? false;
     const sortBy = params.sort_by ?? "deviation_desc";
     const maxCap = this.apiKey ? 25 : 10;
     const limit = Math.min(Math.max(1, params.limit ?? 10), maxCap);
@@ -302,24 +337,27 @@ export class MarsEdgeCloudClient {
       ? new Set<ExchangeId>(params.exchanges.map(normalizeExchangeId))
       : null;
 
-    const [catalog, snapshot, baselineMap] = await Promise.all([
+    const [catalog, snapshot, baselineMap, fundingDoc] = await Promise.all([
       this.getCatalog(),
       this.getMarket(),
       this.getBaselineMap(window),
+      this.getFunding(),
     ]);
 
+    const nowMs = snapshot.serverTime || Date.now();
     const symbolFilter = this.resolveMatchingAssets(
       params.symbols,
       catalog,
       snapshot
     );
     const expectedSamples = WINDOW_TO_HOURS[window] * 3600;
-    const equityOffHours = isUsEquityOffHours(snapshot.serverTime);
+    const equityOffHours = isUsEquityOffHours(nowMs);
     const maxSkew = snapshot.pairMaxSkewMs || 8000;
     const maxRatio = snapshot.corporateActions?.maxPriceRatio ?? 1.5;
 
     let liveAssetsCount = 0;
     let positiveSpreadAssetsCount = 0;
+    let fundingTrapsExcluded = 0;
     const candidates: SpreadOpportunity[] = [];
 
     const assetKeys = new Set([
@@ -387,11 +425,19 @@ export class MarsEdgeCloudClient {
       if (symbolFilter && !symbolFilter.has(asset)) continue;
       if (category !== "all" && category !== assetCategory) continue;
 
+      const sym = displaySymbol(asset, listing?.symbol);
+
       for (const [longVenue, longQ] of fresh) {
         if (allowedExchanges && !allowedExchanges.has(longVenue)) continue;
         const longExec = EXECUTABLE_EXCHANGES.has(longVenue);
         if (executableOnly && !longExec) continue;
         const longQuoteCurr = longQ.quoteCurrency ?? "USDT";
+        const longFund = lookupLegFunding(
+          fundingDoc,
+          longVenue,
+          longQ.instrument,
+          nowMs
+        );
 
         for (const [shortVenue, shortQ] of fresh) {
           if (allowedExchanges && !allowedExchanges.has(shortVenue)) continue;
@@ -433,9 +479,27 @@ export class MarsEdgeCloudClient {
             histMeanPct !== null ? grossPct - histMeanPct : null;
           if (deviationPct === null || deviationPct < minDev) continue;
 
+          const shortFund = lookupLegFunding(
+            fundingDoc,
+            shortVenue,
+            shortQ.instrument,
+            nowMs
+          );
+          const fundingEval = evaluatePairFunding(
+            longFund,
+            shortFund,
+            deviationPct
+          );
+
+          if (excludeFundingTraps && fundingEval.is_funding_trap) {
+            fundingTrapsExcluded += 1;
+            continue;
+          }
+
           const estFeePct = estimateRoundtripFeePct(longVenue, shortVenue);
           const botExecutable = longExec && shortExec;
           const riskFlags: string[] = [];
+          if (fundingEval.is_funding_trap) riskFlags.push("FUNDING_TRAP");
           if (coveragePct < 85) riskFlags.push("LOW_COVERAGE");
           if (minTopBook < 1000) riskFlags.push("THIN_TOP_BOOK");
           if (estFeePct >= deviationPct) riskFlags.push("FEE_EXCEEDS_DEVIATION");
@@ -447,7 +511,7 @@ export class MarsEdgeCloudClient {
           candidates.push({
             pair_id: `${asset}:${longVenue}|${longQ.instrument}->${shortVenue}|${shortQ.instrument}`,
             asset,
-            symbol: displaySymbol(asset, listing?.symbol),
+            symbol: sym,
             category: assetCategory,
             long_leg: {
               exchange: longVenue,
@@ -456,6 +520,9 @@ export class MarsEdgeCloudClient {
               ask1: round6(longQ.ask),
               ask1_usdt: round4(longQ.askUsdt),
               default_taker_bps: DEFAULT_TAKER_BPS[longVenue],
+              funding_rate_pct: longFund?.rate_pct ?? null,
+              funding_interval_h: longFund?.interval_h ?? null,
+              next_funding_mins: longFund?.next_settlement_mins ?? null,
             },
             short_leg: {
               exchange: shortVenue,
@@ -464,18 +531,30 @@ export class MarsEdgeCloudClient {
               bid1: round6(shortQ.bid),
               bid1_usdt: round4(shortQ.bidUsdt),
               default_taker_bps: DEFAULT_TAKER_BPS[shortVenue],
+              funding_rate_pct: shortFund?.rate_pct ?? null,
+              funding_interval_h: shortFund?.interval_h ?? null,
+              next_funding_mins: shortFund?.next_settlement_mins ?? null,
             },
             gross_open_spread_pct: round4(grossPct),
             hist_mean_pct: histMeanPct !== null ? round4(histMeanPct) : null,
             deviation_pct: round4(deviationPct),
             est_roundtrip_fee_pct: estFeePct,
+            net_funding_8h_equiv_pct: fundingEval.net_funding_8h_equiv_pct,
+            imminent_45m_net_funding_pct:
+              fundingEval.imminent_45m_net_funding_pct,
             coverage_pct: round4(coveragePct),
             valid_samples: validSamples,
             min_top_book_usdt: round4(minTopBook),
             leg_delta_ms: legDeltaMs,
             bot_executable: botExecutable,
             risk_flags: riskFlags,
-            chart_url: this.chartUrl(asset),
+            chart_url: this.chartUrl(sym, {
+              longVenue,
+              longContract: longQ.instrument,
+              shortVenue,
+              shortContract: shortQ.instrument,
+              range: window,
+            }),
           });
         }
       }
@@ -501,9 +580,11 @@ export class MarsEdgeCloudClient {
       mean_window: window,
       market_summary: {
         online_exchanges: onlineExchanges,
+        funding_venues_online: fundingDoc?.venueCount ?? 0,
         live_assets: liveAssetsCount,
         positive_spread_assets: positiveSpreadAssetsCount,
         matched_pairs_total: candidates.length,
+        funding_traps_excluded: fundingTrapsExcluded,
       },
       opportunities: candidates.slice(0, limit),
     };
@@ -528,7 +609,6 @@ export class MarsEdgeCloudClient {
         `Asset '${symbolOrAsset}' not found on MarsEdge. Try ticker like 'BTC', 'ETH', 'NVDA', or 'US.NVDA'.`
       );
     }
-    // Prefer asset that actually lists both venues
     let chosen = [...matches][0];
     for (const candidate of matches) {
       const venues = catalog.listed?.[candidate]?.venues ?? [];
@@ -554,7 +634,7 @@ export class MarsEdgeCloudClient {
     );
     const actualThresholdPct = Number(thresholdBpsStr) / 100;
 
-    const { asset } = await this.resolveSingleAsset(
+    const { asset, symbol } = await this.resolveSingleAsset(
       params.symbol,
       longEx,
       shortEx
@@ -575,7 +655,7 @@ export class MarsEdgeCloudClient {
       threshold: thresholdBpsStr,
     });
 
-    const [raw, snapshot, baselineMap] = await Promise.all([
+    const [raw, snapshot, baselineMap, fundingDoc] = await Promise.all([
       this.fetchJson<RawHistoryResponse>(
         `/history?${qs.toString()}`,
         15_000,
@@ -583,6 +663,7 @@ export class MarsEdgeCloudClient {
       ),
       this.getMarket(),
       this.getBaselineMap(window),
+      this.getFunding(),
     ]);
 
     const expectedSamples = WINDOW_TO_HOURS[window] * 3600;
@@ -604,7 +685,6 @@ export class MarsEdgeCloudClient {
       weightedPoints.push({ pct: midPct, weight: w });
     }
 
-    // Prefer exact C++ baseline mean & sample count if contract names are resolved
     const liveLong = this.findLiveQuote(
       snapshot,
       asset,
@@ -617,9 +697,13 @@ export class MarsEdgeCloudClient {
       shortEx,
       params.short_contract
     );
+    const resolvedLongContract = params.long_contract || liveLong?.instrument;
+    const resolvedShortContract =
+      params.short_contract || liveShort?.instrument;
+
     const exactKey =
-      liveLong && liveShort
-        ? `${asset}|${longEx}|${liveLong.instrument}|${shortEx}|${liveShort.instrument}`
+      resolvedLongContract && resolvedShortContract
+        ? `${asset}|${longEx}|${resolvedLongContract}|${shortEx}|${resolvedShortContract}`
         : "";
     const exactBaseline = exactKey ? baselineMap.get(exactKey) : undefined;
 
@@ -661,6 +745,19 @@ export class MarsEdgeCloudClient {
         ? (liveSpreadPct - meanPct) / stdPct
         : 0;
 
+    const nowMs = snapshot.serverTime || Date.now();
+    const longFund = resolvedLongContract
+      ? lookupLegFunding(fundingDoc, longEx, resolvedLongContract, nowMs)
+      : null;
+    const shortFund = resolvedShortContract
+      ? lookupLegFunding(fundingDoc, shortEx, resolvedShortContract, nowMs)
+      : null;
+    const fundingEval = evaluatePairFunding(
+      longFund,
+      shortFund,
+      liveSpreadPct !== null ? liveSpreadPct - meanPct : null
+    );
+
     const qualifyingEpisodes = raw.events[0]?.totalEvents ?? 0;
     const longestSecs = raw.events[0]?.longestSeconds ?? 0;
     const topDurations = raw.events.map((e) => e.seconds).sort((a, b) => a - b);
@@ -672,8 +769,15 @@ export class MarsEdgeCloudClient {
       (e) => e.endMs < raw.toMs - 5000
     ).length;
 
+    const canonicalLongParam = resolvedLongContract
+      ? `${longEx}|${resolvedLongContract}`
+      : longParam;
+    const canonicalShortParam = resolvedShortContract
+      ? `${shortEx}|${resolvedShortContract}`
+      : shortParam;
+
     return {
-      pair_id: `${asset}:${longParam}->${shortParam}`,
+      pair_id: `${asset}:${canonicalLongParam}->${canonicalShortParam}`,
       window,
       sampling_spec: {
         interval_sec: 1,
@@ -698,6 +802,26 @@ export class MarsEdgeCloudClient {
           liveSpreadPct !== null ? round4(liveSpreadPct) : null,
         current_z_score: round4(zScore),
       },
+      funding_snapshot: {
+        long_leg: longFund
+          ? {
+              rate_pct: longFund.rate_pct,
+              interval_h: longFund.interval_h,
+              next_settlement_mins: longFund.next_settlement_mins,
+            }
+          : null,
+        short_leg: shortFund
+          ? {
+              rate_pct: shortFund.rate_pct,
+              interval_h: shortFund.interval_h,
+              next_settlement_mins: shortFund.next_settlement_mins,
+            }
+          : null,
+        net_funding_8h_equiv_pct: fundingEval.net_funding_8h_equiv_pct,
+        imminent_45m_net_funding_pct: fundingEval.imminent_45m_net_funding_pct,
+        is_funding_trap: fundingEval.is_funding_trap,
+        trap_reason: fundingEval.trap_reason,
+      },
       reversion_stats: {
         event_threshold_pct: actualThresholdPct,
         qualifying_episodes: qualifyingEpisodes,
@@ -714,7 +838,13 @@ export class MarsEdgeCloudClient {
         peak_leg_delta_ms: e.skewMs,
         reverted: e.endMs < raw.toMs - 5000,
       })),
-      chart_url: this.chartUrl(asset),
+      chart_url: this.chartUrl(symbol, {
+        longVenue: longEx,
+        longContract: resolvedLongContract,
+        shortVenue: shortEx,
+        shortContract: resolvedShortContract,
+        range: window,
+      }),
     };
   }
 
@@ -735,15 +865,16 @@ export class MarsEdgeCloudClient {
   async simulateNetPnl(params: SimulateNetPnlParams) {
     const longEx = normalizeExchangeId(params.long_exchange);
     const shortEx = normalizeExchangeId(params.short_exchange);
-    const { asset, equity } = await this.resolveSingleAsset(
+    const { asset, symbol, equity } = await this.resolveSingleAsset(
       params.symbol,
       longEx,
       shortEx
     );
 
-    const [snapshot, baseline24h] = await Promise.all([
+    const [snapshot, baseline24h, fundingDoc] = await Promise.all([
       this.getMarket(),
       this.getBaselineMap("24h"),
+      this.getFunding(),
     ]);
 
     const longQ = this.findLiveQuote(
@@ -765,6 +896,7 @@ export class MarsEdgeCloudClient {
       );
     }
 
+    const nowMs = snapshot.serverTime || Date.now();
     const entrySpreadPct = ((shortQ.bid - longQ.ask) / longQ.ask) * 100;
     const bKey = `${asset}|${longEx}|${longQ.instrument}|${shortEx}|${shortQ.instrument}`;
     const bStats = baseline24h.get(bKey);
@@ -775,6 +907,7 @@ export class MarsEdgeCloudClient {
 
     const exitSpreadPct = params.target_exit_spread_pct ?? mean24hPct;
     const perLeg = params.per_leg_usdt;
+    const expectedHoldingMins = params.expected_holding_mins ?? 60;
 
     const longBps = params.long_fee_bps ?? DEFAULT_TAKER_BPS[longEx];
     const shortBps = params.short_fee_bps ?? DEFAULT_TAKER_BPS[shortEx];
@@ -785,26 +918,61 @@ export class MarsEdgeCloudClient {
     const marsedgeTokenFee = calcMarsEdgeTokenFee(perLeg, 4);
 
     const minTopBook = Math.min(longQ.askUsdt, shortQ.bidUsdt);
-    // Estimate top-of-book overflow slippage if per_leg_usdt exceeds 50% of 1st-level depth
     let estimatedSlippage = 0;
     if (perLeg > minTopBook * 0.5) {
       const ratio = perLeg / Math.max(minTopBook, 1);
       estimatedSlippage = perLeg * 0.0004 * ratio;
     }
 
-    const totalCostsUsdt =
+    const longFund = lookupLegFunding(
+      fundingDoc,
+      longEx,
+      longQ.instrument,
+      nowMs
+    );
+    const shortFund = lookupLegFunding(
+      fundingDoc,
+      shortEx,
+      shortQ.instrument,
+      nowMs
+    );
+    const fundingEval = evaluatePairFunding(
+      longFund,
+      shortFund,
+      grossCapturePct
+    );
+    const holdingFunding = projectHoldingFunding(
+      longFund,
+      shortFund,
+      expectedHoldingMins,
+      perLeg,
+      nowMs
+    );
+
+    const totalTradingCostsUsdt =
       exchangeFees4Legs + estimatedSlippage + marsedgeTokenFee;
-    const netPnlUsdt = grossCaptureUsdt - totalCostsUsdt;
+    const netBeforeFundingUsdt = grossCaptureUsdt - totalTradingCostsUsdt;
+    const netPnlUsdt =
+      netBeforeFundingUsdt + holdingFunding.projected_funding_net_usdt;
     const netRoiPct = (netPnlUsdt / perLeg) * 100;
     const breakevenExitSpreadPct =
-      entrySpreadPct - (totalCostsUsdt / perLeg) * 100;
+      entrySpreadPct -
+      ((totalTradingCostsUsdt - holdingFunding.projected_funding_net_usdt) /
+        perLeg) *
+        100;
 
     const riskFlags: string[] = [];
+    if (
+      fundingEval.is_funding_trap ||
+      holdingFunding.projected_funding_net_pct <= -0.15
+    ) {
+      riskFlags.push("FUNDING_TRAP");
+    }
     if (coverage24hPct < 85) riskFlags.push("LOW_COVERAGE");
     if (minTopBook < perLeg * 2) riskFlags.push("THIN_TOP_BOOK");
     if (Math.abs(longQ.time - shortQ.time) > 3000)
       riskFlags.push("WIDE_LEG_DELTA");
-    if (equity && asset.startsWith("US.") && isUsEquityOffHours(snapshot.serverTime))
+    if (equity && asset.startsWith("US.") && isUsEquityOffHours(nowMs))
       riskFlags.push("EQUITY_OFF_HOURS");
     if (
       !EXECUTABLE_EXCHANGES.has(longEx) ||
@@ -813,21 +981,34 @@ export class MarsEdgeCloudClient {
       riskFlags.push("DISCOVERY_ONLY_VENUE");
     }
 
-    let verdict: "ACTIONABLE" | "MARGINAL_EDGE" | "UNPROFITABLE_AFTER_FEES";
+    let verdict:
+      | "ACTIONABLE"
+      | "MARGINAL_EDGE"
+      | "FUNDING_TRAP"
+      | "UNPROFITABLE_AFTER_FEES";
     let verdictReason: string;
-    if (netPnlUsdt <= 0) {
+    if (
+      netPnlUsdt <= 0 &&
+      (riskFlags.includes("FUNDING_TRAP") || netBeforeFundingUsdt > 0)
+    ) {
+      verdict = "FUNDING_TRAP";
+      verdictReason =
+        fundingEval.trap_reason ||
+        `Adverse funding (${holdingFunding.projected_funding_net_usdt} USDT over ${holdingFunding.expected_holding_mins}m) wipes out after-fee orderbook spread profit (+${round4(netBeforeFundingUsdt)} USDT).`;
+    } else if (netPnlUsdt <= 0) {
       verdict = "UNPROFITABLE_AFTER_FEES";
-      verdictReason = `4-leg fees & slippage (${round4(totalCostsUsdt)} USDT) exceed expected gross spread capture (${round4(grossCaptureUsdt)} USDT).`;
+      verdictReason = `4-leg fees & slippage (${round4(totalTradingCostsUsdt)} USDT) exceed expected gross spread capture (${round4(grossCaptureUsdt)} USDT).`;
     } else if (
+      riskFlags.includes("FUNDING_TRAP") ||
       riskFlags.includes("LOW_COVERAGE") ||
       riskFlags.includes("THIN_TOP_BOOK") ||
       netRoiPct < 0.05
     ) {
       verdict = "MARGINAL_EDGE";
-      verdictReason = `Positive net PnL (+${round4(netPnlUsdt)} USDT / +${round4(netRoiPct)}%), but flagged with [${riskFlags.join(", ") || "TIGHT_MARGIN"}]. Reduce clip size or wait for wider deviation.`;
+      verdictReason = `Positive net PnL (+${round4(netPnlUsdt)} USDT / +${round4(netRoiPct)}%), but flagged with [${riskFlags.join(", ") || "TIGHT_MARGIN"}]${fundingEval.trap_reason ? ` — ${fundingEval.trap_reason}` : ""}.`;
     } else {
       verdict = "ACTIONABLE";
-      verdictReason = `Clean net edge (+${round4(netPnlUsdt)} USDT / +${round4(netRoiPct)}% per leg notional) with ${round4(coverage24hPct)}% 24h sample coverage and ${round4(minTopBook)} USDT top-of-book depth.`;
+      verdictReason = `Clean net edge (+${round4(netPnlUsdt)} USDT / +${round4(netRoiPct)}% per leg notional, including ${holdingFunding.projected_funding_net_usdt >= 0 ? "+" : ""}${holdingFunding.projected_funding_net_usdt} USDT projected funding over ${holdingFunding.expected_holding_mins}m) with ${round4(coverage24hPct)}% 24h coverage and ${round4(minTopBook)} USDT top-of-book depth.`;
     }
 
     return {
@@ -843,14 +1024,45 @@ export class MarsEdgeCloudClient {
         exchange_fees_4legs: round4(exchangeFees4Legs),
         estimated_slippage: round4(estimatedSlippage),
         marsedge_token_fee: marsedgeTokenFee,
+        projected_funding_net_usdt: holdingFunding.projected_funding_net_usdt,
+      },
+      funding_projection: {
+        expected_holding_mins: holdingFunding.expected_holding_mins,
+        long_leg_funding: longFund
+          ? {
+              rate_pct: longFund.rate_pct,
+              interval_h: longFund.interval_h,
+              next_settlement_mins: longFund.next_settlement_mins,
+              settlements_crossed: holdingFunding.long_settlements,
+            }
+          : null,
+        short_leg_funding: shortFund
+          ? {
+              rate_pct: shortFund.rate_pct,
+              interval_h: shortFund.interval_h,
+              next_settlement_mins: shortFund.next_settlement_mins,
+              settlements_crossed: holdingFunding.short_settlements,
+            }
+          : null,
+        net_funding_8h_equiv_pct: holdingFunding.net_funding_8h_equiv_pct,
+        projected_funding_net_pct: holdingFunding.projected_funding_net_pct,
+        projected_funding_net_usdt: holdingFunding.projected_funding_net_usdt,
+        imminent_45m_trap: fundingEval.is_funding_trap,
+        trap_reason: fundingEval.trap_reason,
       },
       expected_net_pnl_usdt: round4(netPnlUsdt),
       expected_net_roi_pct: round4(netRoiPct),
       breakeven_exit_spread_pct: round4(breakevenExitSpreadPct),
       risk_flags: riskFlags,
       scope_note:
-        "Orderbook + fee simulation only; exchange funding settlements occur independently per venue.",
-      chart_url: this.chartUrl(asset),
+        "Combines 1s L1 orderbook spread, 4-leg fees, top-of-book depth slippage, and discrete funding settlements over expected_holding_mins (assuming current funding rates persist).",
+      chart_url: this.chartUrl(symbol, {
+        longVenue: longEx,
+        longContract: longQ.instrument,
+        shortVenue: shortEx,
+        shortContract: shortQ.instrument,
+        range: "24h",
+      }),
     };
   }
 }

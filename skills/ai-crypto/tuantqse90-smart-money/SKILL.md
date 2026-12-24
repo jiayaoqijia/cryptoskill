@@ -54,6 +54,6 @@ Example: `python3 scripts/smart_money.py monad --window 7d --buys 5`
 
 ## Cost
 
-One run is one call, plus one per wallet read with `--buys` (so `--buys 5` is six calls). 300 calls a month are free; then
-$0.006 a call from your ChordSI credit. If the script exits with code 4, show the person the message: their credit is empty
+One run is one call, plus one per wallet read with `--buys` (so `--buys 5` is six calls). 10,000 calls a month are free; then
+$0.0003 a call from your ChordSI credit. If the script exits with code 4, show the person the message: their credit is empty
 or a limit was reached, and chordsi.xyz/me is where they top up.

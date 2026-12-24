@@ -65,6 +65,6 @@ Example: `python3 scripts/ask.py "Why did NVDA move today?" --speed quick`
 ## Cost
 
 5 questions a month are free; then $0.05 a question from your ChordSI credit. Needs CHORD_API_KEY. One question is one
-call to POST /v1/ask; `--status` and `--report` are ordinary calls (300 a month free, then $0.006 each). If the
+call to POST /v1/ask; `--status` and `--report` are ordinary calls (10,000 a month free, then $0.0003 each). If the
 script exits with code 4, show the person the message: their credit is empty or a limit was reached, and
 chordsi.xyz/me is where they top up.
