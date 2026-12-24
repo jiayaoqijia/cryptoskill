@@ -2,7 +2,7 @@
 name: orbit-operations
 description: Run and troubleshoot Orbit day to day. Load when Orbit looks empty, a quote or simulation is lost, connections are slow or limited, the watchdog is down, the database is damaged, or you need to send support what happened.
 metadata:
-  version: 0.1.19-rc.4
+  version: 0.1.19
   reviewed_against: 0.1.8
   author: Dialectic Atelier AG
 ---
