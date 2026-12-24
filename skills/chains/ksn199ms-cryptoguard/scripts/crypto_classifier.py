@@ -153,6 +153,88 @@ def classify_algorithm(
             remediation_guidance="Migrate pre-standard Kyber/Dilithium drafts to finalized NIST FIPS 203 (ML-KEM) / FIPS 204 (ML-DSA); await final FIPS release before production FN-DSA/HQC deployment.",
         )
 
+    # 2b. Compound KDF & MAC algorithms BEFORE raw hash / SHA substring checks (M3)
+    if "ARGON2ID" in upper:
+        return CryptoClassification(
+            algorithm=raw,
+            family="Argon2id",
+            primitive_type="password-kdf",
+            status="recommended",
+            classical_security_bits=None,
+            nist_quantum_category=None,
+            quantum_vulnerable=False,
+            quantum_exposure="none",
+            standard_reference="IETF RFC 9106",
+            rationale="Argon2id is the primary recommended memory-hard password hashing KDF.",
+            remediation_guidance="Verify memory >= 19 MiB, iterations >= 2, parallelism >= 1, and random 16-byte salts.",
+        )
+    if "BCRYPT" in upper:
+        return CryptoClassification(
+            algorithm=raw,
+            family="bcrypt",
+            primitive_type="password-kdf",
+            status="legacy",
+            classical_security_bits=None,
+            nist_quantum_category=None,
+            quantum_vulnerable=False,
+            quantum_exposure="none",
+            standard_reference="OWASP Password Storage Cheat Sheet",
+            rationale="bcrypt is acceptable for legacy password storage when work factor >= 10 and passwords <= 72 bytes; Argon2id is preferred.",
+            remediation_guidance="Ensure cost >= 10 and consider Argon2id for new deployments.",
+        )
+    if "SCRYPT" in upper or "PBKDF2" in upper or "HKDF" in upper:
+        is_pbkdf2 = "PBKDF2" in upper
+        is_sha1_prf = is_pbkdf2 and ("SHA-1" in upper or "SHA1" in upper)
+        return CryptoClassification(
+            algorithm=raw,
+            family="PBKDF2" if is_pbkdf2 else ("scrypt" if "SCRYPT" in upper else "HKDF"),
+            primitive_type="kdf",
+            status="legacy" if is_pbkdf2 else "recommended",
+            classical_security_bits=None,
+            nist_quantum_category=None,
+            quantum_vulnerable=False,
+            quantum_exposure="none",
+            standard_reference="RFC 8018 / NIST SP 800-132" if is_pbkdf2 else ("RFC 7914" if "SCRYPT" in upper else "RFC 5869"),
+            rationale=(
+                "PBKDF2 using HMAC-SHA1 is permitted for legacy compatibility under NIST SP 800-132 because PRF collision resistance is not required, though SHA-256 or Argon2id is preferred."
+                if is_sha1_prf
+                else "Standardized KDF; security depends on parameter tuning (iterations/memory) and salt/IKM entropy."
+            ),
+            remediation_guidance="Verify high iteration count (>= 600k for PBKDF2-HMAC-SHA256) or migrate password hashing to Argon2id.",
+        )
+    if "HMAC" in upper:
+        is_md5_mac = "MD5" in upper
+        is_sha1_mac = "SHA-1" in upper or "SHA1" in upper
+        if is_md5_mac or is_sha1_mac:
+            mac_bits = 64 if is_md5_mac else 80
+            return CryptoClassification(
+                algorithm=raw,
+                family="HMAC",
+                primitive_type="mac",
+                status="deprecated" if is_md5_mac else "legacy",
+                classical_security_bits=mac_bits,
+                nist_quantum_category=None,
+                quantum_vulnerable=False,
+                quantum_exposure="none",
+                standard_reference="RFC 6151 / NIST SP 800-131A Rev. 2",
+                rationale="HMAC-MD5/HMAC-SHA1 retain stronger PRF security than raw MD5/SHA-1 hashes, though NIST SP 800-131A deprecates legacy HMAC-MD5 and prefers HMAC-SHA256+.",
+                remediation_guidance="Migrate legacy HMAC-MD5/SHA-1 MACs to HMAC-SHA256 or AES-GCM AEAD.",
+            )
+        bits = 256 if "512" in upper else (192 if "384" in upper else 128)
+        return CryptoClassification(
+            algorithm=raw,
+            family="HMAC",
+            primitive_type="mac",
+            status="recommended",
+            classical_security_bits=bits,
+            nist_quantum_category=None,
+            quantum_vulnerable=False,
+            quantum_exposure="none",
+            standard_reference="NIST FIPS 198-1 / RFC 2104",
+            rationale="Standardized keyed-hash message authentication code (HMAC) using SHA-2/SHA-3 family.",
+            remediation_guidance="Ensure keys >= 128/256 bits from a CSPRNG/KDF and use constant-time MAC verification.",
+        )
+
     # 3. Legacy / Broken Symmetric Ciphers and Hashes
     if any(tok in upper for tok in ("3DES", "DESEDE", "TRIPLEDES")):
         return CryptoClassification(
@@ -369,9 +451,18 @@ def classify_algorithm(
             remediation_guidance="Specify AES/GCM/NoPadding (or AES-256-GCM) explicitly.",
         )
 
-    # 5. Modern Hashes & KDFs
-    if any(h in upper for h in ("SHA-224", "SHA224", "SHA3-224", "SHA-256", "SHA256", "SHA-384", "SHA384", "SHA-512", "SHA512", "SHA3-", "SHA-3")):
-        bits = 192 if "384" in upper else 256 if "512" in upper else 112 if "224" in upper else 128
+    # 5. Modern Hashes (check truncated SHA-512/224 & SHA-512/256 BEFORE generic 256/512!) (M3)
+    if any(h in upper for h in ("SHA-512/224", "SHA512/224", "SHA-512/256", "SHA512/256", "SHA-224", "SHA224", "SHA3-224", "SHA-256", "SHA256", "SHA-384", "SHA384", "SHA-512", "SHA512", "SHA3-", "SHA-3")):
+        if "512/224" in upper or "224" in upper:
+            bits = 112
+        elif "512/256" in upper or "256" in upper:
+            bits = 128
+        elif "384" in upper:
+            bits = 192
+        elif "512" in upper:
+            bits = 256
+        else:
+            bits = 128
         return CryptoClassification(
             algorithm=raw,
             family="SHA-2/SHA-3",
@@ -382,37 +473,8 @@ def classify_algorithm(
             quantum_vulnerable=False,
             quantum_exposure="none",
             standard_reference="NIST FIPS 180-4 / FIPS 202",
-            rationale="Standardized collision-resistant cryptographic hash function (not suitable raw for password storage; SHA-224 targets 112-bit security).",
+            rationale="Standardized collision-resistant cryptographic hash function (not suitable raw for password storage; 224-bit digests target 112-bit security).",
             remediation_guidance="Use Argon2id for passwords or HMAC/HKDF when keying material is involved; prefer SHA-256/384 for new systems.",
-        )
-    if "ARGON2ID" in upper:
-        return CryptoClassification(
-            algorithm=raw,
-            family="Argon2id",
-            primitive_type="password-kdf",
-            status="recommended",
-            classical_security_bits=None,
-            nist_quantum_category=None,
-            quantum_vulnerable=False,
-            quantum_exposure="none",
-            standard_reference="IETF RFC 9106",
-            rationale="Argon2id is the primary recommended memory-hard password hashing KDF.",
-            remediation_guidance="Verify memory >= 19 MiB, iterations >= 2, parallelism >= 1, and random 16-byte salts.",
-        )
-    if "SCRYPT" in upper or "PBKDF2" in upper or "HKDF" in upper:
-        is_pbkdf2 = "PBKDF2" in upper
-        return CryptoClassification(
-            algorithm=raw,
-            family="PBKDF2" if is_pbkdf2 else ("scrypt" if "SCRYPT" in upper else "HKDF"),
-            primitive_type="kdf",
-            status="legacy" if is_pbkdf2 else "recommended",
-            classical_security_bits=None,
-            nist_quantum_category=None,
-            quantum_vulnerable=False,
-            quantum_exposure="none",
-            standard_reference="RFC 8018 / NIST SP 800-132" if is_pbkdf2 else ("RFC 7914" if "SCRYPT" in upper else "RFC 5869"),
-            rationale="Standardized KDF; security depends on parameter tuning (iterations/memory) and salt/IKM entropy.",
-            remediation_guidance="Verify high iteration count (>= 600k for PBKDF2-HMAC-SHA256) or migrate password hashing to Argon2id.",
         )
 
     # 6. Classical Asymmetric Cryptography (Shor-vulnerable)
@@ -451,7 +513,7 @@ def classify_algorithm(
             remediation_guidance="Verify padding (OAEP/PSS, never PKCS#1 v1.5 decryption); prioritize ML-KEM hybrid for confidentiality (HNDL) and plan ML-DSA/SLH-DSA signature migration.",
         )
 
-    if any(k in upper for k in ("ECDSA", "ECDH", "ECDHE", "ECC", "ED25519", "X25519", "P-256", "P-384", "P-521", "SECP256", "SECP384", "SECP192")):
+    if any(k in upper for k in ("ECDSA", "ECDH", "ECDHE", "ECC", "ED25519", "ED448", "X25519", "X448", "P-256", "P-384", "P-521", "SECP256", "SECP384", "SECP192")):
         if "192" in upper or "160" in upper or (key_size_bits is not None and key_size_bits < 224):
             return CryptoClassification(
                 algorithm=raw,
@@ -466,8 +528,16 @@ def classify_algorithm(
                 rationale="Elliptic curve below 224 bits fails current minimum classical strength requirements.",
                 remediation_guidance="Migrate immediately to P-256/X25519/Ed25519 paired with PQ/T hybrid KEMs where applicable.",
             )
-        cbits = 256 if ("521" in upper or key_size_bits == 521) else (192 if ("384" in upper or key_size_bits == 384) else 128)
-        is_kex = any(k in upper for k in ("ECDH", "X25519")) or "key-exchange" in purpose_lower
+        cbits = (
+            256
+            if ("521" in upper or key_size_bits == 521)
+            else (
+                224
+                if ("ED448" in upper or "X448" in upper or key_size_bits == 448)
+                else (192 if ("384" in upper or key_size_bits == 384) else 128)
+            )
+        )
+        is_kex = any(k in upper for k in ("ECDH", "X25519", "X448")) or "key-exchange" in purpose_lower
         return CryptoClassification(
             algorithm=raw,
             family="ECC",
@@ -479,7 +549,47 @@ def classify_algorithm(
             quantum_exposure="high_hndl" if is_kex else "medium_signature_migration",
             standard_reference="NIST FIPS 186-5 / RFC 7748 / RFC 8032 / NIST IR 8547",
             rationale="Classically strong ECC curve, but vulnerable to Shor's algorithm on a CRQC.",
-            remediation_guidance="Pair ECDHE/X25519 key exchange with ML-KEM-768 (RFC 10024 X25519MLKEM768) to mitigate HNDL; plan ML-DSA signature transition.",
+            remediation_guidance="Pair ECDHE/X25519/X448 key exchange with ML-KEM-768/1024 to mitigate HNDL; plan ML-DSA signature transition.",
+        )
+
+    if re.search(r"(?<![A-Z0-9])DSA(?![A-Z0-9])", upper):
+        bits = key_size_bits
+        if bits is None:
+            m = re.search(r"(1024|2048|3072|4096)", upper)
+            bits = int(m.group(1)) if m else None
+        is_broken = bits is not None and bits < 2048
+        return CryptoClassification(
+            algorithm=raw,
+            family="DSA",
+            primitive_type="signature",
+            status="broken" if is_broken else "deprecated",
+            classical_security_bits=80 if is_broken else (112 if bits == 2048 else (128 if bits and bits >= 3072 else None)),
+            nist_quantum_category=None,
+            quantum_vulnerable=True,
+            quantum_exposure="medium_signature_migration",
+            standard_reference="NIST FIPS 186-5 (DSA disallowed for new signatures)",
+            rationale="Finite-field DSA is deprecated/disallowed by NIST FIPS 186-5 and vulnerable to Shor's algorithm.",
+            remediation_guidance="Migrate digital signatures from DSA to ECDSA P-256 / Ed25519 and plan FIPS 204 ML-DSA transition.",
+        )
+
+    if re.search(r"(?<![A-Z0-9])(?:DH|DHE)(?![A-Z0-9])", upper) or "DIFFIE-HELLMAN" in upper or "DIFFIEHELLMAN" in upper:
+        bits = key_size_bits
+        if bits is None:
+            m = re.search(r"(1024|2048|3072|4096|512|768)", upper)
+            bits = int(m.group(1)) if m else None
+        is_broken = bits is not None and bits < 2048
+        return CryptoClassification(
+            algorithm=raw,
+            family="DH",
+            primitive_type="asymmetric",
+            status="broken" if is_broken else "legacy",
+            classical_security_bits=80 if is_broken else (112 if bits == 2048 else (128 if bits and bits >= 3072 else None)),
+            nist_quantum_category=None,
+            quantum_vulnerable=True,
+            quantum_exposure="high_hndl",
+            standard_reference="RFC 7919 / NIST SP 800-56A Rev. 3 / NIST IR 8547",
+            rationale="Finite-field Diffie-Hellman (with >= 2048-bit RFC 7919 groups) is classically legacy but vulnerable to Shor's algorithm (HNDL); sub-2048-bit groups are classically broken.",
+            remediation_guidance="Prefer X25519/ECDHE paired with ML-KEM-768 hybrid key exchange (RFC 10024); reject DH groups < 2048 bits.",
         )
 
     # 7. Unknown or custom algorithms -> Manual Review (NEVER invent levels or mark broken blindly)

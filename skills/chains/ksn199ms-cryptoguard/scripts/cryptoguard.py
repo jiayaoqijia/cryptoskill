@@ -91,6 +91,7 @@ def _write_all_outputs(
     out_dir.mkdir(parents=True, exist_ok=True)
     redacted_findings, _ = redact_object(findings_doc)
     redacted_inventory, _ = redact_object(inventory_doc)
+    redacted_meta, _ = redact_object(scan_metadata)
 
     save_json(out_dir / "findings.json", redacted_findings)
     save_json(out_dir / "inventory.json", redacted_inventory)
@@ -112,7 +113,7 @@ def _write_all_outputs(
         scope=scope_data,
         audience=audience,
         timestamp=findings_doc["generated_at"],
-        scan_metadata=scan_metadata,
+        scan_metadata=redacted_meta,
         permission_result=permission_result,
     )
     save_json(out_dir / "security-report.json", report)
@@ -202,10 +203,16 @@ def _run_scan_command(args: argparse.Namespace, *, ci_mode: bool = False) -> int
     print(
         f"CryptoGuard scan finished: status={scan_res['scan_status']} "
         f"files_scanned={scan_res['files_scanned']} "
+        f"files_skipped={scan_res.get('files_skipped', 0)} "
         f"findings={counts['total']} (critical={counts['critical']}, high={counts['high']}, "
         f"medium={counts['medium']}, low={counts['low']}, needs_review={counts['needs_investigation']}) "
         f"inventory_items={len(scan_res['inventory']['components'])}"
     )
+    breakdown = scan_res.get("skipped_files_breakdown") or {}
+    non_zero_skips = {k: v for k, v in breakdown.items() if v}
+    if non_zero_skips:
+        skip_str = ", ".join(f"{k}={v}" for k, v in sorted(non_zero_skips.items()))
+        print(f"Skipped coverage summary: {skip_str}")
     if args.output_dir:
         print(f"Primary Markdown report: {Path(args.output_dir) / 'security-report.md'}")
 
@@ -323,6 +330,26 @@ def _run_tls_check_command(args: argparse.Namespace) -> int:
         for err in res["errors"]:
             print(f"  - {err}", file=sys.stderr)
         return 2
+    if res["scan_status"] == "partial" and not getattr(args, "allow_partial", False):
+        print(
+            "TLS CHECK BLOCKED [status=partial]: Incomplete protocol probe coverage fails by default (pass --allow-partial to override).",
+            file=sys.stderr,
+        )
+        return 2
+
+    fail_on = getattr(args, "fail_on", "high")
+    if fail_on != "none":
+        should_fail, failing_ids = _evaluate_ci_policy(
+            res["findings"],
+            fail_on=fail_on,
+            allow_needs_review=False,
+        )
+        if should_fail:
+            print(
+                f"TLS POLICY FAILED (--fail-on={fail_on}): {len(failing_ids)} blocking finding(s): {', '.join(failing_ids[:10])}",
+                file=sys.stderr,
+            )
+            return 1
     return 0
 
 
@@ -377,6 +404,17 @@ def main(argv: list[str] | None = None) -> int:
     p_tls.add_argument("--output-dir", "-o", help="Directory to write TLS findings & reports.")
     p_tls.add_argument("--timeout", type=float, default=5.0, help="Socket timeout in seconds.")
     p_tls.add_argument("--cafile", help="Optional trusted CA PEM bundle path (for local test servers).")
+    p_tls.add_argument(
+        "--fail-on",
+        choices=["critical", "high", "medium", "low", "confirmed", "any", "none"],
+        default="high",
+        help="Severity/policy level that returns exit code 1 (default: high; use none to ignore findings).",
+    )
+    p_tls.add_argument(
+        "--allow-partial",
+        action="store_true",
+        help="Allow partial TLS probe coverage instead of failing with exit code 2.",
+    )
 
     p_cls = sub.add_parser("classify", help="Classify a cryptographic algorithm using NIST/IETF standards.")
     p_cls.add_argument("algorithm", help="Algorithm name (e.g., ML-KEM-768, AES-256-GCM, AES-ECB, RSA-2048).")

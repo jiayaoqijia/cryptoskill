@@ -15,4 +15,4 @@ Separated evaluation corpus (distinct from `tests/fixtures/` and `examples/`) me
 ## Known Limitations
 
 - Synthetic offline corpus only; does not benchmark third-party runtime reachability, compiled binaries, or live network TLS handshakes.
-- Built to evaluate N1–N12 behaviors (JS regex/JSX parsing, 12+ fresh JS patterns, retry jitter, `usedforsecurity=False`, SSH KEX, Terraform encryption flags, and localization files).
+- Built to evaluate N1–N12, v0.4.0 remediation, and v0.7.0 hardening behaviors (JS regex/JSX parsing, constant-key variable-to-sink dataflow, disabled TLS checks, `Buffer.alloc` + `randomFillSync`, `PBKDF2HMAC` constant resolution, SSH KEX, Terraform encryption flags, and localization files).

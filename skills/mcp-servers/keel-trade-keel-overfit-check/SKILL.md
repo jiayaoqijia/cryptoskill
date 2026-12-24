@@ -5,8 +5,6 @@ license: "MIT"
 compatibility: "Needs Keel's MCP server, connected in Claude with sign-in in the browser."
 metadata:
   author: "Keel"
-  homepage: "https://usekeel.io"
-  repository: "https://github.com/keel-trade/keel-trade"
 ---
 
 # Method

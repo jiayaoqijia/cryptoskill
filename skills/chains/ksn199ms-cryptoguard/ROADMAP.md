@@ -24,11 +24,17 @@ This roadmap tracks implemented milestones and planned future priorities for **C
 - SSLyze completeness tracking, canonical `--source-root` path containment, dynamic Markdown/HTML escaping with pre-render redaction, `TLS_CAPABILITY_MATRIX` + leaf cert expiry/SAN inspection, and `tokenize`/AST comment stripping.
 - Automated built-in/Semgrep/policy drift checker (`scripts/verify_rule_consistency.py`), `cryptoguard-independent-v3` benchmark, 32 remediation regression tests, and SHA-pinned GitHub Actions with Python 3.11 + `ruff`/`coverage`.
 
-## Phase 4: Full-Grammar Language Parsers & Tool Adapter Expansion (v0.5.0 — Planned)
+## Phase 4: Full-Grammar Language Parsers & Tool Adapter Expansion (v0.5.0 – v0.7.0 Partial Implementation)
 
-- Expand from lexical/structural helpers toward full tree/AST grammars for JavaScript, TypeScript, Java, and Go where deep dataflow resolution helps without adding heavy native dependencies.
+### Implemented in v0.5.0 – v0.7.0
+- Intra-procedural constant-key variable-to-sink dataflow resolution (`ast_analyzer.py`), deny-by-default evidence masking (`evidence_masker.py`), safe redaction CLI flags (`--in-place` / `--output` collision rejection), and ReDoS-bounded scanning (`8192`-char line guard).
+- CycloneDX 1.6 strict schema alignment (`cses:algorithm_family` property, enum-clamped modes, strict `schemas/cbom.schema.json`), broadened inventory patterns (`H1`), and compound-first classifier parsing (`M2`/`M3`).
+- UTF-16 BOM/BOM-less decoding, coverage-gap `partial` enforcement, negotiated TLS cipher suite checks (`tls-check` `0`/`1`/`2` exit codes), and IPv4/IPv6 CIDR scope exclusions (`validate_scope.py`).
+
+### Planned Next
+- Expand from lexical/structural helpers toward full tree/AST grammars for JavaScript, TypeScript, Java, and Go across cross-function boundaries.
 - Add verified normalization adapters for `cbomkit-theia` native JSON, `testssl.sh` JSON, `prowler` JSON-OCSF, and `osv-scanner` JSON outputs.
-- Support optional offline validation against cached official CycloneDX `bom-1.6.schema.json` / `bom-1.7.schema.json` schemas when user-provided, and track finalized NIST SP 800-131A Rev. 3, NIST FIPS 206 (FN-DSA), and HQC milestones.
+- Track finalized NIST SP 800-131A Rev. 3, NIST FIPS 206 (FN-DSA), and HQC milestones.
 
 ## Phase 5: Community Ecosystem & IDE Integrations (Future — Planned)
 

@@ -13,6 +13,7 @@ jobs:
   validate-and-test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
@@ -39,25 +40,29 @@ jobs:
       - name: Run Independent Benchmark Gate
         run: python scripts/run_benchmark.py --json
 
-      - name: Lint and Coverage Check (Python 3.12)
+      - name: Lint, Coverage, and CycloneDX 1.6 Official Schema Check (Python 3.12)
         if: matrix.python-version == '3.12'
         run: |
           python -m pip install --upgrade pip
-          pip install "ruff==0.8.4" "coverage==7.6.10"
+          pip install "ruff==0.8.4" "coverage==7.6.10" "jsonschema==4.23.0"
           ruff check --select E9,F63,F7,F82 scripts tests
           coverage run --source=scripts -m unittest discover -s tests -q
           coverage report --skip-covered -m
+          python -c "import json, urllib.request, jsonschema; s=json.loads(urllib.request.urlopen('https://raw.githubusercontent.com/CycloneDX/specification/1.6/schema/bom-1.6.schema.json', timeout=20).read()); v=jsonschema.Draft7Validator(s); [v.validate(json.load(open(p, encoding='utf-8'))) for p in ('examples/sample-inventory/sample-cbom.json', 'templates/cbom-template.json')]; print('OFFICIAL CYCLONEDX 1.6 SCHEMA VALIDATION PASSED')"
 
-      - name: Run CryptoGuard CI Self-Check on Safe Sample Corpus
-        run: python scripts/cryptoguard.py ci examples/sample-secure-code --fail-on high --output-dir /tmp/cg-ci-check
+      - name: Run CryptoGuard CI Self-Check and Leak Gate on Safe Sample Corpus
+        run: |
+          python scripts/cryptoguard.py ci examples/sample-secure-code --fail-on high --output-dir /tmp/cg-ci-check
+          for f in /tmp/cg-ci-check/*.json /tmp/cg-ci-check/*.csv /tmp/cg-ci-check/*.md /tmp/cg-ci-check/*.html; do
+            python scripts/redact_sensitive_output.py --check --input "$f"
+          done
 
-      - name: Check Generated Reports and Sample Inventories for Secret Leakage
+      - name: Check Sample Artifacts for Secret Leakage
         run: |
           python scripts/redact_sensitive_output.py --check --input examples/sample-inventory/sample-inventory.json
           python scripts/redact_sensitive_output.py --check --input examples/sample-inventory/sample-cbom.json
           python scripts/redact_sensitive_output.py --check --input examples/sample-findings/normalized-findings.json
           python scripts/redact_sensitive_output.py --check --input examples/sample-reports/sample-security-report.md
-          python scripts/redact_sensitive_output.py --check --input /tmp/cg-ci-check/security-report.md
 
   semgrep-rule-validation:
     runs-on: ubuntu-latest

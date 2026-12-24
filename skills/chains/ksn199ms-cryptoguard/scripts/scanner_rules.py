@@ -124,7 +124,7 @@ def _extract_balanced_call_from_context(line: str, lines: list[str], idx: int, s
 
 
 def _not_benign_non_security_context(line: str, lines: list[str], idx: int, _match: re.Match[str]) -> tuple[bool, str | None]:
-    """Use strict same-line/identifier scoping for benign exemptions (C-4)."""
+    """Use strict API/context scoping without allowing arbitrary variable names to suppress real findings (C-4, H4)."""
     lowered_line = line.lower()
     if "usedforsecurity" in lowered_line and re.search(r"usedforsecurity\s*=\s*false", lowered_line):
         return False, None
@@ -138,17 +138,29 @@ def _not_benign_non_security_context(line: str, lines: list[str], idx: int, _mat
         if '"crypto/rand"' in full_text and '"math/rand"' not in full_text:
             return False, None
 
-    # Security markers anywhere on the call line or immediate variable assignment forbid suppression
-    sec_re = re.compile(r"(?i)(?:password|passwd|pwd|token|secret|auth|session|sign|cert|key|hmac|salt|nonce)")
-    same_line_benign = re.search(
-        r"(?i)(?<![A-Za-z0-9])(?:etag|cache_?key|confetti|shuffle|jitter|jitterms|backoff|retry_?delay|non_?security|checksum_?only)(?![A-Za-z0-9])",
+    # Security markers anywhere on the call line or immediate surrounding context forbid suppression
+    sec_re = re.compile(
+        r"(?i)(?:password|passwd|pwd|token|secret|auth|session|sign|cert|key|hmac|salt|nonce|cookie|csrf|otp|pin|credential)"
+    )
+    window = " ".join(lines[max(0, idx - 2) : min(len(lines), idx + 3)]).lower()
+    window_clean = re.sub(r"\b(?:public_key_path|token_storage_key|keycloak_url)\b", "", window)
+
+    is_prng_match = any(
+        tok in matched_tok.lower() for tok in ("random", "rand(", "rand.", "mt_rand")
+    )
+    ui_timing_benign = re.search(
+        r"(?i)(?<![A-Za-z0-9_])(?:confetti|shuffle|jitter|jitterms|backoff|retry_?delay)(?![A-Za-z0-9_])",
         line,
     )
-    if same_line_benign and not re.search(r"(?i)(?:password|passwd|pwd|token|secret|auth|session|hmac)", line):
+    near_window = re.sub(
+        r"\b(?:public_key_path|token_storage_key|keycloak_url)\b",
+        "",
+        " ".join(lines[max(0, idx - 1) : min(len(lines), idx + 2)]).lower(),
+    )
+    if is_prng_match and ui_timing_benign and not sec_re.search(line) and not sec_re.search(near_window):
         return False, None
 
-    window = " ".join(lines[max(0, idx - 2) : min(len(lines), idx + 3)]).lower()
-    if sec_re.search(window):
+    if sec_re.search(line) or sec_re.search(window_clean):
         return True, "high"
     return True, "needs_investigation"
 
@@ -207,8 +219,12 @@ def _is_not_placeholder_secret(line: str, _lines: list[str], _idx: int, match: r
     # Plain HTTP/HTTPS URLs without user:pass@ credentials are endpoints, not secrets
     if re.match(r"^https?://[^:@/\s]+(?::\d+)?(?:/.*)?$", stripped, re.IGNORECASE):
         return False, None
-    # Exclude public-key variables (e.g., PUBLIC_KEY_PATH, publicKey)
-    if re.search(r"(?i)\bpublic_?key", line) and "private" not in line.lower():
+    # Exclude public-key identifiers on the LHS assignment/key only (never ignore when RHS merely mentions 'public_key')
+    lhs_match = re.match(
+        r"^\s*(?:export\s+|const\s+|let\s+|var\s+|val\s+|ENV\s+)?(?:process\.env(?:\.|\[['\"]))?(['\"]?[A-Za-z0-9_.-]+['\"]?)",
+        line,
+    )
+    if lhs_match and re.search(r"(?i)public_?key", lhs_match.group(1)) and "private" not in line.lower():
         return False, None
     # Avoid flagging type/field metadata like `field_name = "password"` or `"type": "password"`
     key_match = re.match(r'^\s*["\']?([A-Za-z0-9_.-]+)["\']?\s*(?::=|[:=]|=>)', line)
@@ -259,22 +275,48 @@ def _is_valid_json_secret(line: str, lines: list[str], idx: int, match: re.Match
 
 
 def _check_fixed_iv_context(line: str, lines: list[str], idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
-    """Require IV/nonce/cipher context for generic Buffer.alloc(12|16, 0) or static Python byte literals (N3/N6)."""
+    """Verify fixed/zero IVs in context and exempt buffers populated immediately by CSPRNG fill APIs (N3/M4/H5)."""
     matched = match.group(0).lower()
-    if "buffer.alloc" in matched or re.match(r"^(?:iv|nonce)\s*=", line.strip(), re.IGNORECASE):
-        window = " ".join(lines[max(0, idx - 2) : min(len(lines), idx + 3)]).lower()
+    assign_m = re.match(
+        r"^\s*(?:const|let|var|byte\[\]|final\s+byte\[\])?\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*:?=",
+        line,
+    )
+    var_name = assign_m.group(1) if assign_m else None
+
+    # Exempt zero-allocated buffers/slices/arrays immediately filled via CSPRNG before cipher use (M4)
+    if var_name and any(tok in matched for tok in ("buffer.alloc", "make(", "new byte[")) and ", 0" not in matched:
+        fwd_window = "\n".join(lines[idx : min(len(lines), idx + 6)])
+        v_esc = re.escape(var_name)
+        if re.search(
+            rf"(?:randomFillSync|randomFill|getRandomValues|nextBytes|rand\.Read|\.Read)\s*\(\s*{v_esc}\b",
+            fwd_window,
+        ):
+            return False, None
+
+    if "buffer.alloc" in matched or re.match(r"^(?:iv|nonce)\s*(?::?=)", line.strip(), re.IGNORECASE):
+        window = " ".join(lines[max(0, idx - 2) : min(len(lines), idx + 4)]).lower()
         has_iv_context = any(
             tok in window
-            for tok in ("iv", "nonce", "createcipheriv", "createdecipheriv", "aes", "gcm", "cbc", "ctr", "chacha", "encrypt")
+            for tok in ("iv", "nonce", "createcipheriv", "createdecipheriv", "aes", "gcm", "cbc", "ctr", "chacha", "encrypt", "seal")
         )
         if not has_iv_context:
             return False, None
-        # Also ensure a variable named `header = Buffer.alloc(...)` is not misclassified as an IV
-        assign_m = re.match(r"^\s*(?:const|let|var)?\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*=", line)
-        if assign_m and "iv" not in assign_m.group(1).lower() and "nonce" not in assign_m.group(1).lower():
-            if "createcipheriv" not in window and "encrypt" not in window:
+        if var_name and "iv" not in var_name.lower() and "nonce" not in var_name.lower():
+            if "createcipheriv" not in window and "encrypt" not in window and "seal" not in window:
                 return False, None
     return True, None
+
+
+def _check_weak_padding_or_cbc(line: str, lines: list[str], idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
+    """Flag Bleichenbacher RSA PKCS1 padding directly; flag CBC modes only when no HMAC/MAC protection is nearby (H5)."""
+    matched_low = match.group(0).lower()
+    if "pkcs1" in matched_low or "pkcs1v15" in matched_low:
+        return True, None
+    # Unauthenticated AES-CBC check: scan nearby lines for HMAC / Encrypt-then-MAC authentication
+    window = "\n".join(lines[max(0, idx - 12) : min(len(lines), idx + 15)]).lower()
+    if any(tok in window for tok in ("hmac", "createhmac", "mac.getinstance", "hmacsha", "hmac-sha", "constant_time", "timing_safe")):
+        return False, None
+    return True, "needs_investigation"
 
 
 def _parse_jwt_call_details(call_text: str) -> dict[str, Any]:
@@ -401,37 +443,53 @@ def _check_pbkdf2_iterations(line: str, lines: list[str], idx: int, match: re.Ma
     if not args:
         return False, None
 
-    # 1. Explicit keyword argument `iterations=...`
+    # 1. Explicit keyword argument `iterations=...` (integer or constant identifier)
     iters_val: int | None = None
+    raw_iter_expr: str | None = None
     for a in args:
-        kw_m = re.match(r"^\s*iterations\s*=\s*(\d+)\s*$", a, re.IGNORECASE)
+        kw_m = re.match(r"^\s*iterations\s*=\s*([A-Za-z0-9_]+)\s*$", a, re.IGNORECASE)
         if kw_m:
-            iters_val = int(kw_m.group(1))
+            raw_iter_expr = kw_m.group(1)
             break
 
-    # 2. Positional parameter per API signature
-    if iters_val is None:
+    # 2. Positional parameter per API signature (plus Python cryptography PBKDF2HMAC & Go pbkdf2.Key)
+    if iters_val is None and raw_iter_expr is None:
         lower_call = call_text[:open_p].lower()
         pos_idx: int | None = None
         if "pbkdf2_hmac" in lower_call or "derive_key" in lower_call:
             pos_idx = 3  # hashlib.pbkdf2_hmac(hash_name, password, salt, iterations[, dklen])
-        elif "pbkdf2sync" in lower_call or lower_call.endswith(".pbkdf2"):
-            pos_idx = 2  # crypto.pbkdf2Sync(password, salt, iterations, keylen, digest)
+        elif "pbkdf2hmac" in lower_call:
+            pos_idx = 3  # PBKDF2HMAC(algorithm, length, salt, iterations) positional fallback
+        elif "pbkdf2.key" in lower_call or "pbkdf2sync" in lower_call or lower_call.endswith(".pbkdf2"):
+            pos_idx = 2  # crypto.pbkdf2Sync(pwd, salt, iters, ...) / Go pbkdf2.Key(pwd, salt, iters, keyLen, h)
         elif "rfc2898derivebytes" in lower_call or "pbekeyspec" in lower_call:
             if len(args) == 2:
                 return True, None  # Legacy 2-arg Rfc2898DeriveBytes defaults to 1000 iterations
             pos_idx = 2  # Rfc2898DeriveBytes(password, salt, iterations[, ...]) / PBEKeySpec(pwd, salt, iters, len)
         elif "pbkdf2withhmac" in lower_call:
-            # Handle helper/wrapper calls like PBKDF2WithHmacSHA256(..., iterations)
             for candidate in args:
                 if re.fullmatch(r"\d+", candidate.strip()):
                     iters_val = int(candidate.strip())
                     break
 
         if pos_idx is not None and pos_idx < len(args):
-            raw_arg = args[pos_idx].strip()
-            if re.fullmatch(r"\d+", raw_arg):
-                iters_val = int(raw_arg)
+            cand = args[pos_idx].strip()
+            if "=" in cand:
+                cand = cand.split("=", 1)[1].strip()
+            raw_iter_expr = cand
+
+    if iters_val is None and raw_iter_expr is not None:
+        if re.fullmatch(r"\d+", raw_iter_expr):
+            iters_val = int(raw_iter_expr)
+        elif re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", raw_iter_expr):
+            c_pat = re.compile(
+                rf"^\s*(?:const\s+|let\s+|var\s+|final\s+int\s+|static\s+final\s+int\s+)?{re.escape(raw_iter_expr)}\s*(?::\s*[A-Za-z0-9_]+\s*)?=\s*(\d+)\b"
+            )
+            for prev_ln in reversed(lines[: idx + 1]):
+                cm = c_pat.match(prev_ln)
+                if cm:
+                    iters_val = int(cm.group(1))
+                    break
 
     if iters_val is None:
         return False, None
@@ -578,6 +636,27 @@ def _check_weak_bcrypt_cost(line: str, lines: list[str], idx: int, match: re.Mat
     return False, None
 
 
+def _check_tls_verification_disabled(line: str, lines: list[str], idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
+    """Validate Java X509TrustManager implementations actually omit verification rather than flagging secure ones (C2)."""
+    matched = match.group(0)
+    if "X509TrustManager" not in matched:
+        return True, None
+    window = " ".join(lines[idx : min(len(lines), idx + 25)])
+    if re.search(r"check(?:Server|Client)Trusted\s*\([^)]*\)\s*(?:throws\s+[A-Za-z0-9_.,\s]+)?\{\s*\}", window):
+        return True, None
+    if re.search(r"check(?:Server|Client)Trusted\s*\([^)]*\)\s*(?:throws\s+[A-Za-z0-9_.,\s]+)?\{\s*//", window):
+        return True, None
+    return False, None
+
+
+def _check_hardcoded_enc_key_placeholder(line: str, lines: list[str], idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
+    """Allow resolved AST literals and real direct hardcoded encryption keys while filtering obvious test placeholders."""
+    matched = match.group(0)
+    if "CRYPTOGUARD_LITERAL_KEY" in matched:
+        return True, None
+    return _is_not_placeholder_secret(line, lines, idx, match)
+
+
 def build_rule_registry() -> tuple[RuleSpec, ...]:
     """Return the complete ordered tuple of modular scanning rules."""
     return (
@@ -662,8 +741,8 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
                 r"ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|BEARER_TOKEN|CLIENT_SECRET|PRIVATE_KEY|AWS_SECRET_ACCESS_KEY|"
                 r"AWS_ACCESS_KEY_ID|SIGNING_KEY|ENCRYPTION_KEY|MASTER_KEY|SESSION_SECRET|COOKIE_SECRET|SYNTHETIC_AES_KEY|SYNTHETIC_SECRET|"
                 r"password|passwd|passphrase|secret|token|"
-                r"[A-Za-z][A-Za-z0-9_]*_(?:PASSWORD|PASSWD|PASS|PASSPHRASE|SECRET|TOKEN|API_?KEY|PRIVATE_KEY|SIGNING_KEY|MASTER_KEY)|"
-                r"[A-Za-z][A-Za-z0-9]*(?:Password|Passwd|Secret|ApiKey|SecretKey|JwtSecret|SigningKey|"
+                r"[A-Za-z][A-Za-z0-9_]{0,64}_(?:PASSWORD|PASSWD|PASS|PASSPHRASE|SECRET|TOKEN|API_?KEY|PRIVATE_KEY|SIGNING_KEY|MASTER_KEY)|"
+                r"[A-Za-z][A-Za-z0-9]{0,48}(?:Password|Passwd|Secret|ApiKey|SecretKey|JwtSecret|SigningKey|"
                 r"AccessToken|RefreshToken|AuthToken|ClientSecret|PrivateKey|MasterKey|SessionSecret|Token)"
                 r")\s*(?::=|[:=]|=>)\s*b?(['\"`])([^'\"`\r\n]{4,})\1"
             ),
@@ -686,7 +765,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             recommended_fix="Load session secret from a secure runtime secret manager with high-entropy random bytes.",
             safer_example="session({ secret: process.env.SESSION_SECRET })",
             verification_method="Confirm session middleware secret comes from runtime secrets.",
-            pattern=re.compile(r"(?i)\bsession\s*\([^;\n]*?\bsecret\s*[:=]\s*(['\"`])([^'\"`\r\n]{4,})\1"),
+            pattern=re.compile(r"(?i)\bsession\s*\([^;\n]{0,300}?\bsecret\s*[:=]\s*(['\"`])([^'\"`\r\n]{4,})\1"),
             scan_comments=False,
             context_validator=_is_not_placeholder_secret,
         ),
@@ -987,7 +1066,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             recommended_fix="Use sodium_crypto_aead_xchacha20poly1305_ietf_encrypt() or aes-256-gcm with random_bytes(12).",
             safer_example="sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($msg, $aad, $nonce, $key);",
             verification_method="Confirm AEAD round-trip and tag verification.",
-            pattern=re.compile(r"(?i)openssl_(?:encrypt|decrypt)\s*\([^,]+,\s*['\"]aes-(?:128|192|256)-ecb['\"]"),
+            pattern=re.compile(r"(?i)openssl_(?:encrypt|decrypt)\s*\([^,\n]{1,120},\s*['\"]aes-(?:128|192|256)-ecb['\"]"),
         ),
         RuleSpec(
             rule_id="cses.ruby.ecb-cipher",
@@ -1062,20 +1141,52 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             safer_example="Keep default TLS verification enabled and configure explicit RootCAs / CA bundle.",
             verification_method="Confirm invalid/self-signed certificates are rejected by integration tests.",
             pattern=re.compile(
-                r"(?:verify\s*=\s*False|ssl\._create_unverified_context|rejectUnauthorized\s*:\s*false|"
-                r"InsecureSkipVerify\s*:\s*true|danger_accept_invalid_certs\s*\(\s*true\s*\)|"
-                r"SSL_VERIFY_NONE|ServerCertificateCustomValidationCallback\s*=\s*[^;\n]*=>\s*true|"
+                r"(?:verify\s*=\s*False|check_hostname\s*=\s*False|verify_mode\s*=\s*ssl\.CERT_NONE|"
+                r"ssl\._create_unverified_context|rejectUnauthorized\s*:\s*false|"
+                r"InsecureSkipVerify\s*(?::|=)\s*true|danger_accept_invalid_certs\s*\(\s*true\s*\)|"
+                r"SSL_VERIFY_NONE|ServerCertificateCustomValidationCallback\s*=\s*[^;\n]{0,120}=>\s*true|"
                 r"CURLOPT_SSL_VERIFYPEER\s*(?:=>|,)\s*(?:false|0)|OpenSSL::SSL::VERIFY_NONE|"
-                r"badCertificateCallback\s*=\s*[^;\n]*=>\s*true|"
-                r"HostnameVerifier\s*\{[^}]*return\s+true|"
-                r"NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['\"]?0['\"]?|"
+                r"badCertificateCallback\s*=\s*[^;\n]{0,120}=>\s*true|"
+                r"HostnameVerifier\s*\{[^}]{0,200}return\s+true|"
+                r"TrustAllStrategy|TrustSelfSignedStrategy|NoopHostnameVerifier|AllowAllHostnameVerifier|"
+                r"(?:implements|new)\s+(?:javax\.net\.ssl\.)?X509TrustManager\b|"
+                r"(?:process\.env\s*\[\s*['\"])?NODE_TLS_REJECT_UNAUTHORIZED(?:['\"]\s*\])?\s*[:=]\s*['\"]?0['\"]?|"
                 r"URLCredential\s*\(\s*trust\s*:\s*challenge\.protectionSpace\.serverTrust)"
             ),
+            context_validator=_check_tls_verification_disabled,
+        ),
+        RuleSpec(
+            rule_id="cses.crypto.weak-padding-or-unauth-cbc",
+            title="Weak RSA PKCS#1 v1.5 padding or unauthenticated CBC cipher mode",
+            languages=("python", "javascript", "typescript", "java", "kotlin", "c", "cpp", "csharp", "php", "go"),
+            severity="high",
+            confidence="high",
+            classification="misconfiguration",
+            verification_status="verified",
+            category="cipher",
+            algorithm="RSA-PKCS1 / Unauthenticated CBC",
+            cwe_ids=("CWE-327", "CWE-780"),
+            standards_references=("RFC 8017 (OAEP)", "NIST SP 800-38D"),
+            why_it_matters="RSA PKCS#1 v1.5 encryption padding permits Bleichenbacher chosen-ciphertext attacks, and CBC decryption without HMAC enables padding-oracle tampering.",
+            recommended_fix="Use RSA-OAEP with SHA-256 (`RSA/ECB/OAEPWithSHA-256AndMGF1Padding`) and AES-256-GCM AEAD.",
+            safer_example='Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding")',
+            verification_method="Confirm OAEP padding for RSA encryption and AEAD (AES-GCM / ChaCha20-Poly1305) for symmetric data.",
+            pattern=re.compile(
+                r"(?i)(?:"
+                r'Cipher\.getInstance\s*\(\s*"RSA(?:/(?:ECB|NONE))?/PKCS1Padding"\s*\)'
+                r"|\bRSA_PKCS1_PADDING\b"
+                r"|\.decrypt\s*\([^;\n]{0,180}padding\.PKCS1v15\s*\(\s*\)"
+                r'|\bCipher\.getInstance\s*\(\s*"AES/CBC/(?:PKCS5Padding|PKCS7Padding)"\s*\)'
+                r"|\bAES\.MODE_CBC\b"
+                r"|\bcreate(?:Cipher|Decipher)iv\s*\(\s*['\"]aes-(?:128|192|256)-cbc['\"]"
+                r")"
+            ),
+            context_validator=_check_weak_padding_or_cbc,
         ),
         RuleSpec(
             rule_id="cses.common.tls-deprecated-protocol",
             title="Deprecated SSL/TLS protocol (SSLv2/SSLv3/TLS 1.0/TLS 1.1) configured",
-            languages=("config", "yaml", "go", "javascript", "typescript", "terraform"),
+            languages=("config", "yaml", "go", "javascript", "typescript", "terraform", "java", "kotlin", "python"),
             severity="high",
             confidence="high",
             classification="deprecation",
@@ -1089,7 +1200,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             safer_example="minVersion: 'TLSv1.2'  // or ssl_protocols TLSv1.2 TLSv1.3;",
             verification_method="Verify live endpoint rejects TLS 1.0/1.1 via authorized TLS probe.",
             pattern=re.compile(
-                r"(?i)(?:(?:ssl_protocols|min_tls_version|minVersion|TLSVersion|SSLProtocol)\s*[:=]?\s*[^\r\n;#]*?(?<![-!])\b(?:SSLv2|SSLv3|TLSv1\.0|TLSv1\.1|TLS1_0|TLS1_1|TLSv1(?![.][23_]))\b|secureProtocol\s*:\s*['\"](?:SSLv[23]|TLSv1(?:_1)?)[A-Za-z_]*['\"]|tls\.VersionTLS1[01]\b)"
+                r"(?i)(?:(?:ssl_protocols|min_tls_version|minVersion|TLSVersion|SSLProtocol)\s*[:=]?\s*[^\r\n;#]{0,300}?(?<![-!])\b(?:SSLv2|SSLv3|TLSv1\.0|TLSv1\.1|TLS1_0|TLS1_1|TLSv1(?![.][23_]))\b|secureProtocol\s*:\s*['\"](?:SSLv[23]|TLSv1(?:_1)?)[A-Za-z_]*['\"]|tls\.VersionTLS1[01]\b|SSLContext\.getInstance\s*\(\s*['\"](?:SSLv[23]|TLSv1(?:\.[01])?)['\"]\s*\)|ssl\.PROTOCOL_(?:SSLv2|SSLv3|TLSv1_1|TLSv1)\b)"
             ),
         ),
         RuleSpec(
@@ -1109,7 +1220,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             safer_example="KexAlgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256,diffie-hellman-group-exchange-sha256",
             verification_method="Inspect sshd_config / ssh -Q kex and verify negotiated algorithms.",
             pattern=re.compile(
-                r"(?im)^[ \t]*(?:KexAlgorithms|Ciphers|MACs)\s+[^\r\n#]*?(?<![!-])\b(?:diffie-hellman-group1-sha1|diffie-hellman-group14-sha1|diffie-hellman-group-exchange-sha1|3des-cbc|arcfour(?:128|256)?|aes128-cbc|aes256-cbc|hmac-md5|hmac-sha1)\b"
+                r"(?im)^[ \t]*(?:KexAlgorithms|Ciphers|MACs)\s+[^\r\n#]{0,300}?(?<![!-])\b(?:diffie-hellman-group1-sha1|diffie-hellman-group14-sha1|diffie-hellman-group-exchange-sha1|3des-cbc|arcfour(?:128|256)?|aes128-cbc|aes256-cbc|hmac-md5|hmac-sha1)\b"
             ),
         ),
         RuleSpec(
@@ -1146,7 +1257,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             recommended_fix="Restrict cipher string exclusively to ECDHE AEAD suites.",
             safer_example="ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384;",
             verification_method="Verify server rejects weak suites via authorized TLS probe.",
-            pattern=re.compile(r"(?i)(?:ssl_ciphers|SSLCipherSuite|cipher_suites|ciphers)\s*[:=]?\s*[^\r\n;#]*?(?<![!-])\b(?:RC4|3DES|DES-CBC3|EXPORT|NULL)\b"),
+            pattern=re.compile(r"(?i)(?:ssl_ciphers|SSLCipherSuite|cipher_suites|ciphers)\s*[:=]?\s*[^\r\n;#]{0,300}?(?<![!-])\b(?:RC4|3DES|DES-CBC3|EXPORT|NULL)\b"),
         ),
 
         # --- E. JWT Security Mistakes ---
@@ -1167,8 +1278,8 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             safer_example='jwt.decode(token, key, algorithms=["RS256"], audience="api", issuer="auth")',
             verification_method="Unit-test forged unsigned, alg=none, and HS256-on-public-key tokens and confirm rejection.",
             pattern=re.compile(
-                r"(?i)(?:verify_signature['\"]?\s*[:=]\s*False|verify\s*=\s*False\b.*jwt|"
-                r"algorithms\s*[:=]\s*\[[^\]\n]*['\"]none['\"][^\]\n]*\]|"
+                r"(?i)(?:verify_signature['\"]?\s*[:=]\s*False|verify\s*=\s*False\b.{0,120}?jwt|"
+                r"algorithms\s*[:=]\s*\[[^\]\n]{0,160}['\"]none['\"][^\]\n]{0,160}\]|"
                 r"Algorithm\.none\s*\(\s*\)|\.parseClaimsJwt\s*\(|(?-i:JWT\.decode\s*\()|"
                 r"['\"]alg['\"]\s*:\s*['\"]none['\"]|ignoreSignature\s*:\s*true|\bjwt\.(?:decode|verify)\s*\()"
             ),
@@ -1190,7 +1301,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             recommended_fix="Use an asymmetric algorithm (ES256/EdDSA) or a >= 256-bit CSPRNG secret injected at runtime.",
             safer_example="jwt.encode(claims, os.environ['JWT_SIGNING_KEY'], algorithm='HS256')",
             verification_method="Verify key length >= 32 bytes and secret is loaded from secret store.",
-            pattern=re.compile(r"(?i)jwt\.(?:encode|sign)\s*\(\s*(?:\{[^{}\n]*\}|[^,\n]+)\s*,\s*['\"]([^'\"]{1,64})['\"]"),
+            pattern=re.compile(r"(?i)jwt\.(?:encode|sign)\s*\(\s*(?:\{[^{}\n]{0,300}\}|[^,\n]{1,200})\s*,\s*['\"]([^'\"]{1,64})['\"]"),
             context_validator=_is_not_placeholder_secret,
         ),
         RuleSpec(
@@ -1232,19 +1343,18 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             verification_method="Verify two encryptions of identical plaintext produce distinct nonces/ciphertexts.",
             pattern=re.compile(
                 r"(?i)(?:"
-                r"IvParameterSpec\s*\(\s*(?:['\"][^'\"]+['\"]\.getBytes|new\s+byte\s*\[|byteArrayOf\s*\()"
-                r"|GCMParameterSpec\s*\(\s*\d+\s*,\s*(?:['\"][^'\"]+['\"]\.getBytes|new\s+byte\s*\[|byteArrayOf\s*\()"
-                r"|AESGCM\s*\([^)]+\)\.encrypt\s*\(\s*b?['\"][^'\"]{4,}['\"]"
-                r"|AES\.new\s*\([^,]+,\s*AES\.MODE_(?:CBC|GCM|CTR)\s*,\s*(?:iv|nonce)?\s*=?\s*b?['\"][^'\"]{4,}['\"]"
-                r"|createCipheriv\s*\(\s*['\"][^'\"]+['\"]\s*,\s*[^,\n]+\s*,\s*(?:['\"][^'\"]{4,}['\"]|Buffer\.from\s*\(\s*['\"][^'\"]{4,}['\"])"
-                r"|IV\.from(?:Utf8|Base64|Base16)\s*\(\s*['\"][^'\"]+['\"]\s*\)"
+                r"IvParameterSpec\s*\(\s*(?:['\"][^'\"]{1,120}['\"]\.getBytes|new\s+byte\s*\[[^\]]{0,20}\]|byteArrayOf\s*\()"
+                r"|GCMParameterSpec\s*\(\s*\d+\s*,\s*(?:['\"][^'\"]{1,120}['\"]\.getBytes|new\s+byte\s*\[[^\]]{0,20}\]|byteArrayOf\s*\()"
+                r"|AESGCM\s*\([^)]{1,120}\)\.encrypt\s*\(\s*(?:b?['\"][^'\"]{4,120}['\"]|bytes\s*\(\s*(?:12|16)\s*\))"
+                r"|AES\.new\s*\([^,\n]{1,120},\s*AES\.MODE_(?:CBC|GCM|CTR)\s*,\s*(?:iv|nonce)?\s*=?\s*(?:b?['\"][^'\"]{4,120}['\"]|bytes\s*\(\s*(?:12|16)\s*\))"
+                r"|createCipheriv\s*\(\s*['\"][^'\"]{1,64}['\"]\s*,\s*[^,\n]{1,120}\s*,\s*(?:['\"][^'\"]{4,120}['\"]|Buffer\.from\s*\(\s*['\"][^'\"]{4,120}['\"])"
+                r"|IV\.from(?:Utf8|Base64|Base16)\s*\(\s*['\"][^'\"]{1,120}['\"]\s*\)"
                 r"|IV\.fromLength\s*\(\s*\d+\s*\)"
                 r"|IV\.fromAllZerosOfLength\s*\("
-                r"|Buffer\.alloc\s*\(\s*(?:12|16)\s*,\s*0\s*\)"
-                r"|(?:iv|nonce)\s*=\s*Buffer\.alloc\s*\(\s*(?:12|16)\s*\)"
+                r"|Buffer\.alloc\s*\(\s*(?:12|16)\s*(?:,\s*0\s*)?\)"
+                r"|(?:iv|nonce|static_iv|fixed_iv)\s*(?::?=)\s*(?:Buffer\.alloc\s*\(\s*(?:12|16)\s*\)|bytes\s*\(\s*(?:12|16)\s*\)|make\s*\(\s*\[\]byte\s*,\s*(?:12|16)\s*\)|new\s+byte\s*\[\s*(?:12|16)\s*\]|b?['\"][^'\"]{8,120}['\"])"
                 r"|AES\.GCM\.Nonce\s*\(\s*data\s*:\s*Data\s*\(\s*\["
-                r"|cipher\.NewCBCEncrypter\s*\([^,]+,\s*\[\]byte\s*\(\s*['\"][^'\"]+['\"]\s*\)"
-                r"|(?:static_iv|fixed_iv|iv|nonce)\s*=\s*b['\"][^'\"]{8,}['\"]"
+                r"|cipher\.NewCBCEncrypter\s*\([^,\n]{1,120},\s*\[\]byte\s*\(\s*['\"][^'\"]{1,120}['\"]\s*\)"
                 r")"
             ),
             context_validator=_check_fixed_iv_context,
@@ -1268,12 +1378,16 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             safer_example="rsa.generate_private_key(public_exponent=65537, key_size=3072)",
             verification_method="Verify generated key modulus >= 2048 (prefer 3072) bits.",
             pattern=re.compile(
-                r"(?i)(?:key_size\s*=\s*(?:512|768|1024)\b|RSA\.generate\s*\(\s*(?:512|768|1024)\b|"
-                r"rsa\.GenerateKey\s*\([^,]+,\s*(?:512|768|1024)\b|"
+                r"(?i)(?:key_size\s*=\s*(?:512|768|1024)\b|"
+                r"generate_private_key\s*\(\s*(?:65537|3|17|65535)\s*,\s*(?:512|768|1024)\b|"
+                r"RSA\.generate\s*\(\s*(?:512|768|1024)\b|"
+                r"rsa\.GenerateKey\s*\([^,\n]{1,120},\s*(?:512|768|1024)\b|"
                 r"modulusLength\s*:\s*(?:512|768|1024)\b|"
                 r"initialize\s*\(\s*(?:512|768|1024)\b|"
                 r"RSA\.Create\s*\(\s*(?:512|768|1024)\b|"
-                r"RSAKeyGeneratorParameters\s*\([^,]+,\s*[^,]+,\s*(?:512|768|1024)\b)"
+                r"new\s+RSACryptoServiceProvider\s*\(\s*(?:512|768|1024)\b|"
+                r"RSA_generate_key(?:_ex)?\s*\([^;\n]{0,80}\b(?:512|768|1024)\b|"
+                r"RSAKeyGeneratorParameters\s*\([^,\n]{1,120},\s*[^,\n]{1,120},\s*(?:512|768|1024)\b)"
             ),
         ),
         RuleSpec(
@@ -1310,7 +1424,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             recommended_fix="Use Argon2id (RFC 9106) or increase PBKDF2-HMAC-SHA256 iterations to >= 600,000.",
             safer_example="hashlib.pbkdf2_hmac('sha256', pwd, salt, 600000)",
             verification_method="Verify iteration parameter >= 600,000 or Argon2id hash output.",
-            pattern=re.compile(r"(?i)(?:hashlib\.pbkdf2_hmac|crypto\.pbkdf2(?:Sync)?|Rfc2898DeriveBytes|new\s+PBEKeySpec|PBKDF2WithHmac)[A-Za-z0-9_]*\s*\("),
+            pattern=re.compile(r"(?i)(?:hashlib\.pbkdf2_hmac|PBKDF2HMAC|crypto\.pbkdf2(?:Sync)?|pbkdf2\.Key|Rfc2898DeriveBytes|new\s+PBEKeySpec|PBKDF2WithHmac)[A-Za-z0-9_]*\s*\("),
             context_validator=_check_pbkdf2_iterations,
         ),
         RuleSpec(
@@ -1337,6 +1451,38 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
                 r"\bBCrypt::Engine\.cost\s*=\s*\d+)"
             ),
             context_validator=_check_weak_bcrypt_cost,
+        ),
+        RuleSpec(
+            rule_id="cses.crypto.hardcoded-encryption-key",
+            title="Hard-coded symmetric encryption key in cryptographic API",
+            languages=("python", "javascript", "typescript", "java", "kotlin", "go", "rust", "c", "cpp", "csharp", "php", "ruby", "swift", "dart"),
+            severity="high",
+            confidence="high",
+            classification="verified_vulnerability",
+            verification_status="verified",
+            category="secret",
+            algorithm="Hardcoded Symmetric Key",
+            cwe_ids=("CWE-798", "CWE-321"),
+            standards_references=("NIST SP 800-57", "OWASP Cryptographic Storage Cheat Sheet"),
+            why_it_matters="Embedding static encryption keys in source code or passing hardcoded key variables compromises all encrypted data for anyone who reads the code or binary.",
+            recommended_fix="Load symmetric keys exclusively from a KMS, HSM, or runtime secrets manager and enforce automated key rotation.",
+            safer_example="key = os.environ['DATA_ENCRYPTION_KEY']; AESGCM(base64.b64decode(key))",
+            verification_method="Verify encryption APIs receive runtime-injected or KMS-derived keys rather than literals.",
+            pattern=re.compile(
+                r"(?i)(?:"
+                r"\b(?:AES|DES|DES3|Blowfish|ARC4)\.new\s*\(\s*(?:CRYPTOGUARD_LITERAL_KEY|b?(['\"`])[^'\"`\r\n]{4,}\1|bytes\.fromhex\s*\(\s*['\"][0-9a-fA-F]{8,}['\"]\s*\)|bytes\s*\(\s*\[[^\]]{4,}\]\s*\))"
+                r"|\b(?:AESGCM|ChaCha20Poly1305|Fernet|algorithms\.(?:AES|TripleDES|Blowfish|CAST5))\s*\(\s*(?:CRYPTOGUARD_LITERAL_KEY|b?(['\"`])[^'\"`\r\n]{4,}\2|bytes\.fromhex\s*\(\s*['\"][0-9a-fA-F]{8,}['\"]\s*\)|bytes\s*\(\s*\[[^\]]{4,}\]\s*\))"
+                r"|\bcreate(?:Cipher|Decipher)iv\s*\(\s*(?:CRYPTOGUARD_LITERAL_KEY|[^,\r\n]{1,80},\s*(?:['\"`][^'\"`\r\n]{4,}['\"`]|Buffer\.from\s*\(\s*(?:['\"`][^'\"`\r\n]{4,}['\"`]|\[[^\]]{8,}\])(?:\s*,\s*['\"][^'\"]{1,16}['\"])?\s*\)))"
+                r"|\bSecretKeySpec\s*\(\s*(?:CRYPTOGUARD_LITERAL_KEY|['\"][^'\"\r\n]{4,}['\"]\.getBytes(?:\([^)]*\))?|new\s+byte\s*\[\s*\]\s*\{[^}]{8,}\})"
+                r"|\b(?:aes|des)\.New(?:Cipher|TripleDESCipher)\s*\(\s*(?:CRYPTOGUARD_LITERAL_KEY|\[\]byte\s*(?:\(\s*['\"`][^'\"`\r\n]{4,}['\"`]\s*\)|\{[^}]{8,}\}))"
+                r"|\b(?:new_from_slice|new_varkey)\s*\(\s*(?:CRYPTOGUARD_LITERAL_KEY|b?['\"][^'\"\r\n]{4,}['\"]|\[\s*(?:0x[0-9a-fA-F]+|\d+)(?:\s*,\s*(?:0x[0-9a-fA-F]+|\d+)){7,}\s*\])"
+                r"|\bopenssl_(?:encrypt|decrypt)\s*\(\s*(?:CRYPTOGUARD_LITERAL_KEY|[^,\r\n]{1,80},\s*[^,\r\n]{1,80},\s*['\"][^'\"\r\n]{4,}['\"])"
+                r"|\bAES_set_(?:encrypt|decrypt)_key\s*\(\s*(?:CRYPTOGUARD_LITERAL_KEY|(?:\(const\s+unsigned\s+char\s*\*\)\s*)?['\"][^'\"\r\n]{4,}['\"])"
+                r"|\.Key\s*=\s*(?:CRYPTOGUARD_LITERAL_KEY|Encoding\.[A-Za-z0-9]+\.GetBytes\s*\(\s*['\"][^'\"\r\n]{4,}['\"]\s*\)|Convert\.FromBase64String\s*\(\s*['\"][^'\"\r\n]{8,}['\"]\s*\)|new\s+byte\s*\[\s*\]\s*\{[^}]{8,}\})"
+                r")"
+            ),
+            scan_comments=False,
+            context_validator=_check_hardcoded_enc_key_placeholder,
         ),
         RuleSpec(
             rule_id="cses.crypto.short-literal-hmac-key",
@@ -1376,7 +1522,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             safer_example="hashlib.sha256(data).hexdigest()",
             verification_method="Verify whether the digest guards a security boundary or benign cache key.",
             pattern=re.compile(
-                r"(?i)(?:hashlib\.(?:md5|sha1)\s*\(|crypto\.createHash\s*\(\s*['\"](?:md5|sha1)['\"]\s*\)|"
+                r"(?i)(?:hashlib\.(?:md5|sha1)\s*\(|hashlib\.new\s*\(\s*['\"](?:md5|sha-?1)['\"]\s*[,)]|crypto\.createHash\s*\(\s*['\"](?:md5|sha1)['\"]\s*\)|"
                 r"MessageDigest\.getInstance\s*\(\s*['\"](?:MD5|SHA-?1)['\"]\s*\)|"
                 r"\b(?:md5|sha1)\.(?:Sum|New)\s*\(|\b(?:Md5|Sha1)::new\s*\(|EVP_(?:md5|sha1)\s*\(|"
                 r"\b(?:MD5|SHA1)\.Create\s*\(|\b(?:md5|sha1)\s*\(|Digest::(?:MD5|SHA1)|"

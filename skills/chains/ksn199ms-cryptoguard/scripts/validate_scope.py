@@ -170,16 +170,71 @@ def parse_target_spec(
     return _normalize_host(raw, allow_wildcard=allow_wildcard), None, eff_default_proto
 
 
-def _is_host_excluded(norm_host: str, eff_port: int | None, exclusion_entries: list[Any]) -> tuple[bool, str | None]:
-    """Check normalized exact, port-specific, or narrow `*.domain` wildcard host exclusions."""
+def _parse_cidr_exclusion(raw_entry: str) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, int | None] | None:
+    """Parse an IPv4/IPv6 CIDR network exclusion (optional `[cidr]:port` or `cidr`) or raise ValueError if malformed."""
+    entry = raw_entry.strip()
+    if "/" not in entry or "://" in entry:
+        return None
+    port_val: int | None = None
+    cidr_body = entry
+    if entry.startswith("["):
+        close_idx = entry.find("]")
+        if close_idx == -1:
+            raise ValueError(f"Unbalanced brackets in CIDR exclusion {raw_entry!r}")
+        cidr_body = entry[1:close_idx]
+        remainder = entry[close_idx + 1 :]
+        if remainder:
+            if not remainder.startswith(":") or not remainder[1:].isdigit():
+                raise ValueError(f"Malformed port suffix in CIDR exclusion {raw_entry!r}")
+            port_val = _validate_port_value(int(remainder[1:]))
+    net = ipaddress.ip_network(cidr_body, strict=False)
+    return net, port_val
+
+
+def _validate_exclusion_entries(exclusion_entries: list[Any]) -> list[str]:
+    """Validate exclusions.hosts entries fail-closed so malformed CIDRs/hosts are explicitly rejected (M1)."""
+    errs: list[str] = []
     for entry in exclusion_entries:
         raw_entry = str(entry).strip()
         if not raw_entry:
             continue
         try:
+            cidr_res = _parse_cidr_exclusion(raw_entry)
+            if cidr_res is None:
+                parse_target_spec(raw_entry, allow_wildcard=True)
+        except ValueError as exc:
+            errs.append(f"Invalid exclusions.hosts entry {raw_entry!r}: {exc}")
+    return errs
+
+
+def _is_host_excluded(norm_host: str, eff_port: int | None, exclusion_entries: list[Any]) -> tuple[bool, str | None]:
+    """Check normalized exact, CIDR (IPv4/IPv6), port-specific, or narrow `*.domain` wildcard host exclusions (M1)."""
+    host_ip: ipaddress.IPv4Address | ipaddress.IPv6Address | None = None
+    try:
+        host_ip = ipaddress.ip_address(norm_host)
+    except ValueError:
+        host_ip = None
+
+    for entry in exclusion_entries:
+        raw_entry = str(entry).strip()
+        if not raw_entry:
+            continue
+        try:
+            cidr_res = _parse_cidr_exclusion(raw_entry)
+        except ValueError:
+            if raw_entry.lower() == norm_host:
+                return True, raw_entry
+            continue
+        if cidr_res is not None:
+            net_obj, ex_port = cidr_res
+            if ex_port is not None and eff_port != ex_port:
+                continue
+            if host_ip is not None and host_ip.version == net_obj.version and host_ip in net_obj:
+                return True, raw_entry
+            continue
+        try:
             ex_host, ex_port, _ = parse_target_spec(raw_entry, allow_wildcard=True)
         except ValueError:
-            # Fail closed on malformed exclusion matching by falling back to raw lower check
             if raw_entry.lower() == norm_host:
                 return True, raw_entry
             continue
@@ -275,6 +330,13 @@ def assess_scope_data(
         errors.append("Policy violation: external transmission requires explicit authorization.")
         if status == "approved":
             status = "rejected"
+
+    ex_hosts_top = exclusions.get("hosts", []) if isinstance(exclusions, dict) else []
+    if isinstance(ex_hosts_top, list) and ex_hosts_top:
+        ex_errs = _validate_exclusion_entries(ex_hosts_top)
+        if ex_errs:
+            errors.extend(ex_errs)
+            status = "invalid"
 
     allowed_ops = auth.get("allowed_operations")
     has_target_arg = bool(target_host or target_port is not None or target_protocol)

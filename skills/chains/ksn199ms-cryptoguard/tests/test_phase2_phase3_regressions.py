@@ -392,11 +392,17 @@ class TestPhase2And3Regressions(unittest.TestCase):
         }
         cbom = generate_cbom.build_cbom_from_inventory(inv, timestamp="2026-12-17T12:00:00Z")
         by_name = {c["name"]: c["cryptoProperties"]["algorithmProperties"] for c in cbom["components"] if c["type"] == "cryptographic-asset"}
-        self.assertEqual(by_name["ML-KEM-768"]["algorithmFamily"], "ML-KEM")
+        props_by_name = {
+            c["name"]: {p["name"]: p["value"] for p in c.get("properties", [])}
+            for c in cbom["components"]
+            if c["type"] == "cryptographic-asset"
+        }
+        self.assertNotIn("algorithmFamily", by_name["ML-KEM-768"])
+        self.assertEqual(props_by_name["ML-KEM-768"]["cses:algorithm_family"], "ML-KEM")
         self.assertEqual(by_name["ML-KEM-768"]["nistQuantumSecurityLevel"], 3)
-        self.assertEqual(by_name["AES-256-GCM"]["algorithmFamily"], "AES")
+        self.assertEqual(props_by_name["AES-256-GCM"]["cses:algorithm_family"], "AES")
         self.assertEqual(by_name["AES-256-GCM"]["nistQuantumSecurityLevel"], 5)
-        self.assertEqual(by_name["SHA-256"]["algorithmFamily"], "SHA-2")
+        self.assertEqual(props_by_name["SHA-256"]["cses:algorithm_family"], "SHA-2")
         self.assertEqual(by_name["SHA-256"]["nistQuantumSecurityLevel"], 2)
 
     def test_l3_example_prefix_approver_name_accepted_exact_placeholders_rejected(self) -> None:
@@ -433,9 +439,13 @@ class TestPhase2And3Regressions(unittest.TestCase):
                 self.assertEqual(res["status"], "incomplete")
 
     def test_l5_and_l6_version_sync_and_no_deprecated_semgrep_action(self) -> None:
-        self.assertEqual(_common.CRYPTOGUARD_VERSION, "0.4.1")
+        self.assertEqual(_common.CRYPTOGUARD_VERSION, "0.7.0")
         changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         roadmap = (REPO_ROOT / "ROADMAP.md").read_text(encoding="utf-8")
+        self.assertIn("## [0.7.0] - 2026-12-24", changelog)
+        self.assertIn("## [0.6.0] - 2026-12-24", changelog)
+        self.assertIn("## [0.5.0] - 2026-12-24", changelog)
+        self.assertIn("## [0.4.2] - 2026-12-24", changelog)
         self.assertIn("## [0.4.1] - 2026-12-22", changelog)
         self.assertIn("## [0.4.0] - 2026-12-21", changelog)
         self.assertIn("## [0.3.1] - 2026-12-18", changelog)

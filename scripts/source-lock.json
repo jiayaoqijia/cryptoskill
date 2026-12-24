@@ -46088,7 +46088,7 @@
     "mcp-servers/nirium-protocol-nirium-agentic-payments": {
       "repo": "nirium-protocol/nirium",
       "path": "skills/nirium-agentic-payments/SKILL.md",
-      "revision": "71c044b044604d2170edde52a731c830fb51d1ea",
+      "revision": "766a300ec7902db8885cf280db83ef456a092909",
       "files": {
         "SKILL.md": "9e9b04503fc69b6fb7606f23a0b01d599f90188a6eebac1b2782b2fc1575a29f",
         "LICENSE": "eefa4093982bd17f64b7f288ec8d2eb5616aa36e948524bb9d3aa409963a7fc9"
@@ -67463,44 +67463,46 @@
     "chains/ksn199ms-cryptoguard": {
       "repo": "ksn199ms/cryptoguard",
       "path": "SKILL.md",
-      "revision": "1a0baf82d2147cfd19dd4c98658cd43cafa40d8d",
+      "revision": "fc41ad5f4c66484980f0aa9bb7468855226620d1",
       "files": {
         ".github/ISSUE_TEMPLATE/bug_report.yml": "dce819ff4f23858f47370d1463118168c20765e953b80ec7d0f63724a3487d65",
         ".github/ISSUE_TEMPLATE/feature_request.yml": "5ee1f4e75060bb08c47247a76dff25509c4048205aec2ab16f5a625001624a92",
         ".github/PULL_REQUEST_TEMPLATE.md": "1e3603c3e3063b1f687322f5f41f87f4620cf4c91a5a10c0dbb3d2f43641cdaa",
         ".github/workflows/optional-security-scan.yml": "ba5a2b21db2b467a9e99306a8d77d518f7932516e1eefb8ed5ec5cb8f2f8e18e",
-        ".github/workflows/test.yml": "ea8f03320f369b90fdff418ae03287ff7dd675b0e75e04fb6a0a55b81ce15f08",
+        ".github/workflows/test.yml": "3dc23b4062463fedfa766ff0e7625ed5b5803a67728d2381b62b2f7108868f06",
         ".gitignore": "d24a55bace07fa5ad727f55a1572c6951857b69551d209aba665f7b4d67150a3",
-        "CHANGELOG.md": "b9a49ed02345cc7fb9e4852b17ee4f90ffbacde50a84c46455cf8447337f9045",
+        "CHANGELOG.md": "0a57f49d4df31f4c36540430549bffe2916c04debf85ed30f9cb02a2f83bc70f",
         "CODE_OF_CONDUCT.md": "411c332d658de06ea8471f4b1a1a7f5790f16bf1c5d0fc9ab32e21ad825df592",
         "CONTRIBUTING.md": "2713bcb04fcd72062c32daa5dfa2833045c6f11355ce4adbb8e2665fabacfa10",
-        "CRYPTGUARD_REMEDIATION_REPORT.md": "2edfd4b9ae2cfb14fca6208e62fd7c1ff600764314febc462d5276e40ea50db9",
+        "CRYPTGUARD_REMEDIATION_REPORT.md": "62230ff206d3fa479575cfdaa086156e7b6c2ea1d1856c8bafe18af8ed4648a4",
         "LICENSE": "7197ae24563d76929c6f3fb8b3eb65b216bb90de00b52eef1459dbc174271ea4",
         "NOTICE": "c98820eabe7d2161442ced69292ed548a1a06939bd80140b2ff44f5065276930",
-        "README.md": "882f2e9208a74d058641d710984549b417d47241c7f4cb9315d315879439bb56",
-        "ROADMAP.md": "ef0a160461c9b73c90330b03cee81792de91a40382d28f2d392139bc3f047199",
+        "README.md": "6444c5eb080130ea93eedc92f683cee7e8d23ae3c98e2e83e12b17f5fc2d910e",
+        "ROADMAP.md": "7a2d1f0f248a3c5b85c57c3bf6ef10a21b8fe8b7e3dbd317352525dde22a0844",
         "SECURITY.md": "fc676313b566f4a8b10845dec274e05f80e914217683e86367da45bf0efabb92",
-        "SKILL.md": "89917910ab0e36ce1bdb570dc5257a9f3174ae13afa6fd69c0b4053634835b06",
+        "SKILL.md": "2d7406e13a91868ccba609bbfc74a18f3969d1b260a10ab0e2b153f1db561661",
         "agents/openai.yaml": "05404e0aa13a04606392bbe5ede1af2e88dcab45168d40305bb06c04c0344155",
         "benchmarks/independent/GatewayBridge.java": "bc3a17a81e0016b0466c29b2a1eb39e0b329165ec0b76493b642b523baf8bbc4",
-        "benchmarks/independent/README.md": "9de1a19dac39a5cf8a49b6ce8a40ee2b8c685f7fef40fbeee5293ce5a300fbcc",
+        "benchmarks/independent/README.md": "35df961aaeb4c6ffede24ffd1d545d875d99c4cafabe9ca688b87f5bad736f8b",
         "benchmarks/independent/auth_edge_cases.py": "e583f32c7ed609d6cc6815e94523de08a6ed0febaf7a73a0c6d78178d702842f",
         "benchmarks/independent/config_secrets.json": "7e2b9f4b067a62de5ebfec3fe29d7f5b466804627a5252b2cab6333c0570d0ff",
         "benchmarks/independent/infra_main.tf": "06fa15bd40d1d1f060d151eb3c4fe084b6a9e84837d8e0c6df408e556f63ceae",
         "benchmarks/independent/locales/en.json": "a7fd4c243f4188d1cde80427ea84ae0f1aa32ff18177cfd33752c03cbdf4ddd3",
-        "benchmarks/independent/manifest.json": "8fbd5427dbffb767c4a14ed2766cd779c3bb7093abfcb8f1e07e8f2969857ec7",
+        "benchmarks/independent/manifest.json": "72d88d38b92a9441ee8a21139d2933edb57c6f022be7b9ef54f4d76422a65633",
         "benchmarks/independent/node_billing_api.js": "08e9846fc14e3833d9fe36764b1081648e2bef234e5aa1f7f89da05cbd32ffcd",
         "benchmarks/independent/node_kdf_and_jwt.js": "e928e36169f59924f1065bb79b83b0c894238cd2517f82ec9a96e7abaa4f6a7d",
         "benchmarks/independent/proxy_ssh.conf": "22392970771620735a016f6da98a0e243e4facb0b166165e7396e3b23001a1ce",
         "benchmarks/independent/v4_remediation_bench.js": "2e3b7541664b6e9ffdf99e5401cba60c9720e40143235548ff30a725169d3000",
         "benchmarks/independent/v4_remediation_bench.py": "048b2480aef713c1712373b344908d00911b199900603e54d8d846b04469100d",
+        "benchmarks/independent/v5_hardening_bench.js": "a41e2a52676236a43f7f46298cb7da81314570dd6fde2265676aebf3ad67e2cd",
+        "benchmarks/independent/v5_hardening_bench.py": "85acebe53d48d09eea8f91d49a245229aa08cd4637ec56fe2685a8e3b8360604",
         "benchmarks/independent/worker_crypto.py": "876aeb7272d8a8fa19f5b05cd88f994d8e2a54b12eb2c85b25f0df39af8586a0",
         "examples/sample-findings/normalized-findings.json": "7570ebf8f4f6893f00738e22492ba8f218c34dd0e03276847863fac69cf15fff",
         "examples/sample-findings/sarif-sample.sarif": "8c9c4d2860bfb24e2a019e6402ff2c68e169dadaef2ff56073667621de6a96c9",
         "examples/sample-findings/semgrep-sample.json": "8574361137d8effc5bdcd8154037dc86eced65761109529531bea4b48d624fbb",
         "examples/sample-findings/sslyze-sample.json": "02374cfb365e6742402bfa28e250864eec994f51c95ac3ac9d230c9f8c928f5c",
-        "examples/sample-inventory/sample-cbom.csv": "8d2598a166d5469aa09dbb5c3d3d195ccdde96429fefdc65c8113d17751687f3",
-        "examples/sample-inventory/sample-cbom.json": "b028fbe60d278440e2f1af2fff0c5a7fa86393c0b54b925c5e55cd4ae7509848",
+        "examples/sample-inventory/sample-cbom.csv": "4cde2f6b75ebfcf7ee89854a6c89d061f39fd732c48c0c4344f3a1c04e76c959",
+        "examples/sample-inventory/sample-cbom.json": "9059435e1f692ee8a196522c3f2d412c9134b7c61c02f2f5215eea69a7911761",
         "examples/sample-inventory/sample-inventory.json": "8071b9409a7475a464421d12edb0ab1e1c9734e2efcee36b082099eda90139a8",
         "examples/sample-reports/sample-findings.csv": "97747e68520bffed2319130c0e110d9a922f78c50653a3006039eec01f17a39f",
         "examples/sample-reports/sample-risk-register.csv": "2af30eb105b5af5dc8f05766eea3615b5067f507e5612de6e79629ce245de129",
@@ -67569,31 +67571,32 @@
         "rules/rust/crypto-rules.yaml": "2fc8580e8223e05aaefac1c4bb87b9850cf8d309c42d389790103ac085cca078",
         "rules/swift/crypto-rules.yaml": "37e214be0e936be4d1c5a87135f1a1d1135895447fb3f6790decbaceb537b2d2",
         "rules/typescript/crypto-rules.yaml": "15aa7fb6ff1ad5bd681d74116f7fd9c41f5f38c02a55b7ddb2fd4073ded86137",
-        "schemas/cbom.schema.json": "70806d138f5e437b771aa69d26aed82f7c68212fed6e00b6e6681fbd75feba20",
+        "schemas/cbom.schema.json": "f982cc9adbc62321caafd7fd68596cd942bf92955e93d4e82baaf748240793c0",
         "schemas/finding.schema.json": "da3442141b5c388b204db51d852ddb6be591c8f310b8ff6360a1cd344eaf5336",
         "schemas/inventory.schema.json": "6f28bca2efdd4d69f776221ef484dbf9dccba548ed3b8fcd25f559abba61bf10",
         "schemas/report.schema.json": "4b66e57ae5ff36ab5152f0e808401b5173921f56496f8575e56e3edb750c4f66",
         "schemas/risk-register.schema.json": "e2b89708ee6017b5d6a8c812e4299fb31a1d81efadc350c182845d1ce46160e6",
         "schemas/rule-policy.json": "ee474a02b57051306b4703b37122956bd44fb3d9f479e8289e474c5e6945aa70",
         "schemas/scope.schema.json": "c612d263bf4df0723050dbb39cb44ac5f63e1e7610e13930b2e37e64dca0e7e6",
-        "scripts/_common.py": "5ab78824cc255e624a60b2780fe845ea50a1bb6061dc0ce2ad2a5da4ee586edf",
-        "scripts/ast_analyzer.py": "d83573052634e2f93e8545d43855655d12f17fc76e0ccedbd0d91104e2f889cb",
-        "scripts/crypto_classifier.py": "660353f7a5395240380160844a18373b17a10357c259e7d8d8e8f0ef35163c5e",
-        "scripts/cryptoguard.py": "fdb01ef67086bed4c7cd7f88272e29f2bc995823c681060971b0978d5b2062fd",
-        "scripts/generate_cbom.py": "a98091a43d33b82e6ee3cfc8549b7f95c0582643711d4478f063d9e70870f807",
+        "scripts/_common.py": "83d85631d6afb9b010cf0a1124f558d8e52c459da8fc069f202dbf6e7eb9cc32",
+        "scripts/ast_analyzer.py": "b75a9d036ccc20f06e88ce99855b4535f4f887915b52ef803907f6ff7c7d5fb6",
+        "scripts/crypto_classifier.py": "1deffb424470ebfdf099b0ed36d42d1213a5db756a0d7abf303eb2564eb55941",
+        "scripts/cryptoguard.py": "3b60bad421936e42c48e37103678d9c3c32f714d97a3d12721846c6651863f51",
+        "scripts/evidence_masker.py": "be6b2aa94446d122d5e790c6b1cdbf2986b5aa9db238bd8166fbe1e51c1215c1",
+        "scripts/generate_cbom.py": "98acba613bb2f406c64fb4594deedebe685c4ba1233c599984ca84cf8ac13b5e",
         "scripts/generate_risk_report.py": "e06680fcde843f3478556d74324f71387d6e7489637f8f4aab89df531248f5e5",
-        "scripts/normalize_findings.py": "ad1ff401ea6243ba87a4421b4f58f4c06acc88fbfbd6e3060f61b03975672e32",
-        "scripts/redact_sensitive_output.py": "0e0b9102decb527723012e4358b058f73686da0d8d28895caf6648f14a6d6fc0",
+        "scripts/normalize_findings.py": "61884a8c35bf2f808d483f9ef53655cad019cbc8a73737b1c726d34cc9b3cb90",
+        "scripts/redact_sensitive_output.py": "fc32805d77e6ffe78bf960388c1de8644edd2a5e8261047f175f1ffecf2a27f1",
         "scripts/run_benchmark.py": "935e8000ae07866d0394802bc97b79a49d7c87bf3cb1d45eec254a8013d75aab",
-        "scripts/scanner_engine.py": "6d18ea81fb4329b0f50a6c39b6f03b2b9a378255d9c65175f505350ec3e6a3f8",
-        "scripts/scanner_rules.py": "7fd893c36cd8a451bd3f3afd6c0172dfcfd6f2babf08ee3d635a94f0603cd039",
-        "scripts/tls_scanner.py": "19e2d7ca95b67ab64850c7b778ecb7bb2f045275b36cff16c8ecf439879a22c0",
+        "scripts/scanner_engine.py": "ca22a63c57854b050bc90a3b1ae0ef3f0524833d4927b702ca555a7818b0da7b",
+        "scripts/scanner_rules.py": "2850576a3cef31a9fb6f6b310f69f447d42979da84f9f632a048291e55579b5e",
+        "scripts/tls_scanner.py": "a70cb856c0255065cedf81056ed9325b73713f1e3cfec736244dbd242448e5b5",
         "scripts/validate_inventory.py": "253985ecfe6ea6f381f1165d8a0c966a9e64fb0bad5c803967a1d93cd64e99c2",
-        "scripts/validate_scope.py": "9b8b6c41044456e8e6239b9274f8e29146dd9179b0bbf5b53dc9071fe9de6990",
+        "scripts/validate_scope.py": "dd94246279644e97c0f87c3d9952cb58f966be96876175f90afac2a2ba6268ab",
         "scripts/validate_skill.py": "aa985402d92faeea52d40d82ce8ebeeb968cbbb2ddc65fd240247bf76c678172",
         "scripts/verify_rule_consistency.py": "2cb79419a47fa22d4fdad872a94b01823337112c0c543d18925de0aed6ea6fec",
         "scripts/verify_semgrep_ci.py": "f3bf54124481ed644415ae519c9b453d2f23160ee9b89002bf6b4f8979953a11",
-        "templates/cbom-template.json": "02d2e39e4901b854b353c2355ac456a3bb5e2f08c91235b5a47204de3e0090fb",
+        "templates/cbom-template.json": "3c67886e7914eb834c2c37f41d96330b9c9823824c23d786567e68a9f0b94115",
         "templates/inventory-template.json": "3a3fcb67587e97664a258ac38856e1bae43da4e24bd68f3e14ef459093622aae",
         "templates/risk-register-template.csv": "9f62e006bbb8a152ec4669fdecfd02e9f1cb1e04534165c989036c51f85ee575",
         "templates/scope-manifest.yaml": "5d43e6d3928bee9c705346a4a8f46407fe157ecfb2d3a8112d08a77e5f429754",
@@ -67619,10 +67622,14 @@
         "tests/test_integration_e2e_accuracy.py": "a9d4cb7bc63a743ea43718b932e5c5afb2601e11965b98e46c263b673282a46e",
         "tests/test_inventory.py": "83120052edeff0142785e1d41658fedd6f7a8cd4cc64e18ad9a0eb04b5bfb1d3",
         "tests/test_java_and_rules.py": "ced5fbd626c705406f0eede6d618564f0837c26fae9af170601f307bbec590af",
+        "tests/test_milestone_042_security.py": "f788614e4ae54487291232b43adcfa2afa3a624c3a3f428a141f2f1a8a79b523",
+        "tests/test_milestone_050_fixes.py": "dcb9b9078c7f5ac538a8decf788bcebbd9753ab06fa4228cc32a4a17737df590",
+        "tests/test_milestone_060_fixes.py": "dac228c5118a913b4426f150ef740c519a6324155eb21439f8080d13ffb276b4",
+        "tests/test_milestone_070_fixes.py": "ceec5386c41ddf34a9e7833bf5bcf070311b2601e6e36d4fe3d6ee99275331af",
         "tests/test_n1_n12_and_phase4_regressions.py": "c301d3644fcf7d7dc90313204ff90e094e81b17ce5220f8038e61d603371652b",
         "tests/test_normalization_and_rules.py": "e79af8719142616858076cba165979f60e69fe6ea6d8655b9b2e4aa2607535b5",
         "tests/test_phase1_regressions.py": "2bdd390c137fd9c89b1d6e6e23e0c0dbe8c4274d4c7c5a14231909bf9db5afb3",
-        "tests/test_phase2_phase3_regressions.py": "32688e73d23047f5c14d06d26049fe6dc61c3014adbffd62c9d7bd3b8e3b4ad0",
+        "tests/test_phase2_phase3_regressions.py": "47dd74e9303cf98aceeb83a5e144f602714c3ab89db00c69bdf9800012058d57",
         "tests/test_redaction.py": "f0f2caf9ec1e2f5ce13ddf4e78c7d53ca078dd52ac8b3114af38a8cf3c3322b8",
         "tests/test_remediation_regressions.py": "acfc3137870ca07343eaa2bf2895110cf7a067cf8508277bba583a33288e63d7",
         "tests/test_risk_assessment.py": "b8468894039d8f0dce9ce5d50e6e1557e72ba49f03e4bac5c3c4f6175fb90f2f",
@@ -67671,6 +67678,8 @@
         "benchmarks/independent/proxy_ssh.conf": 420,
         "benchmarks/independent/v4_remediation_bench.js": 420,
         "benchmarks/independent/v4_remediation_bench.py": 420,
+        "benchmarks/independent/v5_hardening_bench.js": 420,
+        "benchmarks/independent/v5_hardening_bench.py": 420,
         "benchmarks/independent/worker_crypto.py": 420,
         "examples/sample-findings/normalized-findings.json": 420,
         "examples/sample-findings/sarif-sample.sarif": 420,
@@ -67757,6 +67766,7 @@
         "scripts/ast_analyzer.py": 420,
         "scripts/crypto_classifier.py": 420,
         "scripts/cryptoguard.py": 420,
+        "scripts/evidence_masker.py": 420,
         "scripts/generate_cbom.py": 420,
         "scripts/generate_risk_report.py": 420,
         "scripts/normalize_findings.py": 420,
@@ -67796,6 +67806,10 @@
         "tests/test_integration_e2e_accuracy.py": 420,
         "tests/test_inventory.py": 420,
         "tests/test_java_and_rules.py": 420,
+        "tests/test_milestone_042_security.py": 420,
+        "tests/test_milestone_050_fixes.py": 420,
+        "tests/test_milestone_060_fixes.py": 420,
+        "tests/test_milestone_070_fixes.py": 420,
         "tests/test_n1_n12_and_phase4_regressions.py": 420,
         "tests/test_normalization_and_rules.py": 420,
         "tests/test_phase1_regressions.py": 420,
@@ -70473,7 +70487,7 @@
     "mcp-servers/dextermos-dev-genesis-x402-firewall": {
       "repo": "dextermos-dev/genesis-bounty-hunter",
       "path": "skills/genesis-x402-firewall/SKILL.md",
-      "revision": "b521574c35e6666f76f80e932e66ffc0c7c3e692",
+      "revision": "a9283501ee2190e62ac6cd4cd89a84adf3efd34a",
       "files": {
         "SKILL.md": "464b4829879fdebec4088786e07b3e77433b8d13ffd30c5572aa9ce637c17c40",
         "LICENSE": "a0f8e0bdb726ee2590a65d9a239e7a6f13be5a57281a65e3e2ae0affece77439"
@@ -70501,7 +70515,7 @@
     "mcp-servers/hristovdimitri2-hub-verify-x402-seller": {
       "repo": "hristovdimitri2-hub/kristo-intelligence-6",
       "path": "skills/verify-x402-seller/SKILL.md",
-      "revision": "97e2c1ef7768d404f3ff91653872414a6bfc8b7f",
+      "revision": "dc7779c5f34aee08fa45fab369f14cf8567e43ee",
       "files": {
         "SKILL.md": "8c316ae76f2ce21e3da9f034721d52e57df6d33830e0656755703bb42dd80b19",
         "LICENSE": "7b1470b58a8c1208b43d06c29bda25025001dba92934eb697d6d8bfffda3c5ea"
@@ -70836,7 +70850,7 @@
     "mcp-servers/btb-finance-add-liquidity": {
       "repo": "btb-finance/btbfrontend",
       "path": "plugins/btb-finance/skills/add-liquidity/SKILL.md",
-      "revision": "ce33f0e540d1b827dc722c929d0bf141f13f426a",
+      "revision": "23bf83084e9828418cf0358e72e7f0588ddf667a",
       "files": {
         "SKILL.md": "12fc133ea546c638e59eb8d526c5eda1d8f0157517a77f1a6aeffaab0229aa55",
         "LICENSE": "86c5d24ed3efc011abcd12757fba4da2da6398af0cdad7f7f8fef36fa0f5103f"
@@ -70849,7 +70863,7 @@
     "mcp-servers/btb-finance-compare-pools": {
       "repo": "btb-finance/btbfrontend",
       "path": "plugins/btb-finance/skills/compare-pools/SKILL.md",
-      "revision": "ce33f0e540d1b827dc722c929d0bf141f13f426a",
+      "revision": "23bf83084e9828418cf0358e72e7f0588ddf667a",
       "files": {
         "SKILL.md": "3a072f4b2fe71f5113f256f75729d2e7e49802a1eae2b5c2b5081e6d70e9354c",
         "LICENSE": "86c5d24ed3efc011abcd12757fba4da2da6398af0cdad7f7f8fef36fa0f5103f"
@@ -70862,7 +70876,7 @@
     "mcp-servers/btb-finance-manage-lps": {
       "repo": "btb-finance/btbfrontend",
       "path": "plugins/btb-finance/skills/manage-lps/SKILL.md",
-      "revision": "ce33f0e540d1b827dc722c929d0bf141f13f426a",
+      "revision": "23bf83084e9828418cf0358e72e7f0588ddf667a",
       "files": {
         "SKILL.md": "1ca3c3af8109c30cfcdccfd797bc93b62c09e80d0f2dbcfc58e9c705f6754c67",
         "LICENSE": "86c5d24ed3efc011abcd12757fba4da2da6398af0cdad7f7f8fef36fa0f5103f"
@@ -75944,7 +75958,7 @@
     "mcp-servers/cryptuon-polybot-review": {
       "repo": "cryptuon/polybot",
       "path": "skills/polybot-review/SKILL.md",
-      "revision": "671935a45202acef178fb8a10b184f3051a197bd",
+      "revision": "3cb6731ac2ed1492f3303299fc14e4581c627f5e",
       "files": {
         "SKILL.md": "8809edc387c02d1bba883f4a3a225269e6c5d03656940ff303b7f729d895f372",
         "LICENSE": "87c8e679d8f33e45ef5909cd9e2d5df8e553549b617d80829d3628c48f5ecc9d"
@@ -75957,7 +75971,7 @@
     "mcp-servers/cryptuon-polybot-strategy": {
       "repo": "cryptuon/polybot",
       "path": "skills/polybot-strategy/SKILL.md",
-      "revision": "671935a45202acef178fb8a10b184f3051a197bd",
+      "revision": "3cb6731ac2ed1492f3303299fc14e4581c627f5e",
       "files": {
         "SKILL.md": "e2fbac8548c341db60b145488257911691cf626e0ecc1b5653f28ae3701f5acb",
         "LICENSE": "87c8e679d8f33e45ef5909cd9e2d5df8e553549b617d80829d3628c48f5ecc9d"
@@ -75970,7 +75984,7 @@
     "mcp-servers/cryptuon-polybot": {
       "repo": "cryptuon/polybot",
       "path": "skills/polybot/SKILL.md",
-      "revision": "671935a45202acef178fb8a10b184f3051a197bd",
+      "revision": "3cb6731ac2ed1492f3303299fc14e4581c627f5e",
       "files": {
         "SKILL.md": "0d608516c31645fbc75abb1d2ab91ef7afd82a8916f63162dc15e5dba7bac01f",
         "LICENSE": "87c8e679d8f33e45ef5909cd9e2d5df8e553549b617d80829d3628c48f5ecc9d"
@@ -76440,7 +76454,7 @@
     "mcp-servers/keel-trade-backtest-and-analyze": {
       "repo": "keel-trade/keel-trade",
       "path": "keel/skills/backtest-and-analyze/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
         "SKILL.md": "63e16939264b8eb5ef1d7bee0c7b498c58cceb6d25d596ddd1b4545c0be9cac5",
         "evals.md": "2a63277e0f667e048b57be4f4ddf3514827062ef19a9f2fddae8001069e129dc",
@@ -76455,7 +76469,7 @@
     "mcp-servers/keel-trade-component-discovery": {
       "repo": "keel-trade/keel-trade",
       "path": "keel/skills/component-discovery/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
         "SKILL.md": "d372629dad2fd606adb201182b514257d05156ced5379dbd9aa6e5f6ed4f8680",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
@@ -76468,9 +76482,9 @@
     "mcp-servers/keel-trade-deploy-and-monitor": {
       "repo": "keel-trade/keel-trade",
       "path": "keel/skills/deploy-and-monitor/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
-        "SKILL.md": "62d01675886c82856a7f3f163d4d53064db2d98274d9b45fa028ea63ff3cd44a",
+        "SKILL.md": "1b827db8c887349ff9c2f4d88e8cbb3a3c8573dc54cc44db0095bcfa184a0df7",
         "evals.md": "5580977d9af9ffb6a80536291e0b8494eea24596982cc358148cedbf01cf5793",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
       },
@@ -76483,7 +76497,7 @@
     "mcp-servers/keel-trade-overfit-check": {
       "repo": "keel-trade/keel-trade",
       "path": "keel/skills/overfit-check/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
         "SKILL.md": "596f077ef6cb34d8aba189587d9755b2f7dbb8fcda4d6fca6abff340105f676d",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
@@ -76496,7 +76510,7 @@
     "mcp-servers/keel-trade-portfolio-review": {
       "repo": "keel-trade/keel-trade",
       "path": "keel/skills/portfolio-review/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
         "SKILL.md": "15823347fd458da51986f45c0e1096b5e0b26d64d77db7db26e29f132371d2d9",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
@@ -76509,7 +76523,7 @@
     "mcp-servers/keel-trade-recover-from-error": {
       "repo": "keel-trade/keel-trade",
       "path": "keel/skills/recover-from-error/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
         "SKILL.md": "ce2ae876e63cf41f2980549157ab24480a361def62d31fc9665db810cdfb902e",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
@@ -76522,7 +76536,7 @@
     "mcp-servers/keel-trade-screen-creation": {
       "repo": "keel-trade/keel-trade",
       "path": "keel/skills/screen-creation/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
         "SKILL.md": "98ee7d4106cde3497738049b3148bf6c4418aff8dc20325231c6df09af2a5ca8",
         "evals.md": "5ec72c38c1c03eb04c5afa73aac2acf50b7887ba560e98547feb40570bec3258",
@@ -76537,7 +76551,7 @@
     "mcp-servers/keel-trade-strategy-creation": {
       "repo": "keel-trade/keel-trade",
       "path": "keel/skills/strategy-creation/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
         "SKILL.md": "ee1e704d4fcd3d36142b8a99124acdc3f181d0d274e2866cd1850992368bbfc7",
         "evals.md": "25cfb7ba49351d4a7465d31276332f39ea944d2652fe5b2fb1fd7d3b3f8a8843",
@@ -76552,7 +76566,7 @@
     "mcp-servers/keel-trade-strategy-fork-and-iterate": {
       "repo": "keel-trade/keel-trade",
       "path": "keel/skills/strategy-fork-and-iterate/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
         "SKILL.md": "1f255edd3d7fa09a08e0af6c0b9c5e8933a264c89f0b485b7ac3173c28bc02b7",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
@@ -76565,9 +76579,9 @@
     "mcp-servers/keel-trade-keel-backtest-and-analyze": {
       "repo": "keel-trade/keel-trade",
       "path": "plugins/keel-trade/skills/keel-backtest-and-analyze/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
-        "SKILL.md": "ed2beeba9d5eb59c4b782aad6d419baab529ffe549bbab421a2bc77392f46571",
+        "SKILL.md": "be78ab5432fd4b4ed27945396333a603cc2cb790848bcef946883d7c0f8696e7",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
       },
       "modes": {
@@ -76578,9 +76592,9 @@
     "mcp-servers/keel-trade-keel-component-discovery": {
       "repo": "keel-trade/keel-trade",
       "path": "plugins/keel-trade/skills/keel-component-discovery/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
-        "SKILL.md": "f71fbc83b168d8eeed578ec02789441399ff69c791dfac262bad45c0a95fbbe1",
+        "SKILL.md": "d50e79d4059805c6fe605e68b20c2715a0ad143a2fdae63d4aa8c6e20f8fae7d",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
       },
       "modes": {
@@ -76591,9 +76605,9 @@
     "mcp-servers/keel-trade-keel-overfit-check": {
       "repo": "keel-trade/keel-trade",
       "path": "plugins/keel-trade/skills/keel-overfit-check/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
-        "SKILL.md": "ed88f73a74289e2fdf311b4d10cb63a67f68ce0f24996d8635f49a338750a0cc",
+        "SKILL.md": "77f666441dc584d9b4bbe1b739c812a12073872c279d47120aa96b7d03e1fbdf",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
       },
       "modes": {
@@ -76604,9 +76618,9 @@
     "mcp-servers/keel-trade-keel-portfolio-review": {
       "repo": "keel-trade/keel-trade",
       "path": "plugins/keel-trade/skills/keel-portfolio-review/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
-        "SKILL.md": "2c734dacf76802d107863a563215b52e06d84701821192d8f2b1c6e5312e0713",
+        "SKILL.md": "aad77054b4d64ccd87ca38f45af7bb90e8bbb5d164cd9c13c12e1272fdc39c8a",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
       },
       "modes": {
@@ -76617,9 +76631,9 @@
     "mcp-servers/keel-trade-keel-recover-from-error": {
       "repo": "keel-trade/keel-trade",
       "path": "plugins/keel-trade/skills/keel-recover-from-error/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
-        "SKILL.md": "7fa5bf6d46a9df1f7a5bdaf13585c4b65aa750ac7c49ee4ba83c13636afb1fee",
+        "SKILL.md": "d600d57b215679309d951d2c8e11ac8c4f559fcff1a8abc6c18f47b1d4e8709f",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
       },
       "modes": {
@@ -76630,9 +76644,9 @@
     "mcp-servers/keel-trade-keel-screen-creation": {
       "repo": "keel-trade/keel-trade",
       "path": "plugins/keel-trade/skills/keel-screen-creation/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
-        "SKILL.md": "61b1953d24feb5a637e56a7cff0c78859934d3d042bcd745796985fe858c6f46",
+        "SKILL.md": "dd4b7e72f728da103ad3021b3fe077d451b8eba5de1e940bda2a9ff8dc36771a",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
       },
       "modes": {
@@ -76643,9 +76657,9 @@
     "mcp-servers/keel-trade-keel-strategy-creation": {
       "repo": "keel-trade/keel-trade",
       "path": "plugins/keel-trade/skills/keel-strategy-creation/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
-        "SKILL.md": "f9c92ee9b40db63380c1e34253784cac65deec1673e96f5af777cb69d4561a94",
+        "SKILL.md": "e59a88113cf9a6b7097d09dad2bd063d1088cbc57bcab5b113094114e49228c2",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
       },
       "modes": {
@@ -76656,9 +76670,9 @@
     "mcp-servers/keel-trade-keel-strategy-fork-and-iterate": {
       "repo": "keel-trade/keel-trade",
       "path": "plugins/keel-trade/skills/keel-strategy-fork-and-iterate/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
-        "SKILL.md": "5c31659b95548b2106d0f1cc34c7eb97e4415a7664e5d3fbfe852d190f823750",
+        "SKILL.md": "957c40665ab87a1095c6971080e1e448c851653f85429f99df7a7df2c3d05118",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
       },
       "modes": {
@@ -77108,7 +77122,7 @@
     "mcp-servers/collab-homes-tokenlens-watchlist": {
       "repo": "collab-homes/tokenlens-ai-mcp",
       "path": "skills/tokenlens-watchlist/SKILL.md",
-      "revision": "dd35c9474e1f52e78d0d7fa8b849f820877ce981",
+      "revision": "28b6b9840115c2a374d51bd88e9dc69eb17d8c04",
       "files": {
         "SKILL.md": "68fcb0ed547617a940791c94a285d0c2b65f6435be46e610480bf8ce31b3033f"
       },
@@ -77119,7 +77133,7 @@
     "mcp-servers/keel-trade-keel-indicators": {
       "repo": "keel-trade/keel-trade",
       "path": "clawhub/skills/keel-indicators/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
         "SKILL.md": "430e598aa6e64e0c655c7911c469f7586e0c8b09743f73c806d8c382a358f63c",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
@@ -77216,7 +77230,7 @@
     "mcp-servers/collab-homes-tokenlens-page-changes": {
       "repo": "collab-homes/tokenlens-ai-mcp",
       "path": "skills/tokenlens-page-changes/SKILL.md",
-      "revision": "dd35c9474e1f52e78d0d7fa8b849f820877ce981",
+      "revision": "28b6b9840115c2a374d51bd88e9dc69eb17d8c04",
       "files": {
         "SKILL.md": "088d20b3bde688f7d49f61a754c8e727689a78ac7c365e5dd700de4fb447b278"
       },
@@ -77696,7 +77710,7 @@
     "mcp-servers/sriharideveloper-thamara-risk-oracle": {
       "repo": "sriharideveloper/thamara-mcp",
       "path": "SKILL.md",
-      "revision": "6f5f2d051f64569610ec35e9762cc44a80ea62fa",
+      "revision": "9367acd3fc4b59b9b487cff61ee1b0514a3bc4c4",
       "files": {
         ".github/workflows/alpaca-receipts.yml": "0a5f994c56a36b18d6bca61ef7650714a9ad769d3b7d567f0e436d2e4ad2c4f7",
         ".github/workflows/ci.yml": "b91372a830a0126c5f02785580ee4a092ad73029b1c12f6968ebd79b97fef113",
@@ -77759,9 +77773,9 @@
         "integrations/orion-skfolio/benchmark_vs_skfolio.py": "7292b1beaac3e892ff30605c146907b75116ffa56daacf05859d08282ef4a58f",
         "integrations/orion-skfolio/orion_risk_oracle.py": "ad3fa0b56266f99974c0be0d639de4cd3c085c01c5b72dc4b3b318b0e52d86e8",
         "mcp.json": "69b93c1a1caf17098d06f4ca23a05ebc9cd4db242407a14538d5788cf6770bf5",
-        "oracle/README.md": "7bd72314879b4d7e591aea32c6bfcafe400a35a96d2af1e583f46f99cd05d0a7",
-        "oracle/forecasts.jsonl": "ebdc80491cb8c7cdf4da69828ea0a3961435f8fc9d7a597b0c80788f1fe7890f",
-        "oracle/scoreboard.json": "4c945c55966679884ca45b79c457cb70ba5d3dd0686d02ec3fb944b2af16e40f",
+        "oracle/README.md": "e944d26a9afbb1bd4a218b40bb38b45b0c1d8db704de9222a2dd34299d26d6c4",
+        "oracle/forecasts.jsonl": "e2a9225358ccd332ed580fd2e5738d83688ba6965d4551d0c5df7ed351bf8074",
+        "oracle/scoreboard.json": "599bce24687168f89f122e20dcf6150ad39284a1850457b421cdfe6077bd76ca",
         "oracle/stamps/2026-12-14T041150Z_batch.json": "8abb55503cf9124806ad6140c52b4e5bfb1de0aab6cec641acb9f3b2f55e8688",
         "oracle/stamps/2026-12-14T041150Z_batch.json.ots": "fc2b31313c14048e0f211039a0e409afed6865ea4d7f227640f3275131cd82ce",
         "oracle/stamps/2026-12-14T041150Z_batch.json.ots.bak": "a4aef84dae152d5a5f5eff8ce7046109d26793198590a18936cb677e94eeb90c",
@@ -77862,7 +77876,10 @@
         "oracle/stamps/2026-12-24T031626Z_batch.json.ots": "1f86542a273f2e0eb5c76c38711a19f230913ecdd24f59178b78a2b472a02c88",
         "oracle/stamps/2026-12-24T031626Z_batch.json.ots.bak": "4450c1044ba1a5567a470b78e0bf94cbfb44bef0113890728b3c65dad2f16c07",
         "oracle/stamps/2026-12-24T103824Z_batch.json": "3a7e93c03541e632dde022aa84eeffd88cd95d9c528176164b462e8931323fd6",
-        "oracle/stamps/2026-12-24T103824Z_batch.json.ots": "397c2a626080dec55b23960ca19125649a570ff1d17639a5e02f3f83fb84a78a",
+        "oracle/stamps/2026-12-24T103824Z_batch.json.ots": "f736729f3863b3ad2478d7d82207b5364ca5179e33fbfba2132b1c55473f9415",
+        "oracle/stamps/2026-12-24T103824Z_batch.json.ots.bak": "397c2a626080dec55b23960ca19125649a570ff1d17639a5e02f3f83fb84a78a",
+        "oracle/stamps/2026-12-24T174542Z_batch.json": "83cab54b911aed4774842f7a9260c8bef758b17c75b8e1b370aa74c6d35a46fd",
+        "oracle/stamps/2026-12-24T174542Z_batch.json.ots": "aeb5034465076f4eb84fe10a32f8e41c0af9f992688fe062dc48ebc824fe5078",
         "publish_to_github.ps1": "a65447801c0ac660c335c5c7e5579f9afc80234567cc9fa168af2c8952531e74",
         "scripts/_common.py": "cc7d4a7fb3b66987965547ed2fb894070c9bcafd16f81152519d911aaedb984a",
         "scripts/alpaca_receipts.py": "1116f60ccdae395a8ae9338d24a213551b17f887dd292b540722b6f849597e04",
@@ -78046,6 +78063,9 @@
         "oracle/stamps/2026-12-24T031626Z_batch.json.ots.bak": 420,
         "oracle/stamps/2026-12-24T103824Z_batch.json": 420,
         "oracle/stamps/2026-12-24T103824Z_batch.json.ots": 420,
+        "oracle/stamps/2026-12-24T103824Z_batch.json.ots.bak": 420,
+        "oracle/stamps/2026-12-24T174542Z_batch.json": 420,
+        "oracle/stamps/2026-12-24T174542Z_batch.json.ots": 420,
         "publish_to_github.ps1": 420,
         "scripts/_common.py": 420,
         "scripts/alpaca_receipts.py": 420,
@@ -79173,9 +79193,9 @@
     "mcp-servers/keel-trade-keel-deploy-and-monitor": {
       "repo": "keel-trade/keel-trade",
       "path": "clawhub/skills/keel-deploy-and-monitor/SKILL.md",
-      "revision": "560259e76d7825053cb03b19c8631ea7377400f1",
+      "revision": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
       "files": {
-        "SKILL.md": "20fe75cea1d7cbe8ad2967dc19c0d1a5891e81a7850fd4e6107ba4e721df5110",
+        "SKILL.md": "a0c2c460ba1572995a8a1bee94440cf110e5267152b0116ab04da3bf316645fe",
         "LICENSE": "be14e6b8c826a82d843fd9b734ce5fe666838b497ff38dd7c59786fff1c37887"
       },
       "modes": {
@@ -79257,6 +79277,61 @@
         "references/api.md": 420,
         "references/payouts-and-burns.md": 420,
         "scripts/vault.mjs": 420
+      }
+    },
+    "trading/fairvenue-exchange-fill-replay": {
+      "repo": "fairvenue/exchange-fill-replay",
+      "path": "SKILL.md",
+      "revision": "e78261f106434a66cb5eb5c882036764f33b3503",
+      "files": {
+        ".gitattributes": "0b765f4fb82cb000052f2e837c2ff70f6676f64370dffc143a5eee464eed1560",
+        ".gitignore": "dd4f9ebbb55c13a6b8697607f87d4212ed25fd9f2c2c405a001975b806afc108",
+        "README.md": "50c164d688d5f16efdfbd6f8127f27c6b31c0b93f65d07f03c06f873dca6a58b",
+        "SKILL.md": "d41e37b859a3899d80f697c70b0734cbcf70b7116c34da23dac9bab5d91a4851",
+        "agents/openai.yaml": "1008a0bb2d88e2e635e69a210d1c9bd19919f109d33d25a37c5fd1a53683bc23",
+        "data/v1.csv": "79d15a87a646525d944078c3239efc8d16f9e484847cdd1ca348f5fd335273ab",
+        "data/v1.json": "959849a2d7045321644012f310a9303f188cecd073546972b42be5f49167e2ff",
+        "scripts/example.py": "24c6e3d9e59f7dfb10b2c2253182a441206036fa2384a344a9b0619bf5ac3124",
+        "scripts/fee_correction.py": "b5d1b8ac9ae1dda18dd03d5c0309f6374fdb220a097cbe204b8037563af2d2e7",
+        "tests/test_example.py": "57294d091f902f835f5ca74c95adc7a3a77fcb20380fc66d408dfa650f241630",
+        "tests/test_fee_correction.py": "4339f66826deba7e2b14478fbd1f4ebf31dc3bd2203d8ad15120e75aca58397e"
+      },
+      "modes": {
+        ".gitattributes": 420,
+        ".gitignore": 420,
+        "README.md": 420,
+        "SKILL.md": 420,
+        "agents/openai.yaml": 420,
+        "data/v1.csv": 420,
+        "data/v1.json": 420,
+        "scripts/example.py": 420,
+        "scripts/fee_correction.py": 420,
+        "tests/test_example.py": 420,
+        "tests/test_fee_correction.py": 420
+      }
+    },
+    "mcp-servers/nolann-dev-orca-copilot": {
+      "repo": "nolann-dev/posin",
+      "path": ".agents/skills/orca-copilot/SKILL.md",
+      "revision": "09767b64893adf01f18af48fe0ddfada5c57d717",
+      "files": {
+        "SKILL.md": "d316a4e6bcad982e054556b3b315fe165f5fbdf3b4148251e5bf87c177b0a8c4",
+        "scripts/copilot.sh": "42597d352267bf40d265d234b326ea8fda981b80d7f6a685e9f513c26737db70"
+      },
+      "modes": {
+        "SKILL.md": 420,
+        "scripts/copilot.sh": 493
+      }
+    },
+    "mcp-servers/igor-holt-torx-replay": {
+      "repo": "igor-holt/mcp-servers",
+      "path": "torx-replay/skills/torx-replay/SKILL.md",
+      "revision": "8f6ae17918ce5c4fb87906af9d555f79de6b999d",
+      "files": {
+        "SKILL.md": "130fdf12afc9e6956d48846caab069b5ece50b5e1fe18fde24e5110ba526c198"
+      },
+      "modes": {
+        "SKILL.md": 420
       }
     }
   },
@@ -79364,7 +79439,7 @@
     "jiggy-cadence/realized": "64af2c48cba50c20ba76da6878bd5a5b11feff01",
     "edward-arinin-web-dev/dexe-mcp": "0a313de373d8173e92de4b17b97d42d144628a35",
     "laplace0x/awesome-agent-trading": "3eb53dfa9f02dcedb902209c1c97b43c79353f1e",
-    "igor-holt/mcp-servers": "13a04a48f73f4104050eaae3a4fb0cb3a32d2b32",
+    "igor-holt/mcp-servers": "8f6ae17918ce5c4fb87906af9d555f79de6b999d",
     "ronaldanton/x402-shop": "0ca7329e43c0f084a38214237b99f24f784332c9",
     "api-evangelist/farmdash": "7c058fc5c6e9f2142255831feabc12ff4939e67b",
     "sicomelure-design/agent-skills-pack": "3890d11d53d679108bd01a660cdf190bbe85b37a",
@@ -79419,7 +79494,7 @@
     "priors-agents/priors": "6a519571148e0acff3b5087154d72b7f504c8941",
     "ox31461/gasless-anygas-robyn-relay": "b2ac270d6f7e55a685db3efa987684e2e2913f04",
     "pokiehead/sic-crypto-kit": "40608e3ed0286b32596aa6c5704c63a643971cb5",
-    "hristovdimitri2-hub/kristo-intelligence-6": "97e2c1ef7768d404f3ff91653872414a6bfc8b7f",
+    "hristovdimitri2-hub/kristo-intelligence-6": "dc7779c5f34aee08fa45fab369f14cf8567e43ee",
     "loomdesk-hq/agents": "ac16b1d8a37acf2f3c7b39c781031d3299c5bcd0",
     "abhi15724/quantforge-ai": "bcae9b2d00ece4449d5ccdf202300cb49ee92973",
     "aveetechapp/avee-skills": "fe4b9338c4f341043b3115ab07bf72664f0005c0",
@@ -79456,7 +79531,7 @@
     "gentech-labs/gentech-agent-kit": "2bf211824f9773d75b69f41c90460870929d2ede",
     "lpsignals/lpsignal-mcp": "a9cd4b4f9eab4853519667d46fb214c352fe0990",
     "simianx-ai/simianx-skills": "48518c24bcb126165136e6b547834b56ad07ebb6",
-    "tuantqse90/moltnode-mcp": "1fed92c7e2a6e2b8ee5a9099cddd8e25b011b02f",
+    "tuantqse90/moltnode-mcp": "3c6d52d9dfc1b80ed69bef5242f9e80bf0a1337b",
     "sentioxyz/sentio-connect": "cadfe1d265988265d930724ed9470fa94e132563",
     "cristallin2006/dsh-ctf-skill": "1fe1afd7c45129a7e5b346b0ff2bacacebfdfe89",
     "nerosaa/usdt-agent-skills-lite": "63f638c2424a4b7e999b747d7ecd2aed24ce5b12",
@@ -79472,7 +79547,7 @@
     "lendwise-fi/lendwise-mcp": "56d9020e95ce24f800c909e8b38911340a1bdf32",
     "warden-protocol/warden-mcp": "573beeec3ee0980782601f04f5e62fbd32b2c840",
     "dalee66/crypto-chart-agent": "9bf7c901a2d5ac629abedaba6e2f19b7aa824d2c",
-    "nirium-protocol/nirium": "71c044b044604d2170edde52a731c830fb51d1ea",
+    "nirium-protocol/nirium": "766a300ec7902db8885cf280db83ef456a092909",
     "rezearcher/greyridge-x402-tools": "47013d5152d94da9945a70ba297a61d9ede126b5",
     "cp0x-org/cp0x-mcp": "f822e3e410e7d18ce50fa38fd241bf9af403f913",
     "wickedapi/wicked-mcp": "a90e0ed6ea4cc53bd5a88458a0d37e3ca7a4ccf3",
@@ -79625,7 +79700,7 @@
     "shivamani-ragipani/binance-day-trader-skill": "ab1e087d3336cf6b42c362086e2476d958f3ed67",
     "lumo-2100/lumo-research": "b17bd34ece0ad9e978d9701094fbcd3bda383265",
     "radarbg/radar-mcp-server": "57072ef6f7df2e31cf71ee7707a13d981b39b495",
-    "ksn199ms/cryptoguard": "1a0baf82d2147cfd19dd4c98658cd43cafa40d8d",
+    "ksn199ms/cryptoguard": "fc41ad5f4c66484980f0aa9bb7468855226620d1",
     "mahmuodmurad/security-pqc-hardening": "f903a9a7318ae6db90e6f1222fab08228486d3c9",
     "foredstudio/oleg-x402-tools": "a9fb304365dec7857d87468cd7c8721ec67b681b",
     "fetchanything/fetchanything-mcp": "5f1bd852e767a70dce2a4ccbf21043684d1b7fa7",
@@ -79641,12 +79716,12 @@
     "nirholas/pump-fun-sdk": "b3aacc7a8c6c3e2ad66cb950aef3e6d8cd574f39",
     "leyingwei03-ux/timeblock-x402-intel": "f27cfccbb7e32ae679d210eab86c7c67dff56c3d",
     "avrahamadvisory/safetocall-mcp": "3836dca28e0834c27e8a5a665c74b03877c61d73",
-    "dextermos-dev/genesis-bounty-hunter": "45fb8091234cebb4b082d002c9588b5068ed1fda",
+    "dextermos-dev/genesis-bounty-hunter": "a9283501ee2190e62ac6cd4cd89a84adf3efd34a",
     "vectorialdata/terminal-mcp": "76c2b6d4959c5f7d078ea0c3b50bc083b1637e81",
     "unitxfi/unitx-mcp": "b18fb8188a370ca39b4151b25ed5418ca96cfc5f",
     "buibuibui9527/b2b-x402-mcp-gateway": "8dc278f9bd3ad2b76b35fc93d420b6c449fc9f7f",
     "terragent/mcp": "c8a7c0ffbd2f9da3d74e72d51d90faa4b7abf2b7",
-    "btb-finance/btbfrontend": "ce33f0e540d1b827dc722c929d0bf141f13f426a",
+    "btb-finance/btbfrontend": "23bf83084e9828418cf0358e72e7f0588ddf667a",
     "xgbtxy/solana-perps-funding-guard": "d4272dfb35b628ebbbe6a5255dcd54dcce8612ba",
     "zxzinn/financial-intelligence-mcp": "44958dd7f147b30a4958b388c810d889a624d25f",
     "x402lab/aegis-402-mcp": "566f5a0dd5deef8b508fb2e6387f0df3d6045d34",
@@ -79658,7 +79733,7 @@
     "marketcalls/vectorbt-backtesting-skills": "91b26b9e5e9d0be12132ebac39bc93d04fa32f6b",
     "adityawirawan002/agentroute": "2f128fb9dd6aa1487418c311c8688e6534bb606b",
     "dextradingapp/dextrading-skills": "5b8a7f387d72f5c68afb1a33733c3648c9af7fc5",
-    "cryptuon/polybot": "671935a45202acef178fb8a10b184f3051a197bd",
+    "cryptuon/polybot": "3cb6731ac2ed1492f3303299fc14e4581c627f5e",
     "5xbb/exitreality-mcp": "c2dc07693c5ec515601bda1393ddc75264c1f57c",
     "viper402dev/viper402": "08c68d904d258232f870866b13772eefe449ce5f",
     "zhang-zac/flap-sh": "ca14dc50c94de1ab431479f41363d647b5a7348d",
@@ -79670,13 +79745,13 @@
     "ergoscan/mcp": "882db430ba456a933cfe46b8689fc2917f6a216b",
     "bitpont/mcp-server": "bcd7224ef57aaabeb43ff1c93663615849251344",
     "tokpie/crypto-founder-skills": "975bc97df5f2975531ff80a8efff80b73bbb47b7",
-    "collab-homes/tokenlens-ai-mcp": "dd35c9474e1f52e78d0d7fa8b849f820877ce981",
+    "collab-homes/tokenlens-ai-mcp": "28b6b9840115c2a374d51bd88e9dc69eb17d8c04",
     "bgdnkor/agent-skill-guard": "8646389e0719b1a54daa1ea812d9f832ef820b3f",
     "hirakoxv/faucet-bot-builder": "bcb2d25f48a1d3528b4319120d127ee505bf1a1d",
     "minjuuuun/kdata-works-mcp-servers": "20c090adbfe15fd551d702b0432314a0c40452a5",
     "akgod/marsedge-mcp": "5a77235536c6b838d99693d0b87253b78f1f4acc",
     "hoechang/web3-timecapsule-mcp": "79ad5ddc24c2fae0e065da47e809f65d32f6de1a",
-    "keel-trade/keel-trade": "560259e76d7825053cb03b19c8631ea7377400f1",
+    "keel-trade/keel-trade": "2340b62326a006ca4fa527ef400ce1aeb7ddeac4",
     "csababoss-ai/x402-agent-tools": "0c03ce72986e9ec5fc3fbb04fe7120fc6e5ba7c2",
     "95xp4qk8y5-code/axivault-mcp-toolkit": "aeab6aebb5e63fb7979ae1a73f2169e6239a7f35",
     "alidem1/cardano-agent-vault": "986cac51f1835e7eeb49671af9898620b8398c50",
@@ -79688,7 +79763,7 @@
     "hibrahimates/public-data-tools-catalog": "520a12a5b3a7d6272226373cd98f8587eda9b79c",
     "cosmicstudentload/lygoej": "e2fa4a0e91111c2c5a05b435e8ab2be0df0ea15a",
     "huntersenseirope/qhdmrz": "78497976be73a51b72af1c5cb9227435d2f04b1c",
-    "sriharideveloper/thamara-mcp": "6f5f2d051f64569610ec35e9762cc44a80ea62fa",
+    "sriharideveloper/thamara-mcp": "9367acd3fc4b59b9b487cff61ee1b0514a3bc4c4",
     "hiddendestroyer/fuuqvm": "cc60e6cbcd7ecf77d4a19850cefc9ebdba0f34e0",
     "rapidshaterminal46/bjusvn": "652cc24863aa3264276193ff4aa609827c094bad",
     "hypercopy-co/hyperliquid-mcp": "59e731804c70d727076ca28d82e3f8bdfb4f60b7",
@@ -79710,6 +79785,10 @@
     "espectrosint/osint-skill": "0b0819dc9584654b1f06ac6015b9927c151206b4",
     "antproof/antproof": "6b9d9790f55140c7c7daa0af6cdfec1f145c3bb7",
     "benkelaya/signerscan-mcp": "122cc1300c325cf5c083f5943dbe8caed1afbaeb",
-    "alexcarney460-hue/ledger-and-loom-agent-commerce": "d833b023268c49d99a08c5a1a5e2a869186b43f4"
+    "alexcarney460-hue/ledger-and-loom-agent-commerce": "d833b023268c49d99a08c5a1a5e2a869186b43f4",
+    "fairvenue/exchange-fill-replay": "e78261f106434a66cb5eb5c882036764f33b3503",
+    "nolann-dev/posin": "09767b64893adf01f18af48fe0ddfada5c57d717",
+    "git2thechoppa/public-data-desk-x402": "748f93af635fd5e89e0c2e6096cee89d1112f5a6",
+    "ergodex/agent-wallet": "349d2133ce4d07a8207893cf8787be5e474f39db"
   }
 }

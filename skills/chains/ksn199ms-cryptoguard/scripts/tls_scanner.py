@@ -323,6 +323,83 @@ def _is_protocol_rejection(probe: dict[str, Any]) -> bool:
     )
 
 
+def _inspect_negotiated_cipher(
+    endpoint: str,
+    proto_label: str,
+    cipher_name: str | None,
+    ts: str,
+) -> dict[str, Any] | None:
+    """Detect weak, broken, CBC, SHA-1, or non-PFS cipher suites observed during TLS handshakes (H6)."""
+    if not cipher_name:
+        return None
+    upper = cipher_name.upper()
+    if any(tok in upper for tok in ("RC4", "DES", "3DES", "RC2", "NULL", "EXP", "ANON", "MD5")):
+        return {
+            "finding_id": f"CRYPTO-TLS-CIPHER-{proto_label.replace('.', '').upper()}",
+            "title": f"Weak or broken TLS cipher suite negotiated ({cipher_name})",
+            "classification": "verified_vulnerability",
+            "verification_status": "verified",
+            "file": endpoint,
+            "line": 0,
+            "symbol": cipher_name,
+            "detected_implementation": f"{proto_label} ({cipher_name})",
+            "algorithm": cipher_name,
+            "why_it_matters": "Broken ciphers (RC4, 3DES, DES, NULL, EXPORT, MD5) enable plaintext recovery or downgrade attacks.",
+            "evidence": f"{endpoint} negotiated weak cipher suite {cipher_name} over {proto_label}.",
+            "severity": "critical" if ("NULL" in upper or "EXP" in upper or "ANON" in upper) else "high",
+            "business_priority": "p0_immediate" if ("NULL" in upper or "EXP" in upper) else "p1_urgent",
+            "quantum_exposure": "none",
+            "confidence": "high",
+            "remediation_complexity": "low",
+            "assessment_rationale": f"Verified via live/mocked TLS handshake negotiating {cipher_name} on {proto_label}.",
+            "cwe_ids": ["CWE-327"],
+            "standards_references": ["RFC 9325", "RFC 7465"],
+            "recommended_fix": "Disable RC4/3DES/DES/NULL/EXPORT suites and prefer ECDHE-AEAD or TLS 1.3 cipher suites.",
+            "safer_example": "TLS_AES_256_GCM_SHA384 / ECDHE-ECDSA-AES128-GCM-SHA256",
+            "verification_method": f"Re-run authorized CryptoGuard TLS check against {endpoint}.",
+            "source_tool": "cryptoguard-tls",
+            "rule_id": "cses.tls.weak-cipher-negotiated",
+            "timestamp": ts,
+        }
+
+    is_tls13_suite = upper.startswith("TLS_AES_") or upper.startswith("TLS_CHACHA20_")
+    has_pfs = is_tls13_suite or "ECDHE" in upper or "DHE" in upper
+    is_cbc_or_sha1 = (
+        "CBC" in upper
+        or upper.endswith("-SHA")
+        or upper.endswith("_SHA")
+    )
+    if (not is_tls13_suite) and (not has_pfs or is_cbc_or_sha1):
+        return {
+            "finding_id": f"CRYPTO-TLS-CIPHER-{proto_label.replace('.', '').upper()}",
+            "title": f"Non-PFS, CBC, or SHA-1 TLS cipher suite negotiated ({cipher_name})",
+            "classification": "misconfiguration",
+            "verification_status": "verified",
+            "file": endpoint,
+            "line": 0,
+            "symbol": cipher_name,
+            "detected_implementation": f"{proto_label} ({cipher_name})",
+            "algorithm": cipher_name,
+            "why_it_matters": "Static RSA key exchange lacks forward secrecy, and CBC/SHA-1 TLS 1.2 suites carry padding-oracle and collision exposure (RFC 9325).",
+            "evidence": f"{endpoint} negotiated non-AEAD or non-PFS cipher suite {cipher_name} over {proto_label}.",
+            "severity": "medium",
+            "business_priority": "p2_planned",
+            "quantum_exposure": "high_hndl" if not has_pfs else "none",
+            "confidence": "high",
+            "remediation_complexity": "low",
+            "assessment_rationale": f"Verified via TLS handshake negotiating {cipher_name} on {proto_label}.",
+            "cwe_ids": ["CWE-326"],
+            "standards_references": ["RFC 9325", "RFC 8446"],
+            "recommended_fix": "Restrict TLS 1.2 to ECDHE+AEAD suites (AES-GCM / ChaCha20-Poly1305) and prefer TLS 1.3.",
+            "safer_example": "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256",
+            "verification_method": f"Re-run authorized CryptoGuard TLS check against {endpoint}.",
+            "source_tool": "cryptoguard-tls",
+            "rule_id": "cses.tls.weak-or-non-pfs-cipher",
+            "timestamp": ts,
+        }
+    return None
+
+
 def check_tls_endpoint(
     host: str,
     port: int,
@@ -494,6 +571,12 @@ def check_tls_endpoint(
                     "timestamp": ts,
                 }
             )
+
+    for proto_label, probe in (("TLSv1.3", p13_proto), ("TLSv1.2", p12_proto)):
+        if probe.get("connected") and probe.get("cipher_name"):
+            c_finding = _inspect_negotiated_cipher(endpoint, proto_label, str(probe["cipher_name"]), ts)
+            if c_finding is not None:
+                findings.append(c_finding)
 
     tls13_supported: bool | None = (
         True if p13_proto["connected"] else (False if _is_protocol_rejection(p13_proto) else None)

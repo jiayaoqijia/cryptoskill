@@ -184,10 +184,59 @@ def _collect_local_shadowed_names(func_node: ast.FunctionDef | ast.AsyncFunction
     return shadowed
 
 
+_PYTHON_KEY_SINKS = {
+    "AES.new",
+    "DES.new",
+    "DES3.new",
+    "Blowfish.new",
+    "ARC4.new",
+    "AESGCM",
+    "ChaCha20Poly1305",
+    "Fernet",
+    "algorithms.AES",
+    "algorithms.TripleDES",
+    "algorithms.Blowfish",
+    "algorithms.CAST5",
+    "hmac.new",
+}
+
+
+def _is_constant_key_expr(node: ast.AST) -> bool:
+    """Return True if a Python AST expression evaluates to a hardcoded key/secret byte/string literal."""
+    if isinstance(node, ast.Constant):
+        if isinstance(node.value, (str, bytes)) and len(node.value) >= 4:
+            return True
+        return False
+    if isinstance(node, ast.Call):
+        try:
+            call_txt = ast.unparse(node)
+        except Exception:
+            call_txt = ""
+        if re.match(r"^(?:bytes|bytearray)\.fromhex\s*\(\s*['\"][0-9a-fA-F]{8,}['\"]\s*\)$", call_txt):
+            return True
+        if re.match(r"^(?:bytes|bytearray)\s*\(\s*\[[0-9a-fA-FxX,\s]{4,}\]\s*\)$", call_txt):
+            return True
+        if re.match(r"^base64\.(?:b64decode|urlsafe_b64decode)\s*\(\s*b?['\"][A-Za-z0-9+/=_-]{8,}['\"]\s*\)$", call_txt):
+            return True
+        if isinstance(node.func, ast.Attribute) and node.func.attr == "encode":
+            if isinstance(node.func.value, ast.Constant) and isinstance(node.func.value.value, str) and len(node.func.value.value) >= 4:
+                return True
+    return False
+
+
+def _canonical_call_name(call_node: ast.Call, active_aliases: dict[str, str]) -> str:
+    try:
+        raw_fn = ast.unparse(call_node.func)
+    except Exception:
+        return ""
+    rewritten, _ = _apply_alias_map(f"{raw_fn}(", active_aliases)
+    return rewritten[:-1].strip()
+
+
 def extract_python_logical_statements_with_diagnostics(
     source: str,
 ) -> tuple[list[LogicalStatement], list[str], bool]:
-    """Parse Python source via `ast`, preserving scope-aware aliases and reporting SyntaxError (V4-H1, V4-H2, V4-M2)."""
+    """Parse Python source via `ast`, preserving scope-aware aliases, constant-key flow, and reporting SyntaxError."""
     try:
         tree = ast.parse(source)
     except SyntaxError as exc:
@@ -198,19 +247,38 @@ def extract_python_logical_statements_with_diagnostics(
     statements: list[LogicalStatement] = []
     seen_spans: set[tuple[int, int, int, int, str]] = set()
 
-    def _visit(node: ast.AST, active_aliases: dict[str, str]) -> None:
+    def _visit(node: ast.AST, active_aliases: dict[str, str], scope_vars: set[str]) -> None:
         next_aliases = active_aliases
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and active_aliases:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            scope_vars = set(scope_vars)
             shadowed = _collect_local_shadowed_names(node)
-            # Keep imports overridden ONLY inside nested Import/ImportFrom if none shadowed, else exclude shadowed bindings
-            local_reimports: set[str] = set()
-            for child in node.body:
-                if isinstance(child, (ast.Import, ast.ImportFrom)):
-                    for al in child.names:
-                        local_reimports.add(al.asname or al.name.split(".")[0])
-            effective_shadowed = shadowed - local_reimports
-            if effective_shadowed:
-                next_aliases = {k: v for k, v in active_aliases.items() if k not in effective_shadowed}
+            if active_aliases:
+                # Keep imports overridden ONLY inside nested Import/ImportFrom if none shadowed, else exclude shadowed bindings
+                local_reimports: set[str] = set()
+                for child in node.body:
+                    if isinstance(child, (ast.Import, ast.ImportFrom)):
+                        for al in child.names:
+                            local_reimports.add(al.asname or al.name.split(".")[0])
+                effective_shadowed = shadowed - local_reimports
+                if effective_shadowed:
+                    next_aliases = {k: v for k, v in active_aliases.items() if k not in effective_shadowed}
+            scope_vars -= shadowed
+        elif isinstance(node, ast.ClassDef):
+            scope_vars = set(scope_vars)
+
+        if isinstance(node, ast.Assign):
+            is_const = _is_constant_key_expr(node.value)
+            for tgt in node.targets:
+                if isinstance(tgt, ast.Name):
+                    if is_const:
+                        scope_vars.add(tgt.id)
+                    else:
+                        scope_vars.discard(tgt.id)
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            if node.value is not None and _is_constant_key_expr(node.value):
+                scope_vars.add(node.target.id)
+            else:
+                scope_vars.discard(node.target.id)
 
         if not (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)):
             if isinstance(node, (ast.Call, ast.Assign, ast.AnnAssign)):
@@ -240,11 +308,39 @@ def extract_python_logical_statements_with_diagnostics(
                                         end_col=col_e,
                                     )
                                 )
+            if isinstance(node, ast.Call):
+                canon_fn = _canonical_call_name(node, next_aliases)
+                if canon_fn in _PYTHON_KEY_SINKS and scope_vars:
+                    key_arg_node: ast.AST | None = node.args[0] if node.args else None
+                    for kw in node.keywords:
+                        if kw.arg == "key":
+                            key_arg_node = kw.value
+                            break
+                    if isinstance(key_arg_node, ast.Name) and key_arg_node.id in scope_vars:
+                        start = getattr(node, "lineno", None)
+                        end = getattr(node, "end_lineno", start)
+                        col_s = getattr(node, "col_offset", 0)
+                        col_e = getattr(node, "end_col_offset", 0) or 0
+                        if start and end:
+                            syn = f"{canon_fn}(CRYPTOGUARD_LITERAL_KEY)"
+                            span_key = (start, col_s, end, col_e, syn)
+                            if span_key not in seen_spans:
+                                seen_spans.add(span_key)
+                                statements.append(
+                                    LogicalStatement(
+                                        start_line=start,
+                                        end_line=end,
+                                        normalized_text=syn,
+                                        via_alias=True,
+                                        start_col=col_s,
+                                        end_col=col_e,
+                                    )
+                                )
 
         for child in ast.iter_child_nodes(node):
-            _visit(child, next_aliases)
+            _visit(child, next_aliases, scope_vars)
 
-    _visit(tree, alias_map)
+    _visit(tree, alias_map, set())
     # Sort narrowest source occurrences first so inner Calls precede enclosing Assign/Calls (V4-H1)
     statements.sort(key=lambda s: (s.end_line - s.start_line, s.end_col - s.start_col if s.end_line == s.start_line else 10**6, s.start_line, s.start_col))
     return statements, [], False
@@ -682,12 +778,29 @@ def strip_comments_with_diagnostics(source: str, language: str) -> tuple[str, li
 
         try:
             py_tree = ast.parse(source)
-            for node in ast.walk(py_tree):
-                if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
-                    s_ln = getattr(node, "lineno", 0)
-                    e_ln = getattr(node, "end_lineno", 0)
-                    for r in range(max(1, s_ln), min(len(lines_buf), e_ln) + 1):
-                        lines_buf[r - 1] = [" " for _ in lines_buf[r - 1]]
+            # Standalone docstrings/string-Expr nodes only live in statement suites, never inside expressions.
+            suite_stack: list[list[ast.stmt]] = [list(getattr(py_tree, "body", ()) or ())]
+            while suite_stack:
+                stmts = suite_stack.pop()
+                for node in stmts:
+                    if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+                        s_ln = getattr(node, "lineno", 0)
+                        e_ln = getattr(node, "end_lineno", 0)
+                        for r in range(max(1, s_ln), min(len(lines_buf), e_ln) + 1):
+                            lines_buf[r - 1] = [" " for _ in lines_buf[r - 1]]
+                        continue
+                    for attr in ("body", "orelse", "finalbody"):
+                        sub = getattr(node, attr, None)
+                        if sub:
+                            suite_stack.append(sub)
+                    for h in getattr(node, "handlers", None) or ():
+                        h_body = getattr(h, "body", None)
+                        if h_body:
+                            suite_stack.append(h_body)
+                    for mc in getattr(node, "cases", None) or ():
+                        mc_body = getattr(mc, "body", None)
+                        if mc_body:
+                            suite_stack.append(mc_body)
         except SyntaxError as exc:
             malformed = True
             warnings.append(
@@ -875,6 +988,52 @@ def extract_logical_statements_with_diagnostics(
     return stmts, [], False
 
 
+def _extract_non_python_tainted_key_calls(
+    code_lines: list[str],
+    alias_map: dict[str, str],
+) -> list[LogicalStatement]:
+    """Track constant literal/byte/Buffer/getBytes key variables flowing into crypto sinks (C2)."""
+    const_vars: set[str] = set()
+    hits: list[LogicalStatement] = []
+    assign_const_re = re.compile(
+        r"""^\s*(?:const|let|var|val|final|private|public|protected|static|byte\[\]|String|\$)?\s*(?:byte\[\]\s+|String\s+)?([A-Za-z_$][A-Za-z0-9_$]*)\s*:?=\s*(.+?);?\s*$"""
+    )
+    const_rhs_re = re.compile(
+        r"""^(?:b?['"`][^'"`\r\n]{4,}['"`](?:\.getBytes\s*\([^)]*\))?|Buffer\.from\s*\(\s*(?:['"`][^'"`\r\n]{4,}['"`]|\[[^\]]{8,}\])(?:\s*,\s*['"][^'"]+['"])?\s*\)|\[\]byte\s*(?:\(\s*['"`][^'"`\r\n]{4,}['"`]\s*\)|\{[^}]{8,}\})|new\s+byte\s*\[\s*\]\s*\{[^}]{8,}\}|hex::decode\s*\(\s*['"][0-9a-fA-F]{8,}['"]\s*\))"""
+    )
+    sink_call_re = re.compile(
+        r"""(?i)(?:(crypto\.create(?:Cipher|Decipher)iv)\s*\([^,\n]+,\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*,|(create(?:Cipher|Decipher)iv)\s*\([^,\n]+,\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*,|(new\s+SecretKeySpec)\s*\(\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*,|((?:aes|des)\.New(?:Cipher|TripleDESCipher))\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)|((?:new_from_slice|new_varkey))\s*\(\s*&?([A-Za-z_][A-Za-z0-9_]*)\s*\)|(openssl_(?:encrypt|decrypt))\s*\([^,\n]+,[^,\n]+,\s*(\$[A-Za-z_][A-Za-z0-9_]*))"""
+    )
+    for idx, line_str in enumerate(code_lines):
+        rewritten, _ = _apply_alias_map(line_str.strip(), alias_map)
+        am = assign_const_re.match(rewritten)
+        if am:
+            vname, rhs = am.group(1), am.group(2).strip()
+            if const_rhs_re.match(rhs):
+                const_vars.add(vname)
+            elif not re.match(r"^(?:createCipher|createDecipher|SecretKeySpec|NewCipher)", rhs):
+                const_vars.discard(vname)
+        if not const_vars:
+            continue
+        for sm in sink_call_re.finditer(rewritten):
+            groups = [g for g in sm.groups() if g is not None]
+            if len(groups) >= 2:
+                fn_name, arg_var = groups[0], groups[1]
+                if arg_var in const_vars:
+                    ln = idx + 1
+                    hits.append(
+                        LogicalStatement(
+                            start_line=ln,
+                            end_line=ln,
+                            normalized_text=f"{fn_name}(CRYPTOGUARD_LITERAL_KEY)",
+                            via_alias=False,
+                            start_col=0,
+                            end_col=len(line_str),
+                        )
+                    )
+    return hits
+
+
 def extract_logical_statements(
     raw_source: str,
     code_lines: list[str],
@@ -940,6 +1099,13 @@ def extract_logical_statements(
                 i = j
                 continue
         i += 1
+
+    stmts_tainted = _extract_non_python_tainted_key_calls(code_lines, alias_map)
+    for st in stmts_tainted:
+        key = (st.start_line, st.end_line, st.normalized_text)
+        if key not in seen:
+            seen.add(key)
+            statements.append(st)
 
     statements.sort(key=lambda s: (s.start_line, s.end_line))
     return statements

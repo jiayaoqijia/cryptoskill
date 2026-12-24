@@ -23,6 +23,7 @@ from typing import Any
 
 from _common import REPO_ROOT, load_json, save_json, utc_now_iso, validate_against_schema
 from crypto_classifier import classify_algorithm
+from evidence_masker import mask_source_evidence
 from redact_sensitive_output import redact_context_snippet, redact_object, redact_secret_line_literals, redact_text
 
 
@@ -115,6 +116,12 @@ def _make_finding(
     why_clean = (why_it_matters or "").strip()
     if len(why_clean) < 5:
         why_clean = "Potential cryptographic weakness detected; inspect context."
+    safe_evidence = evidence or "(no snippet recorded)"
+    if not (
+        safe_evidence.startswith("(source snippet ")
+        or safe_evidence in ("(no snippet recorded)", "(no SARIF snippet)", "(line not captured)")
+    ):
+        safe_evidence = mask_source_evidence(safe_evidence)
     return {
         "finding_id": finding_id,
         "title": title if len(title.strip()) >= 3 else f"Finding {finding_id}",
@@ -126,7 +133,7 @@ def _make_finding(
         "detected_implementation": detected_implementation or "unknown",
         "algorithm": algorithm or "unknown",
         "why_it_matters": why_clean,
-        "evidence": evidence or "(no snippet recorded)",
+        "evidence": safe_evidence,
         "severity": sev,
         "business_priority": _BUSINESS_PRIORITY_FOR_SEVERITY[sev],
         "quantum_exposure": quantum_exposure or _infer_quantum_exposure(f"{title} {algorithm} {detected_implementation}"),
@@ -226,9 +233,13 @@ def _reconstruct_snippet_from_disk(
             if start_line <= len(raw_lines):
                 s_idx = max(0, start_line - 2)
                 e_idx = min(len(raw_lines), (end_line or start_line) + 1)
+                ctx_start = max(0, s_idx - 20)
+                masked_window = mask_source_evidence("\n".join(raw_lines[ctx_start:e_idx])).splitlines()
+                rel_s = s_idx - ctx_start
+                rel_e = e_idx - ctx_start
                 rendered: list[str] = []
-                for idx in range(s_idx, e_idx):
-                    ln_str = raw_lines[idx]
+                for offset, idx in enumerate(range(s_idx, e_idx)):
+                    ln_str = masked_window[rel_s + offset] if (rel_s + offset) < len(masked_window) else raw_lines[idx]
                     if is_secret_rule and (start_line - 1) <= idx <= ((end_line or start_line) - 1):
                         ln_str = redact_secret_line_literals(ln_str)
                     rendered.append(f"{idx + 1}: {ln_str}")
@@ -245,6 +256,7 @@ def _reconstruct_snippet_from_disk(
         )
     if not cleaned:
         return "(line not captured)", False
+    cleaned = mask_source_evidence(cleaned)
     if is_secret_rule:
         cleaned = redact_secret_line_literals(cleaned)
     redacted, _ = redact_text(cleaned)
@@ -853,6 +865,17 @@ def adapt_canonical(
     if not isinstance(raw, dict) or not isinstance(raw.get("findings"), list):
         raise ValueError("Invalid canonical findings input: missing top-level `findings` list.")
     out = dict(raw)
+    masked_findings: list[Any] = []
+    for item in raw.get("findings") or []:
+        if isinstance(item, dict) and isinstance(item.get("evidence"), str):
+            ev = item["evidence"]
+            if not (
+                ev.startswith("(source snippet ")
+                or ev in ("(no snippet recorded)", "(no SARIF snippet)", "(line not captured)")
+            ):
+                item = {**item, "evidence": mask_source_evidence(ev)}
+        masked_findings.append(item)
+    out["findings"] = masked_findings
     out.setdefault("schema_version", "1.0.0")
     out.setdefault("generated_at", timestamp)
     out.setdefault("assessment_id", assessment_id)

@@ -18,6 +18,7 @@ from typing import Any
 from _common import REPO_ROOT, utc_now_iso
 from ast_analyzer import extract_logical_statements_with_diagnostics, strip_comments_with_diagnostics
 from crypto_classifier import classify_algorithm
+from evidence_masker import mask_source_evidence
 from redact_sensitive_output import redact_context_snippet, redact_secret_line_literals, redact_text, safe_exception_message
 from scanner_rules import RuleSpec, build_rule_registry
 
@@ -64,6 +65,7 @@ _EXT_TO_LANG = {
 }
 
 _MAX_SCAN_FILE_BYTES = 2_000_000
+_MAX_SCAN_LINE_CHARS = 8192
 _MAX_WALK_ENTRIES = 50_000
 
 _LOCKFILE_NAMES = {
@@ -104,22 +106,48 @@ _PRIORITY_FOR_SEV = {
 }
 
 # Safe & general cryptographic usage inventory detectors (records BOTH safe and unsafe crypto)
-_INVENTORY_PATTERNS: tuple[tuple[str, str, str, str, str | None, re.Pattern[str]], ...] = (
+_INVENTORY_PATTERNS: tuple[tuple[str, str, str, str | None, str | None, re.Pattern[str]], ...] = (
     ("AES-256-GCM", "authenticated-encryption", "cryptography/AEAD", "gcm", "256", re.compile(r"\bAESGCM\b|aes-256-gcm|AES/GCM/NoPadding|Aes256Gcm|EVP_aes_256_gcm|AES\.GCM|AESMode\.gcm|GCMBlockCipher|new\s+AesGcm")),
+    ("AES-192-GCM", "authenticated-encryption", "AEAD", "gcm", "192", re.compile(r"aes-192-gcm|EVP_aes_192_gcm")),
     ("AES-128-GCM", "authenticated-encryption", "AEAD", "gcm", "128", re.compile(r"aes-128-gcm|EVP_aes_128_gcm")),
     ("AES-128-ECB", "encryption", "BlockCipher", "ecb", "128", re.compile(r"(?i)aes-128-ecb|AES\.MODE_ECB|Cipher\.getInstance\s*\(\s*\"AES(?:/ECB/[^\"]*)?\"|CipherMode\.ECB|AESMode\.ecb|ECBBlockCipher|kCCOptionECBMode|EVP_aes_128_ecb")),
     ("AES-256-ECB", "encryption", "BlockCipher", "ecb", "256", re.compile(r"(?i)aes-256-ecb|EVP_aes_256_ecb")),
-    ("ChaCha20-Poly1305", "authenticated-encryption", "AEAD", "chacha20-poly1305", "256", re.compile(r"(?i)ChaCha20Poly1305|ChaChaPoly|EVP_chacha20_poly1305|chacha20-poly1305")),
+    ("AES-256-CBC", "encryption", "BlockCipher", "cbc", "256", re.compile(r"(?i)aes-256-cbc|EVP_aes_256_cbc|Aes256Cbc")),
+    ("AES-128-CBC", "encryption", "BlockCipher", "cbc", "128", re.compile(r"(?i)aes-128-cbc|AES/CBC/|EVP_aes_128_cbc|Aes128Cbc")),
+    ("AES-CBC", "encryption", "BlockCipher", "cbc", None, re.compile(r"(?i)\b(?:AES\.MODE_CBC|modes\.CBC|CipherMode\.CBC|CBCBlockCipher)\b")),
+    ("ChaCha20-Poly1305", "authenticated-encryption", "AEAD", None, "256", re.compile(r"(?i)ChaCha20Poly1305|ChaChaPoly|EVP_chacha20_poly1305|chacha20-poly1305")),
+    ("DES", "encryption", "BlockCipher", None, "56", re.compile(r"(?i)\b(?:DES\.new|EVP_des_|Cipher\.getInstance\s*\(\s*\"DES/)")),
+    ("3DES", "encryption", "BlockCipher", None, "168", re.compile(r"(?i)\b(?:DES3\.new|DESede|EVP_des_ede3|TripleDES|createCipheriv\s*\(\s*['\"]des-ede3)")),
+    ("RC4", "encryption", "StreamCipher", None, None, re.compile(r"(?i)\b(?:ARC4|rc4\.NewCipher|EVP_rc4|Cipher\.getInstance\s*\(\s*\"(?:RC4|ARCFOUR))")),
     ("ML-KEM-768", "key-encapsulation", "PQC-KEM", None, "ML-KEM-768", re.compile(r"(?i)mlkem\.GenerateKey768|X25519MLKEM768|ML-KEM-768")),
     ("ML-KEM-512", "key-encapsulation", "PQC-KEM", None, "ML-KEM-512", re.compile(r"(?i)ML-KEM-512")),
     ("ML-KEM-1024", "key-encapsulation", "PQC-KEM", None, "ML-KEM-1024", re.compile(r"(?i)ML-KEM-1024|SecP384r1MLKEM1024")),
     ("ML-DSA-65", "digital-signature", "PQC-Sig", None, "ML-DSA-65", re.compile(r"(?i)ML-DSA-65")),
+    ("SLH-DSA", "digital-signature", "PQC-Sig", None, None, re.compile(r"(?i)SLH-DSA(?:-\d+[sf])?")),
+    ("X25519", "key-exchange", "Asymmetric", None, "255", re.compile(r"\b(?:X25519|x25519\.|curve25519\.X25519|X25519PrivateKey)\b")),
+    ("X448", "key-exchange", "Asymmetric", None, "448", re.compile(r"\b(?:X448|x448\.|X448PrivateKey)\b")),
+    ("ECDH", "key-exchange", "Asymmetric", None, None, re.compile(r"\b(?:ECDHE?|ec\.ECDH|crypto\.createECDH|KeyAgreement\.getInstance\s*\(\s*\"ECDH\"|ecdh\.)\b")),
+    ("DH", "key-exchange", "Asymmetric", None, None, re.compile(r"\b(?:DiffieHellman|createDiffieHellman|KeyAgreement\.getInstance\s*\(\s*\"DH\"|dh\.generate_parameters)\b")),
+    ("Ed25519", "digital-signature", "Asymmetric", None, "255", re.compile(r"\b(?:Ed25519|ed25519\.|Ed25519PrivateKey|Signature\.getInstance\s*\(\s*\"Ed25519\")\b")),
+    ("Ed448", "digital-signature", "Asymmetric", None, "448", re.compile(r"\b(?:Ed448|ed448\.|Ed448PrivateKey|Signature\.getInstance\s*\(\s*\"Ed448\")\b")),
+    ("ECDSA", "digital-signature", "Asymmetric", None, None, re.compile(r"\b(?:ECDSA|ec\.ECDSA|SHA(?:256|384|512)withECDSA|ecdsa\.Sign|Signature\.getInstance\s*\(\s*\"[^\"]*ECDSA|ec\.generate_private_key|ECDsa\.Create)\b")),
+    ("DSA", "digital-signature", "Asymmetric", None, None, re.compile(r"\b(?:SHA\d*withDSA|Signature\.getInstance\s*\(\s*\"[^\"]*\bDSA|dsa\.generate_private_key|DSACryptoServiceProvider)\b")),
+    ("RSA", "digital-signature", "Asymmetric", None, None, re.compile(r"\b(?:rsa\.generate_private_key|rsa\.GenerateKey|RSA\.Create|RSAKeyPairGenerator|RSACryptoServiceProvider|KeyPairGenerator\.getInstance\s*\(\s*\"RSA\"|SHA(?:256|384|512)withRSA|RSA/ECB/PKCS1Padding|RSA_PKCS1_PADDING)\b")),
     ("Argon2id", "key-derivation", "Argon2id", None, None, re.compile(r"(?i)PASSWORD_ARGON2ID|Argon2id|argon2\.PasswordHasher")),
     ("HKDF-SHA256", "key-derivation", "HKDF", None, None, re.compile(r"(?i)\bHKDF\s*\(|hkdf\.New")),
+    ("PBKDF2", "key-derivation", "PBKDF2", None, None, re.compile(r"(?i)\b(?:pbkdf2_hmac|pbkdf2Sync|PBKDF2HMAC|pbkdf2\.Key|Rfc2898DeriveBytes|PBKDF2WithHmac)")),
+    ("bcrypt", "key-derivation", "bcrypt", None, None, re.compile(r"(?i)\b(?:bcrypt\.(?:hashpw|gensalt|hash|genSalt)|PASSWORD_BCRYPT|BCrypt::Password)\b")),
     ("scrypt", "key-derivation", "scrypt", None, None, re.compile(r"(?i)\b(?:hashlib\.scrypt|crypto\.scrypt|scrypt\.Key)\b")),
+    ("HMAC-SHA256", "message-authentication", "HMAC", None, None, re.compile(r"(?i)\b(?:hmac\.new|createHmac|hmac\.New|HmacSHA256|HMACSHA256)\b")),
+    ("SHA-512", "hashing", "Hash", None, None, re.compile(r"(?i)(?:hashlib\.sha512|SHA512\.HashData|MessageDigest\.getInstance\s*\(\s*\"SHA-512\"|sha512\.|sha2::Sha512|crypto\.createHash\s*\(\s*['\"]sha512['\"])")),
+    ("SHA-384", "hashing", "Hash", None, None, re.compile(r"(?i)(?:hashlib\.sha384|SHA384\.HashData|MessageDigest\.getInstance\s*\(\s*\"SHA-384\"|sha384\.|sha2::Sha384|crypto\.createHash\s*\(\s*['\"]sha384['\"])")),
     ("SHA-256", "hashing", "Hash", None, None, re.compile(r"(?i)(?:hashlib\.sha256|SHA256\.HashData|MessageDigest\.getInstance\s*\(\s*\"SHA-256\"|SHA256\.hash|sha2::Sha256|crypto\.createHash\s*\(\s*['\"]sha256['\"])")),
+    ("SHA-1", "hashing", "Hash", None, None, re.compile(r"(?i)(?:hashlib\.sha1|SHA1\.Create|MessageDigest\.getInstance\s*\(\s*\"SHA-?1\"|sha1\.(?:Sum|New)|EVP_sha1|crypto\.createHash\s*\(\s*['\"]sha1['\"])")),
+    ("MD5", "hashing", "Hash", None, None, re.compile(r"(?i)(?:hashlib\.md5|MD5\.Create|MessageDigest\.getInstance\s*\(\s*\"MD5\"|md5\.(?:Sum|New)|EVP_md5|crypto\.createHash\s*\(\s*['\"]md5['\"])")),
     ("CSPRNG", "random-generation", "OS-CSPRNG", None, None, re.compile(r"\b(?:secrets\.token_bytes|os\.urandom|crypto\.randomBytes|SecureRandom|rand\.Read|OsRng|RAND_bytes|RandomNumberGenerator\.Fill|random_bytes|IV\.fromSecureRandom|Random\.secure)\b")),
-    ("RSA", "digital-signature", "Asymmetric", None, None, re.compile(r"\b(?:rsa\.generate_private_key|rsa\.GenerateKey|RSA\.Create|RSAKeyPairGenerator)\b")),
+)
+_INVENTORY_PREFILTER_RE = re.compile(
+    r"(?i)(?:aes|chacha|des|rc4|arc4|ml-?kem|ml-?dsa|slh-?dsa|x25519|x448|ecdh|dh|ed25519|ed448|ecdsa|ec\.generate|dsa|rsa|argon2|hkdf|pbkdf2|bcrypt|scrypt|hmac|sha|md5|rand|rng|token_bytes|secure)"
 )
 
 
@@ -245,8 +273,9 @@ def _extract_snippet(
     *,
     end_line: int | None = None,
     mask_all_literals: bool = False,
+    language: str | None = None,
 ) -> str:
-    """Extract and immediately redact 1-based line range snippet across flagged AND context lines."""
+    """Extract and deny-by-default mask 1-based line range snippet across flagged AND context lines (C1)."""
     safe_lines = _mask_pem_lines_preserve_count(raw_lines)
     idx = line_no - 1
     end_idx = (end_line - 1) if end_line and end_line >= line_no else idx
@@ -259,7 +288,7 @@ def _extract_snippet(
             line_str = redact_secret_line_literals(line_str)
         rendered.append(f"{ln + 1}: {line_str}")
     excerpt = "\n".join(rendered)
-    return redact_context_snippet(excerpt)
+    return redact_context_snippet(mask_source_evidence(excerpt, language=language))
 
 
 def _collect_inventory_items(
@@ -275,6 +304,8 @@ def _collect_inventory_items(
     items: list[dict[str, Any]] = []
     seen_keys: set[tuple[str, int, str]] = set()
     for ln_idx, code_line in enumerate(code_lines):
+        if not _INVENTORY_PREFILTER_RE.search(code_line):
+            continue
         line_no = ln_idx + 1
         for algo_name, purpose, lib_hint, mode, param_set, pat in _INVENTORY_PATTERNS:
             m = pat.search(code_line)
@@ -297,13 +328,14 @@ def _collect_inventory_items(
                     status = "needs_investigation"
 
                 raw_snippet = raw_lines[ln_idx].strip() if ln_idx < len(raw_lines) else ""
+                masked_raw = mask_source_evidence(raw_snippet, language=language)
                 if re.search(
                     r"(?i)(?:password|passwd|secret|token|credential|api_?key|private_?key|hmac\.|createHmac|jwt\.|SecretKeySpec|SymmetricSecurityKey)",
-                    raw_snippet,
+                    masked_raw,
                 ):
-                    redacted_snippet = redact_secret_line_literals(raw_snippet)
+                    redacted_snippet = redact_secret_line_literals(masked_raw)
                 else:
-                    redacted_snippet, _ = redact_text(raw_snippet)
+                    redacted_snippet, _ = redact_text(masked_raw)
 
                 params: dict[str, Any] = {}
                 if bits:
@@ -343,6 +375,52 @@ def _collect_inventory_items(
                     }
                 )
     return items
+
+
+def _decode_source_bytes(raw_bytes: bytes) -> tuple[str, str | None]:
+    """Decode raw source/config bytes handling UTF-16 BOM, BOM-less UTF-16, UTF-8, and binary detection (H3).
+
+    Returns (decoded_text, warning_or_error_reason_or_None). Raises ValueError for genuine binary blobs.
+    """
+    if raw_bytes.startswith((b"\xff\xfe", b"\xfe\xff")):
+        try:
+            return raw_bytes.decode("utf-16"), None
+        except UnicodeDecodeError:
+            return raw_bytes.decode("utf-16", errors="replace"), "Partial decode: malformed UTF-16 bytes decoded with U+FFFD replacement."
+    if raw_bytes.startswith(b"\xef\xbb\xbf"):
+        try:
+            return raw_bytes.decode("utf-8-sig"), None
+        except UnicodeDecodeError:
+            return raw_bytes.decode("utf-8-sig", errors="replace"), "Partial decode: malformed UTF-8-BOM bytes decoded with U+FFFD replacement."
+
+    sample = raw_bytes[:4096]
+    if b"\x00" in sample:
+        # Check heuristic BOM-less UTF-16LE / UTF-16BE when even length and alternating NUL pattern fits ASCII text
+        if len(raw_bytes) >= 4 and len(raw_bytes) % 2 == 0:
+            even_nuls = sum(1 for i in range(0, len(sample), 2) if sample[i] == 0)
+            odd_nuls = sum(1 for i in range(1, len(sample), 2) if sample[i] == 0)
+            half = max(1, len(sample) // 2)
+            enc: str | None = None
+            if odd_nuls / half > 0.30 and even_nuls / half < 0.05:
+                enc = "utf-16-le"
+            elif even_nuls / half > 0.30 and odd_nuls / half < 0.05:
+                enc = "utf-16-be"
+            if enc is not None:
+                try:
+                    decoded = raw_bytes.decode(enc)
+                    sample_dec = decoded[:2048]
+                    printable_ascii = sum(1 for c in sample_dec if c in "\r\n\t" or (32 <= ord(c) <= 126))
+                    has_bad_ctrl = any(ord(c) < 32 and c not in "\r\n\t" for c in sample_dec)
+                    if sample_dec and (not has_bad_ctrl) and (printable_ascii / len(sample_dec)) >= 0.70:
+                        return decoded, None
+                except UnicodeDecodeError:
+                    pass
+        raise ValueError("binary NUL bytes detected")
+
+    try:
+        return raw_bytes.decode("utf-8"), None
+    except UnicodeDecodeError:
+        return raw_bytes.decode("utf-8", errors="replace"), "Partial decode: non-UTF-8 bytes decoded with U+FFFD replacement."
 
 
 def scan_target(
@@ -607,29 +685,50 @@ def scan_target(
             errors.append(f"Inaccessible file {rel}: {msg}")
             continue
 
-        if len(raw_bytes) > _MAX_SCAN_FILE_BYTES or b"\x00" in raw_bytes[:4096]:
+        if len(raw_bytes) > _MAX_SCAN_FILE_BYTES:
             skipped_files_breakdown["binary_or_oversized"] += 1
             unsupported_files.append(f"{rel} (binary or >{_MAX_SCAN_FILE_BYTES // 1_000_000}MB limit)")
             files_skipped += 1
             continue
 
         try:
-            raw_text = raw_bytes.decode("utf-8")
-        except UnicodeDecodeError:
-            raw_text = raw_bytes.decode("utf-8", errors="replace")
-            warn_msg = f"Partial decode in {rel}: non-UTF-8 bytes decoded with U+FFFD replacement."
+            raw_text, decode_warn = _decode_source_bytes(raw_bytes)
+        except ValueError:
+            skipped_files_breakdown["binary_or_oversized"] += 1
+            unsupported_files.append(f"{rel} (binary or >{_MAX_SCAN_FILE_BYTES // 1_000_000}MB limit)")
+            files_skipped += 1
+            continue
+
+        if decode_warn:
+            warn_msg = f"Partial decode in {rel}: {decode_warn}"
             partially_decoded_files.append({"file": rel, "reason": warn_msg})
             errors.append(warn_msg)
 
         files_scanned += 1
         languages_seen.add(lang)
         raw_lines = raw_text.splitlines()
-        stripped_text, prep_warnings, malformed = strip_comments_with_diagnostics(raw_text, lang)
+        long_lines_truncated = 0
+        bounded_raw_lines: list[str] = []
+        for ln_str in raw_lines:
+            if len(ln_str) > _MAX_SCAN_LINE_CHARS:
+                long_lines_truncated += 1
+                bounded_raw_lines.append(ln_str[:_MAX_SCAN_LINE_CHARS])
+            else:
+                bounded_raw_lines.append(ln_str)
+        if long_lines_truncated > 0:
+            trunc_msg = (
+                f"Parser warning in {rel}: {long_lines_truncated} line(s) exceeded "
+                f"{_MAX_SCAN_LINE_CHARS}-char ReDoS safety bound and were prefix-truncated."
+            )
+            parser_warnings.append({"file": rel, "reason": trunc_msg})
+            errors.append(trunc_msg)
+        bounded_text = "\n".join(bounded_raw_lines)
+        stripped_text, prep_warnings, malformed = strip_comments_with_diagnostics(bounded_text, lang)
         code_lines = stripped_text.splitlines()
         while len(code_lines) < len(raw_lines):
             code_lines.append("")
 
-        logical_stmts, stmt_warnings, stmt_malformed = extract_logical_statements_with_diagnostics(raw_text, code_lines, lang)
+        logical_stmts, stmt_warnings, stmt_malformed = extract_logical_statements_with_diagnostics(bounded_text, code_lines, lang)
         seen_warn_msgs: set[str] = set()
         for pw in list(prep_warnings) + list(stmt_warnings):
             if pw in seen_warn_msgs:
@@ -674,7 +773,7 @@ def scan_target(
             elif "*" not in rule.languages and lang not in rule.languages:
                 continue
             rules_executed_ids.add(rule.rule_id)
-            search_lines = raw_lines if rule.scan_comments else code_lines
+            search_lines = bounded_raw_lines if rule.scan_comments else code_lines
 
             def _record_rule_match(
                 *,
@@ -731,6 +830,7 @@ def scan_target(
                     end_line=e_ln,
                     context=1,
                     mask_all_literals=is_secret_rule,
+                    language=lang,
                 )
                 cls_info = classify_algorithm(rule.algorithm)
                 safer_redacted, _ = redact_text(rule.safer_example)
@@ -810,11 +910,18 @@ def scan_target(
         if r.rule_id not in rules_executed_ids
     ]
 
+    has_coverage_gaps = bool(
+        inaccessible_files
+        or partially_decoded_files
+        or parser_warnings
+        or skipped_files_breakdown["unsupported_extensions"] > 0
+        or skipped_files_breakdown["binary_or_oversized"] > 0
+    )
     if files_scanned == 0 and inaccessible_files:
         scan_status = "inaccessible_files"
     elif files_scanned == 0:
         scan_status = "nothing_scanned"
-    elif inaccessible_files or partially_decoded_files or parser_warnings:
+    elif has_coverage_gaps:
         scan_status = "partial"
     elif findings:
         scan_status = "completed_with_findings"

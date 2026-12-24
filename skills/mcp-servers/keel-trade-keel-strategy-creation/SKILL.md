@@ -5,8 +5,6 @@ license: "MIT"
 compatibility: "Needs Keel's MCP server, connected in Claude with sign-in in the browser."
 metadata:
   author: "Keel"
-  homepage: "https://usekeel.io"
-  repository: "https://github.com/keel-trade/keel-trade"
 ---
 
 # Method
@@ -83,18 +81,10 @@ metadata:
 
 ## The shape
 
-```python
-Globals(target_timeframe="1d")
-Universe(mode="top_volume", top_n=40, market="perp")
-Execution(rebalance="buffered", buffer_threshold=0.2)
-Pipeline([
-    PriceDataLoader(),
-    ROC(period=20),
-    ForecastScaler(avg_abs_target=10.0),
-    ForecastCapper(limit=20.0),
-    ForecastWeightNormalizer(target_leverage=1.0),
-], name="momentum_top40")
-```
+- `Globals(target_timeframe="1d")`
+- `Universe(mode="top_volume", top_n=40, market="perp")`
+- `Execution(rebalance="buffered", buffer_threshold=0.2)`
+- `Pipeline([PriceDataLoader(), ROC(period=20), ForecastScaler(avg_abs_target=10.0), ForecastCapper(limit=20.0), ForecastWeightNormalizer(target_leverage=1.0)], name="momentum_top40")`
 
 Read it back in plain words: the rules as built, the clock, the coins, how it
 trades, and anything approximated.

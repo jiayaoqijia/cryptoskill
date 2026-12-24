@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-24
+
+### Security & Detection Enhancements
+- **Expanded Cryptographic Misuse Detection (`H5`, `M4`):** Added detection in `scripts/scanner_rules.py` for zero-filled IV/nonce allocations (`bytes(12)`, `make([]byte, 12)`, `new byte[16]`), weak RSA padding & unauthenticated CBC (`RSA/ECB/PKCS1Padding`, `RSA_PKCS1_PADDING`, unprotected `AES/CBC`), positional & `.NET`/`OpenSSL` weak RSA key sizes (`rsa.generate_private_key(65537, 1024)`, `RSACryptoServiceProvider(1024)`, `RSA_generate_key_ex`), Python `PBKDF2HMAC` & Go `pbkdf2.Key` with constant-variable iteration resolution, `hashlib.new("md5", ...)`, and Java/Python `SSLContext` / `ssl.PROTOCOL_TLSv1*` deprecated protocols, while exempting buffers immediately filled via `randomFillSync`, `rand.Read`, or `SecureRandom.nextBytes`.
+- **ReDoS & Long-Line Protection (`H7`):** Eliminated catastrophic backtracking in `_SENSITIVE_VAR_PATTERN`, `_ESCAPED_PEM_RE`, `_BYTE_ARRAY_INIT_RE`, and rule patterns; added prefiltering on cryptographic inventory scans and an explicit `8192`-character line length guard (`partial` status warning) in `scripts/scanner_engine.py`.
+- **CIDR Scope Exclusions (`M1`):** Added IPv4/IPv6 CIDR matching and fail-closed validation of malformed `exclusions.hosts` entries in `scripts/validate_scope.py`.
+- **Documentation & Report Cleanup (`L1`):** Cleaned stale baseline claims from `CRYPTGUARD_REMEDIATION_REPORT.md` and expanded the independent benchmark to `cryptoguard-independent-v5`.
+
+## [0.6.0] - 2026-12-24
+
+### Inventory, CBOM & Classifier Improvements
+- **Broadened Crypto Inventory (`H1`):** Expanded `_INVENTORY_PATTERNS` in `scripts/scanner_engine.py` across `ECDH`, `ECDSA`, `Ed25519`, `Ed448`, `X25519`, `X448`, `DH`, `DSA`, `RSA`, `AES-CBC`, `MD5`, `SHA-1`, `SHA-384`, `SHA-512`, `HMAC-SHA256`, `PBKDF2`, and `bcrypt`.
+- **CycloneDX 1.6 Schema Conformance (`H2`):** Moved `algorithmFamily` out of `algorithmProperties` into `properties[]` (`cses:algorithm_family`), normalized `mode` values to CycloneDX 1.6 enums, tightened `schemas/cbom.schema.json` with `additionalProperties: false`, updated `templates/cbom-template.json`, and added CI official CycloneDX 1.6 schema validation.
+- **Algorithm Classification (`M2`, `M3`):** Added `DH`, `DSA`, `Ed448`, `X448`, and `bcrypt` classifications in `scripts/crypto_classifier.py` and prioritized compound KDF/MAC/truncated-hash matching (`PBKDF2-HMAC-SHA1`, `HMAC-SHA256`, `SHA-512/256`, `SHA-512/224`) ahead of raw substring checks.
+
+## [0.5.0] - 2026-12-24
+
+### Detection, Coverage & TLS Integrity
+- **TLS Disablement & Encryption Key Dataflow (`C2`):** Added detection for Python `check_hostname = False` / `ssl.CERT_NONE`, Go `InsecureSkipVerify = true`, Java empty `X509TrustManager` / `TrustAllStrategy` / `NoopHostnameVerifier`, bracketed Node `NODE_TLS_REJECT_UNAUTHORIZED`, and constant-key variable-to-crypto-API dataflow (`ast_analyzer.py` + `cses.crypto.hardcoded-encryption-key`).
+- **UTF-16 & Coverage Accounting (`H3`):** Added UTF-16 BOM / BOM-less decoding in `scripts/scanner_engine.py` and ensured skipped unrecognized/binary/oversized files report `partial` instead of `completed_clean`.
+- **Strict Context Suppression (`H4`):** Removed `etag`, `cache_key`, `non_security`, and `checksum_only` variable-name suppressions and restricted `public_key` exemptions to left-hand keys (`scripts/scanner_rules.py`).
+- **TLS Cipher Inspection & Exit Codes (`H6`):** Added negotiated weak/non-PFS/CBC/SHA-1 cipher inspection in `scripts/tls_scanner.py` and enforced `tls-check` exit codes (`0` pass, `1` policy failure, `2` blocked/failed/partial without `--allow-partial`) in `scripts/cryptoguard.py`.
+
+## [0.4.2] - 2026-12-24
+
+### Critical Secret Protection & CLI Safety
+- **Deny-by-Default Evidence Masker (`C1`):** Introduced centralized `scripts/evidence_masker.py` masking string/byte literals, byte arrays, comments, multiline strings/heredocs, long hex/base64 tokens, multi-`@` URI passwords, and config values while preserving explicitly allowlisted algorithm identifiers across built-in scans, external adapters (`normalize_findings.py`), CBOMs, CSVs, HTML/Markdown reports, and console outputs.
+- **Safe Redaction CLI (`H8`):** Updated `scripts/redact_sensitive_output.py` to reject bare `--input` and colliding `--input`/`--output` paths unless `--in-place` is explicitly selected, while keeping `--check` strictly non-destructive.
+
 ## [0.4.1] - 2026-12-22
 
 ### Security & Reliability Fixes

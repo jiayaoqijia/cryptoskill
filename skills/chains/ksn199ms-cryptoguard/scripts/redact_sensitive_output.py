@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -24,14 +25,14 @@ _PEM_PRIVATE_KEY_RE = re.compile(
     r"-----END (?:[A-Z0-9 ]*?)PRIVATE KEY(?: BLOCK)?-----"
 )
 _TRUNCATED_PEM_RE = re.compile(
-    r"-----BEGIN (?:[A-Z0-9 ]*?)PRIVATE KEY(?: BLOCK)?-----[\s\S]*\Z"
+    r"-----BEGIN (?:[A-Z0-9 ]{0,48}?)PRIVATE KEY(?: BLOCK)?-----[\s\S]{0,65536}?\Z"
 )
 _ESCAPED_PEM_RE = re.compile(
-    r"-----BEGIN (?:[A-Z0-9 ]*?)PRIVATE KEY(?: BLOCK)?-----(?:\\n|[^\r\n\"'])*?"
-    r"-----END (?:[A-Z0-9 ]*?)PRIVATE KEY(?: BLOCK)?-----"
+    r"-----BEGIN (?:[A-Z0-9 ]{0,48}?)PRIVATE KEY(?: BLOCK)?-----[^\r\n\"']{0,8192}?"
+    r"-----END (?:[A-Z0-9 ]{0,48}?)PRIVATE KEY(?: BLOCK)?-----"
 )
 _URI_CRED_RE = re.compile(
-    r"(?i)\b([a-z][a-z0-9+.-]{1,20}://)([^:/@\s'\"`]*:)([^@\s'\"`]{1,})(@[^\s'\"`,;)\]>]+)"
+    r"(?i)\b([a-z][a-z0-9+.-]{1,20}://)([^:/@\s'\"`/;)\]><]*:)([^\s'\"`/;)\]><]{1,})(@[A-Za-z0-9._~:\[\]-]+[^\s'\"`,;)\]><]*)"
 )
 _QUERY_TOKEN_RE = re.compile(
     r"(?i)([?&](?:token|access_token|refresh_token|auth_token|api_key|apikey|secret|client_secret|password|passwd|sig|signature|key)=)([^&\s'\"`#<>]+)"
@@ -89,14 +90,14 @@ _SENSITIVE_VAR_PATTERN = (
     r"slack_token|github_token|gcp_api_key|azure_client_secret|"
     r"jwtsecret|dbpassword|dbpass|databasepassword|secretkey|apikey|accesstoken|refreshtoken|"
     r"authtoken|clientsecret|privatekey|signingkey|encryptionkey|masterkey|sessionsecret|"
-    r"[a-z0-9_]+_(?:password|passwd|pass|secret|api_key|apikey|access_token|"
+    r"[a-z0-9][a-z0-9_]{0,64}_(?:password|passwd|pass|secret|api_key|apikey|access_token|"
     r"refresh_token|auth_token|client_secret|private_key|signing_key|"
     r"encryption_key|master_key|secret_key|session_key|aes_key|hmac_key)"
     r")"
 )
 
 _QUOTED_ASSIGN_RE = re.compile(
-    rf"(?i)([\"']?{_SENSITIVE_VAR_PATTERN}[\"']?\s*(?::=|[:=]|=>)\s*b?)"
+    rf"(?i)([\"']?\b{_SENSITIVE_VAR_PATTERN}[\"']?\s*(?::=|[:=]|=>)\s*b?)"
     r"(['\"`])([^'\"`\r\n]{4,})\2"
 )
 
@@ -115,7 +116,7 @@ _HEX_KEY_ASSIGN_RE = re.compile(
     r"([0-9a-fA-F]{32,}|\\x[0-9a-fA-F]{2}(?:\\x[0-9a-fA-F]{2}){15,})(['\"])"
 )
 
-_STRING_LITERAL_RE = re.compile(r"(b?)(['\"`])((?:\\.|(?!\2)[^\\\r\n])*)\2")
+_STRING_LITERAL_RE = re.compile(r"(b?)(['\"`])((?:\\.|(?!\2)[^\\\r\n]){0,8192})\2")
 
 # Normalized JSON keys (lowercase, strip underscores/hyphens/spaces)
 _SENSITIVE_NORMALIZED_KEYS = {
@@ -575,16 +576,62 @@ def redact_object(
     return value, 0
 
 
+def _paths_refer_to_same_file(path_a: Path, path_b: Path) -> bool:
+    """Return True if path_a and path_b resolve to the same filesystem location."""
+    try:
+        if path_a.exists() and path_b.exists() and os.path.samefile(path_a, path_b):
+            return True
+    except OSError:
+        pass
+    try:
+        norm_a = os.path.normcase(str(path_a.resolve()))
+        norm_b = os.path.normcase(str(path_b.resolve()))
+        return norm_a == norm_b
+    except OSError:
+        return os.path.normcase(os.path.abspath(str(path_a))) == os.path.normcase(os.path.abspath(str(path_b)))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Redact sensitive keys and credentials from outputs.")
     parser.add_argument("--input", required=True, type=Path, help="Input text or JSON file.")
-    parser.add_argument("--output", type=Path, help="Output file path (required unless --check).")
+    parser.add_argument("--output", type=Path, help="Output file path (required unless --in-place or --check).")
+    parser.add_argument(
+        "--in-place",
+        action="store_true",
+        help="Explicitly allow overwriting --input in place (required if no separate --output is supplied).",
+    )
     parser.add_argument(
         "--check",
         action="store_true",
         help="Check whether input contains unredacted secrets and exit 1 if detected (prints counts only).",
     )
     args = parser.parse_args(argv)
+
+    if not args.check:
+        if args.output is None and not args.in_place:
+            print(
+                "ERROR: Refusing to overwrite input file accidentally; specify --output <path>, --in-place, or --check.",
+                file=sys.stderr,
+            )
+            return 2
+        if args.output is not None:
+            same_file = _paths_refer_to_same_file(args.input, args.output)
+            if same_file and not args.in_place:
+                print(
+                    "ERROR: --output refers to the same path as --input; pass --in-place to overwrite explicitly or use a distinct --output path.",
+                    file=sys.stderr,
+                )
+                return 2
+            if not same_file and args.in_place:
+                print(
+                    "ERROR: Cannot combine --in-place with a different --output path.",
+                    file=sys.stderr,
+                )
+                return 2
+
+    if not args.input.is_file():
+        print(f"ERROR: Input file does not exist: {args.input}", file=sys.stderr)
+        return 2
 
     raw_text = args.input.read_text(encoding="utf-8")
     is_json = args.input.suffix.lower() == ".json"
@@ -601,7 +648,8 @@ def main(argv: list[str] | None = None) -> int:
                 "Verify arbitrary high-entropy secrets independently."
             )
             return 0
-        out_path = args.output or args.input
+        out_path = args.input if args.in_place and args.output is None else args.output
+        assert out_path is not None
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(redacted_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"Redacted JSON written to {out_path} ({count} item(s) scrubbed).")
@@ -617,7 +665,8 @@ def main(argv: list[str] | None = None) -> int:
             "Verify arbitrary high-entropy secrets independently."
         )
         return 0
-    out_path = args.output or args.input
+    out_path = args.input if args.in_place and args.output is None else args.output
+    assert out_path is not None
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(redacted_text, encoding="utf-8")
     print(f"Redacted output written to {out_path} ({count} item(s) scrubbed).")

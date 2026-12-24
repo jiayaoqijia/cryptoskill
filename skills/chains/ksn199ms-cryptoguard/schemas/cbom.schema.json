@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cryptoguard.local/schemas/cbom.schema.json",
-  "$comment": "Structural subset aligned with CycloneDX 1.6 CBOM cryptoProperties. Validate against official http://cyclonedx.org/schema/bom-1.6.schema.json before claiming full CycloneDX conformance.",
-  "title": "CycloneDX-Aligned CBOM Export Schema",
+  "$comment": "Strict offline mirror of CycloneDX 1.6 CBOM object & cryptoProperties rules (additionalProperties=false on cryptoProperties sub-objects).",
+  "title": "CycloneDX 1.6 CBOM Export Schema",
   "type": "object",
   "required": [
     "bomFormat",
@@ -10,8 +10,11 @@
     "version",
     "components"
   ],
-  "additionalProperties": true,
+  "additionalProperties": false,
   "properties": {
+    "$schema": {
+      "type": "string"
+    },
     "bomFormat": {
       "type": "string",
       "enum": ["CycloneDX"]
@@ -22,7 +25,7 @@
     },
     "serialNumber": {
       "type": "string",
-      "pattern": "^urn:uuid:[0-9a-fA-F-]{36}$"
+      "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     },
     "version": {
       "type": "integer",
@@ -30,6 +33,7 @@
     },
     "metadata": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "timestamp": { "type": "string", "format": "date-time" },
         "tools": { "type": "object" },
@@ -41,6 +45,7 @@
       "items": {
         "type": "object",
         "required": ["type", "name"],
+        "additionalProperties": false,
         "properties": {
           "type": {
             "type": "string",
@@ -52,19 +57,132 @@
           "cryptoProperties": {
             "type": "object",
             "required": ["assetType"],
+            "additionalProperties": false,
             "properties": {
               "assetType": {
                 "type": "string",
                 "enum": ["algorithm", "certificate", "protocol", "related-crypto-material"]
               },
-              "algorithmProperties": { "type": "object" },
-              "certificateProperties": { "type": "object" },
-              "protocolProperties": { "type": "object" },
-              "relatedCryptoMaterialProperties": { "type": "object" },
+              "algorithmProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "primitive": {
+                    "type": "string",
+                    "enum": [
+                      "drbg", "mac", "block-cipher", "stream-cipher", "signature",
+                      "hash", "pke", "xof", "kdf", "key-agree", "kem", "ae",
+                      "combiner", "other", "unknown"
+                    ]
+                  },
+                  "parameterSetIdentifier": { "type": "string" },
+                  "curve": { "type": "string" },
+                  "executionEnvironment": { "type": "string" },
+                  "implementationPlatform": { "type": "string" },
+                  "certificationLevel": { "type": "array" },
+                  "mode": {
+                    "type": "string",
+                    "enum": ["cbc", "ecb", "ccm", "gcm", "cfb", "ofb", "ctr", "other", "unknown"]
+                  },
+                  "padding": { "type": "string" },
+                  "cryptoFunctions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "generate", "keygen", "encrypt", "decrypt", "digest",
+                        "tag", "keyderive", "sign", "verify", "encapsulate",
+                        "decapsulate", "other", "unknown"
+                      ]
+                    }
+                  },
+                  "classicalSecurityLevel": { "type": "integer", "minimum": 0 },
+                  "nistQuantumSecurityLevel": { "type": "integer", "minimum": 0, "maximum": 7 }
+                }
+              },
+              "certificateProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "subjectName": { "type": "string" },
+                  "issuerName": { "type": "string" },
+                  "notValidBefore": { "type": "string" },
+                  "notValidAfter": { "type": "string" },
+                  "signatureAlgorithmRef": { "type": "string" },
+                  "subjectPublicKeyRef": { "type": "string" },
+                  "certificateFormat": { "type": "string" },
+                  "certificateExtension": { "type": "string" }
+                }
+              },
+              "protocolProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["tls", "ssh", "ipsec", "ike", "sstp", "wpa", "other", "unknown"]
+                  },
+                  "version": { "type": "string" },
+                  "cipherSuites": { "type": "array" },
+                  "ikev2TransformTypes": { "type": "object" },
+                  "cryptoRefArray": { "type": "array" }
+                }
+              },
+              "relatedCryptoMaterialProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "private-key", "public-key", "secret-key", "key", "ciphertext",
+                      "signature", "digest", "initialization-vector", "nonce", "seed",
+                      "salt", "shared-secret", "tag", "additional-data", "password",
+                      "credential", "token", "other", "unknown"
+                    ]
+                  },
+                  "id": { "type": "string" },
+                  "state": {
+                    "type": "string",
+                    "enum": ["pre-activation", "active", "suspended", "deactivated", "compromised", "destroyed"]
+                  },
+                  "algorithmRef": { "type": "string" },
+                  "creationDate": { "type": "string" },
+                  "activationDate": { "type": "string" },
+                  "updateDate": { "type": "string" },
+                  "expirationDate": { "type": "string" },
+                  "value": { "type": "string" },
+                  "size": { "type": "integer", "minimum": 0 },
+                  "format": { "type": "string" },
+                  "securedBy": { "type": "object" }
+                }
+              },
               "oid": { "type": "string" }
             }
           },
-          "evidence": { "type": "object" },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "identity": { "type": "array" },
+              "occurrences": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["location"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "bom-ref": { "type": "string" },
+                    "location": { "type": "string" },
+                    "line": { "type": "integer", "minimum": 0 },
+                    "offset": { "type": "integer", "minimum": 0 },
+                    "symbol": { "type": "string" },
+                    "additionalContext": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
           "properties": { "type": "array" }
         }
       }
@@ -74,6 +192,7 @@
       "items": {
         "type": "object",
         "required": ["ref"],
+        "additionalProperties": false,
         "properties": {
           "ref": { "type": "string" },
           "dependsOn": { "type": "array", "items": { "type": "string" } },

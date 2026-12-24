@@ -2,16 +2,16 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:39be9622-045c-5263-b0b6-98029e7e2370",
+  "serialNumber": "urn:uuid:803d7bd3-ff55-508f-ae5f-2943ea1f0c63",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-17T07:23:07Z",
+    "timestamp": "2026-12-24T12:00:00Z",
     "tools": {
       "components": [
         {
           "type": "application",
           "name": "cryptoguard",
-          "version": "0.1.0"
+          "version": "0.7.0"
         }
       ]
     },
@@ -19,6 +19,10 @@
       {
         "name": "cses:assessment_id",
         "value": "sample-checkout-api-001"
+      },
+      {
+        "name": "cses:content_sha256",
+        "value": "42f4e3925d9cd1d4752c5c752a5879d718e86ea919c8c55d27f14116ddab6271"
       },
       {
         "name": "cbom:validation_status",
@@ -35,11 +39,11 @@
         "assetType": "algorithm",
         "algorithmProperties": {
           "primitive": "block-cipher",
-          "algorithmFamily": "AES",
           "cryptoFunctions": [
             "encrypt",
             "decrypt"
           ],
+          "nistQuantumSecurityLevel": 0,
           "parameterSetIdentifier": "128",
           "mode": "ecb",
           "classicalSecurityLevel": 128
@@ -49,7 +53,8 @@
         "occurrences": [
           {
             "location": "examples/sample-vulnerable-code/vulnerable_app.py:12",
-            "additionalContext": "AES.new([REDACTED], AES.MODE_ECB)"
+            "additionalContext": "AES.new([REDACTED], AES.MODE_ECB)",
+            "line": 12
           }
         ]
       },
@@ -81,6 +86,14 @@
         {
           "name": "cses:assessment_status",
           "value": "weak"
+        },
+        {
+          "name": "cses:algorithm_family",
+          "value": "AES"
+        },
+        {
+          "name": "cses:implementation_hint",
+          "value": "pycryptodome"
         }
       ]
     },
@@ -88,13 +101,7 @@
       "type": "library",
       "bom-ref": "lib-001",
       "name": "pycryptodome",
-      "version": "3.20.0",
-      "cryptoProperties": {
-        "assetType": "related-crypto-material",
-        "relatedCryptoMaterialProperties": {
-          "type": "other"
-        }
-      }
+      "version": "3.20.0"
     },
     {
       "type": "cryptographic-asset",
@@ -104,11 +111,11 @@
         "assetType": "algorithm",
         "algorithmProperties": {
           "primitive": "ae",
-          "algorithmFamily": "AES",
           "cryptoFunctions": [
             "encrypt",
             "decrypt"
           ],
+          "nistQuantumSecurityLevel": 5,
           "parameterSetIdentifier": "256",
           "mode": "gcm",
           "classicalSecurityLevel": 256
@@ -118,7 +125,8 @@
         "occurrences": [
           {
             "location": "examples/sample-secure-code/secure_app.py:24",
-            "additionalContext": "AESGCM(key).encrypt(nonce, plaintext, associated_data)"
+            "additionalContext": "AESGCM(key).encrypt(nonce, plaintext, associated_data)",
+            "line": 24
           }
         ]
       },
@@ -150,6 +158,14 @@
         {
           "name": "cses:assessment_status",
           "value": "compliant"
+        },
+        {
+          "name": "cses:algorithm_family",
+          "value": "AES"
+        },
+        {
+          "name": "cses:implementation_hint",
+          "value": "cryptography"
         }
       ]
     },
@@ -157,13 +173,7 @@
       "type": "library",
       "bom-ref": "lib-002",
       "name": "cryptography",
-      "version": "44.0.0",
-      "cryptoProperties": {
-        "assetType": "related-crypto-material",
-        "relatedCryptoMaterialProperties": {
-          "type": "other"
-        }
-      }
+      "version": "44.0.0"
     },
     {
       "type": "cryptographic-asset",
@@ -173,7 +183,6 @@
         "assetType": "algorithm",
         "algorithmProperties": {
           "primitive": "kem",
-          "algorithmFamily": "ML",
           "cryptoFunctions": [
             "encapsulate",
             "decapsulate"
@@ -186,7 +195,8 @@
         "occurrences": [
           {
             "location": "examples/sample-secure-code/secure_pqc_tls.go:22",
-            "additionalContext": "mlkem.GenerateKey768()"
+            "additionalContext": "mlkem.GenerateKey768()",
+            "line": 22
           }
         ]
       },
@@ -218,6 +228,14 @@
         {
           "name": "cses:assessment_status",
           "value": "compliant"
+        },
+        {
+          "name": "cses:algorithm_family",
+          "value": "ML-KEM"
+        },
+        {
+          "name": "cses:implementation_hint",
+          "value": "stdlib crypto/mlkem"
         }
       ]
     },
@@ -225,13 +243,7 @@
       "type": "library",
       "bom-ref": "lib-003",
       "name": "stdlib crypto/mlkem",
-      "version": "go1.24",
-      "cryptoProperties": {
-        "assetType": "related-crypto-material",
-        "relatedCryptoMaterialProperties": {
-          "type": "other"
-        }
-      }
+      "version": "go1.24"
     },
     {
       "type": "cryptographic-asset",
@@ -248,7 +260,8 @@
         "occurrences": [
           {
             "location": "examples/sample-secure-code/nginx-secure-pqc-tls.conf:7",
-            "additionalContext": "ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;"
+            "additionalContext": "ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;",
+            "line": 7
           }
         ]
       },
@@ -280,6 +293,10 @@
         {
           "name": "cses:assessment_status",
           "value": "needs_investigation"
+        },
+        {
+          "name": "cses:implementation_hint",
+          "value": "nginx-openssl"
         }
       ]
     },
@@ -287,13 +304,7 @@
       "type": "library",
       "bom-ref": "lib-004",
       "name": "nginx-openssl",
-      "version": "3.5.0",
-      "cryptoProperties": {
-        "assetType": "related-crypto-material",
-        "relatedCryptoMaterialProperties": {
-          "type": "other"
-        }
-      }
+      "version": "3.5.0"
     }
   ],
   "dependencies": [

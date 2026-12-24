@@ -31,14 +31,19 @@
         "assetType": "algorithm",
         "algorithmProperties": {
           "primitive": "ae",
-          "algorithmFamily": "AES",
           "parameterSetIdentifier": "256",
           "mode": "gcm",
           "cryptoFunctions": ["encrypt", "decrypt"],
           "classicalSecurityLevel": 256,
           "nistQuantumSecurityLevel": 1
         }
-      }
+      },
+      "properties": [
+        {
+          "name": "cses:algorithm_family",
+          "value": "AES"
+        }
+      ]
     }
   ],
   "dependencies": []

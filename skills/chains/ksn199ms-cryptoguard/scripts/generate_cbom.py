@@ -131,8 +131,24 @@ def _is_verified_library_component(lib_name: str, lib_ver: str) -> bool:
     return True
 
 
+_CYCLONEDX_VALID_MODES = {"cbc", "ecb", "ccm", "gcm", "cfb", "ofb", "ctr", "other", "unknown"}
+
+
+def validate_against_official_cyclonedx_schema(cbom: dict[str, Any], schema_path: Path | None = None) -> list[str]:
+    """Validate CBOM JSON against official CycloneDX 1.6 schema when `jsonschema` and the schema file exist."""
+    if schema_path is None or not schema_path.is_file():
+        return []
+    try:
+        import jsonschema  # type: ignore
+    except ImportError:
+        return []
+    official_schema = load_json(schema_path)
+    validator = jsonschema.Draft7Validator(official_schema)
+    return [f"{list(err.path)}: {err.message}" for err in sorted(validator.iter_errors(cbom), key=lambda e: list(e.path))]
+
+
 def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | None = None) -> dict[str, Any]:
-    """Convert validated canonical inventory into a CycloneDX 1.6-structured CBOM strictly from redacted data (V4-M3, V4-M7)."""
+    """Convert validated canonical inventory into a CycloneDX 1.6-compliant CBOM strictly from redacted data."""
     redacted_inventory, _ = redact_object(inventory)
     ts = timestamp or utc_now_iso()
     assessment_id = redacted_inventory.get("assessment_id", "unknown")
@@ -147,6 +163,7 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
         config = item.get("configuration", {})
         key_bits = params.get("key_size_bits")
 
+        extra_alg_props: list[dict[str, str]] = []
         if purpose == "certificate":
             crypto_props: dict[str, Any] = {
                 "assetType": "certificate",
@@ -156,17 +173,27 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
                 },
             }
         elif purpose == "transport-protocol":
+            raw_proto = str(config.get("protocol_type", "tls")).lower()
+            proto_type = raw_proto if raw_proto in ("tls", "ssh", "ipsec", "ike", "sstp", "wpa", "other", "unknown") else "other"
             crypto_props = {
                 "assetType": "protocol",
                 "protocolProperties": {
-                    "type": str(config.get("protocol_type", "tls")),
+                    "type": proto_type,
                     "version": str(params.get("protocol_version") or config.get("version") or "unknown"),
                 },
             }
         elif purpose == "key-material":
+            raw_mtype = str(config.get("material_type", "secret-key")).lower()
+            valid_mtypes = {
+                "private-key", "public-key", "secret-key", "key", "ciphertext", "signature", "digest",
+                "initialization-vector", "nonce", "seed", "salt", "shared-secret", "tag",
+                "additional-data", "password", "credential", "token", "other", "unknown",
+            }
+            raw_state = str(config.get("state", "active")).lower()
+            valid_states = {"pre-activation", "active", "suspended", "deactivated", "compromised", "destroyed"}
             mat_props: dict[str, Any] = {
-                "type": str(config.get("material_type", "secret-key")),
-                "state": str(config.get("state", "active")),
+                "type": raw_mtype if raw_mtype in valid_mtypes else "other",
+                "state": raw_state if raw_state in valid_states else "active",
             }
             if isinstance(key_bits, int) and key_bits > 0:
                 mat_props["size"] = key_bits
@@ -177,9 +204,10 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
         else:
             primitive, functions = _PURPOSE_TO_PRIMITIVE.get(purpose, ("other", ["other"]))
             cls_info = classify_algorithm(algo, key_size_bits=key_bits, mode=params.get("mode"), purpose=purpose)
+            alg_family = _resolve_algorithm_family(algo, cls_info)
+            extra_alg_props.append({"name": "cses:algorithm_family", "value": alg_family})
             alg_props: dict[str, Any] = {
                 "primitive": primitive,
-                "algorithmFamily": _resolve_algorithm_family(algo, cls_info),
                 "cryptoFunctions": functions,
             }
             q_lvl = _infer_nist_quantum_level(algo, key_bits, params.get("mode"))
@@ -190,7 +218,12 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
             elif params.get("parameter_set"):
                 alg_props["parameterSetIdentifier"] = str(params["parameter_set"])
             if params.get("mode"):
-                alg_props["mode"] = str(params["mode"])
+                raw_mode = str(params["mode"]).strip().lower()
+                if raw_mode in _CYCLONEDX_VALID_MODES:
+                    alg_props["mode"] = raw_mode
+                else:
+                    alg_props["mode"] = "other"
+                    extra_alg_props.append({"name": "cses:mode", "value": raw_mode})
             classical_lvl = _infer_classical_level(algo, key_bits, params.get("mode"))
             if classical_lvl is not None:
                 alg_props["classicalSecurityLevel"] = classical_lvl
@@ -209,9 +242,18 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
             {"name": "cses:discovery_method", "value": item["discovery_method"]},
             {"name": "cses:confidence", "value": item["confidence"]},
             {"name": "cses:assessment_status", "value": item["assessment_status"]},
+            *extra_alg_props,
         ]
         if hint_val:
             props_list.append({"name": "cses:implementation_hint", "value": hint_val})
+
+        line_num = item.get("location", {}).get("line", 0)
+        occ_entry: dict[str, Any] = {
+            "location": f"{item['source_file']}:{line_num}",
+            "additionalContext": item["evidence"].get("snippet_redacted", ""),
+        }
+        if isinstance(line_num, int) and line_num >= 1:
+            occ_entry["line"] = line_num
 
         comp_entry: dict[str, Any] = {
             "type": "cryptographic-asset",
@@ -219,12 +261,7 @@ def build_cbom_from_inventory(inventory: dict[str, Any], *, timestamp: str | Non
             "name": item["component_name"],
             "cryptoProperties": crypto_props,
             "evidence": {
-                "occurrences": [
-                    {
-                        "location": f"{item['source_file']}:{item.get('location', {}).get('line', 0)}",
-                        "additionalContext": item["evidence"].get("snippet_redacted", ""),
-                    }
-                ]
+                "occurrences": [occ_entry],
             },
             "properties": props_list,
         }
@@ -385,6 +422,12 @@ def write_cbom_csv(cbom: dict[str, Any], csv_path: Path) -> None:
         for comp in redacted_cbom.get("components", []):
             cp = comp.get("cryptoProperties") or {}
             alg = cp.get("algorithmProperties") or {}
+            comp_props = {
+                p.get("name"): p.get("value")
+                for p in (comp.get("properties") or [])
+                if isinstance(p, dict)
+            }
+            alg_family = alg.get("algorithmFamily") or comp_props.get("cses:algorithm_family", "")
             occs = (comp.get("evidence") or {}).get("occurrences") or []
             loc = occs[0].get("location", "") if occs else ""
             row = {
@@ -394,7 +437,7 @@ def write_cbom_csv(cbom: dict[str, Any], csv_path: Path) -> None:
                 "version": sanitize_csv_cell(comp.get("version", "")),
                 "asset_type": sanitize_csv_cell(cp.get("assetType", "")),
                 "primitive": sanitize_csv_cell(alg.get("primitive", "")),
-                "algorithm_family": sanitize_csv_cell(alg.get("algorithmFamily", "")),
+                "algorithm_family": sanitize_csv_cell(alg_family),
                 "parameter_set": sanitize_csv_cell(alg.get("parameterSetIdentifier", "")),
                 "mode": sanitize_csv_cell(alg.get("mode", "")),
                 "classical_security_level": sanitize_csv_cell(alg.get("classicalSecurityLevel", "")),
