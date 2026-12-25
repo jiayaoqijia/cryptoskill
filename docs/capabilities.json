@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T00:44:17.583490+00:00",
+  "generated_at": "2026-12-25T06:35:44.633529+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -21530,6 +21530,68 @@
         },
         "mutable_remote_runtime": {
           "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
+    "analytics/benthepythondev00-coingecko-crypto-intelligence": {
+      "name": "coingecko-crypto-intelligence",
+      "execution_model": "unknown",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         }
@@ -302833,13 +302895,13 @@
     }
   },
   "summary": {
-    "discovered": 4866,
-    "processed": 4866,
+    "discovered": 4867,
+    "processed": 4867,
     "skipped_no_skill_md": 0,
     "execution_models": {
       "read_only": 3319,
       "router_orchestrator": 282,
-      "unknown": 618,
+      "unknown": 619,
       "analysis_only": 309,
       "unsigned_tx_builder": 133,
       "local_executor": 123,
@@ -302848,16 +302910,16 @@
     },
     "capability_counts": {
       "auto_invocable": 3,
-      "can_execute_shell": 1923,
-      "can_install_code": 930,
+      "can_execute_shell": 1924,
+      "can_install_code": 931,
       "can_write_files": 370,
-      "can_browse_web": 461,
+      "can_browse_web": 462,
       "can_spawn_subagents": 455,
       "can_move_funds": 371,
       "requires_private_key": 762,
       "requires_hosted_operator": 508,
       "uses_remote_install_script": 61,
-      "mutable_remote_runtime": 930
+      "mutable_remote_runtime": 931
     }
   }
 }
