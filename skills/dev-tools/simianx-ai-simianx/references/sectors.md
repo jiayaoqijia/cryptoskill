@@ -34,11 +34,17 @@ exists, `title_en` is always the English original. All sector endpoints need sco
 - `from` / `to`: dates (inclusive). `status`: `scheduled` | `done` | `cancelled`. `kind`: one of the sector's
   `calendar_kinds` (biopharma: `pdufa`, `adcomm`, `readout`, `trial_completion`, `conference`). `stock`: ticker.
   `since`: ISO 8601, only items created or updated after it (poll with the `newest` value of the previous answer).
-- Items: id, kind, date, date_precision (`day` | `month` | `quarter`), date_history[] (earlier dates when the item
-  moved), title, title_en, status, outcome (`approved`, `crl`, `extended`, `positive`, `negative` or empty),
-  confidence (`sourced` | `inferred` | `unsourced`), source_kind, source_url, stock{ticker, name, market_cap,
-  cap_tier}, asset{slug, name}, payload, updated_at.
-- A `quarter` or `month` precision means the company gave a window, not a day; do not present it as a date.
+- Items: id, kind, date, date_precision (`day` | `month` | `quarter` | `half`), date_history[] (earlier dates when the item
+  moved), title, title_en, status, outcome, decided_on, confidence (`sourced` | `inferred` | `unsourced`),
+  source_kind, source_url, stock{ticker, name, market_cap, cap_tier}, asset{slug, name}, payload, updated_at.
+- `outcome` (empty unless `status` is `done`): `approved` or `crl` (FDA decision), `voted` (advisory committee voted,
+  direction not read), `positive` or `negative` (topline or vote that read one way), `unknown` (the date passed and no
+  source told the result; do not present it as a result).
+- `decided_on`: the New York day (`YYYY-MM-DD`) the outcome came out; null unless `status` is `done`, and null when
+  nothing tells. An early decision moves `date` to that day; an on-time or late one leaves `date` as scheduled, so
+  compare the two to say whether the decision came early, on time or late.
+- A `month`, `quarter` or `half` precision means the company gave a window, not a day; do not present it as a date.
+  `date` is the window's first day: `quarter` 2027-04-01 is Q2 2027, `half` 2027-07-01 is H2 2027 (July to December).
 
 ## Events (0.3 points; 0.05 when `since` is given and nothing is new)
 
@@ -104,9 +110,13 @@ first follow in a sector creates a subscription for the account with an email ch
 push instant alerts for events of severity 2 and above and reminders before dated items. Ask the human before creating
 one — it sends mail — and tell them channels and digests are managed on the sector page of the site.
 
-- `GET /v1/sectors/{sector}/follows` → `items[]` (id, type, key, reminder_offsets, stock | asset | calendar, created_at)
-  and `keys[]` (the followed target keys). Following a target again returns the existing follow (offsets kept unless sent).
-  and `subscription` (channels, min_severity, reminder_offsets, weekly_digest, timezone, send_time, is_active).
+Over the API a free, $1-trial or Explorer account gets 403 `plan_required`. On the site such an account can follow up
+to 3 items across sectors and hears about them by email only, and only decisions and date changes; send it there.
+
+- `GET /v1/sectors/{sector}/follows` → `items[]` (id, type, key, reminder_offsets, created_at and one of
+  stock{ticker, name, logo} · asset{slug, name, ticker} · calendar{id, kind, date, date_precision, status, outcome,
+  title, ticker, asset}), `keys[]` (the followed target keys) and `subscription` (channels, min_severity,
+  reminder_offsets, weekly_digest, timezone, send_time, is_active; null before the first follow).
 - `POST /v1/sectors/{sector}/follows` `{"type": "stock", "ticker": "NVDA"}` · `{"type": "asset", "slug": "<slug>"}`
   · `{"type": "calendar", "id": "<calendar item id>", "reminder_offsets": [7, 1, 0]}` (days before; omit to inherit
   the subscription's offsets). Idempotent per target: the same target twice returns the existing follow.

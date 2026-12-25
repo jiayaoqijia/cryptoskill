@@ -51,10 +51,15 @@ A `decision` update's `data` is what code reads (never the `say` text):
 | `stop`, `target` | protective stop and target |
 | `confidence` | 1–10 |
 | `invalidation` | what would void the call |
-| `timeframe`, `expires_at` | the candle the call is for and when it is stale |
+| `timeframe`, `expires_at` | the candle the call is for and until when an `open` may be acted on |
 | `market`, `symbol`, `analysis_id`, `rationale` | identity and the one-paragraph reasoning |
+| `ai_action` | autopilot with AI control only: what was done, after the autopilot's rules (not what the model asked for): e.g. `long`, `hold`, `close`, `reduce`, `update_sl`, `update_tp`, `update_both`, `replace` |
 
-Act only while `now < expires_at`. SimianX supplies analysis and events; your system places and manages the real
+Act on `action: open` only while `now < expires_at`. `action: open` with `ai_action: replace` means the order waited
+already and has these levels now: change yours, do not place a second one. With AI control the trade itself is a
+`position.changed` update: act on that one, never on both. A `position.changed` without `expires_at` (a moved stop or
+target, a reduction, a close, a changed or cancelled order) is carried out however late, by whoever holds that position
+or order (`references/autopilots.md`, Copying an autopilot's trades). SimianX supplies analysis and events; your system places and manages the real
 orders in the user's own account and is the source of truth for fills. Positions recorded inside SimianX (autopilot
 paper books, `/autopilots/{id}/actions`) are simulated.
 
@@ -64,7 +69,7 @@ paper books, `/autopilots/{id}/actions`) are simulated.
 - `429` carries `Retry-After`; paginated lists return `next_cursor`; every time is ISO 8601 UTC.
 - Breaking changes never edit a path in place: a new path or field is added, the old one gets `Deprecation`, `Sunset`
   and `Link: <…>; rel="successor-version"` headers and a `deprecations` entry in `GET /v1/skill`.
-- Send `X-SimianX-Skill: 1.0.21` (or your client's own version string) so `_skill_update` and `426` work as designed;
+- Send `X-SimianX-Skill: 1.0.22` (or your client's own version string) so `_skill_update` and `426` work as designed;
   a client that never sends it is never refused.
 
 ## Minimal clients
@@ -75,7 +80,7 @@ Python (`pip install requests websockets`):
 import asyncio, json, os, requests, websockets
 
 API = "https://service.simianx.ai"; KEY = os.environ["SIMIANX_API_KEY"]
-H = {"Authorization": f"Bearer {KEY}", "X-SimianX-Skill": "1.0.21", "Content-Type": "application/json"}
+H = {"Authorization": f"Bearer {KEY}", "X-SimianX-Skill": "1.0.22", "Content-Type": "application/json"}
 
 s = requests.post(f"{API}/v1/live/sessions", headers={**H, "Idempotency-Key": "live-btc-15m-1"},
                   json={"asset": "crypto", "symbol": "BTC", "timeframe": "15m"}).json()["data"]
@@ -100,7 +105,7 @@ JavaScript (Node 18+, `npm i ws`):
 ```js
 import WebSocket from "ws";
 const API = "https://service.simianx.ai", KEY = process.env.SIMIANX_API_KEY;
-const H = { Authorization: `Bearer ${KEY}`, "X-SimianX-Skill": "1.0.21", "Content-Type": "application/json" };
+const H = { Authorization: `Bearer ${KEY}`, "X-SimianX-Skill": "1.0.22", "Content-Type": "application/json" };
 
 const { data: s } = await (await fetch(`${API}/v1/live/sessions`, { method: "POST",
   headers: { ...H, "Idempotency-Key": "live-btc-15m-1" },

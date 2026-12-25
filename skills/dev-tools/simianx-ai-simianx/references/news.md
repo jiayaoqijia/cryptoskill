@@ -8,6 +8,8 @@ delay (free also without value and sentiment); Plus and above are live and may o
 
 `GET /v1/news?symbols=BTC,NVDA&asset=crypto&min_value=medium&sentiment=bullish&since=<iso>&limit=50`
 
+- One request costs the same however many symbols it names: put a watchlist in one `symbols=` list, not one request
+  per symbol (on the free plan the 10-item cap covers the whole answer; read older rows with `cursor`).
 - `symbols`: comma list (an article matches when it names one of them or is global; a company contract (e.g.
   `ANTHROPIC`, `OPENAI`, `SAMSUNG`, `SKHY`, `SKHYNIX`) also matches articles from the last 7 days that name the company; Kraken's
   `ANTX` does not, use `ANTHROPIC`).
