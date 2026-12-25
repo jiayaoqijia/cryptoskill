@@ -274,7 +274,7 @@ agent must report the blocker instead of pretending it can solve it.
 
 Notes:
 
-- **HiraxGate base URL is always `https://hxsolver-production.up.railway.app`**
+- **HiraxGate base URL is always `https://hirax.my.id`**
   (`PRESETS`, `DOMAIN_MAP`, `hx_client.DEFAULT_BASE`). The API *kind* stays
   `hiraxgate`; `hxsolver` is accepted only as an alias. OpenAPI is public at
   `GET /openapi.json` ("Hirax Solver" v2.2.0).
@@ -588,7 +588,7 @@ python3 -m py_compile scripts/*.py templates/*.py tests/*.py
   probe, local-only `none` mode), reCAPTCHA v2/v3 for all providers
   (`Solver.recaptcha`, HiraxGate `POST /recaptcha`), multi-agent support
   (`references/agents.md`, frontmatter `name: faucet-bot-builder`), single
-  HiraxGate base URL `https://hxsolver-production.up.railway.app` with kind
+  HiraxGate base URL `https://hirax.my.id` with kind
   `hiraxgate` restored + `hxsolver` alias, fixed `from_args` / `--provider` /
   `--kind` handling (custom + hiraxgate sends `X-API-Key`), `_task_err`
   `errorId` fallback, `SOLVER_API_KEY` env for CLI, offline test suites

@@ -141,7 +141,7 @@ check("menu → 8 none", res and res["solver_provider"] == "none" and res["solve
 # 2. hiraxgate (ok=None accepted; no network)
 res, out, a, s = run_picker(["1"], ["HXKEY123456"])
 check("menu → 1 hiraxgate", res == {"solver_provider": "hiraxgate",
-                                    "solver_web": "https://hxsolver-production.up.railway.app",
+                                    "solver_web": "https://hirax.my.id",
                                     "solver_api_key": "HXKEY123456",
                                     "solver_endpoint": "", "solver_kind": ""}, res)
 check("hiraxgate note shown", "belum bisa diverifikasi" in out or "terbukti saat solve" in out, out)
@@ -208,7 +208,7 @@ check("apply_solver writes keys", cfg["solver_provider"] == "custom" and cfg["so
 line = ss.solver_line(cfg)
 check("solver_line custom", "Custom" in line and MBASE in line and "task" in line, line)
 check("solver_line none", "Lokal saja" in ss.solver_line({"solver_provider": "none"}))
-check("solver_line hiraxgate via web", "HiraxGate" in ss.solver_line({"solver_web": "https://hxsolver-production.up.railway.app"}))
+check("solver_line hiraxgate via web", "HiraxGate" in ss.solver_line({"solver_web": "https://hirax.my.id"}))
 check("mask_key", ss.mask_key("ABCDEFGHIJK") == "ABCD…JK" and ss.mask_key("short") == "•••••" and ss.mask_key("") == "", ss.mask_key("ABCDEFGHIJK"))
 cfg2 = {}
 ss.apply_solver(cfg2, {"solver_provider": "hiraxgate", "solver_web": "w", "solver_api_key": "k",

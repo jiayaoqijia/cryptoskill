@@ -2,7 +2,7 @@
 name: orbit-capital-efficiency
 description: Explain how to put idle money in the Safe to work while keeping enough easy to reach. Load when the user asks how to earn on cash or idle tokens, where yield comes from, about carry trades, about planning cash flow, or how much to keep easy to reach. Guidance only; execution stays in orbit-portfolio.
 metadata:
-  version: 0.1.19
+  version: 0.1.20-rc.1
   reviewed_against: 0.1.8
 ---
 
@@ -49,7 +49,9 @@ With no one in the chat, the owner's signed limits and recorded instructions ans
 - What existing positions are and are worth: `list_known_positions`, `get_position_value`.
 - Yield, capacity, exit capacity and risk status from the curator: `get_market_context`.
   These are the curator's signed claims, with source and age; say so. A missing exit-capacity
-  figure is a gap in the feed, not a sign that the venue is illiquid.
+  figure is a gap in the feed, not a sign that the venue is illiquid. When `exit_words` is there,
+  it says how the position is left instead (a withdrawal queue, several coins at once, or repaying a loan): relay it
+  before the user deposits.
 - The curator's market data (`get_market_context`) is the source of truth for yields and
   rates. Orbit has no on-chain rate read and none is needed. Its yield is the curator's figure,
   computed by the method `apr.methodology` names (for example a spot rate). A protocol's own app
@@ -75,7 +77,7 @@ use orbit-portfolio-construction. Orbit has no special support for any named pro
 the Safe can do comes from its installed, curator-signed packages.
 
 ## References
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.19/concepts/data-and-trust/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.20/concepts/data-and-trust/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
 - Makina documentation: https://docs.makina.finance
 - Aave documentation (lending): https://docs.aave.com
 - Morpho documentation (lending): https://docs.morpho.org

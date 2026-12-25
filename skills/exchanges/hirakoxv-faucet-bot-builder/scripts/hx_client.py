@@ -10,7 +10,7 @@ Key is never hardcoded: pass it in or set HX_API_KEY.
     tok = hx.recaptcha(sitekey, "https://site/login")                 # v2
     tok = hx.recaptcha(sitekey, "https://site/login", action="login", version="v3")
 
-Base URL: https://hxsolver-production.up.railway.app (hardcoded in DEFAULT_BASE).
+Base URL: https://hirax.my.id (hardcoded in DEFAULT_BASE).
 
 Credit: @hirakox.
 """
@@ -20,7 +20,7 @@ import time
 
 import requests
 
-DEFAULT_BASE = "https://hxsolver-production.up.railway.app"
+DEFAULT_BASE = "https://hirax.my.id"
 
 
 class HiraxGate:

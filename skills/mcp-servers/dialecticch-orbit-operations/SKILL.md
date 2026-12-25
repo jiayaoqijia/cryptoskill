@@ -2,11 +2,14 @@
 name: orbit-operations
 description: Run and troubleshoot Orbit day to day. Load when Orbit looks empty, a quote or simulation is lost, connections are slow or limited, the watchdog is down, the database is damaged, or you need to send support what happened.
 metadata:
-  version: 0.1.19
+  version: 0.1.20-rc.1
   reviewed_against: 0.1.8
   author: Dialectic Atelier AG
 ---
 # Orbit Operations
+<!-- write-build-only -->
+If a tool named here isn't in your list, call `open_tools` with `group` "owner" (packages, limits and what the owner signs), "plan" (plans, payments and funding), "network" (adding a network and its setup) or "settings" (names and connections), then use it. Once setup is done, Orbit lists fewer tools.
+<!-- /write-build-only -->
 Start with `health_check`; its `blocking` list is the to-do list, each with a plain next step. Relay errors in full. Never shorten, paraphrase or hide an error, and never retry past one you have not shown the owner.
 A `feed_routes` entry there (and `feed_route_findings` on `get_onboarding_status` or on a swap quote) means the last setup check found a price route not set the way a package asks. Relay its `consequence`: the next permissions update sets it. It does not stop a swap; the quote stays executable.
 ## Host and state
@@ -70,10 +73,10 @@ Keep the setup running yourself; the owner is needed only for what needs their s
 - Never put keys, passphrases, recovery words, connection URLs or the contents of config or environment files in a message, report or website.
 <!-- write-build-only -->
 - Plan: read `get_billing_status` daily and call `renew_subscription`; it does nothing until a payment is due, and it pays only under the automatic renewal the owner signed in their limits (Orbit offers it when they buy a plan, and they turn it on or off on the owner page under Billing; `needs_owner` means tell the owner once, in your next message or report to them, and follow its `next`, which says how they answer: in chat with `present_subscription_quote` and `confirm_subscription`, or on the owner page under Billing; `get_billing_status` says beforehand when a renewal will need them). If the paying Safe is short (`get_billing_status` `renewal_funds`, or `funds` in the renewal answer), free the difference within the limits (withdraw from a position, or swap into USDC) before `next_payment_due`, then renew.
-- Hourly check: when setup is done, ask the person once whether you may check on Orbit every hour. With their yes, set up an hourly routine that calls `routine_check`. It catches up on protection (places stop-losses still waiting for their fill), applies a pause they sent from a paired browser, collects signatures they returned, and refreshes their paired browsers; it changes nothing else. Pass on `tell_the_person` when it is there; otherwise say nothing.
+- Hourly check: when setup is done, ask the person once whether you may check on Orbit every hour. With their yes, set up an hourly routine that calls `routine_check`. It catches up on protection (places stop-losses still waiting for their fill), applies a pause they sent from a paired browser, collects signatures they returned, and refreshes their paired browsers; it changes nothing else. At most once a day it also reads Orbit's public release list; when a newer version is out, it says so once, with `new_version`: ask the person, and update only after their yes, never in the same routine run. Pass on `tell_the_person` when it is there; otherwise say nothing.
 - Seeing Orbit from another browser: only when the person asks, call `portal_link` and give them the link exactly as returned; never offer it unprompted. `portal_pairings` lists their paired browsers and ends one on their word. A pause they make there stops Orbit's actions (and pauses on-chain when they choose it); don't lift it with `set_execution_paused` unless they ask you to.
 - Gas: keep the agent and guardian wallets fuelled on every network you use. Where the Safe has Gas Top Up (`list_actions`), keep a little of the wrapped native token in the Safe so it can refill them, and use the spending plan's gas routes between networks. Fix a low-gas warning from `health_check` or the protection checks the same day: when a top-up is permitted and affordable, do it now rather than waiting for a lower price.
 <!-- /write-build-only -->
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.19/using/operations-and-recovery/ (Markdown: add index.md). The guide is enough to act; the page goes deeper. When a live tool reply and a page disagree, the tool reply wins.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.20/using/operations-and-recovery/ (Markdown: add index.md). The guide is enough to act; the page goes deeper. When a live tool reply and a page disagree, the tool reply wins.

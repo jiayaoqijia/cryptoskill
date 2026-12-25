@@ -88,7 +88,7 @@ Judul pendek: `Solver` (atau `Solver captcha`). Pertanyaan:
 
 Opsi (label → deskripsi):
 
-1. `HiraxGate (default)` → default, key dari dashboard Hirax Solver (hxsolver-production.up.railway.app)
+1. `HiraxGate (default)` → default, key dari dashboard Hirax Solver (hirax.my.id)
 2. `2Captcha` → 2captcha.com, API key 32 hex
 3. `CapSolver` → capsolver.com, API key CAP-...
 4. `CapMonster Cloud` → capmonster.cloud, API key

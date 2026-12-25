@@ -1,12 +1,16 @@
 ---
 name: orbit-verify
 description: Agentic semantic verification of a rootfile or strategy package BEFORE adopting it — verify every call target, token, approval, and oracle feed against explorers and the protocol's own published deployments, and answer the custody question for every instruction. Use when the user receives a new/updated rootfile, before setting rootfile_pin, or when a curator ships a package. Produces a structured per-item report with confidence levels and open questions.
-version: 0.1.19
+version: 0.1.20-rc.1
 reviewed_against: 0.1.6
 author: Dialectic Atelier AG
 ---
 
 # Rootfile Verification
+
+<!-- write-build-only -->
+If a tool named here isn't in your list, call `open_tools` with `group` "owner" (packages, limits and what the owner signs), then use it. Once setup is done, Orbit lists fewer tools.
+<!-- /write-build-only -->
 
 The merkle root makes the whitelist *tamper-proof*, not *correct*. This
 skill is the correctness check: before a rootfile is adopted (and pinned),
@@ -206,4 +210,4 @@ whitelist). Package/marketplace-level verification pipelines are a separate
 concern (spec epic 3) — this skill is the manual, adoption-time floor.
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.19/concepts/permissions-and-limits/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.20/concepts/permissions-and-limits/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.

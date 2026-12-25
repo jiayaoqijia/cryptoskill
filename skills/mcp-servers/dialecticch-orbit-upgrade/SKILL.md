@@ -2,11 +2,14 @@
 name: orbit-upgrade
 description: Update Orbit to a newer version, check it worked, and go back if it did not. Load when the user asks to upgrade, update, roll back, or says Orbit stopped loading after an update.
 metadata:
-  version: 0.1.19
+  version: 0.1.20-rc.1
   reviewed_against: 0.1.6
   author: Dialectic Atelier AG
 ---
 # Orbit Upgrade
+<!-- write-build-only -->
+If a tool named here isn't in your list, call `open_tools` with `group` "owner" (packages, limits and what the owner signs) or "settings" (names and connections), then use it. Once setup is done, Orbit lists fewer tools.
+<!-- /write-build-only -->
 ## Before
 1. `health_check`: nothing should be mid-action. Wait for unfinished sends (`list_incomplete_operations`).
 2. Back up. Copy the state folder (`~/.orbit`, or the folder `ORBIT_STATE_DIR` names) and the host's config entry. The owner's recovery backup (orbit-onboarding) is separate and must already be saved.
@@ -46,4 +49,4 @@ These look like Orbit faults but are not. When a refusal or failure is one of th
 `orbit-mcp self-update --rollback` restores the `.prev` copy. From a shell it runs only at the owner's own terminal; from chat, use `self_update` with `rollback` and the owner's signature. If the state folder was changed by the new version, restore the backup you took first. Say what was rolled back and why.
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.19/using/updates/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.20/using/updates/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.

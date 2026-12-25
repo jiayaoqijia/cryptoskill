@@ -138,7 +138,7 @@ def last(path):
 # --- resolve_provider / aliases / domains
 for raw, want in [
     ("hiraxgate", "hiraxgate"), ("hxsolver", "hiraxgate"), ("hx", "hiraxgate"),
-    ("https://hxsolver-production.up.railway.app", "hiraxgate"),
+    ("https://hirax.my.id", "hiraxgate"),
     ("https://capsolver.com", "capsolver"), ("CAP", "capsolver"),
     ("https://2captcha.com/", "2captcha"), ("2captcha.com", "2captcha"),
     ("https://www.capmonster.cloud", "capmonster"), ("anti-captcha.com", "anticaptcha"),
@@ -161,16 +161,18 @@ except sc.SolverError:
 # auto(known domain) does not probe and uses preset api
 s = sc.Solver.auto("https://capsolver.com", "GOOD")
 check("auto(capsolver) preset", s.provider == "capsolver" and s.api == "https://api.capsolver.com" and s.kind == "task")
-s = sc.Solver.auto("https://hxsolver-production.up.railway.app", "GOOD")
-check("auto(hxsolver host) preset", s.provider == "hiraxgate" and s.kind == "hiraxgate" and "hxsolver-production" in s.api, (s.provider, s.kind, s.api))
-check("DOMAIN_MAP only has hxsolver-production host",
-      [h for h, p in sc.DOMAIN_MAP.items() if p == "hiraxgate"] == ["hxsolver-production.up.railway.app"], sc.DOMAIN_MAP)
-check("no old host string in code",
-      "5a85ef89" not in open(f"{ROOT}/scripts/solver_client.py").read()
-      and "5a85ef89" not in open(f"{ROOT}/scripts/hx_client.py").read())
-check("hx_client default base is the new host",
-      __import__("re").search(r'DEFAULT_BASE = "https://hxsolver-production\.up\.railway\.app"',
-                              open(f"{ROOT}/scripts/hx_client.py").read()) is not None)
+s = sc.Solver.auto("https://hirax.my.id", "GOOD")
+check("auto(hirax.my.id) preset", s.provider == "hiraxgate" and s.kind == "hiraxgate" and s.api == "https://hirax.my.id", (s.provider, s.kind, s.api))
+check("DOMAIN_MAP only has hirax.my.id host for hiraxgate",
+      [h for h, p in sc.DOMAIN_MAP.items() if p == "hiraxgate"] == ["hirax.my.id"], sc.DOMAIN_MAP)
+_sc = open(f"{ROOT}/scripts/solver_client.py").read()
+_hx = open(f"{ROOT}/scripts/hx_client.py").read()
+check("no old host strings in code",
+      all(old not in _sc and old not in _hx for old in ("railway.app", "5a85ef89", "hiraxgate-production")))
+check("hiraxgate preset + hx_client DEFAULT_BASE use hirax.my.id",
+      sc.PRESETS["hiraxgate"]["api"] == "https://hirax.my.id"
+      and sc.PRESETS["hiraxgate"]["site"] == "https://hirax.my.id"
+      and __import__("re").search(r'DEFAULT_BASE = "https://hirax\.my\.id"', _hx) is not None)
 
 # --- none / config
 try:
@@ -180,7 +182,7 @@ except sc.SolverError:
     check("from_config none raises", True)
 cfg = {"solver_web": "https://capsolver.com", "solver_provider": "", "solver_api_key": "GOOD"}
 check("from_config web capsolver", sc.Solver.from_config(cfg).provider == "capsolver")
-cfg = {"solver_web": "https://hxsolver-production.up.railway.app", "solver_api_key": "GOOD"}
+cfg = {"solver_web": "https://hirax.my.id", "solver_api_key": "GOOD"}
 s = sc.Solver.from_config(cfg)
 check("from_config web hxsolver", s.provider == "hiraxgate" and s.kind == "hiraxgate")
 cfg = {"solver_web": "https://my.solver.example.com", "solver_api_key": "GOOD", "solver_kind": "2captcha"}

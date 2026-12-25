@@ -2,11 +2,14 @@
 name: orbit-billing
 description: Plans, payments and package access in Orbit. Load when the user asks about their plan, a price, a payment or renewal, a credential, why a feed stopped, or why a paid package will not install.
 metadata:
-  version: 0.1.19
+  version: 0.1.20-rc.1
   reviewed_against: 0.1.6
   author: Dialectic Atelier AG
 ---
 # Orbit Billing
+<!-- write-build-only -->
+If a tool named here isn't in your list, call `open_tools` with `group` "owner" (packages, limits and what the owner signs), "plan" (plans, payments and funding) or "first_setup" (access, terms and recovery), then use it. Once setup is done, Orbit lists fewer tools.
+<!-- /write-build-only -->
 Plain words for the owner: "your plan", "next payment due". A plan's end is the end of the period paid for, which is the next payment date; never give the owner a later date. Tool names are for you only.
 ## Read it first
 `get_billing_status` gives, per curator, a `plan` block: `state`, tier, `next_payment_due` (the end of the period paid for), and a `status_line` to relay as it stands. Reading billing saves nothing and spends nothing.
@@ -64,4 +67,4 @@ A credential (the package-access key) is separate from a plan and free. Reuse on
 <!-- /write-build-only -->
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.19/using/billing-and-renewal/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.20/using/billing-and-renewal/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.

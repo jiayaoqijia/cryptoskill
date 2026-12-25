@@ -15,7 +15,7 @@ endpoints automatically (see "Input: web + key" below).
 
 | `solver_provider` | Dashboard | hCaptcha task | Turnstile task | reCAPTCHA v2 / v3 task | Key check |
 | --- | --- | --- | --- | --- | --- |
-| `hiraxgate` (default) | hxsolver-production.up.railway.app | `POST /hcaptcha` (sync) | `GET /turnstile` + `GET /result` | `POST /recaptcha` (sync; v3 → `type:"v3"` + `action`) | no balance endpoint |
+| `hiraxgate` (default) | hirax.my.id | `POST /hcaptcha` (sync) | `GET /turnstile` + `GET /result` | `POST /recaptcha` (sync; v3 → `type:"v3"` + `action`) | no balance endpoint |
 | `2captcha` | 2captcha.com | `in.php` `method=hcaptcha` | `in.php` `method=turnstile` + `action` | `method=userrecaptcha`, `googlekey`; v3 → `version=v3` + `action` + `min_score` | `res.php` `action=getbalance` |
 | `capsolver` | capsolver.com | `HCaptchaTaskProxyLess` | `AntiTurnstileTaskProxyLess` | `ReCaptchaV2TaskProxyLess` / `ReCaptchaV3TaskProxyLess` | `getBalance` |
 | `capmonster` | capmonster.cloud | `HCaptchaTaskProxyless` | `TurnstileTaskProxyless` | `RecaptchaV2TaskProxyless` / `RecaptchaV3TaskProxyless` | `getBalance` |
@@ -48,7 +48,7 @@ Two provider-specific traps:
 | `https://capmonster.cloud`, `capmonster` | `capmonster` |
 | `https://anti-captcha.com`, `anti` | `anticaptcha` |
 | `https://yescaptcha.com`, `yes` | `yescaptcha` |
-| `https://hxsolver-production.up.railway.app`, `hx`, `hxsolver`, `hiraxgate` | `hiraxgate` |
+| `https://hirax.my.id`, `hx`, `hxsolver`, `hiraxgate` | `hiraxgate` |
 | any other domain / URL | `custom` + auto-probe |
 
 ```python
@@ -139,7 +139,7 @@ A key check against a dummy key should answer `ERROR_KEY_DOES_NOT_EXIST` /
 
 ## HiraxGate / Hirax Solver (hCaptcha + reCAPTCHA + Turnstile)
 
-Base: `https://hxsolver-production.up.railway.app` (OpenAPI: `GET /openapi.json`,
+Base: `https://hirax.my.id` (OpenAPI: `GET /openapi.json`,
 title "Hirax Solver" v2.2.0). This is the only HiraxGate base — never point the
 client at any other host. The API *kind* stays `hiraxgate` (`hxsolver` is only an
 alias).

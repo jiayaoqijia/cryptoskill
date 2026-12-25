@@ -2,11 +2,15 @@
 name: orbit-portfolio
 description: Portfolio reporting and (in read-write builds) mandate-governed execution for Safes. Use when the user asks about NAV, positions, idle balances, guardrails, curator market context, or wants to act (rebalance, deposit, withdraw, swap, harvest, exit). Read-only builds only report. You cannot approve reviews or activate a mandate.
 metadata:
-  version: 0.1.19
+  version: 0.1.20-rc.1
   reviewed_against: 0.1.4
 ---
 
 # Orbit Portfolio
+
+<!-- write-build-only -->
+If a tool named here isn't in your list, call `open_tools` with `group` "owner" (packages, limits and what the owner signs), "plan" (plans, payments and funding) or "network" (adding a network and its setup), then use it. Once setup is done, Orbit lists fewer tools.
+<!-- /write-build-only -->
 
 Call `health_check` at **session start and diagnosis**, not before every
 action. The per-action `health_check` /
@@ -340,8 +344,9 @@ copy is enough), up to what setup there still needs. When adding a network,
 `run_quick_setup` offers this at its gas stop. Show the plan's one sentence
 (amount, fee cap, reserve kept on Base, receiving wallet), get the user's
 approval, then `send_prepared_gas`; follow with `get_gas_send_status` until
-it says delivered, refunded or failed. Never sign a Relay deposit outside
-Orbit.
+it says delivered, refunded or failed_for_good. Failed isn't final: that gas
+can still arrive or be refunded, so follow the answer's `next`. Never sign a
+Relay deposit outside Orbit.
 
 During setup the owner can approve one spending plan instead
 (`get_funding_plan` shows it: per network, each spend with its destination
@@ -369,4 +374,4 @@ and the pasted `signature`. Never open a keystore outside Orbit for this.
 <!-- /write-build-only -->
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.19/reference/calling-actions/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.20/reference/calling-actions/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.

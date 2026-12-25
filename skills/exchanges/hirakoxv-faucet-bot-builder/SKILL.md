@@ -77,11 +77,11 @@ tok = s.recaptcha(sitekey, url, version="v2")                 # or version="v3",
 
 `from_args()` (and its alias `auto()`) maps known domains (`2captcha.com`,
 `capsolver.com`, `capmonster.cloud`, `anti-captcha.com`, `yescaptcha.com`,
-`hxsolver-production.up.railway.app`) to their preset; an unknown domain
+`hirax.my.id`) to their preset; an unknown domain
 becomes `custom` and is probed (`/createTask`, `/in.php`, `/turnstile`) without
 creating a paid task. Store the website as `solver_web` in config —
 `Solver.from_config(cfg)` picks it up. HiraxGate's base URL is always
-`https://hxsolver-production.up.railway.app`; its API kind stays `hiraxgate`
+`https://hirax.my.id`; its API kind stays `hiraxgate`
 (`hxsolver` is accepted only as an alias). Never point it at any other host.
 
 Before building the bot, run `--check` to confirm the key/balance, then solve

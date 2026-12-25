@@ -2,11 +2,15 @@
 name: orbit-portfolio-construction
 description: Help the user build or rethink a portfolio for their Safe. Load when the user asks what to buy or invest in, wants a plan, asks how to split their money, or picks "Build your portfolio" after onboarding. Covers goals, time horizon, comfort with risk, personal targets, diversification, position sizing and rebalancing. Guidance only; execution stays in orbit-portfolio.
 metadata:
-  version: 0.1.19
+  version: 0.1.20-rc.1
   reviewed_against: 0.1.6
 ---
 
 # Orbit Portfolio Construction
+
+<!-- write-build-only -->
+If a tool named here isn't in your list, call `open_tools` with `group` "plan" (plans, payments and funding), then use it. Once setup is done, Orbit lists fewer tools.
+<!-- /write-build-only -->
 
 ## When to use
 - The user asks "what should I buy?", "where should I put this?" or "make me a plan".
@@ -101,8 +105,7 @@ go back to the menu.
 - **Getting money out:** "Some of these take time to withdraw" (see orbit-async-vaults).
 - **Protocol risk:** "This depends on someone else's software working as intended."
 - **Concentration:** "If most of it is in one place, one problem hurts the whole thing."
-- **Stablecoins:** "'Cash' here is a token meant to track a currency; it can briefly or
-  permanently lose that link."
+- **Stablecoins:** "'Cash' here is a token meant to track a currency; it can briefly or permanently lose that link."
 Name the main one or two for each suggestion, not a wall of warnings.
 
 ## Execution
@@ -111,9 +114,7 @@ over once the user has chosen. Orbit has no special support for any named protoc
 the Safe can do comes from its installed, curator-signed packages.
 
 ## References
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.19/concepts/data-and-trust/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.20/concepts/data-and-trust/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
 - Makina documentation: https://docs.makina.finance
-- For general investing basics, point the user to the investor-education pages of their own
-  country's financial regulator.
-- Related skills: orbit-portfolio, orbit-capital-efficiency, orbit-async-vaults,
-  orbit-onchain-lending, orbit-hyperliquid-perps, orbit-funding-the-safe.
+- For general investing basics, point the user to the investor-education pages of their own country's financial regulator.
+- Related skills: orbit-portfolio, orbit-capital-efficiency, orbit-async-vaults, orbit-onchain-lending, orbit-hyperliquid-perps, orbit-funding-the-safe.

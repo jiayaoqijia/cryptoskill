@@ -2,11 +2,14 @@
 name: orbit-onboarding
 description: Set up Dialectic Orbit, or resume setup from its onboarding status. Use for installation, onboarding, or adding a Safe or chain. Billing, upgrades and day-to-day operation have their own guides.
 metadata:
-  version: 0.1.19
+  version: 0.1.20-rc.1
   reviewed_against: 0.1.6
   author: Dialectic Atelier AG
 ---
 # Dialectic Orbit Onboarding
+<!-- write-build-only -->
+If a tool named here isn't in your list, call `open_tools` with `group` "owner" (packages, limits and what the owner signs), "plan" (plans, payments and funding), "network" (adding a network and its setup), "settings" (names and connections) or "first_setup" (access, terms and recovery), then use it. Once setup is done, Orbit lists fewer tools.
+<!-- /write-build-only -->
 Use `health_check` and `get_onboarding_status` for readiness and next actions; follow what they return and do not rebuild the stages yourself. Report failed probes as failed or unverified; advisory probes are not blockers. Name a Safe by its configured name with `safe`. A refusal with `identity_shape_removed` used an older form: call again with its `use_instead`. Once setup is complete, `get_onboarding_status` leaves out the finished setup steps (`onboarding_complete`); everything that can still change is there. Pass `detail: true` when you need every stage.
 Access code first. While `get_onboarding_status` shows the `access_code` stage, it comes before everything else. Show `ask_first.question` exactly as written, in a reply with nothing else. On a new install it is Orbit's Terms, then the ask to send the access code; once the Terms are accepted it is "Do you have an Orbit access code?". Pass the owner's code to `record_access_code` as they typed it. Sending the code after seeing that question is how the owner accepts the Terms. Pass `shown_terms_hash` (the question's `terms.text_hash`) only when you showed the question before they sent the code, and pass their whole reply as `terms_reply`. If their message already contained a code, pass it without `shown_terms_hash` and do not ask for it again; Orbit keeps the code and then asks for the Terms. Orbit records the acceptance only when the code is accepted. Never accept the Terms for the owner. Relay its `message`; on `accepted`, continue the normal one-reply setup in the same turn. Never repeat the access code back in full: show `access_code.masked` only. A step that answers `access_code_needed` waits for the access code. If a key purchase or a data read says an access code is needed, ask the owner for one the same way. If `record_access_code` answers `country_not_supported` (or a later setup step stops with that status), relay its sentence exactly as written and stop: setup can't go on from there. Don't ask for another access code, don't retry, and don't suggest a VPN or another country. If an Orbit tool answers an error with `data.code` `residence_check_needed` or `residence_check_pending`, your computer is in the US and the owner confirms their country on their own device: relay `data.owner_words` exactly, with its link, wait until they say they have confirmed, then call the same tool again with the same arguments.
 Setup is one linear flow. When a step completes, do the next one in the same turn. Stop only to ask for something you cannot know (owners and threshold, care level and amount, in one reply), to ask "Start?" once the gas has arrived and wait for their reply before the Safe is created (`owner_started: true`), to get consent for a spend or for a batch the owners sign, or when the owner must act outside the chat. Funding a wallet is never consent to spend.
@@ -67,4 +70,4 @@ On a blank install the first question carries Orbit's Terms and asks for the acc
 Credentials, plans and payments: orbit-billing. Updating Orbit: orbit-upgrade. Anything that misbehaves: orbit-operations.
 
 ## More detail
-- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.19/using/setup-and-networks/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.
+- Orbit docs for this version: https://docs.orbit.dialectic.com/0.1.20/using/setup-and-networks/ (Markdown: add index.md). The guide is enough to act; the page goes deeper.

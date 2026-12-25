@@ -57,8 +57,8 @@ VALID_KINDS = ("hiraxgate", "2captcha", "task")
 PRESETS = {
     "hiraxgate": {
         "label": "HiraxGate",
-        "site": "https://hxsolver-production.up.railway.app",
-        "api": "https://hxsolver-production.up.railway.app",
+        "site": "https://hirax.my.id",
+        "api": "https://hirax.my.id",
         "kind": "hiraxgate",
         "auth": "header",
         "note": "custom API, X-API-Key header, hCaptcha/ReCaptcha sinkron + Turnstile async",
@@ -150,7 +150,7 @@ DOMAIN_MAP = {
     "anti-captcha.com": "anticaptcha",
     "anticaptcha.com": "anticaptcha",
     "yescaptcha.com": "yescaptcha",
-    "hxsolver-production.up.railway.app": "hiraxgate",
+    "hirax.my.id": "hiraxgate",
 }
 
 ALIASES = {
