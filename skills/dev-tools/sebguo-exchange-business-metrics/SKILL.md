@@ -16,3 +16,15 @@ Return claim, arithmetic, disposition (keep, qualify, remove), and one concise U
 Example: 80 first traders among 200 registrants is 40% before screening. If 60 fee-paying traders remain among 150 eligible accounts, the two rates happen to match but neither cohort can replace the other.
 
 Keep unrelated outcomes in separate bullets. Tie each number to its own intervention, owner, population and time period. If two figures share only an employer, never imply that one caused the other.
+
+## Decision checks
+
+Choose the unit first. Acquisition uses distinct new funded customers, retention uses returning members of a fixed eligible cohort, revenue reconciles eligible fees less stated rebates, cost uses matched spend. Define windows and exclusions. Separate volume from revenue. Return numerator, denominator, unit, window and one reconciliation check.
+
+## Worked example
+
+100 funded accounts, 30 returned, 5 of those traded twice. Calculate return rate.
+
+30% by account, deduplicate trades.
+
+**Boundary case** — The eligible cohort is empty. Return undefined and explain the zero denominator.

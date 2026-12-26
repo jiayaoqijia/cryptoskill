@@ -1,0 +1,13 @@
+{
+  "name": "trading-agent-extras",
+  "version": "1.0.0",
+  "type": "commonjs",
+  "description": "Two add-on skills for trading agents: migrate an existing bot's secrets, and keep pasted addresses on the executor",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/ronadoai/trading-agent-extras" },
+  "homepage": "https://github.com/ronadoai/trading-agent-extras#readme",
+  "keywords": ["ai-agent", "trading", "migration", "clipboard", "solana", "claude-skills"],
+  "engines": { "node": ">=18" },
+  "files": ["skills", "README.md"],
+  "peerDependencies": { "trading-agent-skills": ">=1.0.0" }
+}

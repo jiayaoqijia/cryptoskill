@@ -17,3 +17,15 @@ Identify the target role, audience, region and seniority. When no advert is supp
 Write what the candidate decided, what changed and the evidence. Keep one idea per bullet. Include a relevant case link if it directly supports the sentence. Do not imply token approval authority, technical protocol work, market making or team management from marketing coordination. Do not claim that public reconstructions generated employer returns.
 
 Give a concise judgement, revised lines and unresolved evidence gaps. If a target is supplied, map each rewritten line to one criterion. For a review only, present suggestions in chat. Do not change files, post or apply unless requested.
+
+## Decision checks
+
+Select one track. Exchanges need customer stage and fee eligibility. Payments need settlement stage and currency. Institutional work needs mandate and counterparty type without client identities. Write one action and one bounded result. Include the exact validation question for the riskiest term. Do not equate signed accounts with active ones.
+
+## Worked example
+
+Draft a payments bullet for reviewing 40 failed settlements.
+
+State reviewed 40 failed settlements without asserting recovery.
+
+**Boundary case** — Only the incident count is known. Ask for the action before claiming ownership.

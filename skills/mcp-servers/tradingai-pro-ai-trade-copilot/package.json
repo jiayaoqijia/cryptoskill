@@ -1,0 +1,24 @@
+{
+  "name": "ai-trade-copilot",
+  "version": "1.0.0",
+  "description": "Agent rules for an AI trading copilot",
+  "bin": {
+    "ai-trade-copilot": "bin/cli.js"
+  },
+  "main": "lib/core.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ronadoai/ai-trade-copilot"
+  },
+  "keywords": [
+    "trading",
+    "crypto",
+    "market-data",
+    "agent",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

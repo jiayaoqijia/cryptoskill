@@ -16,3 +16,15 @@ Read the actual job requirements when supplied. Pair the strongest employer evid
 | Trading volume | Customer trading volume | Keep distinct from payments processed and revenue |
 
 Lead with the problem and decision. Retain technical specificity where useful. Preserve who led local delivery and who supported wider expansion. If the audience spans both sectors, provide a specialist version and a general version with identical facts. Do not include inferred work authorisation or sponsorship statements. Review requests stay read-only.
+
+## Decision checks
+
+Preserve the original term beside its functional equivalent. For a bank explain control, reconciliation and settlement. For a technology team explain activation, instrumentation and exceptions. Provide both variants plus a list of meanings that cannot transfer. Do not imply regulated responsibility from platform experience.
+
+## Worked example
+
+Translate wallet onboarding for banking and product readers.
+
+Separate customer setup from regulated account approval.
+
+**Boundary case** — The candidate only wrote FAQs. Limit both variants to user guidance.

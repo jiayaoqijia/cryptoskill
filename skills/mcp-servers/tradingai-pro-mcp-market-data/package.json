@@ -1,0 +1,24 @@
+{
+  "name": "mcp-market-data",
+  "version": "1.0.0",
+  "description": "Market data MCP server for trading agents",
+  "bin": {
+    "mcp-market-data": "bin/cli.js"
+  },
+  "main": "lib/core.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ronadoai/mcp-market-data"
+  },
+  "keywords": [
+    "trading",
+    "crypto",
+    "market-data",
+    "agent",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

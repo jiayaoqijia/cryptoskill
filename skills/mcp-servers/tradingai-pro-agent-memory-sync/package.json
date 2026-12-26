@@ -1,0 +1,24 @@
+{
+  "name": "agent-memory-sync",
+  "version": "1.0.0",
+  "description": "Keep agent memory files in sync",
+  "bin": {
+    "agent-memory-sync": "bin/cli.js"
+  },
+  "main": "lib/core.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ronadoai/agent-memory-sync"
+  },
+  "keywords": [
+    "trading",
+    "crypto",
+    "market-data",
+    "agent",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

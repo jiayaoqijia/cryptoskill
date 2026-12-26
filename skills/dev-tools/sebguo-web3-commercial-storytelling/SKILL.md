@@ -14,3 +14,15 @@ Produce three matched versions using one evidence set:
 - Interview outline with situation, decision, action, result and reflection. Add one follow-up question about a trade-off or counterfactual if necessary.
 
 If event attendance was 1,000 and 40% of non-account holders registered, do not claim 400 signups unless all attendees lacked accounts. State the eligible group verbatim. Keep client names and non-public deal terms private.
+
+## Decision checks
+
+Construct a STAR answer with a single commercial decision at its centre. Separate personal action from the team outcome, name a rejected alternative and identify what would change the decision. Return a spoken version and two follow-up probes. State unmeasured impact explicitly instead of inventing uplift.
+
+## Worked example
+
+Tell a STAR story about testing a channel with no outcome yet.
+
+End with the observed pilot milestone and open measurement.
+
+**Boundary case** — No alternative is documented. Ask what else was considered.
