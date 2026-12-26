@@ -2,7 +2,7 @@
 name: orbit-portfolio
 description: Portfolio reporting and (in read-write builds) mandate-governed execution for Safes. Use when the user asks about NAV, positions, idle balances, guardrails, curator market context, or wants to act (rebalance, deposit, withdraw, swap, harvest, exit). Read-only builds only report. You cannot approve reviews or activate a mandate.
 metadata:
-  version: 0.1.20-rc.1
+  version: 0.1.20
   reviewed_against: 0.1.4
 ---
 
@@ -87,7 +87,7 @@ only for base units. A position param from `list_actions` that is a token amount
 Its `amount_units` says so; the token's `decimals` are in `get_balances`. Other `uint` params keep their own scale. Tokens may be named by symbol, except in `get_portfolio` `tokens` and
 `get_oracle_price` `base`/`quote`, which take 0x addresses (a quote's `input.token`, `output.token`).
 A harvest is a `kind: "harvest"` action from `list_actions` with its params; leave its swap orders
-out (no tool builds one, and a quote id is not one), and swap the harvested tokens afterwards.
+out (a harvest with swap orders is refused), and swap the harvested tokens afterwards.
 A harvest with `claims_rewards: true` claims the Safe's rewards: pass it with no params, and Orbit fills the claim for this Safe only; `nothing_to_claim: true` is an answer, not a failure, so say so and move on.
 
 SWAPS AND HARVESTS NEED NO MANDATE ONLY UNTIL LIMITS ARE FIRST SIGNED.

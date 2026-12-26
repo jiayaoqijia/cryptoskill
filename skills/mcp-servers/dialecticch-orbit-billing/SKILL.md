@@ -2,7 +2,7 @@
 name: orbit-billing
 description: Plans, payments and package access in Orbit. Load when the user asks about their plan, a price, a payment or renewal, a credential, why a feed stopped, or why a paid package will not install.
 metadata:
-  version: 0.1.20-rc.1
+  version: 0.1.20
   reviewed_against: 0.1.6
   author: Dialectic Atelier AG
 ---

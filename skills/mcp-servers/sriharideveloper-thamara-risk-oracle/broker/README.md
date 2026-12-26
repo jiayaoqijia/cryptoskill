@@ -1,10 +1,10 @@
 # Thamara Live Read-Only Alpaca Broker Receipts (`Play #5`)
 
-- **Updated (UTC):** `2026-12-25T09:25:36+00:00`
+- **Updated (UTC):** `2026-12-26T08:58:00+00:00`
 - **Broker Feed:** `alpaca_paper` *(strict HTTP `GET`-only receipts; all PII & account numbers stripped)*
 - **NAV / Equity:** `$99,839.86` (`+0.00%` today) · **Cash Reserve:** `35.9%` (`$35,828.14`)
 - **Trailing 1M Broker History:** `-0.30%` return · Max DD `2.83%` · Sharpe `-0.484`
-- **Chain Integrity:** `VALID` (`verified 10 chained records`) · **OpenTimestamps:** `2026-12-25_receipt.json.ots` (`upgraded: 9`)
+- **Chain Integrity:** `VALID` (`verified 11 chained records`) · **OpenTimestamps:** `2026-12-26_receipt.json.ots` (`upgraded: 10`)
 
 ## Current Open Positions
 
