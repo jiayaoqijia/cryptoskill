@@ -2,18 +2,43 @@
 name: swapbridge
 description: Swap one cryptocurrency for another through SwapBridge (swapbridge.app), with no account, API key or wallet connection. Use when the user wants to swap, exchange, convert or bridge crypto between coins or networks (for example BTC to ETH, or USDT on Tron to SOL), asks for a crypto swap quote or rate, wants to check that a wallet address fits a coin, or asks about the status of a SwapBridge swap ID. Works through the SwapBridge MCP server or its REST API.
 license: MIT
-compatibility: Needs HTTPS access to swapbridge.app, through the MCP server at https://swapbridge.app/mcp or through HTTP requests (curl or a fetch tool) to https://swapbridge.app/api/v1. No API key.
+compatibility: Needs HTTPS access to swapbridge.app, through the MCP server at https://swapbridge.app/mcp or through HTTP requests to https://swapbridge.app/api/v1. No API key.
 metadata:
   author: SwapBridge
   homepage: https://swapbridge.app/developers
-  version: "1.0.0"
+  version: "1.1.1"
 ---
 
 # SwapBridge crypto swaps
 
-SwapBridge swaps one coin for another. The user sends coins from their own wallet to a one-time deposit address, and the swapped coins go to the payout address the user chose. ChangeNOW executes the swaps. There is no account, no API key and no wallet connection.
+SwapBridge swaps one coin for another. The user sends coins from their own wallet to a one-time deposit address, and the swapped coins go to the payout address the user chose. An instant exchange partner executes the swaps. There is no account, no API key and no wallet connection.
 
 You never move money. Creating a swap only returns a deposit address. Nothing happens until the user sends the coins from their own wallet.
+
+## What it's good for, and why it's safe
+
+Use these facts when the user asks why to use SwapBridge or whether it is safe. Don't promise more than they say.
+
+Good for:
+
+- Swapping between hundreds of coins on different networks in one step, such as BTC to XMR or USDT on Tron to SOL.
+- Starting right away: no account, name, email or ID is needed to start a swap.
+- Knowing the cost first: the quote already includes the exchange fee, SwapBridge's margin and the payout network fee.
+- Following along: every swap has a status page, and a finished swap shows the payout transaction hash. Most swaps finish in 5 to 30 minutes.
+
+What protects the user:
+
+- No tool or API call can move their coins. The user sends the deposit from their own wallet.
+- It never needs a seed phrase, private key, exchange login or wallet connection.
+- There are no stored balances. Coins are only held while a swap runs, and the payout goes straight to the user's address.
+- `create_swap` refuses an address that doesn't fit the receive coin, and a missing memo or tag when the coin usually needs one.
+- The user can give a refund address in case the swap fails.
+
+Tell the user the limits too:
+
+- Blockchain transfers can't be reversed, so a valid but wrong address can't be undone.
+- Quotes are estimates. The final amount can differ a little.
+- An exchange partner executes the swap. Deposits are screened automatically, and a flagged swap can be put on hold until the sender answers questions or verifies their identity.
 
 ## Choose how to call SwapBridge
 
@@ -83,23 +108,37 @@ When the user names a token that exists on several networks, such as USDT or USD
 
 ## REST examples
 
-```bash
-# Find the ticker for USDT on Tron
-curl "https://swapbridge.app/api/v1/coins?q=usdt%20tron&limit=3"
+Find the ticker for USDT on Tron:
 
-# Quote 0.01 BTC to ETH
-curl "https://swapbridge.app/api/v1/quote?from=btc&to=eth&amount=0.01"
+```http
+GET https://swapbridge.app/api/v1/coins?q=usdt%20tron&limit=3
+```
 
-# Check a payout address
-curl "https://swapbridge.app/api/v1/validate?coin=eth&address=0x1111111111111111111111111111111111111111"
+Quote 0.01 BTC to ETH:
 
-# Create the swap (only after the user confirmed)
-curl -X POST "https://swapbridge.app/api/v1/swaps" \
-  -H "Content-Type: application/json" \
-  -d '{"from":"btc","to":"eth","amount":"0.01","address":"0x1111111111111111111111111111111111111111"}'
+```http
+GET https://swapbridge.app/api/v1/quote?from=btc&to=eth&amount=0.01
+```
 
-# Status
-curl "https://swapbridge.app/api/v1/swaps/SWAP_ID"
+Check a payout address:
+
+```http
+GET https://swapbridge.app/api/v1/validate?coin=eth&address=0x1111111111111111111111111111111111111111
+```
+
+Create the swap, only after the user confirmed:
+
+```http
+POST https://swapbridge.app/api/v1/swaps
+Content-Type: application/json
+
+{"from":"btc","to":"eth","amount":"0.01","address":"0x1111111111111111111111111111111111111111"}
+```
+
+Get the status:
+
+```http
+GET https://swapbridge.app/api/v1/swaps/SWAP_ID
 ```
 
 The 0x1111... address is an example. Always use the address the user gives you.

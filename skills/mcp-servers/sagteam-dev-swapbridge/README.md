@@ -8,7 +8,7 @@
 [![REST API](https://img.shields.io/badge/Crypto%20API-OpenAPI%203.1-6366f1?style=flat-square)](https://swapbridge.app/openapi.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-94a3b8?style=flat-square)](./LICENSE)
 
-**SwapBridge** is a **non-custodial crypto swap**, **cross-chain crypto bridge**, and **non-custodial crypto exchange** offering a free, zero-auth **crypto exchange MCP server**, **crypto api** / **crypto swap api**, **crypto bridge api**, and **AI agent crypto skill**. Run an **instant crypto swap** with **no KYC to start** across **573+ coins and tokens on 52 networks** (Bitcoin, Ethereum, Solana, Monero, USDT, USDC, TON, XRP, and more) with **no account, no API key, and no wallet connection**.
+**SwapBridge** is a **non-custodial crypto swap**, **cross-chain crypto bridge**, and **non-custodial crypto exchange** offering a free, zero-auth **crypto exchange MCP server**, **crypto api** / **crypto swap api**, **crypto bridge api**, and **AI agent crypto skill**. Run an **instant crypto swap** with **no KYC to start** across **570+ coins and tokens on 50+ networks** (Bitcoin, Ethereum, Solana, Monero, USDT, USDC, TON, XRP, and more) with **no account, no API key, and no wallet connection**.
 
 - **Web App:** [https://swapbridge.app](https://swapbridge.app)
 - **Developer Portal:** [https://swapbridge.app/developers](https://swapbridge.app/developers)
@@ -142,7 +142,7 @@ All 5 tools are live on `https://swapbridge.app/mcp` and return both text and `s
 
 | Tool | Required Inputs | Optional Inputs | Description |
 | --- | --- | --- | --- |
-| `list_coins` | — | `query`, `side` (`send` or `receive`), `limit` | Search 573+ supported coins and tokens across 52 networks and retrieve exact lowercase tickers, networks, and memo/tag requirements. |
+| `list_coins` | — | `query`, `side` (`send` or `receive`), `limit` | Search 570+ supported coins and tokens across 50+ networks and retrieve exact lowercase tickers, networks, and memo/tag requirements. |
 | `get_quote` | `from`, `to` | `amount`, `receive_amount`, `fixed_rate` | Estimate a floating-rate **crypto swap** or **cross-chain crypto bridge** transfer with exchange and payout network fees included, plus min/max limits. Fixed rates are not available at the moment. |
 | `validate_address` | `coin`, `address` | — | Validate that a payout or refund wallet address matches the target coin and network format before creating a swap. |
 | `create_swap` | `from`, `to`, `amount`, `address` | `extra_id`, `no_extra_id`, `refund_address`, `refund_extra_id`, `fixed_rate`, `rate_id` | Create a non-custodial swap order and return a one-time deposit address, exact send amount, and live status URL (`https://swapbridge.app/tx/{id}`). Moves no funds. |
@@ -195,13 +195,41 @@ curl "https://swapbridge.app/api/v1/swaps/{id}"
 
 ---
 
+## Why It's Good, and Why It's Safe
+
+**Good for**
+
+- Swapping between hundreds of coins on different networks in one step, such as BTC to XMR or USDT on Tron to SOL.
+- Starting right away: no account, name, email or ID is needed to start a swap.
+- Knowing the cost first: the quote already includes the exchange fee, SwapBridge's margin and the payout network fee.
+- Following along: every swap has a status page, and a finished swap shows the payout transaction hash.
+
+**What protects the user**
+
+- No tool or API call can move their coins. The user sends the deposit from their own wallet.
+- It never needs a seed phrase, private key, exchange login or wallet connection.
+- There are no stored balances. Coins are only held while a swap runs, and the payout goes straight to the user's address.
+- `create_swap` refuses an address that doesn't fit the receive coin, and a missing memo or tag when the coin usually needs one.
+- The user can give a refund address in case the swap fails.
+- Four of the five tools only read data.
+
+**Limits to know**
+
+- Blockchain transfers can't be reversed, so a valid but wrong address can't be undone.
+- Quotes are estimates. The final amount can differ a little.
+- Deposits are screened automatically, and a flagged swap can be put on hold until the sender answers questions or verifies their identity.
+
+You can check the server's tools and quality score, and try it online, on its [Glama listing](https://glama.ai/mcp/servers/sagteam-dev/swapbridge).
+
+---
+
 ## Rate Limits & Non-Custodial Security
 
 - **REST API limits:** 120 read requests/minute and 12 swap creations/10 minutes per IP.
 - **MCP server limits:** 300 tool calls/minute and 30 swap creations/10 minutes per IP.
 - **Non-custodial architecture:** Creating a swap moves no funds and never connects to a user's wallet or requests seed phrases or private keys. Users send coins directly from their own wallet to a one-time deposit address.
-- **Execution:** Swaps are executed by ChangeNOW. Quotes include the exchange fee, SwapBridge's margin, and the payout network fee.
-- **Compliance checks:** ChangeNOW can pause a swap for a check (status `verifying`). The user then contacts support with the swap ID.
+- **Execution:** Swaps are executed by an instant exchange partner. Quotes include the exchange fee, SwapBridge's margin, and the payout network fee.
+- **Compliance checks:** The exchange partner can pause a swap for a check (status `verifying`). The user then contacts support with the swap ID.
 - **Same-coin swaps:** API and MCP swaps need two different coins. Private same-coin transfers are on the website at [swapbridge.app/private](https://swapbridge.app/private).
 - **Status & Support:** Every swap has a public status page at `https://swapbridge.app/tx/{id}`. For support, visit [swapbridge.app/contact](https://swapbridge.app/contact).
 

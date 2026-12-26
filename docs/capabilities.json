@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T18:28:58.245740+00:00",
+  "generated_at": "2026-12-26T00:42:51.239938+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -187241,7 +187241,7 @@
     },
     "mcp-servers/sagteam-dev-swapbridge": {
       "name": "swapbridge",
-      "execution_model": "unsigned_tx_builder",
+      "execution_model": "local_executor",
       "capabilities": {
         "auto_invocable": {
           "value": null,
@@ -187279,7 +187279,7 @@
           "source": "extracted"
         },
         "requires_private_key": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -303649,8 +303649,8 @@
       "router_orchestrator": 282,
       "unknown": 619,
       "analysis_only": 310,
-      "unsigned_tx_builder": 133,
-      "local_executor": 123,
+      "unsigned_tx_builder": 132,
+      "local_executor": 124,
       "installer_bootstrap": 60,
       "custodial_executor": 22
     },
@@ -303662,7 +303662,7 @@
       "can_browse_web": 462,
       "can_spawn_subagents": 455,
       "can_move_funds": 371,
-      "requires_private_key": 762,
+      "requires_private_key": 763,
       "requires_hosted_operator": 509,
       "uses_remote_install_script": 61,
       "mutable_remote_runtime": 931
