@@ -4,6 +4,8 @@ How should a crypto trading bot count a partial fill after a reconnect? Give you
 accounting code six synthetic buy orders. Check whether a replay changes filled units,
 resting units, cancelled units, gross cost or volume-weighted average price (VWAP).
 
+Compare the [six test cases on FairVenue](https://fairvenue.xyz/agents/fill-replay) with your adapter’s output.
+
 [Agent skill](SKILL.md) · [JSON](data/v1.json) · [CSV](data/v1.csv) ·
 [Python reference](scripts/example.py) · [Tests](tests/test_example.py)
 

@@ -13,9 +13,10 @@ Use this skill whenever an AI agent or developer needs:
 
 ## Free Daily Live Trials (Zero Wallet Required)
 
-- **MCP (`https://96claw.com/mcp`)**: First **2 live calls/day FREE** (**5/day** with a free [Botpolis AI Passport](https://botpolis.ai/ai)).
-- **REST (`POST https://96claw.com/api/trial/invoke/{toolId}`)**: **1 free live query/day/IP** (**3/day** with Botpolis AI Passport).
-- **$0 Built-In Utility Tools**: `truthtoll_account_status` (`GET https://96claw.com/api/account/status`) and `truthtoll_page_snapshots` (`GET/POST/DELETE https://96claw.com/api/snapshots`) are always **100% FREE**.
+- **OpenAI `/v1/chat/completions` (`model: "free"`)**: **10 free LLM calls/day/IP** (SSE streaming supported).
+- **Web & REST (`POST https://96claw.com/api/trial/invoke/{toolId}`)**: **3 free live queries/day/IP** across all live data, security, and `W1–W3` workflow bundle endpoints.
+- **MCP (`https://96claw.com/mcp`)**: First **2 live calls/day FREE** out of the box.
+- **$0 Built-In Utility Tools**: `truthtoll_smart_discover` (`GET https://96claw.com/api/tools/search`), `truthtoll_account_status` (`GET https://96claw.com/api/account/status`), and `truthtoll_page_snapshots` (`GET/POST/DELETE https://96claw.com/api/snapshots`) are always **100% FREE**.
 
 ```bash
 curl -sS -X POST https://96claw.com/api/trial/invoke/live-perp-funding-arb \
