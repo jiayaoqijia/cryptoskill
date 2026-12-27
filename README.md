@@ -65,8 +65,8 @@ Quality Score (0-100) = Static (40) + Security (20) + Depth (40)
 
 | Grade | Score | Skills | Meaning |
 |-------|-------|--------|---------|
-| **A** | 80-100 | 16 | Production-ready, well-documented, secure |
-| **B** | 60-79 | 1070 | Good quality, minor gaps |
+| **A** | 80-100 | 15 | Production-ready, well-documented, secure |
+| **B** | 60-79 | 1071 | Good quality, minor gaps |
 | **C** | 40-59 | 3689 | Usable but significant gaps |
 | **D** | 20-39 | 136 | Minimal quality, use with caution |
 
