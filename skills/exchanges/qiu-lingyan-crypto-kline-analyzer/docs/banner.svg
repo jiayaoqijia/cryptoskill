@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="Crypto Kline Analyzer">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/>
+      <stop offset="0.55" stop-color="#101a2e"/>
+      <stop offset="1" stop-color="#0d2b27"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f0b90b"/>
+      <stop offset="0.55" stop-color="#ffd95a"/>
+      <stop offset="1" stop-color="#4ade80"/>
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4ade80" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#4ade80" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="320" rx="22" fill="url(#bg)"/>
+  <rect width="1280" height="320" rx="22" fill="url(#grid)"/>
+
+  <g opacity="0.9">
+    <path d="M 700 236 L 760 214 L 820 224 L 880 178 L 940 192 L 1000 150 L 1060 164 L 1120 118 L 1180 132 L 1240 84"
+          fill="none" stroke="#4ade80" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" filter="url(#glow)"/>
+    <path d="M 700 236 L 760 214 L 820 224 L 880 178 L 940 192 L 1000 150 L 1060 164 L 1120 118 L 1180 132 L 1240 84 L 1240 280 L 700 280 Z"
+          fill="url(#area)"/>
+    <g stroke-width="1.6">
+      <line x1="740" y1="196" x2="740" y2="250" stroke="#4ade80"/>
+      <rect x="732" y="206" width="16" height="32" rx="2" fill="#4ade80"/>
+      <line x1="800" y1="186" x2="800" y2="236" stroke="#f87171"/>
+      <rect x="792" y="196" width="16" height="26" rx="2" fill="#f87171"/>
+      <line x1="860" y1="160" x2="860" y2="214" stroke="#4ade80"/>
+      <rect x="852" y="172" width="16" height="28" rx="2" fill="#4ade80"/>
+      <line x1="920" y1="148" x2="920" y2="206" stroke="#f87171"/>
+      <rect x="912" y="166" width="16" height="24" rx="2" fill="#f87171"/>
+      <line x1="980" y1="120" x2="980" y2="176" stroke="#4ade80"/>
+      <rect x="972" y="132" width="16" height="30" rx="2" fill="#4ade80"/>
+      <line x1="1040" y1="112" x2="1040" y2="166" stroke="#4ade80"/>
+      <rect x="1032" y="124" width="16" height="26" rx="2" fill="#4ade80"/>
+      <line x1="1100" y1="84" x2="1100" y2="144" stroke="#f87171"/>
+      <rect x="1092" y="102" width="16" height="28" rx="2" fill="#f87171"/>
+      <line x1="1160" y1="68" x2="1160" y2="126" stroke="#4ade80"/>
+      <rect x="1152" y="80" width="16" height="30" rx="2" fill="#4ade80"/>
+    </g>
+  </g>
+
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+    <text x="64" y="92" fill="#7dd3fc" font-size="19" letter-spacing="4" font-weight="600">AGENT SKILL · BINANCE PUBLIC DATA</text>
+    <text x="62" y="156" fill="url(#title)" font-size="66" font-weight="800">Crypto Kline Analyzer</text>
+    <text x="64" y="206" fill="#dbeafe" font-size="25" font-weight="400">Ask your agent about any coin. Get a structured technical readout.</text>
+    <text x="64" y="246" fill="#94a3b8" font-size="19">MA · MACD · RSI · Bollinger · Patterns · Volume · Multi-timeframe · Backtest</text>
+    <g font-size="16" font-weight="600">
+      <rect x="64" y="268" width="176" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14"/>
+      <text x="152" y="290" text-anchor="middle" fill="#e2e8f0">No API key</text>
+      <rect x="252" y="268" width="176" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14"/>
+      <text x="340" y="290" text-anchor="middle" fill="#e2e8f0">No server</text>
+      <rect x="440" y="268" width="236" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14"/>
+      <text x="558" y="290" text-anchor="middle" fill="#e2e8f0">Python stdlib only</text>
+    </g>
+  </g>
+</svg>
