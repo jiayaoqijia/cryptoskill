@@ -157,11 +157,12 @@ your existing HL USDC. Only dexes that settle in a different token (e.g. HYNA â†
 USDE) need `hlSwapCollateral` first. The account must be a **unified account**
 (`hlEnableTrading`) to share margin across dexes.
 
-**Reading builder positions is dex-scoped.** A `xyz:NVDA` position lives under the
-`xyz` dex's isolated account, **not** the default clearinghouse â€” query
-`getHlClearinghouseState({ userAddress, dex: 'xyz' })`. The default query (and
-`getHlClearinghouseStateAll`, which omits `xyz`) returns it empty, which looks
-like "the order never filled" when it actually did.
+**Reading builder positions.** A `xyz:NVDA` position lives under the `xyz` dex's
+isolated account, **not** the default clearinghouse. `getPerpPositions` and
+`getHlAccountState` read every dex, so use those to confirm a fill. The raw
+`getHlClearinghouseState` read is dex-scoped: pass `{ userAddress, dex: 'xyz' }`.
+Without `dex` (and in `getHlClearinghouseStateAll`, which omits `xyz`) it returns
+the position empty, which looks like "the order never filled" when it did.
 
 ## Query Positions & Account State
 
@@ -169,10 +170,10 @@ Positions live on the **managed** EVM wallet (from sign-in / `getManagedUser`), 
 reads take that address; writes take the control wallet.
 
 ```typescript
-// Get open positions
+// Get open positions (main perp dex and every builder dex)
 const positions = await skill.getPerpPositions({
   walletAddress: managedEvmAddress,
-  coin: 'BTC',   // optional filter
+  coin: 'BTC',   // optional filter; builder markets as 'xyz:NVDA'
 });
 // Each: { coin, side, size, entryPrice, markPrice, leverage, unrealizedPnl, liquidationPrice }
 

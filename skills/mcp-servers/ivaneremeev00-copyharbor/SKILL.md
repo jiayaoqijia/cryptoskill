@@ -7,7 +7,7 @@ compatibility: Needs internet access. The self-hosted bot needs uv, git and Linu
 
 # CopyHarbor
 
-CopyHarbor (https://copy.tgharbor.fyi) copies Hyperliquid wallets from the user's own account. Its open-source engine is `hypertape-copy`. This skill is for version 1.4.0.
+CopyHarbor (https://copy.tgharbor.fyi) copies Hyperliquid wallets from the user's own account. Its open-source engine is `hypertape-copy`. This skill is for version 1.4.1.
 
 - Cost: $0 subscription, free Paper Mode, 0.03% builder fee per live copied fill (opens and closes), on top of Hyperliquid's own fee.
 - Non-custodial: a trade-only agent key signs orders. It cannot withdraw, but it can lose money by trading.

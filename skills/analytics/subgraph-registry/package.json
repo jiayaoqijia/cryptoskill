@@ -1,6 +1,6 @@
 {
   "name": "subgraph-registry-mcp",
-  "version": "0.13.8",
+  "version": "0.13.11",
   "mcpName": "io.github.PaulieB14/subgraph-registry-mcp",
   "description": "MCP server for agent-friendly subgraph discovery and opt-in querying on The Graph Network. Better search than official subgraph-MCP, real 30-day query volume, contract-first lookup, plus opt-in schema and execute_query. Search/recommend stay discovery and never auto-query. No private key in the package.",
   "type": "module",
@@ -37,7 +37,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/PaulieB14/subgraph-registry.git"
+    "url": "git+https://github.com/PaulieB14/subgraph-registry.git"
   },
   "author": "PaulieB14",
   "license": "MIT",
