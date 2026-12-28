@@ -258,7 +258,8 @@ class TestPhase2And3Regressions(unittest.TestCase):
             ],
         ):
             res = tls_scanner.check_tls_endpoint("127.0.0.1", 8443, scope_data=scope, scope_schema=self.scope_schema, timeout=0.5)
-        self.assertEqual(res["scan_status"], "completed_with_findings")
+        self.assertEqual(res["scan_status"], "partial")
+        self.assertIn("SSLv3", res["unresolved_protocols"])
         self.assertTrue(res["tls10_supported"])
         self.assertFalse(res["tls11_supported"])
         self.assertEqual(res["protocol_support"]["SSLv3"]["status"], "not_testable_here")

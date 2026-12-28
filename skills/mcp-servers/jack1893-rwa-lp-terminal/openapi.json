@@ -1,0 +1,308 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RWA LP Pools API & Remote MCP Server",
+    "version": "1.0.1",
+    "summary": "Live on-chain REST API & zero-install Remote MCP server for RWA (Real-World Asset) liquidity pools — tokenized US stocks & ETFs across 5 blockchains.",
+    "description": "Query live on-chain RWA liquidity pools (tokenized stocks & ETFs including NVDA, TSLA, AAPL, GOOGL, MU, SPY, QQQ, SpaceX, Anthropic) across Ethereum, Solana, Base, BNB Smart Chain (BSC), and Robinhood Chain. Returns realized Net LP Fees after live on-chain protocol fee switches, ±20% and ±10% active-liquidity diluted $/1k yields, MM/JIT active concentration (activeConc), Aero ve(3,3) staked percentages, and Metric Oracle AMM 5-minute post-trade markout. Free tier requires zero API key (60 req/min per IP, 21 Net LP fields). Optional Pro tier ($29/mo or $290/yr via https://rwalp.app/pricing) unlocks 300 req/min (500k/mo fair-use), <=60s priority freshness, 38 raw fields, meme-stock pairs, CSV export, and /api/pro/signals. Remote MCP Server endpoint: https://rwalp.app/mcp (Streamable HTTP JSON-RPC 2.0).",
+    "termsOfService": "https://rwalp.app/terms",
+    "contact": {
+      "name": "RWA LP Terminal (@Jack18vXv)",
+      "url": "https://rwalp.app/docs",
+      "email": "info@rwalp.app"
+    }
+  },
+  "externalDocs": {
+    "description": "Developer Docs, MCP Quickstart & AI Skill Guide",
+    "url": "https://rwalp.app/docs"
+  },
+  "servers": [
+    {
+      "url": "https://rwalp.app",
+      "description": "Production Edge API & Remote MCP Server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Pools API",
+      "description": "Compact filterable RWA LP pools feed (JSON & Pro CSV)"
+    },
+    {
+      "name": "Pro Signals",
+      "description": "Yield spikes, hot Vol/TVL momentum, dilution watch, and top wide-range pools (Pro API key)"
+    },
+    {
+      "name": "Analytics & Detail",
+      "description": "Cross-chain market snapshot, 5-chain hourly Net LP fee analytics, and live per-pool RPC detail"
+    },
+    {
+      "name": "Remote MCP Server",
+      "description": "Streamable HTTP JSON-RPC 2.0 Model Context Protocol endpoint for AI agents and IDEs"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Optional Pro API key (rwalp_pro_...). Omit for Free tier access (60 req/min)."
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Optional Pro API key passed as Authorization: Bearer rwalp_pro_..."
+      }
+    },
+    "schemas": {
+      "PoolRecord": {
+        "type": "object",
+        "description": "21 core Net LP Fee fields returned on Free tier (38 fields with Pro raw=true).",
+        "properties": {
+          "id": { "type": "string", "description": "On-chain pool address or pool ID" },
+          "pair": { "type": "string", "example": "NVDAon/USDC" },
+          "ticker": { "type": ["string", "null"], "example": "NVDA", "description": "Canonical underlying equity/ETF ticker" },
+          "chain": { "type": "string", "enum": ["ethereum", "solana", "base", "bsc", "robinhood"] },
+          "venue": { "type": ["string", "null"], "example": "Community V3" },
+          "poolType": { "type": "string", "example": "V3", "description": "AMM pool structure: V3, CL, CLMM, Standard (full-range 1x), or Active (Metric oracle bins)" },
+          "mechanism": { "type": "string", "enum": ["wide_v3", "mm_tight", "oracle_amm"] },
+          "feePct": { "type": ["number", "null"], "example": 1.0, "description": "Swap fee percentage (0 for Oracle AMM)" },
+          "protocolFeePct": { "type": ["number", "null"], "example": 0, "description": "Live on-chain protocol fee switch percentage deducted before LP distribution" },
+          "stakedPct": { "type": ["number", "null"], "description": "Percentage of active liquidity staked in ve(3,3) gauge (Aero Slipstream only)" },
+          "tvlUsd": { "type": "integer", "example": 1850000 },
+          "vol24h": { "type": "integer", "example": 420000 },
+          "fees24h": { "type": "number", "description": "Realized 24h Net LP fees in USD (after protocol fee switch)" },
+          "fees7d": { "type": ["number", "null"], "description": "Cumulative 7d Net LP fees in USD (null until 7d continuous history exists)" },
+          "feePer1k20_24h": { "type": ["number", "null"], "description": "Realized 24h Net USD earned per $1,000 deposited at ±20% range (with active-liquidity dilution)" },
+          "feePer1k20_7d": { "type": ["number", "null"], "description": "Cumulative 7d Net USD earned per $1,000 deposited at ±20% range (swap-exact L on EVM)" },
+          "feePer1k10_24h": { "type": ["number", "null"], "description": "Realized 24h Net USD earned per $1,000 deposited at ±10% range" },
+          "activeConc": { "type": ["number", "null"], "description": "On-chain active liquidity concentration multiplier V_virtual / TVL (>=100x flags MM-tight dilution)" },
+          "metricMarkout7dPer1k": { "type": ["number", "null"], "description": "Metric Oracle AMM 7d 5-minute post-trade markout per $1,000 TVL (signed USD)" },
+          "metricMarkout7d": { "type": ["number", "null"], "description": "Metric Oracle AMM cumulative 7d 5-minute post-trade markout (signed USD)" },
+          "executeUrl": { "type": ["string", "null"], "format": "uri" }
+        },
+        "required": ["id", "pair", "chain", "poolType", "mechanism", "tvlUsd", "vol24h", "fees24h"]
+      },
+      "PoolsResponse": {
+        "type": "object",
+        "properties": {
+          "v": { "type": "integer", "example": 1 },
+          "schema": { "type": "string", "example": "https://rwalp.app/skill.md" },
+          "mcpEndpoint": { "type": "string", "example": "https://rwalp.app/mcp" },
+          "updatedAt": { "type": "integer" },
+          "updatedIso": { "type": ["string", "null"], "format": "date-time" },
+          "notes": { "type": "object" },
+          "filters": { "type": "object" },
+          "count": { "type": "integer" },
+          "totalMatched": { "type": "integer" },
+          "pools": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PoolRecord" }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" },
+          "pricingUrl": { "type": "string" },
+          "contact": { "type": "string" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/pools.json": {
+      "get": {
+        "operationId": "listRwaLpPools",
+        "tags": ["Pools API"],
+        "summary": "List and filter on-chain RWA (tokenized stock) liquidity pools",
+        "description": "Compact, self-documenting, filterable feed of live tokenized equity & ETF LP pools across Ethereum, Solana, Base, BSC, and Robinhood Chain. Returns 21 core Net LP fields on Free tier (60 req/min, no key required) and up to 38 raw fields + meme pairs + CSV export with a Pro API key.",
+        "security": [{}, { "ApiKeyHeader": [] }, { "BearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "description": "Underlying stock/ETF ticker or wrapped alias (e.g. NVDA, TSLA, $NVDA, NVDAon, SPCX, SpaceX, GOOGL)",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "chain",
+            "in": "query",
+            "description": "Filter by blockchain (aliases eth, sol, bnb, rh also accepted)",
+            "schema": { "type": "string", "enum": ["ethereum", "solana", "base", "bsc", "robinhood"] }
+          },
+          {
+            "name": "mechanism",
+            "in": "query",
+            "description": "Filter by objective AMM mechanism (aliases wide, mm, jit, oracle, metric also accepted)",
+            "schema": { "type": "string", "enum": ["wide_v3", "mm_tight", "oracle_amm"] }
+          },
+          {
+            "name": "minTvl",
+            "in": "query",
+            "description": "Minimum pool TVL in USD (0 to 100000000). Defaults to 20000; pass 1000 to include smaller pools.",
+            "schema": { "type": "integer", "default": 20000, "minimum": 0, "maximum": 100000000 }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of pools to return (1 to 1000).",
+            "schema": { "type": "integer", "default": 60, "minimum": 1, "maximum": 1000 }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Descending sort metric (nulls always sorted last).",
+            "schema": {
+              "type": "string",
+              "default": "fee1k20",
+              "enum": ["fee1k20", "fee1k20_7d", "fee1k10", "fees24h", "fees7d", "tvl", "vol24h", "apr24h", "markout7d"]
+            }
+          },
+          {
+            "name": "raw",
+            "in": "query",
+            "description": "[Pro API key] Include 17 additional raw analytics fields (grossFees24h/7d, lpFeeShare, effActiveV24/7d, reserves, swaps24h, 30d fees, momentumState, score).",
+            "schema": { "type": "boolean", "default": false }
+          },
+          {
+            "name": "includeMemes",
+            "in": "query",
+            "description": "[Pro API key] Include meme-paired tokenized stock pools.",
+            "schema": { "type": "boolean", "default": false }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "[Pro API key] Pass csv for direct RFC-4180 CSV download.",
+            "schema": { "type": "string", "enum": ["json", "csv"], "default": "json" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Filtered RWA LP pools snapshot",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/PoolsResponse" } },
+              "text/csv": { "schema": { "type": "string" } }
+            }
+          },
+          "401": { "description": "Invalid, expired, or revoked Pro API key", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+          "403": { "description": "Pro-only parameter requested without a Pro API key", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+          "429": { "description": "Rate limit or monthly fair-use cap exceeded", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      }
+    },
+    "/api/pro/signals": {
+      "get": {
+        "operationId": "getProMarketSignals",
+        "tags": ["Pro Signals"],
+        "summary": "[Pro] Live 24h vs 7d yield spikes, hot momentum, dilution watch, and top wide-range RWA pools",
+        "security": [{ "ApiKeyHeader": [] }, { "BearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "chain",
+            "in": "query",
+            "description": "Optional chain filter (ethereum, solana, base, bsc, robinhood; aliases eth, sol, bnb, rh)",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per signal category (1-25, default 10)",
+            "schema": { "type": "integer", "default": 10, "minimum": 1, "maximum": 25 }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Structured Pro signals payload" },
+          "401": { "description": "Invalid or expired Pro API key" },
+          "403": { "description": "Pro API key required" },
+          "429": { "description": "Rate limit exceeded" }
+        }
+      }
+    },
+    "/api/market": {
+      "get": {
+        "operationId": "getFullRwaMarketSnapshot",
+        "tags": ["Analytics & Detail"],
+        "summary": "Full cross-chain RWA tokenized stocks market snapshot",
+        "description": "Complete macro summaries by chain/issuer, per-stock bestPool aggregations (aligned to ±20% yield), and all active pools >= $1,000 TVL. Large payload (>1 MB); prefer /api/pools.json or /mcp for AI agent tool calls.",
+        "security": [{}, { "ApiKeyHeader": [] }, { "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Full market JSON snapshot" }
+        }
+      }
+    },
+    "/api/fees": {
+      "get": {
+        "operationId": "getRwaFeeAnalytics",
+        "tags": ["Analytics & Detail"],
+        "summary": "5-chain hourly & daily Net LP fee time series (168h rolling)",
+        "security": [{}, { "ApiKeyHeader": [] }, { "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Rolling 7-day hourly and daily Net LP fees by chain and underlying stock" }
+        }
+      }
+    },
+    "/api/pool": {
+      "get": {
+        "operationId": "getRwaPoolDetail",
+        "tags": ["Analytics & Detail"],
+        "summary": "Live on-chain pool detail (OHLCV candles, swaps, LP positions & order flow)",
+        "description": "Free tier: 15 req/min per IP (10m cache). Pro tier: 60 req/min (60s priority freshness).",
+        "security": [{}, { "ApiKeyHeader": [] }, { "BearerAuth": [] }],
+        "parameters": [
+          { "name": "chain", "in": "query", "required": true, "schema": { "type": "string", "enum": ["ethereum", "solana", "base", "bsc", "robinhood"] } },
+          { "name": "id", "in": "query", "required": true, "schema": { "type": "string" }, "description": "On-chain pool address / ID" },
+          { "name": "tf", "in": "query", "schema": { "type": "string", "enum": ["15m", "1h", "4h", "1d"], "default": "1h" } }
+        ],
+        "responses": {
+          "200": { "description": "Live per-pool analytics payload" },
+          "400": { "description": "Invalid chain or pool ID" },
+          "429": { "description": "Rate limit exceeded" }
+        }
+      }
+    },
+    "/mcp": {
+      "get": {
+        "operationId": "getMcpDiscoveryManifest",
+        "tags": ["Remote MCP Server"],
+        "summary": "Remote MCP Server discovery manifest",
+        "description": "Returns transport metadata, supported MCP protocol versions, tier limits, client config snippet, and all 5 exposed MCP tools.",
+        "responses": {
+          "200": { "description": "MCP server discovery JSON" }
+        }
+      },
+      "post": {
+        "operationId": "callRemoteMcpServer",
+        "tags": ["Remote MCP Server"],
+        "summary": "Streamable HTTP JSON-RPC 2.0 MCP Server endpoint",
+        "description": "Zero-install Remote MCP Server supporting MCP 2025-11-25, 2025-06-18, 2025-03-26, and 2024-11-05. Tools: find_stock_lp_pools, compare_idle_vs_lp, inspect_pool_risks, get_rwa_market_summary, and [Pro] get_pro_market_signals. JSON-RPC batches (1-20 items, max 64 KB) count each item against the rate limit.",
+        "security": [{}, { "ApiKeyHeader": [] }, { "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jsonrpc": { "type": "string", "const": "2.0" },
+                  "id": { "type": ["string", "integer"] },
+                  "method": { "type": "string", "example": "tools/call" },
+                  "params": { "type": "object" }
+                },
+                "required": ["jsonrpc", "method"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "JSON-RPC 2.0 response (or text/event-stream when Accept is SSE-only)" },
+          "202": { "description": "Notification accepted" },
+          "413": { "description": "Payload exceeds 64 KB limit" },
+          "429": { "description": "Rate limit or monthly fair-use cap exceeded" }
+        }
+      }
+    }
+  }
+}

@@ -244,11 +244,28 @@ _HEREDOC_RE = re.compile(r"(<<-?\s*['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?[ \t]*\n)
 # Multiline triple-quoted strings (Python / Kotlin / Dart / Groovy)
 _TRIPLE_QUOTE_RE = re.compile(r"""(?i)(?<![A-Za-z0-9_])([bfru]{0,2})('''|\"\"\")([\s\S]*?)(?:\2|\Z)""")
 
+# XML comments (including unclosed fail-closed) and CDATA sections
+_XML_COMMENT_RE = re.compile(r"<!--([\s\S]*?)(?:-->|\Z)")
+_XML_CDATA_RE = re.compile(r"<!\[CDATA\[([\s\S]*?)(?:\]\]>|\Z)")
+
 # Config-style key=val or key: val in .env / YAML / TOML / INI snippets (unquoted right-hand values, linear non-backtracking)
 _CONFIG_UNQUOTED_KV_RE = re.compile(
-    r"""(?m)^([ \t]*(?:\d+:[ \t]+)?(?:-[ \t]+|export[ \t]+|ENV[ \t]+)?[A-Za-z0-9_.-]+\s*[:=]\s*)([^\s'\"`#{\[<][^\r\n#]*?)([ \t]*(?:#.*)?)$"""
+    r"""(?m)^([ \t]*(?:\d+:[ \t]+)?(?:-[ \t]+|export[ \t]+|ENV[ \t]+)?[A-Za-z_][A-Za-z0-9_.-]*\s*[:=]\s*)([^\s'\"`#{\[<][^\r\n#]*?)([ \t]*(?:#.*)?)$"""
 )
-_XML_VALUE_RE = re.compile(r"(<([A-Za-z0-9_:-]+)(?:\s[^>]*)?>)([^<\r\n]+)(</\2>)")
+# Docker space-separated ENV syntax: `ENV DB_PASSWORD my-secret`
+_DOCKER_SPACE_ENV_RE = re.compile(
+    r"""(?m)^([ \t]*(?:\d+:[ \t]+)?ENV[ \t]+[A-Za-z_][A-Za-z0-9_]*[ \t]+)([^\s'\"`#=][^\r\n#]*?)([ \t]*(?:#.*)?)$"""
+)
+_XML_VALUE_RE = re.compile(r"(<([A-Za-z0-9_:-]+)(?:\s[^>]*)?>)([^<]+)(</\2>)")
+_YAML_BLOCK_HEADER_RE = re.compile(
+    r"""^([ \t]*(?:(\d+:[ \t]+))?(?:-[ \t]+)?)([A-Za-z0-9_."'-]+)\s*:\s*([|>](?:[+-]?\d*|\d*[+-]?))([ \t]*(?:#.*)?)$"""
+)
+_STRICT_CODE_CALL_RE = re.compile(
+    r"^(?:new[ \t]+)?[A-Za-z_$][A-Za-z0-9_$.]*\s*\([^()\r\n]*\)\s*;?$"
+)
+_SENSITIVE_KEY_NAME_RE = re.compile(
+    r"(?i)(?:pass(?:word|wd|phrase)?|pwd|secret|token|key|cred(?:ential)?|auth|private|cert|pem|dsn|salt|seed|pin)"
+)
 
 
 def is_allowed_structural_token(value: str) -> bool:
@@ -422,6 +439,68 @@ def _mask_comments(text: str) -> str:
     return "".join(out)
 
 
+def _mask_multiline_preserving_lines(body: str, marker: str = REDACTED) -> str:
+    """Replace multiline text with marker(s) while preserving exact line count (1:1 newline correspondence)."""
+    nl_count = body.count("\n")
+    if nl_count == 0:
+        return marker
+    return "\n".join([marker] * (nl_count + 1))
+
+
+def _mask_yaml_block_scalars(text: str, *, mask_all_keys: bool) -> str:
+    """Mask YAML block scalar bodies (`key: |` / `key: >`), preserving 1:1 line count."""
+    lines = text.splitlines()
+    if not lines:
+        return text
+    out: list[str] = []
+    i = 0
+    n = len(lines)
+    while i < n:
+        ln = lines[i]
+        m = _YAML_BLOCK_HEADER_RE.match(ln)
+        if not m:
+            out.append(ln)
+            i += 1
+            continue
+        prefix_all, line_num_prefix, raw_key = m.group(1), m.group(2) or "", m.group(3).strip("'\"")
+        should_mask_block = mask_all_keys or bool(_SENSITIVE_KEY_NAME_RE.search(raw_key))
+        out.append(ln)
+        if not should_mask_block:
+            i += 1
+            continue
+        # Measure YAML indentation after any `123: ` line-number prefix
+        no_num = ln[len(line_num_prefix) :] if line_num_prefix and ln.startswith(line_num_prefix) else ln
+        header_indent = len(no_num) - len(no_num.lstrip(" \t"))
+        block_indent: int | None = None
+        j = i + 1
+        while j < n:
+            nxt = lines[j]
+            nxt_num_m = re.match(r"^(\d+:[ \t]+)", nxt)
+            nxt_prefix = nxt_num_m.group(1) if nxt_num_m else ""
+            nxt_body = nxt[len(nxt_prefix) :] if nxt_prefix else nxt
+            if not nxt_body.strip():
+                out.append(nxt)
+                j += 1
+                continue
+            cur_indent = len(nxt_body) - len(nxt_body.lstrip(" \t"))
+            if block_indent is None:
+                if cur_indent <= header_indent:
+                    break
+                block_indent = cur_indent
+            elif cur_indent < block_indent and cur_indent <= header_indent:
+                break
+            elif cur_indent <= header_indent:
+                break
+            ws = nxt_body[:cur_indent]
+            out.append(f"{nxt_prefix}{ws}{REDACTED}")
+            j += 1
+        i = j
+    result = "\n".join(out)
+    if text.endswith("\n"):
+        result += "\n"
+    return result
+
+
 def mask_source_evidence(text: str, *, language: str | None = None) -> str:
     """Apply centralized deny-by-default masking to source, config, or external scanner evidence (C1)."""
     if text is None:
@@ -430,30 +509,49 @@ def mask_source_evidence(text: str, *, language: str | None = None) -> str:
     if not raw.strip():
         return raw
 
-    # 1. PEM blocks, base64 PEMs, and multi-@ URI credentials first
-    masked = _PEM_BLOCK_RE.sub("[REDACTED_PRIVATE_KEY_BLOCK]", raw)
+    # 1. PEM blocks, base64 PEMs, XML comments, CDATA sections, and multi-@ URI credentials first
+    masked = _PEM_BLOCK_RE.sub(
+        lambda m: _mask_multiline_preserving_lines(m.group(0), "[REDACTED_PRIVATE_KEY_BLOCK]"),
+        raw,
+    )
     masked = _B64_PEM_RE.sub("[REDACTED_PRIVATE_KEY_BLOCK]", masked)
+    masked = _XML_COMMENT_RE.sub(
+        lambda m: f"<!-- {_mask_multiline_preserving_lines(m.group(1), '[REDACTED_COMMENT]')} -->" if m.group(0).endswith("-->") else f"<!-- {_mask_multiline_preserving_lines(m.group(1), '[REDACTED_COMMENT]')}",
+        masked,
+    )
+    masked = _XML_CDATA_RE.sub(
+        lambda m: (
+            m.group(0)
+            if is_allowed_structural_token(m.group(1))
+            else f"<![CDATA[{_mask_multiline_preserving_lines(m.group(1), REDACTED)}]]>"
+        ),
+        masked,
+    )
     masked = _MULTI_AT_URI_RE.sub(lambda m: f"{m.group(1)}{m.group(2)}{REDACTED}{m.group(4)}", masked)
     masked = _KNOWN_TOKEN_RE.sub(REDACTED_TOKEN, masked)
 
     # 2. Byte arrays & initializers (`new byte[]{...}`, `[]byte{...}`, `bytes([...])`)
     masked = _BYTE_ARRAY_INIT_RE.sub(REDACTED_BYTES, masked)
 
-    # 3. Heredocs and multiline triple-quoted strings (unless purely structural)
+    # 3. Heredocs and multiline triple-quoted strings (preserving 1:1 line count)
     def _mask_heredoc(m: re.Match[str]) -> str:
         body = m.group(3)
         if not body.strip():
             return m.group(0)
-        return f"{m.group(1)}{REDACTED}{m.group(4)}"
+        return f"{m.group(1)}{_mask_multiline_preserving_lines(body, REDACTED)}{m.group(4)}"
 
     def _mask_triple(m: re.Match[str]) -> str:
         prefix, quote, body = m.group(1), m.group(2), m.group(3)
         if is_allowed_structural_token(body):
             return m.group(0)
-        return f"{prefix}{quote}{REDACTED}{quote}"
+        return f"{prefix}{quote}{_mask_multiline_preserving_lines(body, REDACTED)}{quote}"
 
     masked = _HEREDOC_RE.sub(_mask_heredoc, masked)
     masked = _TRIPLE_QUOTE_RE.sub(_mask_triple, masked)
+
+    # 3b. YAML block scalars (`password: | \n  secret-body`) before single-line/config passes
+    if language in (None, "yaml", "config"):
+        masked = _mask_yaml_block_scalars(masked, mask_all_keys=(language == "yaml"))
 
     # 4. Stateful single/double/backtick literal masking (covers code, JSON, YAML, comments, multiline escapes)
     masked = _mask_string_literals_fail_closed(masked)
@@ -462,7 +560,8 @@ def mask_source_evidence(text: str, *, language: str | None = None) -> str:
     masked = _mask_comments(masked)
 
     # 5. Unquoted configuration values (.env, YAML, INI, TOML, Dockerfile, XML)
-    if language in (None, "env", "yaml", "config", "toml", "dockerfile", "xml", "gradle", "terraform"):
+    explicit_cfg_lang = language in ("env", "yaml", "config", "toml", "dockerfile", "xml", "gradle", "terraform")
+    if language is None or explicit_cfg_lang:
         def _mask_unquoted_kv(m: re.Match[str]) -> str:
             head, val, tail = m.group(1), m.group(2).strip(), m.group(3)
             # Only mask config-like lines when not looking like normal code calls/blocks (`if`, `def`, `return`, etc.)
@@ -471,16 +570,35 @@ def mask_source_evidence(text: str, *, language: str | None = None) -> str:
                 return m.group(0)
             if not val or is_allowed_structural_token(val):
                 return m.group(0)
-            if any(ch in val for ch in ("(", ")", ";", "{", "}")):
+            # Preserve YAML block scalar indicator header (`|` / `>` handled by _mask_yaml_block_scalars above)
+            if language in (None, "yaml", "config") and re.fullmatch(r"[|>](?:[+-]?\d*|\d*[+-]?)", val):
                 return m.group(0)
+            # In generic unknown-language snippets, preserve genuine function/constructor calls (`foo = bar(1);`)
+            # ONLY if the key is not a sensitive credential name and the value matches strict call syntax.
+            if not explicit_cfg_lang and _STRICT_CODE_CALL_RE.match(val) and not _SENSITIVE_KEY_NAME_RE.search(key_part):
+                return m.group(0)
+            if not explicit_cfg_lang and any(ch in val for ch in ("(", ")", ";", "{", "}")) and not _SENSITIVE_KEY_NAME_RE.search(key_part):
+                # Still check strict non-call unquoted strings like `x=a(b)c`? Wait: if it's code statement like `x = a + b;`,
+                # preserve ONLY if it has spaces or ends with `;` without sensitive key; wait: fail closed if key is sensitive!
+                if _STRICT_CODE_CALL_RE.match(val) or val.endswith(";"):
+                    return m.group(0)
             # Preserve pure small integers (e.g. port/version) only in non-config; in explicit config/env snippets mask unless structural
-            if val.isdigit() and language is None and not re.search(r"(?i)(?:pass|pwd|secret|token|key|cred|auth|salt|pin)", key_part):
+            if val.isdigit() and language is None and not _SENSITIVE_KEY_NAME_RE.search(key_part):
                 return m.group(0)
             return f"{head}{REDACTED}{tail}"
 
         masked = _CONFIG_UNQUOTED_KV_RE.sub(_mask_unquoted_kv, masked)
+        if language in (None, "dockerfile"):
+            masked = _DOCKER_SPACE_ENV_RE.sub(
+                lambda m: m.group(0) if is_allowed_structural_token(m.group(2)) else f"{m.group(1)}{REDACTED}{m.group(3)}",
+                masked,
+            )
         masked = _XML_VALUE_RE.sub(
-            lambda m: m.group(0) if is_allowed_structural_token(m.group(3)) else f"{m.group(1)}{REDACTED}{m.group(4)}",
+            lambda m: (
+                m.group(0)
+                if is_allowed_structural_token(m.group(3))
+                else f"{m.group(1)}{_mask_multiline_preserving_lines(m.group(3), REDACTED)}{m.group(4)}"
+            ),
             masked,
         )
 

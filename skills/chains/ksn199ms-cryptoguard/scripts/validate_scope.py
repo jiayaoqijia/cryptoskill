@@ -11,9 +11,10 @@ import argparse
 import datetime as _dt
 import ipaddress
 import re
+import socket
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 from urllib.parse import urlparse
 
 from _common import REPO_ROOT, load_json, load_yaml_or_json, parse_iso_datetime, validate_against_schema
@@ -191,20 +192,103 @@ def _parse_cidr_exclusion(raw_entry: str) -> tuple[ipaddress.IPv4Network | ipadd
     return net, port_val
 
 
-def _validate_exclusion_entries(exclusion_entries: list[Any]) -> list[str]:
-    """Validate exclusions.hosts entries fail-closed so malformed CIDRs/hosts are explicitly rejected (M1)."""
+def _validate_exclusion_entries(exclusion_entries: list[Any], *, field_name: str = "exclusions.hosts") -> list[str]:
+    """Validate exclusion entries fail-closed so empty or malformed CIDRs/hosts/paths are rejected (M1 + Finding 5)."""
     errs: list[str] = []
     for entry in exclusion_entries:
-        raw_entry = str(entry).strip()
-        if not raw_entry:
+        if not isinstance(entry, str) or not entry.strip():
+            errs.append(f"Invalid empty or non-string {field_name} entry {entry!r}.")
+            continue
+        raw_entry = entry.strip()
+        if field_name != "exclusions.hosts":
             continue
         try:
             cidr_res = _parse_cidr_exclusion(raw_entry)
             if cidr_res is None:
                 parse_target_spec(raw_entry, allow_wildcard=True)
         except ValueError as exc:
-            errs.append(f"Invalid exclusions.hosts entry {raw_entry!r}: {exc}")
+            errs.append(f"Invalid {field_name} entry {raw_entry!r}: {exc}")
     return errs
+
+
+def _is_ip_literal(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host.split("%", 1)[0])
+        return True
+    except ValueError:
+        return False
+
+
+def _has_cidr_exclusions(exclusion_entries: list[Any]) -> bool:
+    for entry in exclusion_entries:
+        if not isinstance(entry, str):
+            continue
+        try:
+            if _parse_cidr_exclusion(entry.strip()) is not None:
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def resolve_host_ips(
+    host: str,
+    port: int | None = None,
+    *,
+    resolver: Callable[..., list[Any]] | None = None,
+) -> list[str]:
+    """Resolve a host to normalized IPv4/IPv6 strings; raise ValueError on resolution failure."""
+    stripped = host.strip()
+    if stripped.startswith("[") and stripped.endswith("]"):
+        stripped = stripped[1:-1]
+    base_ip = stripped.split("%", 1)[0]
+    try:
+        return [ipaddress.ip_address(base_ip).compressed.lower()]
+    except ValueError:
+        pass
+
+    fn = resolver or socket.getaddrinfo
+    try:
+        infos = fn(stripped, port or 443, type=socket.SOCK_STREAM)
+    except TypeError:
+        infos = fn(stripped, port or 443)
+    except OSError as exc:
+        raise ValueError(f"DNS resolution failed for {stripped!r}: {safe_exception_message(exc)}") from exc
+
+    ips: list[str] = []
+    seen: set[str] = set()
+    for item in infos or ():
+        if isinstance(item, str):
+            cand = item
+        elif isinstance(item, (tuple, list)) and len(item) >= 5 and isinstance(item[4], (tuple, list)) and item[4]:
+            cand = str(item[4][0])
+        else:
+            continue
+        cand_clean = cand.split("%", 1)[0]
+        try:
+            norm_ip = ipaddress.ip_address(cand_clean).compressed.lower()
+        except ValueError:
+            continue
+        if norm_ip not in seen:
+            seen.add(norm_ip)
+            ips.append(norm_ip)
+    if not ips:
+        raise ValueError(f"DNS resolution returned zero IP addresses for {stripped!r}.")
+    return ips
+
+
+def check_resolved_ips_against_exclusions(
+    norm_host: str,
+    eff_port: int | None,
+    resolved_ips: list[str],
+    exclusion_entries: list[Any],
+) -> tuple[bool, str | None, str | None]:
+    """Check every resolved IP against exclusions.hosts; returns (excluded, offending_ip, matched_rule)."""
+    for ip_str in resolved_ips:
+        excluded, matched_rule = _is_host_excluded(ip_str, eff_port, exclusion_entries)
+        if excluded:
+            return True, ip_str, matched_rule
+    return False, None, None
 
 
 def _is_host_excluded(norm_host: str, eff_port: int | None, exclusion_entries: list[Any]) -> tuple[bool, str | None]:
@@ -259,6 +343,9 @@ def assess_scope_data(
     target_protocol: str | None = None,
     required_operation: str | None = None,
     reference_time: _dt.datetime | None = None,
+    resolved_ips: list[str] | None = None,
+    resolve_dns: bool | None = None,
+    dns_resolver: Callable[..., list[Any]] | None = None,
 ) -> dict[str, Any]:
     """Evaluate a scope manifest and return structured status + policy errors.
 
@@ -331,12 +418,22 @@ def assess_scope_data(
         if status == "approved":
             status = "rejected"
 
-    ex_hosts_top = exclusions.get("hosts", []) if isinstance(exclusions, dict) else []
-    if isinstance(ex_hosts_top, list) and ex_hosts_top:
-        ex_errs = _validate_exclusion_entries(ex_hosts_top)
-        if ex_errs:
-            errors.extend(ex_errs)
-            status = "invalid"
+    ex_hosts_top: list[Any] = []
+    if isinstance(exclusions, dict):
+        for ex_field in ("hosts", "paths", "checks"):
+            raw_ex = exclusions.get(ex_field)
+            if raw_ex is not None and not isinstance(raw_ex, list):
+                errors.append(f"Invalid exclusions.{ex_field}: expected list.")
+                status = "invalid"
+            elif isinstance(raw_ex, list) and raw_ex:
+                ex_errs = _validate_exclusion_entries(raw_ex, field_name=f"exclusions.{ex_field}")
+                if ex_errs:
+                    errors.extend(ex_errs)
+                    status = "invalid"
+        if isinstance(exclusions.get("hosts"), list):
+            ex_hosts_top = exclusions["hosts"]
+
+    validated_resolved_ips: list[str] = []
 
     allowed_ops = auth.get("allowed_operations")
     has_target_arg = bool(target_host or target_port is not None or target_protocol)
@@ -440,8 +537,9 @@ def assess_scope_data(
                 if status == "approved":
                     status = "rejected"
 
-            ex_hosts = exclusions.get("hosts", []) if isinstance(exclusions, dict) else []
-            if isinstance(ex_hosts, list):
+            ex_hosts = ex_hosts_top
+            has_cidr_ex = _has_cidr_exclusions(ex_hosts)
+            if isinstance(ex_hosts, list) and ex_hosts:
                 excluded, matched_rule = _is_host_excluded(parsed_host, eff_port, ex_hosts)
                 if excluded:
                     errors.append(
@@ -449,6 +547,38 @@ def assess_scope_data(
                     )
                     if status == "approved":
                         status = "rejected"
+
+                # Enforce hostname-to-IP exclusion checking when CIDR rules exist or DNS verification is requested (Finding 5).
+                should_check_dns = (
+                    resolved_ips is not None
+                    or resolve_dns is True
+                    or (resolve_dns is None and has_cidr_ex and not _is_ip_literal(parsed_host))
+                )
+                if should_check_dns:
+                    try:
+                        ips_to_check = (
+                            [ipaddress.ip_address(str(ip).split("%", 1)[0]).compressed.lower() for ip in resolved_ips]
+                            if resolved_ips is not None
+                            else resolve_host_ips(parsed_host, eff_port, resolver=dns_resolver)
+                        )
+                        if not ips_to_check:
+                            raise ValueError(f"No resolved IPs available for {parsed_host!r}.")
+                        validated_resolved_ips = ips_to_check
+                        ip_excl, bad_ip, ip_rule = check_resolved_ips_against_exclusions(
+                            parsed_host, eff_port, ips_to_check, ex_hosts
+                        )
+                        if ip_excl:
+                            errors.append(
+                                f"Target {target_host!r} resolved to excluded IP {bad_ip!r} matching exclusions.hosts ({ip_rule!r})."
+                            )
+                            if status == "approved":
+                                status = "rejected"
+                    except ValueError as exc:
+                        errors.append(
+                            f"Target authorization denied: could not verify resolved IPs for {parsed_host!r} against exclusions ({exc})."
+                        )
+                        if status == "approved":
+                            status = "rejected"
 
             normalized_endpoints: list[tuple[str, Any, str]] = []
             for ep in endpoints if isinstance(endpoints, list) else []:
@@ -481,12 +611,56 @@ def assess_scope_data(
                         errors.append(f"Protocol {eff_proto!r} is NOT authorized for {parsed_host}:{eff_port}.")
                         if status == "approved":
                             status = "rejected"
+        else:
+            # Manifest-only validation (`target_host is None`): enforce exclusions consistently on every declared endpoint (Finding 5).
+            has_cidr_ex = _has_cidr_exclusions(ex_hosts_top)
+            for ep in endpoints if isinstance(endpoints, list) else []:
+                if not isinstance(ep, dict):
+                    errors.append("Malformed endpoint entry in targets.endpoints (expected object).")
+                    if status == "approved":
+                        status = "invalid"
+                    continue
+                try:
+                    ep_host = _normalize_host(str(ep.get("host", "")))
+                    ep_port = _validate_port_value(ep.get("port"))
+                except ValueError as exc:
+                    errors.append(f"Invalid declared endpoint in targets.endpoints: {exc}")
+                    if status == "approved":
+                        status = "invalid"
+                    continue
+                excluded, matched_rule = _is_host_excluded(ep_host, ep_port, ex_hosts_top)
+                if excluded:
+                    errors.append(
+                        f"Declared endpoint {ep_host}:{ep_port} is excluded by exclusions.hosts ({matched_rule!r})."
+                    )
+                    if status == "approved":
+                        status = "rejected"
+                    continue
+                if resolve_dns is True or (resolve_dns is None and has_cidr_ex and not _is_ip_literal(ep_host)):
+                    try:
+                        ep_ips = resolve_host_ips(ep_host, ep_port, resolver=dns_resolver)
+                        ip_excl, bad_ip, ip_rule = check_resolved_ips_against_exclusions(
+                            ep_host, ep_port, ep_ips, ex_hosts_top
+                        )
+                        if ip_excl:
+                            errors.append(
+                                f"Declared endpoint {ep_host}:{ep_port} resolves to excluded IP {bad_ip!r} ({ip_rule!r})."
+                            )
+                            if status == "approved":
+                                status = "rejected"
+                    except ValueError as exc:
+                        errors.append(
+                            f"Declared endpoint {ep_host}:{ep_port} failed DNS verification against CIDR exclusions ({exc})."
+                        )
+                        if status == "approved":
+                            status = "rejected"
 
     return {
         "status": "approved" if not errors else status,
         "approved": len(errors) == 0,
         "assessment_id": scope.get("assessment_id"),
         "scan_mode": scan_mode,
+        "resolved_ips": validated_resolved_ips,
         "errors": errors,
     }
 
@@ -530,6 +704,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--target-port", type=int, help="Explicit target port to verify against endpoints.")
     parser.add_argument("--target-protocol", help="Explicit target protocol (e.g., https, tls, ssh).")
     parser.add_argument("--operation", help="Specific operation name to verify against allowed_operations.")
+    parser.add_argument("--resolve-dns", action="store_true", help="Resolve hostnames and enforce exclusions against resolved IPs.")
     args = parser.parse_args(argv)
 
     if not args.scope.is_file():
@@ -551,6 +726,7 @@ def main(argv: list[str] | None = None) -> int:
         target_port=args.target_port,
         target_protocol=args.target_protocol,
         required_operation=args.operation,
+        resolve_dns=True if args.resolve_dns else None,
     )
     if not result["approved"]:
         print(f"SCOPE VALIDATION FAILED [status={result['status']}]:")

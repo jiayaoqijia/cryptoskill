@@ -116,8 +116,8 @@ _INVENTORY_PATTERNS: tuple[tuple[str, str, str, str | None, str | None, re.Patte
     ("AES-128-CBC", "encryption", "BlockCipher", "cbc", "128", re.compile(r"(?i)aes-128-cbc|AES/CBC/|EVP_aes_128_cbc|Aes128Cbc")),
     ("AES-CBC", "encryption", "BlockCipher", "cbc", None, re.compile(r"(?i)\b(?:AES\.MODE_CBC|modes\.CBC|CipherMode\.CBC|CBCBlockCipher)\b")),
     ("ChaCha20-Poly1305", "authenticated-encryption", "AEAD", None, "256", re.compile(r"(?i)ChaCha20Poly1305|ChaChaPoly|EVP_chacha20_poly1305|chacha20-poly1305")),
-    ("DES", "encryption", "BlockCipher", None, "56", re.compile(r"(?i)\b(?:DES\.new|EVP_des_|Cipher\.getInstance\s*\(\s*\"DES/)")),
-    ("3DES", "encryption", "BlockCipher", None, "168", re.compile(r"(?i)\b(?:DES3\.new|DESede|EVP_des_ede3|TripleDES|createCipheriv\s*\(\s*['\"]des-ede3)")),
+    ("DES", "encryption", "BlockCipher", None, "56", re.compile(r"(?i)\b(?:DES\.new|EVP_des_(?!ede3)|Cipher\.getInstance\s*\(\s*\"DES/)")),
+    ("3DES", "encryption", "BlockCipher", None, "168", re.compile(r"(?i)(?:\b(?:DES3\.new|DES3|3DES|DES-EDE3(?:-CBC|-ECB)?|DESede|EVP_des_ede3|TripleDES|Triple-DES)\b|createCipheriv\s*\(\s*['\"]des-ede3)")),
     ("RC4", "encryption", "StreamCipher", None, None, re.compile(r"(?i)\b(?:ARC4|rc4\.NewCipher|EVP_rc4|Cipher\.getInstance\s*\(\s*\"(?:RC4|ARCFOUR))")),
     ("ML-KEM-768", "key-encapsulation", "PQC-KEM", None, "ML-KEM-768", re.compile(r"(?i)mlkem\.GenerateKey768|X25519MLKEM768|ML-KEM-768")),
     ("ML-KEM-512", "key-encapsulation", "PQC-KEM", None, "ML-KEM-512", re.compile(r"(?i)ML-KEM-512")),
@@ -130,9 +130,9 @@ _INVENTORY_PATTERNS: tuple[tuple[str, str, str, str | None, str | None, re.Patte
     ("DH", "key-exchange", "Asymmetric", None, None, re.compile(r"\b(?:DiffieHellman|createDiffieHellman|KeyAgreement\.getInstance\s*\(\s*\"DH\"|dh\.generate_parameters)\b")),
     ("Ed25519", "digital-signature", "Asymmetric", None, "255", re.compile(r"\b(?:Ed25519|ed25519\.|Ed25519PrivateKey|Signature\.getInstance\s*\(\s*\"Ed25519\")\b")),
     ("Ed448", "digital-signature", "Asymmetric", None, "448", re.compile(r"\b(?:Ed448|ed448\.|Ed448PrivateKey|Signature\.getInstance\s*\(\s*\"Ed448\")\b")),
-    ("ECDSA", "digital-signature", "Asymmetric", None, None, re.compile(r"\b(?:ECDSA|ec\.ECDSA|SHA(?:256|384|512)withECDSA|ecdsa\.Sign|Signature\.getInstance\s*\(\s*\"[^\"]*ECDSA|ec\.generate_private_key|ECDsa\.Create)\b")),
-    ("DSA", "digital-signature", "Asymmetric", None, None, re.compile(r"\b(?:SHA\d*withDSA|Signature\.getInstance\s*\(\s*\"[^\"]*\bDSA|dsa\.generate_private_key|DSACryptoServiceProvider)\b")),
-    ("RSA", "digital-signature", "Asymmetric", None, None, re.compile(r"\b(?:rsa\.generate_private_key|rsa\.GenerateKey|RSA\.Create|RSAKeyPairGenerator|RSACryptoServiceProvider|KeyPairGenerator\.getInstance\s*\(\s*\"RSA\"|SHA(?:256|384|512)withRSA|RSA/ECB/PKCS1Padding|RSA_PKCS1_PADDING)\b")),
+    ("ECDSA", "digital-signature", "Asymmetric", None, None, re.compile(r"(?i)\b(?:ECDSA|ec\.ECDSA|SHA(?:1|224|256|384|512)withECDSA|ecdsa-with-SHA(?:1|224|256|384|512)|ecdsa\.Sign|Signature\.getInstance\s*\(\s*\"[^\"]*ECDSA[^\"]*\"|ec\.generate_private_key|ECDsa\.Create)\b")),
+    ("DSA", "digital-signature", "Asymmetric", None, None, re.compile(r"(?i)\b(?:SHA\d*withDSA|dsa_with_SHA\d+|dsa-with-SHA\d+|Signature\.getInstance\s*\(\s*\"[^\"]*\bDSA[^\"]*\"|dsa\.generate_private_key|DSACryptoServiceProvider)\b")),
+    ("RSA", "digital-signature", "Asymmetric", None, None, re.compile(r"(?i)\b(?:rsa\.generate_private_key|rsa\.GenerateKey|RSA\.Create|RSAKeyPairGenerator|RSACryptoServiceProvider|KeyPairGenerator\.getInstance\s*\(\s*\"RSA\"|(?:MD5|SHA(?:1|224|256|384|512))withRSA(?:Encryption)?|Signature\.getInstance\s*\(\s*\"[^\"]*RSA[^\"]*\"|RSASSA-PSS|RSA/ECB/PKCS1Padding|RSA_PKCS1_PADDING)\b")),
     ("Argon2id", "key-derivation", "Argon2id", None, None, re.compile(r"(?i)PASSWORD_ARGON2ID|Argon2id|argon2\.PasswordHasher")),
     ("HKDF-SHA256", "key-derivation", "HKDF", None, None, re.compile(r"(?i)\bHKDF\s*\(|hkdf\.New")),
     ("PBKDF2", "key-derivation", "PBKDF2", None, None, re.compile(r"(?i)\b(?:pbkdf2_hmac|pbkdf2Sync|PBKDF2HMAC|pbkdf2\.Key|Rfc2898DeriveBytes|PBKDF2WithHmac)")),
@@ -300,6 +300,7 @@ def _collect_inventory_items(
     ast_lines: set[int],
     timestamp: str,
     start_idx: int,
+    masked_lines_getter: Any | None = None,
 ) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     seen_keys: set[tuple[str, int, str]] = set()
@@ -327,7 +328,8 @@ def _collect_inventory_items(
                 else:
                     status = "needs_investigation"
 
-                raw_snippet = raw_lines[ln_idx].strip() if ln_idx < len(raw_lines) else ""
+                src_lines = masked_lines_getter() if masked_lines_getter is not None else raw_lines
+                raw_snippet = src_lines[ln_idx].strip() if ln_idx < len(src_lines) else ""
                 masked_raw = mask_source_evidence(raw_snippet, language=language)
                 if re.search(
                     r"(?i)(?:password|passwd|secret|token|credential|api_?key|private_?key|hmac\.|createHmac|jwt\.|SecretKeySpec|SymmetricSecurityKey)",
@@ -728,6 +730,21 @@ def scan_target(
         while len(code_lines) < len(raw_lines):
             code_lines.append("")
 
+        _masked_lines_cache: list[str] | None = None
+
+        def _get_masked_raw_lines() -> list[str]:
+            nonlocal _masked_lines_cache
+            if _masked_lines_cache is None:
+                masked_full = mask_source_evidence(
+                    "\n".join(_mask_pem_lines_preserve_count(bounded_raw_lines)),
+                    language=lang,
+                )
+                lines_out = masked_full.splitlines()
+                while len(lines_out) < len(raw_lines):
+                    lines_out.append("")
+                _masked_lines_cache = lines_out
+            return _masked_lines_cache
+
         logical_stmts, stmt_warnings, stmt_malformed = extract_logical_statements_with_diagnostics(bounded_text, code_lines, lang)
         seen_warn_msgs: set[str] = set()
         for pw in list(prep_warnings) + list(stmt_warnings):
@@ -756,6 +773,7 @@ def scan_target(
                     ast_lines=ast_lines,
                     timestamp=ts,
                     start_idx=len(inventory_components),
+                    masked_lines_getter=_get_masked_raw_lines,
                 )
             )
 
@@ -787,15 +805,20 @@ def scan_target(
                 st_start_col: int = 0,
                 st_end_col: int = 0,
                 consumed_for_stmt: set[tuple[str, int]] | None = None,
+                confidence_override: str | None = None,
             ) -> None:
                 eff_sev = rule.severity
                 eff_ver = rule.verification_status
                 eff_cls = rule.classification
+                if confidence_override == "needs_investigation":
+                    eff_sev = "needs_investigation"
+                    eff_ver = "needs_investigation"
+                    eff_cls = "suspected_pattern"
                 if rule.context_validator is not None:
                     keep, override = rule.context_validator(matched_text, context_lines, ctx_idx, match_obj)
                     if not keep:
                         return
-                    if override == "needs_investigation":
+                    if override == "needs_investigation" or confidence_override == "needs_investigation":
                         eff_sev = "needs_investigation"
                         eff_ver = "needs_investigation"
                         eff_cls = "suspected_pattern"
@@ -825,7 +848,7 @@ def scan_target(
                     "cses.crypto.short-literal-hmac-key",
                 )
                 snippet = _extract_snippet(
-                    raw_lines,
+                    _get_masked_raw_lines(),
                     s_ln,
                     end_line=e_ln,
                     context=1,
@@ -899,6 +922,7 @@ def scan_target(
                             st_start_col=st.start_col,
                             st_end_col=st.end_col,
                             consumed_for_stmt=stmt_consumed,
+                            confidence_override=getattr(st, "confidence_override", None),
                         )
 
     rules_skipped = [

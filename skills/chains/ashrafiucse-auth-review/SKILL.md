@@ -287,7 +287,13 @@ rg -n -i "internal[_-]?key|x-internal|internal[_-]?api[_-]?key" src/ app/ -g '*.
   victim's login name attach their OWN IdP identity and then sign in as the
   victim (class incident: ZITADEL CVE-2026-105207 — User Service V2
   AddIDPLink + identify-only Login V2 sessions, unauthenticated ATO,
-  CVSS 9.8). → Critical. Safe shape: link only to the session principal,
+  CVSS 9.8). The OAuth/OIDC flavor: linking keyed on the provider email
+  without checking `email_verified` from the IdP assertion — providers
+  allow UNVERIFIED email registrations, so an unverified match attaches
+  to the victim's EXISTING account (Hanko CVE-2026-157933,
+  InsForge CVE-2026-158879) → Critical; new-account signup may be
+  lenient, linking to an existing account must require
+  `email_verified: true` or a re-verification challenge. → Critical. Safe shape: link only to the session principal,
   require step-up re-auth, and take the external identity from the IdP's
   verified assertion (never from request fields):
 ```bash

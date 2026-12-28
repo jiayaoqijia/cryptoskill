@@ -32,6 +32,62 @@ class CryptoClassification:
         return asdict(self)
 
 
+_OID_ALIASES: dict[str, str] = {
+    # PKCS#1 RSA signatures & RSA encryption
+    "1.2.840.113549.1.1.1": "RSA",
+    "1.2.840.113549.1.1.2": "MD2withRSA",
+    "1.2.840.113549.1.1.4": "MD5withRSA",
+    "1.2.840.113549.1.1.5": "SHA1withRSA",
+    "1.2.840.113549.1.1.10": "RSASSA-PSS",
+    "1.2.840.113549.1.1.11": "sha256WithRSAEncryption",
+    "1.2.840.113549.1.1.12": "sha384WithRSAEncryption",
+    "1.2.840.113549.1.1.13": "sha512WithRSAEncryption",
+    "1.2.840.113549.1.1.14": "sha224WithRSAEncryption",
+    "1.2.840.113549.1.1.15": "sha512-224WithRSAEncryption",
+    "1.2.840.113549.1.1.16": "sha512-256WithRSAEncryption",
+    # X9.62 ECDSA signatures & EC key
+    "1.2.840.10045.2.1": "EC",
+    "1.2.840.10045.4.1": "ecdsa-with-SHA1",
+    "1.2.840.10045.4.3.1": "ecdsa-with-SHA224",
+    "1.2.840.10045.4.3.2": "ecdsa-with-SHA256",
+    "1.2.840.10045.4.3.3": "ecdsa-with-SHA384",
+    "1.2.840.10045.4.3.4": "ecdsa-with-SHA512",
+    # X9.57 / NIST DSA signatures
+    "1.2.840.10040.4.1": "DSA",
+    "1.2.840.10040.4.3": "dsa-with-SHA1",
+    "2.16.840.1.101.3.4.3.1": "dsa_with_SHA224",
+    "2.16.840.1.101.3.4.3.2": "dsa_with_SHA256",
+    # EdDSA / X25519 / X448 (RFC 8410)
+    "1.3.101.110": "X25519",
+    "1.3.101.111": "X448",
+    "1.3.101.112": "Ed25519",
+    "1.3.101.113": "Ed448",
+    # NIST Hash / AES / 3DES OIDs
+    "1.2.840.113549.2.5": "MD5",
+    "1.3.14.3.2.26": "SHA-1",
+    "2.16.840.1.101.3.4.2.1": "SHA-256",
+    "2.16.840.1.101.3.4.2.2": "SHA-384",
+    "2.16.840.1.101.3.4.2.3": "SHA-512",
+    "2.16.840.1.101.3.4.2.4": "SHA-224",
+    "1.2.840.113549.3.7": "DES-EDE3-CBC",
+    # NIST PQC CSOR OIDs (FIPS 203 / 204 / 205)
+    "2.16.840.1.101.3.4.3.17": "ML-DSA-44",
+    "2.16.840.1.101.3.4.3.18": "ML-DSA-65",
+    "2.16.840.1.101.3.4.3.19": "ML-DSA-87",
+    "2.16.840.1.101.3.4.4.1": "ML-KEM-512",
+    "2.16.840.1.101.3.4.4.2": "ML-KEM-768",
+    "2.16.840.1.101.3.4.4.3": "ML-KEM-1024",
+}
+
+_COMPOSITE_SIG_RE = re.compile(
+    r"(?i)^(?:"
+    r"(?:MD[245]|SHA-?(?:1|224|256|384|512(?:/224|/256)?)|SHA3-?(?:224|256|384|512))[_-]?(?:WITH|AND)[_-]?(?:RSA(?:ENCRYPTION)?(?:[/._-]?PSS|[/._-]?MGF1)?|ECDSA|DSA)"
+    r"|(?:RSA(?:SSA)?|ECDSA|DSA)[_-]?(?:WITH[_-]?|/|[_-])(?:MD[245]|SHA-?(?:1|224|256|384|512(?:/224|/256)?)|SHA3-?(?:224|256|384|512)|PSS)"
+    r"|RSASSA-PSS"
+    r")$"
+)
+
+
 def classify_algorithm(
     algorithm: str,
     *,
@@ -41,7 +97,8 @@ def classify_algorithm(
 ) -> CryptoClassification:
     """Classify a cryptographic algorithm using authoritative NIST and IETF baselines."""
     raw = (algorithm or "").strip()
-    upper = raw.upper()
+    mapped = _OID_ALIASES.get(raw.lstrip("oid:").strip(), raw)
+    upper = mapped.upper()
     mode_upper = (mode or "").strip().upper()
     purpose_lower = (purpose or "").strip().lower()
 
@@ -235,8 +292,73 @@ def classify_algorithm(
             remediation_guidance="Ensure keys >= 128/256 bits from a CSPRNG/KDF and use constant-time MAC verification.",
         )
 
+    # 2c. Composite Digital Signatures (e.g. SHA256withRSA, sha256WithRSAEncryption, SHA256withECDSA, MD5withRSA, SHA1withRSA, OIDs)
+    # MUST run BEFORE legacy/modern hash checks so signatures are never misclassified as hashes (Finding 2).
+    is_composite_sig = bool(_COMPOSITE_SIG_RE.match(mapped)) or (
+        ("WITHRSA" in upper or "WITHECDSA" in upper or "WITHDSA" in upper or "RSAENCRYPTION" in upper)
+        and "PBKDF2" not in upper
+    )
+    if is_composite_sig:
+        is_ecdsa_sig = "ECDSA" in upper
+        is_dsa_sig = (not is_ecdsa_sig) and bool(re.search(r"DSA", upper))
+        sig_family = "ECC" if is_ecdsa_sig else ("DSA" if is_dsa_sig else "RSA")
+        weak_hash = (
+            "MD2"
+            if "MD2" in upper
+            else ("MD4" if "MD4" in upper else ("MD5" if "MD5" in upper else ("SHA-1" if ("SHA1" in upper or "SHA-1" in upper) else None)))
+        )
+        if weak_hash is not None:
+            sig_status = "broken"
+            sig_std = "NIST SP 800-131A Rev. 2 (MD5/SHA-1 signatures disallowed) / NIST IR 8547"
+            sig_rationale = (
+                f"{raw} is a {sig_family} composite digital signature scheme using {weak_hash}; "
+                f"{weak_hash} signature collision resistance is broken/disallowed, and {sig_family} is also vulnerable to Shor's algorithm."
+            )
+            c_bits = 0 if weak_hash in ("MD2", "MD4", "MD5") else 80
+        elif is_dsa_sig:
+            sig_status = "deprecated"
+            sig_std = "NIST FIPS 186-5 (DSA disallowed for new signatures) / NIST IR 8547"
+            sig_rationale = (
+                f"{raw} is a finite-field DSA composite digital signature scheme (deprecated by FIPS 186-5) "
+                "and is vulnerable to Shor's algorithm on a CRQC."
+            )
+            c_bits = 112 if key_size_bits == 2048 else (128 if key_size_bits and key_size_bits >= 3072 else None)
+        elif is_ecdsa_sig:
+            sig_status = "legacy"
+            sig_std = "NIST FIPS 186-5 / NIST IR 8547"
+            sig_rationale = (
+                f"{raw} is an ECDSA composite digital signature scheme (paired with SHA-2 digest); "
+                "classically strong with >=256-bit curves, but ECDSA is vulnerable to Shor's algorithm."
+            )
+            c_bits = 192 if ("384" in upper or key_size_bits == 384) else (256 if ("512" in upper or "521" in upper or key_size_bits == 521) else 128)
+        else:
+            sig_status = "legacy"
+            sig_std = "NIST FIPS 186-5 / RFC 8017 / NIST IR 8547"
+            sig_rationale = (
+                f"{raw} is an RSA composite digital signature scheme (paired with SHA-2 digest); "
+                "requires >=2048-bit modulus classically and is vulnerable to Shor's algorithm."
+            )
+            c_bits = 112 if key_size_bits == 2048 else (128 if key_size_bits and key_size_bits >= 3072 else None)
+        return CryptoClassification(
+            algorithm=raw,
+            family=sig_family,
+            primitive_type="signature",
+            status=sig_status,
+            classical_security_bits=c_bits,
+            nist_quantum_category=None,
+            quantum_vulnerable=True,
+            quantum_exposure="medium_signature_migration",
+            standard_reference=sig_std,
+            rationale=sig_rationale,
+            remediation_guidance=(
+                f"Avoid {weak_hash} in signatures immediately and migrate to SHA-256/384 with ECDSA/Ed25519 while planning FIPS 204 (ML-DSA) transition."
+                if weak_hash
+                else "Verify key size (>=2048-bit RSA or P-256+ ECDSA; avoid DSA) and plan NIST FIPS 204 (ML-DSA) / FIPS 205 (SLH-DSA) migration."
+            ),
+        )
+
     # 3. Legacy / Broken Symmetric Ciphers and Hashes
-    if any(tok in upper for tok in ("3DES", "DESEDE", "TRIPLEDES")):
+    if any(tok in upper for tok in ("3DES", "3-DES", "DES3", "DES-3", "DESEDE", "DES-EDE3", "DES_EDE3", "TRIPLEDES", "TRIPLE-DES", "TRIPLE_DES", "EDE3", "TDEA")):
         return CryptoClassification(
             algorithm=raw,
             family="3DES",

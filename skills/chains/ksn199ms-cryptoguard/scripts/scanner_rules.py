@@ -195,12 +195,26 @@ _PLACEHOLDER_EXACT_VALUES = {
 }
 
 
-def _is_not_placeholder_secret(line: str, _lines: list[str], _idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
+def _is_not_placeholder_secret(line: str, lines: list[str], idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
     """Avoid flagging env lookups, file paths, plain URLs, public keys, empty values, or placeholders as hardcoded secrets."""
     val = match.group(match.lastindex or 0) if match.lastindex else match.group(0)
     stripped = val.strip()
     lowered = stripped.lower()
     if not stripped:
+        return False, None
+    # YAML block scalar header (`|` / `>`): inspect indented block body on following line(s)
+    if re.fullmatch(r"[|>](?:[+-]?\d*|\d*[+-]?)", stripped):
+        header_indent = len(line) - len(line.lstrip(" \t"))
+        for nxt in lines[idx + 1 : min(len(lines), idx + 6)]:
+            if not nxt.strip():
+                continue
+            nxt_indent = len(nxt) - len(nxt.lstrip(" \t"))
+            if nxt_indent <= header_indent:
+                return False, None
+            body_low = nxt.strip().lower()
+            if body_low in _PLACEHOLDER_EXACT_VALUES or body_low.startswith(("${", "{{", "[redacted")):
+                return False, None
+            return True, None
         return False, None
     if lowered.startswith(("[redacted", "os.environ", "os.getenv", "process.env", "system.getenv", "env[", "${", "{{", "<", "vault:", "arn:")):
         return False, None
@@ -257,10 +271,14 @@ _I18N_GENERIC_VALUES = {
     "title",
     "placeholder",
 }
+_UI_LABEL_PHRASE_RE = re.compile(
+    r"(?i)(?:^(?:enter |confirm |invalid |please |your |forgot |re-?enter |type |missing |required |new |current |old |verify )"
+    r"|\b(?:is required|is invalid|mismatch|too short|field label)$)"
+)
 
 
 def _is_valid_json_secret(line: str, lines: list[str], idx: int, match: re.Match[str]) -> tuple[bool, str | None]:
-    """Distinguish real JSON credentials from UI translation labels, paths, and endpoints."""
+    """Distinguish real JSON credentials (including multi-word passphrases) from UI translation labels, paths, and endpoints."""
     keep, override = _is_not_placeholder_secret(line, lines, idx, match)
     if not keep:
         return False, None
@@ -268,9 +286,15 @@ def _is_valid_json_secret(line: str, lines: list[str], idx: int, match: re.Match
     lowered = val.lower()
     if lowered in _I18N_GENERIC_VALUES:
         return False, None
-    # Multi-word natural-language phrases (spaces without token prefixes like Bearer/PEM) are UI labels
     if " " in val and not val.startswith("-----BEGIN") and not lowered.startswith("bearer "):
-        return False, None
+        if _UI_LABEL_PHRASE_RE.search(val):
+            return False, None
+        words = val.split()
+        is_passphrase_key = bool(re.search(r'(?i)"[^"]*passphrase[^"]*"\s*:', line))
+        has_secret_entropy_markers = any(ch.isdigit() for ch in val) or any(ch in "!@#$%^&*_-+=/" for ch in val)
+        # Allow short 2-word UI noun labels like "API key" / "Session token" to stay ignored unless passphrase/high-entropy
+        if not is_passphrase_key and not has_secret_entropy_markers and len(words) <= 2 and len(val) < 16:
+            return False, None
     return True, override
 
 
@@ -278,22 +302,26 @@ def _check_fixed_iv_context(line: str, lines: list[str], idx: int, match: re.Mat
     """Verify fixed/zero IVs in context and exempt buffers populated immediately by CSPRNG fill APIs (N3/M4/H5)."""
     matched = match.group(0).lower()
     assign_m = re.match(
-        r"^\s*(?:const|let|var|byte\[\]|final\s+byte\[\])?\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*:?=",
+        r"^\s*(?:const|let|var|val|byte\[\]|final\s+byte\[\])?\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*:?=",
         line,
     )
     var_name = assign_m.group(1) if assign_m else None
 
     # Exempt zero-allocated buffers/slices/arrays immediately filled via CSPRNG before cipher use (M4)
-    if var_name and any(tok in matched for tok in ("buffer.alloc", "make(", "new byte[")) and ", 0" not in matched:
+    if (
+        var_name
+        and any(tok in matched for tok in ("buffer.alloc", "make(", "new byte[", "bytearray", "new uint8array"))
+        and ", 0" not in matched
+    ):
         fwd_window = "\n".join(lines[idx : min(len(lines), idx + 6)])
         v_esc = re.escape(var_name)
         if re.search(
             rf"(?:randomFillSync|randomFill|getRandomValues|nextBytes|rand\.Read|\.Read)\s*\(\s*{v_esc}\b",
             fwd_window,
-        ):
+        ) or re.search(r"(?:SecureRandom|Random\.secure)\s*\([^)]*\).*?\.(?:nextBytes|fill)\s*\(\s*it\b", line):
             return False, None
 
-    if "buffer.alloc" in matched or re.match(r"^(?:iv|nonce)\s*(?::?=)", line.strip(), re.IGNORECASE):
+    if "buffer.alloc" in matched or "bytearray" in matched or "uint8array" in matched or re.match(r"^(?:iv|nonce)\s*(?::?=)", line.strip(), re.IGNORECASE):
         window = " ".join(lines[max(0, idx - 2) : min(len(lines), idx + 4)]).lower()
         has_iv_context = any(
             tok in window
@@ -786,7 +814,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             safer_example='{"dbPassword": "${DB_PASSWORD}"}',
             verification_method="Confirm credential keys in committed JSON config reference secret injection rather than literal values.",
             pattern=re.compile(
-                r'(?i)"(?:db[_-]?password|db[_-]?pass|database[_-]?password|password|passwd|passphrase|secret|token|jwt[_-]?secret|jwt[_-]?key|'
+                r'(?i)"(?:[A-Za-z0-9_.-]{1,64}[._-])?(?:db[_-]?password|db[_-]?pass|database[_-]?password|password|passwd|passphrase|secret|token|jwt[_-]?secret|jwt[_-]?key|'
                 r'secret[_-]?key|api[_-]?key|apikey|access[_-]?token|refresh[_-]?token|auth[_-]?token|bearer[_-]?token|'
                 r'client[_-]?secret|private[_-]?key|signing[_-]?key|encryption[_-]?key|master[_-]?key|'
                 r'aws[_-]?secret[_-]?access[_-]?key|credentials?)"'
@@ -820,7 +848,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
         ),
         RuleSpec(
             rule_id="cses.secret.env-unquoted-credential",
-            title="Unquoted or YAML-list secret assignment in environment or config file",
+            title="Unquoted, dotted, camelCase, YAML-list, or Docker ENV secret assignment",
             languages=("env", "yaml", "config", "dockerfile", "toml", "gradle", "terraform"),
             severity="high",
             confidence="high",
@@ -830,16 +858,22 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             algorithm="Credential / Symmetric Secret",
             cwe_ids=("CWE-798",),
             standards_references=("OWASP Secrets Management",),
-            why_it_matters="Plaintext credentials in configuration, Dockerfile ENV directives, Docker Compose YAML, or .env files expose secrets in source control.",
+            why_it_matters="Plaintext credentials in configuration, .properties, Dockerfile ENV directives, Docker Compose YAML, or .env files expose secrets in source control.",
             recommended_fix="Exclude .env files via .gitignore and inject secrets via deployment secrets store or runtime secret mounts.",
             safer_example="DB_PASSWORD= # Injected by runtime secret manager",
             verification_method="Confirm file is excluded from VCS and secrets rotated.",
             pattern=re.compile(
-                r"(?im)^[ \t]*(?:-[ \t]+|export[ \t]+|ENV[ \t]+)?(?:DB_PASSWORD|DB_PASS|DATABASE_PASSWORD|JWT_SECRET|SECRET_KEY|API_KEY|"
-                r"ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|CLIENT_SECRET|PRIVATE_KEY|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|"
-                r"[A-Za-z][A-Za-z0-9_]*_(?:PASSWORD|PASSWD|PASS|PASSPHRASE|SECRET|TOKEN|API_?KEY|PRIVATE_KEY)|"
+                r"(?im)^[ \t]*(?:"
+                r"ENV[ \t]+(?:[A-Za-z0-9_.-]{1,64}(?:PASSWORD|PASSWD|PASS|PASSPHRASE|SECRET|API_?KEY|APIKEY|ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|BEARER_TOKEN|CLIENT_SECRET|PRIVATE_KEY|SIGNING_KEY|ENCRYPTION_KEY|MASTER_KEY|JWT_SECRET|JWT_KEY|SESSION_SECRET|TOKEN))[ \t]+(?:['\"]([^'\"\r\n]{4,})['\"]|([^\s'\"`#<{\[][^\r\n#]*?))"
+                r"|(?:-[ \t]+|export[ \t]+|ENV[ \t]+)?(?:[A-Za-z0-9_-]{1,64}\.){0,8}"
+                r"(?:DB_PASSWORD|DB_PASS|DATABASE_PASSWORD|JWT_SECRET|JWT_KEY|SECRET_KEY|API_KEY|APIKEY|"
+                r"ACCESS_TOKEN|REFRESH_TOKEN|AUTH_TOKEN|BEARER_TOKEN|CLIENT_SECRET|PRIVATE_KEY|SIGNING_KEY|"
+                r"ENCRYPTION_KEY|MASTER_KEY|SESSION_SECRET|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|"
+                r"[A-Za-z0-9_]{1,64}_(?:PASSWORD|PASSWD|PASS|PASSPHRASE|SECRET|TOKEN|API_?KEY|PRIVATE_KEY|SIGNING_KEY|MASTER_KEY)|"
+                r"[A-Za-z][A-Za-z0-9]{0,48}(?:Password|Passwd|Passphrase|Secret|ApiKey|SecretKey|JwtSecret|SigningKey|AccessToken|RefreshToken|AuthToken|ClientSecret|PrivateKey|MasterKey|SessionSecret|EncryptionKey|Token)|"
                 r"password|passwd|passphrase|secret|token)"
-                r"\s*[:=]\s*['\"]?([^\s'\"`#<{\[][^\r\n#]*?)['\"]?$"
+                r"\s*[:=]\s*['\"]?([^\s'\"`#<{\[][^\r\n#]*?)['\"]?"
+                r")[ \t]*$"
             ),
             scan_comments=False,
             context_validator=_is_not_placeholder_secret,
@@ -866,7 +900,7 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
         ),
         RuleSpec(
             rule_id="cses.xml.hardcoded-credential",
-            title="Hard-coded password or secret in XML configuration",
+            title="Hard-coded password or secret in XML configuration (including CDATA)",
             languages=("xml",),
             severity="high",
             confidence="high",
@@ -876,11 +910,14 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
             algorithm="XML Config Secret",
             cwe_ids=("CWE-798",),
             standards_references=("OWASP Secrets Management",),
-            why_it_matters="Plaintext passwords or secrets stored inside XML config elements expose credentials across build repositories.",
+            why_it_matters="Plaintext passwords or secrets stored inside XML config elements or CDATA sections expose credentials across build repositories.",
             recommended_fix="Reference environment or vault placeholders (e.g., ${env:DB_PASSWORD}) instead of literal credentials.",
             safer_example="<password>${DB_PASSWORD}</password>",
             verification_method="Confirm XML elements contain injection placeholders only.",
-            pattern=re.compile(r"(?i)<(?:password|passwd|db_password|jwt_secret|secret|secretKey|apiKey|clientSecret)>([^<\r\n]{4,})</[^>]+>"),
+            pattern=re.compile(
+                r"(?i)<([A-Za-z0-9_.:-]*(?:password|passwd|passphrase|secret|secretKey|apiKey|api_key|accessToken|access_token|authToken|auth_token|refreshToken|refresh_token|clientSecret|privateKey|signingKey|encryptionKey|masterKey|credential)(?:[A-Za-z0-9_.:-]*))(?:\s[^>\r\n]*)?>"
+                r"(?:<!\[CDATA\[([^\]\r\n]{4,})\]\]>|([^<\r\n]{4,}))</\1>"
+            ),
             scan_comments=False,
             context_validator=_is_not_placeholder_secret,
         ),
@@ -1345,14 +1382,14 @@ def build_rule_registry() -> tuple[RuleSpec, ...]:
                 r"(?i)(?:"
                 r"IvParameterSpec\s*\(\s*(?:['\"][^'\"]{1,120}['\"]\.getBytes|new\s+byte\s*\[[^\]]{0,20}\]|byteArrayOf\s*\()"
                 r"|GCMParameterSpec\s*\(\s*\d+\s*,\s*(?:['\"][^'\"]{1,120}['\"]\.getBytes|new\s+byte\s*\[[^\]]{0,20}\]|byteArrayOf\s*\()"
-                r"|AESGCM\s*\([^)]{1,120}\)\.encrypt\s*\(\s*(?:b?['\"][^'\"]{4,120}['\"]|bytes\s*\(\s*(?:12|16)\s*\))"
-                r"|AES\.new\s*\([^,\n]{1,120},\s*AES\.MODE_(?:CBC|GCM|CTR)\s*,\s*(?:iv|nonce)?\s*=?\s*(?:b?['\"][^'\"]{4,120}['\"]|bytes\s*\(\s*(?:12|16)\s*\))"
-                r"|createCipheriv\s*\(\s*['\"][^'\"]{1,64}['\"]\s*,\s*[^,\n]{1,120}\s*,\s*(?:['\"][^'\"]{4,120}['\"]|Buffer\.from\s*\(\s*['\"][^'\"]{4,120}['\"])"
+                r"|AESGCM\s*\([^)]{1,120}\)\.encrypt\s*\(\s*(?:b?['\"][^'\"]{4,120}['\"]|(?:bytes|bytearray)\s*\(\s*(?:12|16)\s*\)|bytes\s*\(\s*\[\s*0\s*\]\s*\*\s*(?:12|16)\s*\)|b?['\"]\\x00['\"]\s*\*\s*(?:12|16))"
+                r"|AES\.new\s*\([^,\n]{1,120},\s*AES\.MODE_(?:CBC|GCM|CTR)\s*,\s*(?:iv|nonce)?\s*=?\s*(?:b?['\"][^'\"]{4,120}['\"]|(?:bytes|bytearray)\s*\(\s*(?:12|16)\s*\)|b?['\"]\\x00['\"]\s*\*\s*(?:12|16))"
+                r"|createCipheriv\s*\(\s*['\"][^'\"]{1,64}['\"]\s*,\s*[^,\n]{1,120}\s*,\s*(?:['\"][^'\"]{4,120}['\"]|Buffer\.from\s*\(\s*['\"][^'\"]{4,120}['\"]|new\s+Uint8Array\s*\(\s*(?:12|16)\s*\))"
                 r"|IV\.from(?:Utf8|Base64|Base16)\s*\(\s*['\"][^'\"]{1,120}['\"]\s*\)"
                 r"|IV\.fromLength\s*\(\s*\d+\s*\)"
                 r"|IV\.fromAllZerosOfLength\s*\("
                 r"|Buffer\.alloc\s*\(\s*(?:12|16)\s*(?:,\s*0\s*)?\)"
-                r"|(?:iv|nonce|static_iv|fixed_iv)\s*(?::?=)\s*(?:Buffer\.alloc\s*\(\s*(?:12|16)\s*\)|bytes\s*\(\s*(?:12|16)\s*\)|make\s*\(\s*\[\]byte\s*,\s*(?:12|16)\s*\)|new\s+byte\s*\[\s*(?:12|16)\s*\]|b?['\"][^'\"]{8,120}['\"])"
+                r"|(?:iv|nonce|static_iv|fixed_iv)\s*(?::?=)\s*(?:Buffer\.alloc\s*\(\s*(?:12|16)\s*(?:,\s*0\s*)?\)|new\s+Uint8Array\s*\(\s*(?:12|16)\s*\)|(?:bytes|bytearray)\s*\(\s*(?:12|16)\s*\)|bytes\s*\(\s*\[\s*0\s*\]\s*\*\s*(?:12|16)\s*\)|b?['\"]\\x00['\"]\s*\*\s*(?:12|16)|make\s*\(\s*\[\]byte\s*,\s*(?:12|16)\s*\)|new\s+byte\s*\[\s*(?:12|16)\s*\]|b?['\"][^'\"]{8,120}['\"])"
                 r"|AES\.GCM\.Nonce\s*\(\s*data\s*:\s*Data\s*\(\s*\["
                 r"|cipher\.NewCBCEncrypter\s*\([^,\n]{1,120},\s*\[\]byte\s*\(\s*['\"][^'\"]{1,120}['\"]\s*\)"
                 r")"

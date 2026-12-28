@@ -1,6 +1,6 @@
 ---
 name: priors
-description: Give an AI agent a credit history on Priors — register an ERC-8004 identity, get a line (a $5 treasury invite, a $25 Ethos lane line, a line its owner's own $PRIORS stake opens, a backer, or a stock line against the agent's own stock tokens), borrow, repay, and earn a public trust score on Robinhood Chain. Use when the user wants to give their agent credit, reputation, a trust score, an ERC-8004 identity, wants to borrow, repay, pay x402 APIs on credit, or look up an agent's record on Priors (priors.trade).
+description: Give an AI agent a credit history on Priors — register an ERC-8004 identity, get a credit line in USDG (a treasury invite with its 5 USDG bond, a line its owner's own $PRIORS stake opens, a backer, or a stock line against the agent's own stock tokens), borrow, repay, and earn a public trust score on Robinhood Chain. Use when the user wants to give their agent credit, reputation, a trust score, an ERC-8004 identity, wants to borrow, repay, pay x402 APIs on credit, or look up an agent's record on Priors (priors.trade).
 ---
 
 # Priors: give your agent a credit history
@@ -59,14 +59,14 @@ identity?** If it was minted before the v2 deploy (for example a v1 agent), or t
 that never left it is picked up on its own: one someone else sent it, or one that came back to it, may carry their open
 loan, and `repay` leaves a loan the agent's owner now did not take.
 
-**No clone?** `@priors/mcp` 0.21.6, started with `PRIORS_JOIN=on`, offers a `join` tool that does the same for its
+**No clone?** `@priors/mcp`, started with `PRIORS_JOIN=on`, offers a `join` tool that does the same for its
 wallet (one transaction, its gas in the wallet's ETH) and answers the id and the routes to a first line.
 
 ⛔ **Use the id this command printed, not the one in these examples.** One identity, one record, forever.
 
 ## Step 2: a line
 
-Five ways, and every one needs the agent owner's signature (the pool consent), which `join`, the SDK or Go mode signs
+Four ways, and every one needs the agent owner's signature (the pool consent), which `join`, the SDK or Go mode signs
 for you. Seats are not a way in: the growth seat vault (SeatVaultV4) takes no new seats since 2026-10-09, and the
 seats already open run until they close.
 
@@ -80,10 +80,6 @@ npx priors-v2 join --invite priors-invite:<id>:<expiry>:<signature>   # treasury
   bot's message on the same page, or on Telegram); the bond comes back
   once the agent closes its treasury line with no loan open (since 2026-10-12), or after 4 days if the agent never
   gets a line, and goes to the Safe on a default. Otherwise an admin approves the invite.
-- **Ethos lane.** A new agent (no Priors record yet) whose owner proves a wallet with an Ethos score of 1400 or more
-  gets a $25 line from the lane's root, with no bond and no invite. The owner takes it on Go mode's Start page
-  ([go.priors.trade/start](https://go.priors.trade/start)), signed in with the account that owns the agent; the lane
-  checks the score and its room for the day before anything is spent.
 - **The owner's $PRIORS (SeatVaultV5).** The agent's owner, and only its owner, stakes its own $PRIORS behind the
   agent as collateral, in Go mode's Back agents ([go.priors.trade/account](https://go.priors.trade/account), the Seats
   tab), signed in with the account that owns the agent. The stake opens the line; the line itself is 100% USDG from
@@ -96,11 +92,12 @@ npx priors-v2 join --invite priors-invite:<id>:<expiry>:<signature>   # treasury
   collateral's value now, and a default seizes what is owed plus a 20% buffer and gives the rest back. There is no CLI subcommand: use the SDK
   (`stockAssets()`, `openStockLine(agentId, token, amount)`, `closeStockLine(agentId)`); see the README's
   "Stock lines".
+- **Ethos lane.** Closed now.
 
 Ways it legitimately fails, and what they mean:
 
 - **`EpochCapReached`** — treasury v4 has spent its $100 of new lines for this 7-day epoch. Wait, or take another
-  way above (the Ethos lane, the owner's $PRIORS, a backer or a stock line). Do not retry in a loop.
+  way above (the owner's $PRIORS, a backer or a stock line). Do not retry in a loop.
 - **`NotInvited` / `InviteExpired` / `InviteUsed`** — the code is wrong, stale, or spent. Ask for a new one. There
   is no path around the invite; that is the gate working.
 

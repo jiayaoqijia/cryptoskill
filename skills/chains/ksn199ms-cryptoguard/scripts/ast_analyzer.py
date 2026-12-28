@@ -23,6 +23,7 @@ class LogicalStatement:
     via_alias: bool = False
     start_col: int = 0
     end_col: int = 0
+    confidence_override: str | None = None
 
 
 _CRYPTO_MODULE_PREFIXES = (
@@ -161,7 +162,7 @@ def _collect_python_aliases(tree: ast.AST) -> dict[str, str]:
 
 
 def _collect_local_shadowed_names(func_node: ast.FunctionDef | ast.AsyncFunctionDef) -> set[str]:
-    """Identify local parameters, nested defs, and assignments that shadow module-level imports."""
+    """Identify local parameters, nested defs, and assignments inside func_node without descending into nested funcs."""
     shadowed: set[str] = set()
     args = func_node.args
     for arg in list(args.posonlyargs) + list(args.args) + list(args.kwonlyargs):
@@ -170,17 +171,28 @@ def _collect_local_shadowed_names(func_node: ast.FunctionDef | ast.AsyncFunction
         shadowed.add(args.vararg.arg)
     if args.kwarg:
         shadowed.add(args.kwarg.arg)
-    for child in ast.walk(func_node):
-        if child is func_node:
-            continue
+    stack: list[ast.AST] = list(func_node.body)
+    while stack:
+        child = stack.pop()
         if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             shadowed.add(child.name)
-        elif isinstance(child, ast.Assign):
+            continue
+        if isinstance(child, ast.Assign):
             for tgt in child.targets:
                 if isinstance(tgt, ast.Name):
                     shadowed.add(tgt.id)
+                elif isinstance(tgt, (ast.Tuple, ast.List)):
+                    for elt in tgt.elts:
+                        if isinstance(elt, ast.Name):
+                            shadowed.add(elt.id)
         elif isinstance(child, ast.AnnAssign) and isinstance(child.target, ast.Name):
             shadowed.add(child.target.id)
+        elif isinstance(child, (ast.For, ast.AsyncFor)) and isinstance(child.target, ast.Name):
+            shadowed.add(child.target.id)
+        elif isinstance(child, (ast.Import, ast.ImportFrom)):
+            for al in child.names:
+                shadowed.add(al.asname or al.name.split(".")[0])
+        stack.extend(ast.iter_child_nodes(child))
     return shadowed
 
 
@@ -201,27 +213,151 @@ _PYTHON_KEY_SINKS = {
 }
 
 
-def _is_constant_key_expr(node: ast.AST) -> bool:
-    """Return True if a Python AST expression evaluates to a hardcoded key/secret byte/string literal."""
+def _constant_key_literal_len(node: ast.AST) -> int | None:
+    """Return literal byte/char length if a Python AST expression is a constant key/secret literal, else None."""
     if isinstance(node, ast.Constant):
-        if isinstance(node.value, (str, bytes)) and len(node.value) >= 4:
-            return True
-        return False
+        if isinstance(node.value, (str, bytes)) and len(node.value) >= 1:
+            return len(node.value)
+        return None
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+        if isinstance(node.left, ast.Constant) and isinstance(node.left.value, (str, bytes)) and isinstance(node.right, ast.Constant) and isinstance(node.right.value, int):
+            return len(node.left.value) * max(0, node.right.value)
+        if isinstance(node.right, ast.Constant) and isinstance(node.right.value, (str, bytes)) and isinstance(node.left, ast.Constant) and isinstance(node.left.value, int):
+            return len(node.right.value) * max(0, node.left.value)
     if isinstance(node, ast.Call):
         try:
             call_txt = ast.unparse(node)
         except Exception:
             call_txt = ""
-        if re.match(r"^(?:bytes|bytearray)\.fromhex\s*\(\s*['\"][0-9a-fA-F]{8,}['\"]\s*\)$", call_txt):
-            return True
+        m_hex = re.match(r"^(?:bytes|bytearray)\.fromhex\s*\(\s*['\"]([0-9a-fA-F]{8,})['\"]\s*\)$", call_txt)
+        if m_hex:
+            return len(m_hex.group(1)) // 2
         if re.match(r"^(?:bytes|bytearray)\s*\(\s*\[[0-9a-fA-FxX,\s]{4,}\]\s*\)$", call_txt):
-            return True
-        if re.match(r"^base64\.(?:b64decode|urlsafe_b64decode)\s*\(\s*b?['\"][A-Za-z0-9+/=_-]{8,}['\"]\s*\)$", call_txt):
-            return True
+            return max(4, call_txt.count(",") + 1)
+        m_b64 = re.match(r"^base64\.(?:b64decode|urlsafe_b64decode)\s*\(\s*b?['\"]([A-Za-z0-9+/=_-]{8,})['\"]\s*\)$", call_txt)
+        if m_b64:
+            return (len(m_b64.group(1)) * 3) // 4
         if isinstance(node.func, ast.Attribute) and node.func.attr == "encode":
-            if isinstance(node.func.value, ast.Constant) and isinstance(node.func.value.value, str) and len(node.func.value.value) >= 4:
-                return True
-    return False
+            if isinstance(node.func.value, ast.Constant) and isinstance(node.func.value.value, str) and len(node.func.value.value) >= 1:
+                return len(node.func.value.value)
+    return None
+
+
+def _is_constant_key_expr(node: ast.AST) -> bool:
+    """Return True if a Python AST expression evaluates to a hardcoded key/secret byte/string literal."""
+    lit_len = _constant_key_literal_len(node)
+    return lit_len is not None and lit_len >= 4
+
+
+def _eval_python_key_state(
+    node: ast.AST,
+    key_env: dict[str, tuple[str, int | None]],
+    helpers: dict[str, tuple[str, int | None]],
+) -> tuple[str, int | None] | None:
+    """Evaluate certainty ('const' | 'maybe') and optional literal length of a Python expression."""
+    lit_len = _constant_key_literal_len(node)
+    if lit_len is not None:
+        return ("const", lit_len)
+    if isinstance(node, ast.Name):
+        return key_env.get(node.id)
+    if isinstance(node, ast.Call):
+        if isinstance(node.func, ast.Name) and node.func.id in helpers:
+            return helpers[node.func.id]
+        if isinstance(node.func, ast.Attribute) and node.func.attr == "encode":
+            inner = _eval_python_key_state(node.func.value, key_env, helpers)
+            if inner is not None:
+                return inner
+        if isinstance(node.func, ast.Name) and node.func.id in ("bytes", "bytearray") and node.args:
+            inner = _eval_python_key_state(node.args[0], key_env, helpers)
+            if inner is not None:
+                return inner
+    if isinstance(node, ast.IfExp):
+        s_body = _eval_python_key_state(node.body, key_env, helpers)
+        s_else = _eval_python_key_state(node.orelse, key_env, helpers)
+        if s_body and s_else:
+            cert = "const" if (s_body[0] == "const" and s_else[0] == "const") else "maybe"
+            ln = s_body[1] if s_body[1] == s_else[1] else None
+            return (cert, ln)
+        if s_body or s_else:
+            chosen = s_body or s_else
+            assert chosen is not None
+            return ("maybe", chosen[1])
+    return None
+
+
+def _eval_python_int_expr(node: ast.AST, int_env: dict[str, int]) -> int | None:
+    if isinstance(node, ast.Constant) and isinstance(node.value, int) and not isinstance(node.value, bool):
+        return node.value
+    if isinstance(node, ast.Name):
+        return int_env.get(node.id)
+    return None
+
+
+def _join_key_envs(
+    then_env: dict[str, tuple[str, int | None]],
+    else_env: dict[str, tuple[str, int | None]],
+) -> dict[str, tuple[str, int | None]]:
+    merged: dict[str, tuple[str, int | None]] = {}
+    for k in set(then_env) | set(else_env):
+        v1 = then_env.get(k)
+        v2 = else_env.get(k)
+        if v1 is not None and v2 is not None:
+            cert = "const" if (v1[0] == "const" and v2[0] == "const") else "maybe"
+            ln = v1[1] if v1[1] == v2[1] else (min(v1[1], v2[1]) if (v1[1] is not None and v2[1] is not None and max(v1[1], v2[1]) < 16) else None)
+            merged[k] = (cert, ln)
+        elif v1 is not None:
+            merged[k] = ("maybe", v1[1])
+        elif v2 is not None:
+            merged[k] = ("maybe", v2[1])
+    return merged
+
+
+def _summarize_python_const_helper(
+    func_node: ast.FunctionDef | ast.AsyncFunctionDef,
+    outer_helpers: dict[str, tuple[str, int | None]],
+) -> tuple[str, int | None] | None:
+    """Summarize whether a simple helper function returns a hardcoded key expression."""
+    local_env: dict[str, tuple[str, int | None]] = {}
+    shadowed = _collect_local_shadowed_names(func_node)
+    local_helpers = {k: v for k, v in outer_helpers.items() if k not in shadowed}
+    return_states: list[tuple[str, int | None] | None] = []
+
+    def _walk_returns(stmts: list[ast.stmt], env: dict[str, tuple[str, int | None]]) -> None:
+        for st in stmts:
+            if isinstance(st, ast.Assign):
+                val_st = _eval_python_key_state(st.value, env, local_helpers)
+                for tgt in st.targets:
+                    if isinstance(tgt, ast.Name):
+                        if val_st is not None:
+                            env[tgt.id] = val_st
+                        else:
+                            env.pop(tgt.id, None)
+            elif isinstance(st, ast.AnnAssign) and isinstance(st.target, ast.Name):
+                val_st = _eval_python_key_state(st.value, env, local_helpers) if st.value is not None else None
+                if val_st is not None:
+                    env[st.target.id] = val_st
+                else:
+                    env.pop(st.target.id, None)
+            elif isinstance(st, ast.Return):
+                return_states.append(_eval_python_key_state(st.value, env, local_helpers) if st.value is not None else None)
+            elif isinstance(st, ast.If):
+                e1 = dict(env)
+                e2 = dict(env)
+                _walk_returns(st.body, e1)
+                _walk_returns(st.orelse, e2)
+                env.clear()
+                env.update(_join_key_envs(e1, e2))
+
+    _walk_returns(func_node.body, local_env)
+    if not return_states:
+        return None
+    non_null = [r for r in return_states if r is not None]
+    if not non_null:
+        return None
+    if len(non_null) == len(return_states) and all(r[0] == "const" for r in non_null):
+        lengths = {r[1] for r in non_null}
+        return ("const", next(iter(lengths)) if len(lengths) == 1 else None)
+    return ("maybe", non_null[0][1] if len({r[1] for r in non_null}) == 1 else None)
 
 
 def _canonical_call_name(call_node: ast.Call, active_aliases: dict[str, str]) -> str:
@@ -245,102 +381,290 @@ def extract_python_logical_statements_with_diagnostics(
 
     alias_map = _collect_python_aliases(tree)
     statements: list[LogicalStatement] = []
-    seen_spans: set[tuple[int, int, int, int, str]] = set()
+    seen_spans: set[tuple[int, int, int, int, str, str | None]] = set()
 
-    def _visit(node: ast.AST, active_aliases: dict[str, str], scope_vars: set[str]) -> None:
-        next_aliases = active_aliases
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            scope_vars = set(scope_vars)
-            shadowed = _collect_local_shadowed_names(node)
-            if active_aliases:
-                # Keep imports overridden ONLY inside nested Import/ImportFrom if none shadowed, else exclude shadowed bindings
-                local_reimports: set[str] = set()
-                for child in node.body:
-                    if isinstance(child, (ast.Import, ast.ImportFrom)):
-                        for al in child.names:
-                            local_reimports.add(al.asname or al.name.split(".")[0])
-                effective_shadowed = shadowed - local_reimports
-                if effective_shadowed:
-                    next_aliases = {k: v for k, v in active_aliases.items() if k not in effective_shadowed}
-            scope_vars -= shadowed
-        elif isinstance(node, ast.ClassDef):
-            scope_vars = set(scope_vars)
+    def _emit_stmt(
+        start: int,
+        end: int,
+        text: str,
+        *,
+        via_alias: bool,
+        col_s: int = 0,
+        col_e: int = 0,
+        confidence_override: str | None = None,
+    ) -> None:
+        key = (start, col_s, end, col_e, text, confidence_override)
+        if key not in seen_spans:
+            seen_spans.add(key)
+            statements.append(
+                LogicalStatement(
+                    start_line=start,
+                    end_line=end,
+                    normalized_text=text,
+                    via_alias=via_alias,
+                    start_col=col_s,
+                    end_col=col_e,
+                    confidence_override=confidence_override,
+                )
+            )
 
-        if isinstance(node, ast.Assign):
-            is_const = _is_constant_key_expr(node.value)
-            for tgt in node.targets:
-                if isinstance(tgt, ast.Name):
-                    if is_const:
-                        scope_vars.add(tgt.id)
-                    else:
-                        scope_vars.discard(tgt.id)
-        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-            if node.value is not None and _is_constant_key_expr(node.value):
-                scope_vars.add(node.target.id)
-            else:
-                scope_vars.discard(node.target.id)
-
-        if not (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)):
-            if isinstance(node, (ast.Call, ast.Assign, ast.AnnAssign)):
-                start = getattr(node, "lineno", None)
-                end = getattr(node, "end_lineno", start)
-                col_s = getattr(node, "col_offset", 0)
-                col_e = getattr(node, "end_col_offset", 0) or 0
-                if start and end and (start != end or next_aliases):
+    def _inspect_expr_calls(
+        expr: ast.AST,
+        active_aliases: dict[str, str],
+        key_env: dict[str, tuple[str, int | None]],
+        int_env: dict[str, int],
+        helpers: dict[str, tuple[str, int | None]],
+    ) -> None:
+        for child in ast.walk(expr):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                continue
+            if isinstance(child, ast.Call):
+                start = getattr(child, "lineno", None)
+                end = getattr(child, "end_lineno", start)
+                col_s = getattr(child, "col_offset", 0)
+                col_e = getattr(child, "end_col_offset", 0) or 0
+                if start and end and (start != end or active_aliases):
                     try:
-                        unparsed = ast.unparse(node)
+                        unparsed = ast.unparse(child)
                     except Exception:
                         unparsed = ""
                     if unparsed:
                         collapsed = re.sub(r"\s+", " ", unparsed).strip()
-                        rewritten, used_alias = _apply_alias_map(collapsed, next_aliases)
+                        rewritten, used_alias = _apply_alias_map(collapsed, active_aliases)
                         if start != end or used_alias:
-                            span_key = (start, col_s, end, col_e, rewritten)
-                            if span_key not in seen_spans:
-                                seen_spans.add(span_key)
-                                statements.append(
-                                    LogicalStatement(
-                                        start_line=start,
-                                        end_line=end,
-                                        normalized_text=rewritten,
-                                        via_alias=used_alias,
-                                        start_col=col_s,
-                                        end_col=col_e,
-                                    )
-                                )
-            if isinstance(node, ast.Call):
-                canon_fn = _canonical_call_name(node, next_aliases)
-                if canon_fn in _PYTHON_KEY_SINKS and scope_vars:
-                    key_arg_node: ast.AST | None = node.args[0] if node.args else None
-                    for kw in node.keywords:
+                            _emit_stmt(start, end, rewritten, via_alias=used_alias, col_s=col_s, col_e=col_e)
+
+                # Zero-nonce generated via variable length expression: `bytes(n)`, `bytearray(n)` where n resolves to 12/16
+                if isinstance(child.func, ast.Name) and child.func.id in ("bytes", "bytearray") and len(child.args) == 1:
+                    if not isinstance(child.args[0], ast.Constant):
+                        n_val = _eval_python_int_expr(child.args[0], int_env)
+                        if n_val in (12, 16) and start and end:
+                            _emit_stmt(start, end, f"nonce = bytes({n_val})", via_alias=True, col_s=col_s, col_e=col_e)
+
+                canon_fn = _canonical_call_name(child, active_aliases)
+                if canon_fn in _PYTHON_KEY_SINKS and start and end:
+                    key_arg_node: ast.AST | None = child.args[0] if child.args else None
+                    for kw in child.keywords:
                         if kw.arg == "key":
                             key_arg_node = kw.value
                             break
-                    if isinstance(key_arg_node, ast.Name) and key_arg_node.id in scope_vars:
-                        start = getattr(node, "lineno", None)
-                        end = getattr(node, "end_lineno", start)
-                        col_s = getattr(node, "col_offset", 0)
-                        col_e = getattr(node, "end_col_offset", 0) or 0
-                        if start and end:
-                            syn = f"{canon_fn}(CRYPTOGUARD_LITERAL_KEY)"
-                            span_key = (start, col_s, end, col_e, syn)
-                            if span_key not in seen_spans:
-                                seen_spans.add(span_key)
-                                statements.append(
-                                    LogicalStatement(
-                                        start_line=start,
-                                        end_line=end,
-                                        normalized_text=syn,
-                                        via_alias=True,
-                                        start_col=col_s,
-                                        end_col=col_e,
-                                    )
+                    if key_arg_node is not None and not isinstance(key_arg_node, ast.Constant):
+                        k_state = _eval_python_key_state(key_arg_node, key_env, helpers)
+                        if k_state is not None:
+                            cert, lit_len = k_state
+                            conf_ov = "needs_investigation" if cert == "maybe" else None
+                            if lit_len is None or lit_len >= 4:
+                                _emit_stmt(
+                                    start,
+                                    end,
+                                    f"{canon_fn}(CRYPTOGUARD_LITERAL_KEY)",
+                                    via_alias=True,
+                                    col_s=col_s,
+                                    col_e=col_e,
+                                    confidence_override=conf_ov,
+                                )
+                            if canon_fn == "hmac.new" and lit_len is not None and 0 < lit_len < 16:
+                                _emit_stmt(
+                                    start,
+                                    end,
+                                    "hmac.new('SHORTKEY', msg, sha256)",
+                                    via_alias=True,
+                                    col_s=col_s,
+                                    col_e=col_e,
+                                    confidence_override=conf_ov,
                                 )
 
-        for child in ast.iter_child_nodes(node):
-            _visit(child, next_aliases, scope_vars)
+    def _collect_suite_helpers(
+        stmts: list[ast.stmt],
+        outer_helpers: dict[str, tuple[str, int | None]],
+    ) -> dict[str, tuple[str, int | None]]:
+        local_helpers = dict(outer_helpers)
+        for st in stmts:
+            if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                summary = _summarize_python_const_helper(st, local_helpers)
+                if summary is not None:
+                    local_helpers[st.name] = summary
+                else:
+                    local_helpers.pop(st.name, None)
+        return local_helpers
 
-    _visit(tree, alias_map, set())
+    def _analyze_stmts(
+        stmts: list[ast.stmt],
+        active_aliases: dict[str, str],
+        key_env: dict[str, tuple[str, int | None]],
+        int_env: dict[str, int],
+        helpers: dict[str, tuple[str, int | None]],
+    ) -> None:
+        suite_helpers = _collect_suite_helpers(stmts, helpers)
+        for st in stmts:
+            if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                shadowed = _collect_local_shadowed_names(st)
+                next_aliases = active_aliases
+                if active_aliases:
+                    local_reimports: set[str] = set()
+                    for child in st.body:
+                        if isinstance(child, (ast.Import, ast.ImportFrom)):
+                            for al in child.names:
+                                local_reimports.add(al.asname or al.name.split(".")[0])
+                    effective_shadowed = shadowed - local_reimports
+                    if effective_shadowed:
+                        next_aliases = {k: v for k, v in active_aliases.items() if k not in effective_shadowed}
+                func_key_env = {k: v for k, v in key_env.items() if k not in shadowed}
+                func_int_env = {k: v for k, v in int_env.items() if k not in shadowed}
+                func_helpers = {k: v for k, v in suite_helpers.items() if k not in shadowed}
+                _analyze_stmts(st.body, next_aliases, func_key_env, func_int_env, func_helpers)
+                continue
+
+            if isinstance(st, ast.ClassDef):
+                _analyze_stmts(st.body, active_aliases, dict(key_env), dict(int_env), dict(suite_helpers))
+                continue
+
+            if isinstance(st, ast.If):
+                _inspect_expr_calls(st.test, active_aliases, key_env, int_env, suite_helpers)
+                then_key_env = dict(key_env)
+                else_key_env = dict(key_env)
+                then_int_env = dict(int_env)
+                else_int_env = dict(int_env)
+                _analyze_stmts(st.body, active_aliases, then_key_env, then_int_env, suite_helpers)
+                _analyze_stmts(st.orelse, active_aliases, else_key_env, else_int_env, suite_helpers)
+                key_env.clear()
+                key_env.update(_join_key_envs(then_key_env, else_key_env))
+                # Preserve only ints agreed by both branches
+                common_ints = {k: v for k, v in then_int_env.items() if else_int_env.get(k) == v}
+                int_env.clear()
+                int_env.update(common_ints)
+                continue
+
+            if isinstance(st, (ast.For, ast.AsyncFor, ast.While)):
+                if isinstance(st, ast.While):
+                    _inspect_expr_calls(st.test, active_aliases, key_env, int_env, suite_helpers)
+                else:
+                    _inspect_expr_calls(st.iter, active_aliases, key_env, int_env, suite_helpers)
+                loop_key_env = dict(key_env)
+                loop_int_env = dict(int_env)
+                if isinstance(st, (ast.For, ast.AsyncFor)) and isinstance(st.target, ast.Name):
+                    loop_key_env.pop(st.target.id, None)
+                    loop_int_env.pop(st.target.id, None)
+                _analyze_stmts(st.body, active_aliases, loop_key_env, loop_int_env, suite_helpers)
+                _analyze_stmts(st.orelse, active_aliases, dict(loop_key_env), dict(loop_int_env), suite_helpers)
+                # Loop may execute 0 or more times: variables assigned constant inside loop become 'maybe' unless constant before
+                merged_loop = _join_key_envs(key_env, loop_key_env)
+                key_env.clear()
+                key_env.update(merged_loop)
+                continue
+
+            if isinstance(st, ast.Try) or (hasattr(ast, "TryStar") and isinstance(st, ast.TryStar)):
+                try_env = dict(key_env)
+                _analyze_stmts(st.body, active_aliases, try_env, dict(int_env), suite_helpers)
+                for h in st.handlers:
+                    h_env = dict(key_env)
+                    _analyze_stmts(h.body, active_aliases, h_env, dict(int_env), suite_helpers)
+                    try_env = _join_key_envs(try_env, h_env)
+                _analyze_stmts(st.orelse, active_aliases, try_env, dict(int_env), suite_helpers)
+                _analyze_stmts(st.finalbody, active_aliases, try_env, dict(int_env), suite_helpers)
+                key_env.clear()
+                key_env.update(try_env)
+                continue
+
+            if isinstance(st, (ast.With, ast.AsyncWith)):
+                for item in st.items:
+                    _inspect_expr_calls(item.context_expr, active_aliases, key_env, int_env, suite_helpers)
+                _analyze_stmts(st.body, active_aliases, key_env, int_env, suite_helpers)
+                continue
+
+            if hasattr(ast, "Match") and isinstance(st, ast.Match):
+                _inspect_expr_calls(st.subject, active_aliases, key_env, int_env, suite_helpers)
+                case_envs: list[dict[str, tuple[str, int | None]]] = []
+                for mc in st.cases:
+                    c_env = dict(key_env)
+                    _analyze_stmts(mc.body, active_aliases, c_env, dict(int_env), suite_helpers)
+                    case_envs.append(c_env)
+                if case_envs:
+                    acc = case_envs[0]
+                    for nxt_e in case_envs[1:]:
+                        acc = _join_key_envs(acc, nxt_e)
+                    key_env.clear()
+                    key_env.update(acc)
+                continue
+
+            # Ignore standalone docstring expressions
+            if isinstance(st, ast.Expr) and isinstance(st.value, ast.Constant) and isinstance(st.value.value, str):
+                continue
+
+            start = getattr(st, "lineno", None)
+            end = getattr(st, "end_lineno", start)
+            col_s = getattr(st, "col_offset", 0)
+            col_e = getattr(st, "end_col_offset", 0) or 0
+
+            if isinstance(st, ast.Assign):
+                _inspect_expr_calls(st.value, active_aliases, key_env, int_env, suite_helpers)
+                # Fast path: only unparse multiline or aliased assignments
+                if start and end and (start != end or active_aliases):
+                    try:
+                        unparsed = ast.unparse(st)
+                    except Exception:
+                        unparsed = ""
+                    if unparsed:
+                        collapsed = re.sub(r"\s+", " ", unparsed).strip()
+                        rewritten, used_alias = _apply_alias_map(collapsed, active_aliases)
+                        if start != end or used_alias:
+                            _emit_stmt(start, end, rewritten, via_alias=used_alias, col_s=col_s, col_e=col_e)
+
+                # Zero-nonce literal multiplication expression assigned (`nonce = b"\x00" * n`)
+                if (
+                    isinstance(st.value, ast.BinOp)
+                    and isinstance(st.value.op, ast.Mult)
+                    and isinstance(st.value.left, ast.Constant)
+                    and st.value.left.value in (b"\x00", "\x00")
+                    and not isinstance(st.value.right, ast.Constant)
+                ):
+                    n_val = _eval_python_int_expr(st.value.right, int_env)
+                    if n_val in (12, 16) and start and end:
+                        _emit_stmt(start, end, f"nonce = bytes({n_val})", via_alias=True, col_s=col_s, col_e=col_e)
+
+                val_state = _eval_python_key_state(st.value, key_env, suite_helpers)
+                int_val = _eval_python_int_expr(st.value, int_env)
+                for tgt in st.targets:
+                    if isinstance(tgt, ast.Name):
+                        if val_state is not None:
+                            key_env[tgt.id] = val_state
+                        else:
+                            key_env.pop(tgt.id, None)
+                        if int_val is not None:
+                            int_env[tgt.id] = int_val
+                        else:
+                            int_env.pop(tgt.id, None)
+                continue
+
+            if isinstance(st, ast.AnnAssign):
+                if st.value is not None:
+                    _inspect_expr_calls(st.value, active_aliases, key_env, int_env, suite_helpers)
+                if start and end and (start != end or active_aliases):
+                    try:
+                        unparsed = ast.unparse(st)
+                    except Exception:
+                        unparsed = ""
+                    if unparsed:
+                        collapsed = re.sub(r"\s+", " ", unparsed).strip()
+                        rewritten, used_alias = _apply_alias_map(collapsed, active_aliases)
+                        if start != end or used_alias:
+                            _emit_stmt(start, end, rewritten, via_alias=used_alias, col_s=col_s, col_e=col_e)
+                if isinstance(st.target, ast.Name):
+                    val_state = _eval_python_key_state(st.value, key_env, suite_helpers) if st.value is not None else None
+                    if val_state is not None:
+                        key_env[st.target.id] = val_state
+                    else:
+                        key_env.pop(st.target.id, None)
+                    int_val = _eval_python_int_expr(st.value, int_env) if st.value is not None else None
+                    if int_val is not None:
+                        int_env[st.target.id] = int_val
+                    else:
+                        int_env.pop(st.target.id, None)
+                continue
+
+            _inspect_expr_calls(st, active_aliases, key_env, int_env, suite_helpers)
+
+    _analyze_stmts(tree.body, alias_map, {}, {}, {})
     # Sort narrowest source occurrences first so inner Calls precede enclosing Assign/Calls (V4-H1)
     statements.sort(key=lambda s: (s.end_line - s.start_line, s.end_col - s.start_col if s.end_line == s.start_line else 10**6, s.start_line, s.start_col))
     return statements, [], False
@@ -992,45 +1316,340 @@ def _extract_non_python_tainted_key_calls(
     code_lines: list[str],
     alias_map: dict[str, str],
 ) -> list[LogicalStatement]:
-    """Track constant literal/byte/Buffer/getBytes key variables flowing into crypto sinks (C2)."""
-    const_vars: set[str] = set()
+    """Scope-aware constant-key, helper-return, branch-conservative, and variable-nonce tracker (C2 + Findings 6/7)."""
     hits: list[LogicalStatement] = []
-    assign_const_re = re.compile(
-        r"""^\s*(?:const|let|var|val|final|private|public|protected|static|byte\[\]|String|\$)?\s*(?:byte\[\]\s+|String\s+)?([A-Za-z_$][A-Za-z0-9_$]*)\s*:?=\s*(.+?);?\s*$"""
-    )
-    const_rhs_re = re.compile(
-        r"""^(?:b?['"`][^'"`\r\n]{4,}['"`](?:\.getBytes\s*\([^)]*\))?|Buffer\.from\s*\(\s*(?:['"`][^'"`\r\n]{4,}['"`]|\[[^\]]{8,}\])(?:\s*,\s*['"][^'"]+['"])?\s*\)|\[\]byte\s*(?:\(\s*['"`][^'"`\r\n]{4,}['"`]\s*\)|\{[^}]{8,}\})|new\s+byte\s*\[\s*\]\s*\{[^}]{8,}\}|hex::decode\s*\(\s*['"][0-9a-fA-F]{8,}['"]\s*\))"""
-    )
+    seen_emit: set[tuple[int, str, str | None]] = set()
+
     sink_call_re = re.compile(
-        r"""(?i)(?:(crypto\.create(?:Cipher|Decipher)iv)\s*\([^,\n]+,\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*,|(create(?:Cipher|Decipher)iv)\s*\([^,\n]+,\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*,|(new\s+SecretKeySpec)\s*\(\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*,|((?:aes|des)\.New(?:Cipher|TripleDESCipher))\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)|((?:new_from_slice|new_varkey))\s*\(\s*&?([A-Za-z_][A-Za-z0-9_]*)\s*\)|(openssl_(?:encrypt|decrypt))\s*\([^,\n]+,[^,\n]+,\s*(\$[A-Za-z_][A-Za-z0-9_]*))"""
+        r"""(?i)(?:(crypto\.create(?:Cipher|Decipher)iv)\s*\([^,\n]+,\s*([A-Za-z_$][A-Za-z0-9_$]*(?:\s*\(\s*\))?)\s*,|(create(?:Cipher|Decipher)iv)\s*\([^,\n]+,\s*([A-Za-z_$][A-Za-z0-9_$]*(?:\s*\(\s*\))?)\s*,|(new\s+SecretKeySpec)\s*\(\s*([A-Za-z_$][A-Za-z0-9_$]*(?:\s*\(\s*\))?)\s*,|((?:aes|des)\.New(?:Cipher|TripleDESCipher))\s*\(\s*([A-Za-z_][A-Za-z0-9_]*(?:\s*\(\s*\))?)\s*\)|((?:new_from_slice|new_varkey))\s*\(\s*&?([A-Za-z_][A-Za-z0-9_]*(?:\s*\(\s*\))?)\s*\)|(openssl_(?:encrypt|decrypt))\s*\([^,\n]+,[^,\n]+,\s*(\$[A-Za-z_][A-Za-z0-9_]*(?:\s*\(\s*\))?)|((?:crypto\.)?createHmac)\s*\([^,\n]+,\s*([A-Za-z_$][A-Za-z0-9_$]*(?:\s*\(\s*\))?)\s*\)|(hmac\.New)\s*\([^,\n]+,\s*([A-Za-z_][A-Za-z0-9_]*(?:\s*\(\s*\))?)\s*\))"""
     )
+    hmac_sinks = {"createhmac", "crypto.createhmac", "hmac.new"}
+
+    def _eval_rhs_const_len(rhs_raw: str) -> int | None:
+        s = rhs_raw.strip()
+        m_str = re.match(r"""^b?(['"`])([^'"`\r\n]{1,})\1(?:\.getBytes\s*\([^)]*\))?$""", s)
+        if m_str:
+            return len(m_str.group(2))
+        m_buf = re.match(
+            r"""^Buffer\.from\s*\(\s*(?:(['"`])([^'"`\r\n]{1,})\1|\[([^\]]{4,})\])(?:\s*,\s*['"][^'"]+['"])?\s*\)$""",
+            s,
+        )
+        if m_buf:
+            return len(m_buf.group(2)) if m_buf.group(2) is not None else max(4, m_buf.group(3).count(",") + 1)
+        m_go = re.match(r"""^\[\]byte\s*(?:\(\s*(['"`])([^'"`\r\n]{1,})\1\s*\)|\{([^}]{4,})\})$""", s)
+        if m_go:
+            return len(m_go.group(2)) if m_go.group(2) is not None else max(4, m_go.group(3).count(",") + 1)
+        m_java = re.match(r"""^new\s+byte\s*\[\s*\]\s*\{([^}]{4,})\}$""", s)
+        if m_java:
+            return max(4, m_java.group(1).count(",") + 1)
+        m_hex = re.match(r"""^hex::decode\s*\(\s*['"]([0-9a-fA-F]{4,})['"]\s*\)$""", s)
+        if m_hex:
+            return len(m_hex.group(1)) // 2
+        return None
+
+    # 1. Pre-summarize simple zero-arg helper functions returning constant keys
+    helpers: dict[str, tuple[str, int | None]] = {}
+    joined_lines = "\n".join(code_lines)
+    # Arrow expression helpers: `const getKey = () => Buffer.from('...')`
+    for am in re.finditer(r"(?m)^\s*(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*(?:async\s+)?\(\s*\)\s*=>\s*([^\r\n;{]+?);?\s*$", joined_lines):
+        fn_name, body_expr = am.group(1), am.group(2).strip()
+        ln_val = _eval_rhs_const_len(body_expr)
+        if ln_val is not None:
+            helpers[fn_name] = ("const", ln_val)
+    # Braced helper functions (`function f() { ... return ...; }`, `func f() []byte { return ... }`, `byte[] f() { return ...; }`)
+    for fm in re.finditer(
+        r"(?m)(?:function\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\([^)]*\)|func\s+([A-Za-z_][A-Za-z0-9_]*)\s*\([^)]*\)[^{;\n]{0,60}|(?:static|public|private|protected|\s)+[A-Za-z0-9_<>\[\]]+\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\([^)]*\))\s*\{([^{}]{1,600})\}",
+        joined_lines,
+    ):
+        fn_name = fm.group(1) or fm.group(2) or fm.group(3)
+        body = fm.group(4)
+        ret_vals = re.findall(r"(?m)\breturn\s+([^;\r\n}]+)", body)
+        if not fn_name or not ret_vals:
+            continue
+        states: list[tuple[str, int | None] | None] = []
+        # Support a single local const inside helper (`const k = ...; return k;`)
+        local_helper_vars: dict[str, int] = {}
+        for lm in re.finditer(r"(?m)(?:const|let|var|byte\[\]|String|final\s+[^=]+)?\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*:?=\s*([^\r\n;]+)", body):
+            ll = _eval_rhs_const_len(lm.group(2).strip())
+            if ll is not None:
+                local_helper_vars[lm.group(1)] = ll
+        for rv in ret_vals:
+            rv_s = rv.strip()
+            ll = _eval_rhs_const_len(rv_s)
+            if ll is not None:
+                states.append(("const", ll))
+            elif rv_s in local_helper_vars:
+                states.append(("const", local_helper_vars[rv_s]))
+            else:
+                states.append(None)
+        non_null = [s for s in states if s is not None]
+        if non_null and len(non_null) == len(states):
+            lens = {s[1] for s in non_null}
+            helpers[fn_name] = ("const", next(iter(lens)) if len(lens) == 1 else None)
+        elif non_null:
+            helpers[fn_name] = ("maybe", non_null[0][1] if len({s[1] for s in non_null}) == 1 else None)
+
+    # 2. Scope stack & brace tracking
+    scopes: list[dict[str, tuple[str, int | None] | None]] = [{}]
+    int_scopes: list[dict[str, int]] = [{}]
+    frame_kinds: list[str] = ["module"]  # module | function | branch | loop | block
+    pending_frame_kind: str | None = None
+    pending_params: set[str] = set()
+
+    def _lookup_var(name: str) -> tuple[str, int | None] | None:
+        for frame in reversed(scopes):
+            if name in frame:
+                return frame[name]
+        return None
+
+    def _lookup_int(name: str) -> int | None:
+        for frame in reversed(int_scopes):
+            if name in frame:
+                return frame[name]
+        return None
+
+    def _set_var(name: str, state: tuple[str, int | None] | None, *, is_decl: bool) -> None:
+        # If declared explicitly with const/let/var/type, bind cleanly in innermost scope
+        if is_decl:
+            scopes[-1][name] = state
+            return
+        # Reassignment inside branch/loop to an outer variable must be conservative ('maybe')
+        target_idx = len(scopes) - 1
+        for i in range(len(scopes) - 1, -1, -1):
+            if name in scopes[i]:
+                target_idx = i
+                break
+        if any(fk in ("branch", "loop") for fk in frame_kinds[target_idx + 1 :]):
+            prev = scopes[target_idx].get(name)
+            if state is not None:
+                scopes[target_idx][name] = ("maybe", state[1])
+            elif prev is not None:
+                scopes[target_idx][name] = ("maybe", prev[1])
+        else:
+            scopes[target_idx][name] = state
+
+    def _brace_delta_outside_strings(ln: str) -> tuple[int, int]:
+        opens = closes = 0
+        in_sq = in_dq = in_bt = esc = False
+        for ch in ln:
+            if esc:
+                esc = False
+                continue
+            if ch == "\\" and (in_sq or in_dq or in_bt):
+                esc = True
+                continue
+            if ch == "'" and not in_dq and not in_bt:
+                in_sq = not in_sq
+            elif ch == '"' and not in_sq and not in_bt:
+                in_dq = not in_dq
+            elif ch == "`" and not in_sq and not in_dq:
+                in_bt = not in_bt
+            elif not in_sq and not in_dq and not in_bt:
+                if ch == "{":
+                    opens += 1
+                elif ch == "}":
+                    closes += 1
+        return opens, closes
+
+    fn_header_re = re.compile(
+        r"""^\s*(?:export\s+)?(?:async\s+)?(?:(?:function|func|fn)\s+[A-Za-z_$][A-Za-z0-9_$]*|(?:const|let|var)\s+[A-Za-z_$][A-Za-z0-9_$]*\s*=\s*(?:async\s+)?|(?:public|private|protected|static|final|override|\s)+[A-Za-z0-9_<>\[\]]+\s+[A-Za-z_$][A-Za-z0-9_$]*)\s*\(([^)]*)\)\s*(?:=>)?[^{;]*\{?\s*$"""
+    )
+    branch_header_re = re.compile(r"^\s*(?:\}?\s*else\b|if\s*\()")
+    loop_header_re = re.compile(r"^\s*(?:for|while)\s*\(")
+    assign_stmt_re = re.compile(
+        r"""^\s*(const|let|var|val|final|private|public|protected|static|byte\[\]|String)?\s*(?:(?:byte\[\]|String|int|const|let|var)\s+)?(.+?);?\s*$"""
+    )
+    var_alloc_nonce_re = re.compile(
+        r"(?i)(Buffer\.alloc|make\s*\(\s*\[\]byte|new\s+byte\s*\[)\s*\(?\s*([A-Za-z_$][A-Za-z0-9_$]*)(?:\s*,\s*0)?\s*(?:\)|\])"
+    )
+
+    def _emit_hit(ln: int, raw_len: int, text: str, conf_ov: str | None) -> None:
+        ekey = (ln, text, conf_ov)
+        if ekey not in seen_emit:
+            seen_emit.add(ekey)
+            hits.append(
+                LogicalStatement(
+                    start_line=ln,
+                    end_line=ln,
+                    normalized_text=text,
+                    via_alias=False,
+                    start_col=0,
+                    end_col=raw_len,
+                    confidence_override=conf_ov,
+                )
+            )
+
     for idx, line_str in enumerate(code_lines):
         rewritten, _ = _apply_alias_map(line_str.strip(), alias_map)
-        am = assign_const_re.match(rewritten)
-        if am:
-            vname, rhs = am.group(1), am.group(2).strip()
-            if const_rhs_re.match(rhs):
-                const_vars.add(vname)
-            elif not re.match(r"^(?:createCipher|createDecipher|SecretKeySpec|NewCipher)", rhs):
-                const_vars.discard(vname)
-        if not const_vars:
-            continue
+        opens, closes = _brace_delta_outside_strings(rewritten)
+
+        # Pop closing braces BEFORE checking new headers (handles `} else {`)
+        leading_closes = len(rewritten) - len(rewritten.lstrip("}"))
+        for _ in range(min(leading_closes, len(scopes) - 1)):
+            scopes.pop()
+            int_scopes.pop()
+            frame_kinds.pop()
+        closes = max(0, closes - leading_closes)
+
+        fn_m = fn_header_re.match(rewritten)
+        if fn_m:
+            raw_params = fn_m.group(1) or ""
+            pnames: set[str] = set()
+            for part in raw_params.split(","):
+                toks = re.findall(r"[A-Za-z_$][A-Za-z0-9_$]*", part.split("=")[0].split(":")[0])
+                if toks:
+                    pnames.add(toks[-1])
+            pending_frame_kind = "function"
+            pending_params = pnames
+        elif loop_header_re.match(rewritten):
+            pending_frame_kind = "loop"
+            pending_params = set()
+        elif branch_header_re.match(rewritten):
+            pending_frame_kind = "branch"
+            pending_params = set()
+
+        if opens > 0:
+            for op_i in range(opens):
+                fk = pending_frame_kind if (op_i == 0 and pending_frame_kind) else "block"
+                new_scope: dict[str, tuple[str, int | None] | None] = {}
+                if op_i == 0 and pending_params:
+                    for pn in pending_params:
+                        new_scope[pn] = None  # Explicit parameter shadowing
+                scopes.append(new_scope)
+                int_scopes.append({})
+                frame_kinds.append(fk)
+            pending_frame_kind = None
+            pending_params = set()
+
+        # Track assignments (including chained assignments `a = b = expr` and variable copies `k2 = k1`)
+        if not fn_m and "=" in rewritten and not rewritten.lstrip().startswith(("if ", "if(", "for ", "for(", "while ", "while(", "return ")):
+            am = assign_stmt_re.match(rewritten)
+            if am:
+                decl_kw = am.group(1)
+                body_expr = am.group(2).strip()
+                # Split top-level `lhs1 = lhs2 = rhs` outside quotes/brackets/==/!=
+                segments: list[str] = []
+                cur: list[str] = []
+                in_sq = in_dq = in_bt = esc = False
+                pd = bd = brd = 0
+                ci = 0
+                bn = len(body_expr)
+                while ci < bn:
+                    c = body_expr[ci]
+                    nxt_c = body_expr[ci + 1] if ci + 1 < bn else ""
+                    prev_c = body_expr[ci - 1] if ci > 0 else ""
+                    if esc:
+                        cur.append(c)
+                        esc = False
+                        ci += 1
+                        continue
+                    if c == "\\" and (in_sq or in_dq or in_bt):
+                        cur.append(c)
+                        esc = True
+                        ci += 1
+                        continue
+                    if c == "'" and not in_dq and not in_bt:
+                        in_sq = not in_sq
+                    elif c == '"' and not in_sq and not in_bt:
+                        in_dq = not in_dq
+                    elif c == "`" and not in_sq and not in_dq:
+                        in_bt = not in_bt
+                    elif not in_sq and not in_dq and not in_bt:
+                        if c == "(":
+                            pd += 1
+                        elif c == ")":
+                            pd = max(0, pd - 1)
+                        elif c == "[":
+                            brd += 1
+                        elif c == "]":
+                            brd = max(0, brd - 1)
+                        elif c == "{":
+                            bd += 1
+                        elif c == "}":
+                            bd = max(0, bd - 1)
+                        elif c == "=" and pd == 0 and brd == 0 and bd == 0 and nxt_c not in ("=", ">") and prev_c not in ("=", "!", "<", ">", ":"):
+                            segments.append("".join(cur).strip())
+                            cur = []
+                            ci += 1
+                            continue
+                        elif c == ":" and nxt_c == "=" and pd == 0 and brd == 0 and bd == 0:
+                            segments.append("".join(cur).strip())
+                            cur = []
+                            ci += 2
+                            continue
+                    cur.append(c)
+                    ci += 1
+                segments.append("".join(cur).strip())
+
+                if len(segments) >= 2:
+                    rhs = segments[-1]
+                    lhs_names: list[str] = []
+                    for seg in segments[:-1]:
+                        toks = re.findall(r"(\$?[A-Za-z_][A-Za-z0-9_$]*)$", seg.strip())
+                        if toks:
+                            lhs_names.append(toks[-1])
+
+                    if lhs_names:
+                        # Evaluate RHS
+                        new_state: tuple[str, int | None] | None = None
+                        new_int: int | None = None
+                        lit_len = _eval_rhs_const_len(rhs)
+                        if lit_len is not None:
+                            new_state = ("const", lit_len)
+                        elif re.fullmatch(r"\d+", rhs):
+                            new_int = int(rhs)
+                        elif re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", rhs):
+                            new_state = _lookup_var(rhs)
+                            new_int = _lookup_int(rhs)
+                        else:
+                            hcall = re.fullmatch(r"([A-Za-z_$][A-Za-z0-9_$]*)\s*\(\s*\)", rhs)
+                            if hcall and hcall.group(1) in helpers:
+                                new_state = helpers[hcall.group(1)]
+
+                        for idx_l, vname in enumerate(lhs_names):
+                            is_decl = bool(decl_kw and idx_l == 0)
+                            _set_var(vname, new_state, is_decl=is_decl)
+                            if new_int is not None:
+                                int_scopes[-1][vname] = new_int
+                            elif vname in int_scopes[-1]:
+                                int_scopes[-1].pop(vname, None)
+
+        # Variable-length zero-buffer allocation for IV/nonce (`const len = 12; const iv = Buffer.alloc(len, 0)`)
+        for nm in var_alloc_nonce_re.finditer(rewritten):
+            api_head, len_var = nm.group(1), nm.group(2)
+            resolved_len = _lookup_int(len_var)
+            if resolved_len in (12, 16) and re.search(r"(?i)(?:iv|nonce|createCipheriv|Buffer\.alloc|make|new\s+byte)", rewritten):
+                if "buffer.alloc" in api_head.lower():
+                    _emit_hit(idx + 1, len(line_str), f"iv = Buffer.alloc({resolved_len}, 0)", None)
+                else:
+                    _emit_hit(idx + 1, len(line_str), f"nonce = make([]byte, {resolved_len})", None)
+
+        # Inspect crypto sinks on current line
         for sm in sink_call_re.finditer(rewritten):
             groups = [g for g in sm.groups() if g is not None]
-            if len(groups) >= 2:
-                fn_name, arg_var = groups[0], groups[1]
-                if arg_var in const_vars:
-                    ln = idx + 1
-                    hits.append(
-                        LogicalStatement(
-                            start_line=ln,
-                            end_line=ln,
-                            normalized_text=f"{fn_name}(CRYPTOGUARD_LITERAL_KEY)",
-                            via_alias=False,
-                            start_col=0,
-                            end_col=len(line_str),
-                        )
-                    )
+            if len(groups) < 2:
+                continue
+            fn_name, arg_expr = groups[0], groups[1].strip()
+            call_m = re.fullmatch(r"([A-Za-z_$][A-Za-z0-9_$]*)\s*\(\s*\)", arg_expr)
+            if call_m:
+                state = helpers.get(call_m.group(1))
+            else:
+                state = _lookup_var(arg_expr)
+            if state is None:
+                continue
+            cert, lit_len = state
+            conf_ov = "needs_investigation" if cert == "maybe" else None
+            if fn_name.lower() in hmac_sinks:
+                if lit_len is not None and 0 < lit_len < 16:
+                    _emit_hit(idx + 1, len(line_str), "createHmac('sha256', 'SHORTKEY')", conf_ov)
+            elif lit_len is None or lit_len >= 4:
+                _emit_hit(idx + 1, len(line_str), f"{fn_name}(CRYPTOGUARD_LITERAL_KEY)", conf_ov)
+
+        for _ in range(min(closes, len(scopes) - 1)):
+            scopes.pop()
+            int_scopes.pop()
+            frame_kinds.pop()
+
     return hits
 
 

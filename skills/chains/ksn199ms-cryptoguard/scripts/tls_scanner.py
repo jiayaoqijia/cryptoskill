@@ -10,6 +10,7 @@ capability matrix.
 
 from __future__ import annotations
 
+import contextvars
 import datetime as _dt
 import socket
 import ssl
@@ -19,7 +20,62 @@ from typing import Any
 
 from _common import REPO_ROOT, load_json, utc_now_iso
 from redact_sensitive_output import safe_exception_message
-from validate_scope import assess_scope_data
+from validate_scope import (
+    _has_cidr_exclusions,
+    _is_host_excluded,
+    _is_ip_literal,
+    assess_scope_data,
+    check_resolved_ips_against_exclusions,
+    resolve_host_ips,
+)
+
+
+class ScopeBlockedError(PermissionError):
+    """Raised at connection time when target IP validation or DNS-rebinding protection blocks a socket."""
+
+
+_ACTIVE_CONN_POLICY: contextvars.ContextVar[dict[str, Any] | None] = contextvars.ContextVar(
+    "cryptoguard_tls_conn_policy",
+    default=None,
+)
+
+
+def _open_authorized_connection(host: str, port: int, *, timeout: float) -> socket.socket:
+    """Resolve and validate destination IP right before connecting, then pin the validated IP (Finding 5)."""
+    policy = _ACTIVE_CONN_POLICY.get() or {}
+    ex_hosts = list(policy.get("exclusions") or [])
+    pinned_ips: list[str] | None = policy.get("pinned_ips")
+
+    if _is_ip_literal(host):
+        norm_ip = resolve_host_ips(host, port)[0]
+        if ex_hosts:
+            excl, rule = _is_host_excluded(norm_ip, port, ex_hosts)
+            if excl:
+                raise ScopeBlockedError(f"Connection blocked: target IP {norm_ip!r} matches exclusions.hosts ({rule!r}).")
+        return socket.create_connection((host, port), timeout=timeout)
+
+    try:
+        cur_ips = resolve_host_ips(host, port)
+    except ValueError as exc:
+        if ex_hosts and _has_cidr_exclusions(ex_hosts):
+            raise ScopeBlockedError(f"Connection blocked: DNS verification failed for {host!r} ({exc}).") from exc
+        raise socket.gaierror(str(exc)) from exc
+
+    if ex_hosts:
+        excl, bad_ip, rule = check_resolved_ips_against_exclusions(host, port, cur_ips, ex_hosts)
+        if excl:
+            raise ScopeBlockedError(
+                f"Connection blocked: {host}:{port} resolved to excluded IP {bad_ip!r} ({rule!r})."
+            )
+
+    if pinned_ips is not None and set(cur_ips) != set(pinned_ips):
+        raise ScopeBlockedError(
+            f"Connection blocked: DNS answer for {host!r} changed between validation ({pinned_ips}) and connect ({cur_ips}); possible DNS rebinding."
+        )
+    if policy is not None and "pinned_ips" in policy and pinned_ips is None:
+        policy["pinned_ips"] = list(cur_ips)
+
+    return socket.create_connection((cur_ips[0], port), timeout=timeout)
 
 
 TLS_CAPABILITY_MATRIX: dict[str, list[str]] = {
@@ -92,7 +148,7 @@ def _probe_tls_version(
     ctx.maximum_version = max_version
 
     try:
-        with socket.create_connection((host, port), timeout=timeout) as sock:
+        with _open_authorized_connection(host, port, timeout=timeout) as sock:
             with ctx.wrap_socket(sock, server_hostname=host) as tls_sock:
                 cert = tls_sock.getpeercert()
                 cipher = tls_sock.cipher()
@@ -110,6 +166,8 @@ def _probe_tls_version(
                     "error_type": None,
                     "error_message": None,
                 }
+    except ScopeBlockedError:
+        raise
     except ssl.SSLCertVerificationError as exc:
         return {
             "connected": False,
@@ -208,7 +266,7 @@ def _probe_legacy_tls_version(
         }
 
     try:
-        with socket.create_connection((host, port), timeout=timeout) as sock:
+        with _open_authorized_connection(host, port, timeout=timeout) as sock:
             with ctx.wrap_socket(sock, server_hostname=host) as tls_sock:
                 cipher = tls_sock.cipher()
                 return {
@@ -220,6 +278,8 @@ def _probe_legacy_tls_version(
                     "error_type": None,
                     "error_message": None,
                 }
+    except ScopeBlockedError:
+        raise
     except ssl.SSLEOFError as exc:
         return {
             "protocol": proto_label,
@@ -415,6 +475,8 @@ def check_tls_endpoint(
     endpoint = f"{host}:{port}"
 
     schema = scope_schema or load_json(REPO_ROOT / "schemas" / "scope.schema.json")
+    ex_hosts = list((scope_data or {}).get("exclusions", {}).get("hosts", [])) if isinstance(scope_data, dict) and isinstance((scope_data or {}).get("exclusions"), dict) else []
+    need_dns_check = True if (ex_hosts and _has_cidr_exclusions(ex_hosts) and not _is_ip_literal(host)) else None
     scope_res = assess_scope_data(
         scope_data,
         schema,
@@ -424,6 +486,7 @@ def check_tls_endpoint(
         target_protocol="tls",
         required_operation="tls-handshake-check",
         reference_time=reference_time,
+        resolve_dns=need_dns_check,
     )
     if not scope_res["approved"]:
         scope_https = assess_scope_data(
@@ -435,6 +498,7 @@ def check_tls_endpoint(
             target_protocol="https",
             required_operation="tls-handshake-check",
             reference_time=reference_time,
+            resolve_dns=need_dns_check,
         )
         if scope_https["approved"]:
             scope_res = scope_https
@@ -455,6 +519,56 @@ def check_tls_endpoint(
             "errors": scope_res["errors"],
             "note": "TLS scan blocked by permission policy; no network packets sent.",
         }
+
+    policy_token = _ACTIVE_CONN_POLICY.set(
+        {
+            "exclusions": ex_hosts,
+            "pinned_ips": list(scope_res.get("resolved_ips") or []) or None,
+        }
+    )
+    try:
+        return _execute_authorized_tls_probes(
+            host=host,
+            port=port,
+            endpoint=endpoint,
+            ts=ts,
+            scope_res=scope_res,
+            timeout=timeout,
+            cafile=cafile,
+        )
+    except ScopeBlockedError as exc:
+        err_msg = safe_exception_message(exc)
+        return {
+            "endpoint": endpoint,
+            "timestamp": ts,
+            "scan_status": "blocked",
+            "coverage_complete": False,
+            "unresolved_protocols": ["SSLv3", "TLSv1.0", "TLSv1.1", "TLSv1.2", "TLSv1.3"],
+            "permission_result": {**scope_res, "approved": False, "status": "rejected", "errors": [*scope_res.get("errors", []), err_msg]},
+            "tls13_supported": None,
+            "tls12_supported": None,
+            "negotiated_protocol": None,
+            "protocol_support": _not_tested_protocol_map(err_msg),
+            "cert_metadata": None,
+            "capability_matrix": TLS_CAPABILITY_MATRIX,
+            "findings": [],
+            "errors": [err_msg],
+            "note": f"TLS scan aborted at connection-time trust boundary: {err_msg}",
+        }
+    finally:
+        _ACTIVE_CONN_POLICY.reset(policy_token)
+
+
+def _execute_authorized_tls_probes(
+    *,
+    host: str,
+    port: int,
+    endpoint: str,
+    ts: str,
+    scope_res: dict[str, Any],
+    timeout: float,
+    cafile: str | None,
+) -> dict[str, Any]:
 
     p13 = _probe_tls_version(
         host,
@@ -675,10 +789,13 @@ def check_tls_endpoint(
             untested_checks.append(msg)
             errors.append(msg)
 
+    legacy_unresolved: list[str] = []
     for lp_name, lp_info in legacy_probes.items():
         if lp_info["status"] in ("handshake_failed", "not_tested", "not_testable_here"):
+            legacy_unresolved.append(lp_name)
             detail = lp_info.get("error_message") or lp_info["status"]
             untested_checks.append(f"{lp_name} NOT TESTED ({lp_info['status']}: {detail})")
+    all_unresolved = modern_unresolved + legacy_unresolved
 
     if tls13_supported is False and tls12_supported is True:
         findings.append(
@@ -745,7 +862,7 @@ def check_tls_endpoint(
     if tls13_supported is None and tls12_supported is None and not any_legacy_enabled:
         errors.append(f"Handshake failed across TLS/SSL probes on {endpoint}.")
         scan_status = "failed"
-    elif modern_unresolved:
+    elif all_unresolved:
         scan_status = "partial"
     elif findings:
         scan_status = "completed_with_findings"
@@ -754,7 +871,7 @@ def check_tls_endpoint(
 
     if scan_status == "partial":
         note_text = (
-            f"Partial TLS assessment: modern protocol(s) unresolved ({', '.join(modern_unresolved)}); "
+            f"Partial TLS assessment: unresolved protocol probe(s) ({', '.join(all_unresolved)}); "
             "incomplete probe coverage prevents completed_clean."
         )
     elif negotiated or any_legacy_enabled:
@@ -766,6 +883,8 @@ def check_tls_endpoint(
         "endpoint": endpoint,
         "timestamp": ts,
         "scan_status": scan_status,
+        "coverage_complete": len(all_unresolved) == 0,
+        "unresolved_protocols": all_unresolved,
         "permission_result": scope_res,
         "tls13_supported": tls13_supported,
         "tls12_supported": tls12_supported,

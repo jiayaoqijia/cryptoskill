@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security & Accuracy Remediation (Hardening Audit)
+- **Fail-Closed Evidence Masking & Nested Context Redaction (`Finding 1`, `Finding 4`):**
+  - Removed unsafe punctuation exemptions (`(`, `)`, `;`, `{`, `}`) on unquoted config assignments in `scripts/evidence_masker.py` and `scripts/redact_sensitive_output.py`, tightened config-key boundaries so line-number prefixes (`2:`) are never confused with config keys, added 1:1 line-preserving YAML block-scalar (`|` / `>`), XML comment (`<!-- ... -->`), XML CDATA (`<![CDATA[...]]>`), and Docker space-separated `ENV` masking, and switched `scanner_engine.py` and `normalize_findings.py` to full-file pre-masking prior to context-window extraction.
+  - Preserved inherited `in_sensitive_context` inside `redact_object()` in `scripts/redact_sensitive_output.py` so safe-looking child keys (`public_key`, `algorithm`, `token_endpoint`) inside sensitive parent objects (`secrets`, `apiKeys`) are redacted unless proven genuine safe metadata (e.g., an allowlisted algorithm token like `Argon2id` or a credential-free `https://` endpoint URL).
+- **Composite Digital Signatures, OIDs & 3DES Classification (`Finding 2`):**
+  - Updated `scripts/crypto_classifier.py`, `scripts/generate_cbom.py`, `scripts/scanner_engine.py`, and `scripts/generate_risk_report.py` to classify composite signatures (`SHA256withRSA`, `sha256WithRSAEncryption`, `SHA256withECDSA`, `SHA256withDSA`, `MD5withRSA`, `SHA1withRSA`, `ecdsa-with-SHA256`, `RSASSA-PSS`) and PKCS#1/X9.62/FIPS OIDs by their true asymmetric signature family (`RSA`, `ECC`, `DSA`) and quantum-vulnerable `medium_signature_migration` exposure rather than raw digest hash families, and normalized 3DES aliases (`DES-EDE3-CBC`, `DES3`, `3DES`, `DESede`, `TripleDES`, `1.2.840.113549.3.7`) to 112-bit deprecated `3DES`.
+- **TLS Probe Completeness (`Finding 3`):**
+  - Updated `scripts/tls_scanner.py` so unresolved legacy protocol outcomes (`handshake_failed`, `not_tested`, `not_testable_here`) prevent `completed_clean` and report explicit `scan_status="partial"`, `coverage_complete=False`, and `unresolved_protocols`, causing `cryptoguard.py tls-check` to fail closed with exit code `2` unless `--allow-partial` is supplied.
+- **Scope Exclusions & Connection-Time DNS Pinning (`Finding 5`):**
+  - Updated `scripts/validate_scope.py` to reject empty/non-string exclusion entries, enforce `exclusions.hosts` across declared `targets.endpoints` during manifest-only validation, and resolve hostnames to check IPv4/IPv6/CIDR exclusions fail-closed; updated `scripts/tls_scanner.py` with `_open_authorized_connection()` to validate and pin resolved IPs at socket connect time against DNS rebinding.
+- **Scoped Dataflow & Expanded Secret/Misuse Detection (`Finding 6`, `Finding 7`):**
+  - Upgraded `scripts/ast_analyzer.py` with function-scoped lattice variable tracking (`const` vs `maybe`), chained assignments, intra-file helper-return propagation, branch-conservative `needs_investigation` classification, dynamic reassignment clearing, variable-expression zero nonces (`bytes(n)`, `Buffer.alloc(len, 0)`), and local-variable short HMAC key propagation.
+  - Expanded `scripts/scanner_rules.py` for Docker space-separated `ENV`, YAML/config `.properties` camelCase and dotted keys, multi-word JSON passphrases (while retaining i18n UI label suppression), XML `<dbPassword>` / CDATA credentials, and variable-length zero nonces.
+
 ## [0.7.0] - 2026-12-24
 
 ### Security & Detection Enhancements

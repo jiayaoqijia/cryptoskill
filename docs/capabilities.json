@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T06:42:45.030267+00:00",
+  "generated_at": "2026-12-28T12:32:43.648898+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -28824,6 +28824,68 @@
     },
     "analytics/token-unlock-tracker": {
       "name": "token-unlock-tracker",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
+    "analytics/tokpie-circulating-supply-check": {
+      "name": "circulating-supply-check",
       "execution_model": "read_only",
       "capabilities": {
         "auto_invocable": {
@@ -169656,6 +169718,130 @@
       },
       "hosted_operators": []
     },
+    "mcp-servers/ivaneremeev00-copyharbor": {
+      "name": "copyharbor",
+      "execution_model": "unknown",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
+    "mcp-servers/jack1893-rwa-lp-terminal": {
+      "name": "rwa-lp-terminal",
+      "execution_model": "unknown",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "mcp-servers/jerryliu369-a-stock-data": {
       "name": "jerryliu369-a-stock-data",
       "execution_model": "unknown",
@@ -176484,7 +176670,7 @@
     },
     "mcp-servers/nirholas-add-data-source": {
       "name": "add-data-source",
-      "execution_model": "analysis_only",
+      "execution_model": "unknown",
       "capabilities": {
         "auto_invocable": {
           "value": null,
@@ -176527,7 +176713,7 @@
           "source": "extracted"
         },
         "requires_hosted_operator": {
-          "value": true,
+          "value": false,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -176542,11 +176728,7 @@
           "source": "extracted"
         }
       },
-      "hosted_operators": [
-        "kraken.com",
-        "kucoin.com",
-        "nansen.ai"
-      ]
+      "hosted_operators": []
     },
     "mcp-servers/nirholas-add-data-sources": {
       "name": "add-data-sources",
@@ -177455,7 +177637,7 @@
           "source": "extracted"
         },
         "can_spawn_subagents": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -187205,7 +187387,7 @@
           "source": "extracted"
         },
         "can_spawn_subagents": {
-          "value": true,
+          "value": false,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -305937,14 +306119,14 @@
     }
   },
   "summary": {
-    "discovered": 4916,
-    "processed": 4916,
+    "discovered": 4919,
+    "processed": 4919,
     "skipped_no_skill_md": 0,
     "execution_models": {
-      "read_only": 3357,
+      "read_only": 3358,
       "router_orchestrator": 282,
-      "unknown": 628,
-      "analysis_only": 311,
+      "unknown": 631,
+      "analysis_only": 310,
       "unsigned_tx_builder": 132,
       "local_executor": 124,
       "installer_bootstrap": 60,
@@ -305952,16 +306134,16 @@
     },
     "capability_counts": {
       "auto_invocable": 3,
-      "can_execute_shell": 1967,
-      "can_install_code": 940,
+      "can_execute_shell": 1969,
+      "can_install_code": 942,
       "can_write_files": 379,
-      "can_browse_web": 464,
-      "can_spawn_subagents": 456,
+      "can_browse_web": 465,
+      "can_spawn_subagents": 457,
       "can_move_funds": 371,
-      "requires_private_key": 790,
-      "requires_hosted_operator": 510,
+      "requires_private_key": 791,
+      "requires_hosted_operator": 509,
       "uses_remote_install_script": 61,
-      "mutable_remote_runtime": 940
+      "mutable_remote_runtime": 942
     }
   }
 }

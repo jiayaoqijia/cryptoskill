@@ -18,6 +18,17 @@ from pathlib import Path
 from typing import Any
 
 
+from _common import REPO_ROOT  # noqa: F401
+from evidence_masker import (
+    _XML_CDATA_RE,
+    _XML_COMMENT_RE,
+    _mask_multiline_preserving_lines,
+    _mask_yaml_block_scalars,
+    is_allowed_structural_token,
+    mask_source_evidence,
+)
+
+
 REDACTED = "[REDACTED]"
 
 _PEM_PRIVATE_KEY_RE = re.compile(
@@ -85,30 +96,36 @@ _SENSITIVE_VAR_PATTERN = (
     r"db_password|db_pass|database_password|database_pass|jwt_secret|jwt_key|secret_key|api_key|apikey|"
     r"access_token|refresh_token|auth_token|bearer_token|client_secret|private_key|"
     r"private_key_pem|aws_access_key_id|aws_secret_access_key|aws_session_token|"
-    r"password|passwd|pwd|secret|signing_key|encryption_key|aes_key|hmac_key|"
+    r"password|passwd|passphrase|pwd|secret|signing_key|encryption_key|aes_key|hmac_key|"
     r"master_key|session_secret|cookie_secret|webhook_secret|stripe_secret|"
     r"slack_token|github_token|gcp_api_key|azure_client_secret|"
     r"jwtsecret|dbpassword|dbpass|databasepassword|secretkey|apikey|accesstoken|refreshtoken|"
     r"authtoken|clientsecret|privatekey|signingkey|encryptionkey|masterkey|sessionsecret|"
-    r"[a-z0-9][a-z0-9_]{0,64}_(?:password|passwd|pass|secret|api_key|apikey|access_token|"
-    r"refresh_token|auth_token|client_secret|private_key|signing_key|"
-    r"encryption_key|master_key|secret_key|session_key|aes_key|hmac_key)"
+    r"[a-z0-9][a-z0-9_.-]{0,80}(?:[._-](?:password|passwd|pass|passphrase|secret|api_?key|apikey|access_token|"
+    r"refresh_token|auth_token|bearer_token|client_secret|private_key|signing_key|"
+    r"encryption_key|master_key|secret_key|session_key|aes_key|hmac_key|token|credential)|"
+    r"(?:Password|Passwd|Passphrase|Secret|ApiKey|SecretKey|JwtSecret|SigningKey|"
+    r"AccessToken|RefreshToken|AuthToken|ClientSecret|PrivateKey|MasterKey|SessionSecret|EncryptionKey|Token))"
     r")"
 )
 
 _QUOTED_ASSIGN_RE = re.compile(
-    rf"(?i)([\"']?\b{_SENSITIVE_VAR_PATTERN}[\"']?\s*(?::=|[:=]|=>)\s*b?)"
+    rf"(?i)([\"']?(?<![A-Za-z0-9_]){_SENSITIVE_VAR_PATTERN}[\"']?\s*(?::=|[:=]|=>)\s*b?)"
     r"(['\"`])([^'\"`\r\n]{4,})\2"
 )
 
 _UNQUOTED_ENV_ASSIGN_RE = re.compile(
-    rf"(?im)^([ \t]*(?:[0-9]+:[ \t]+)?(?:-[ \t]+|export[ \t]+)?{_SENSITIVE_VAR_PATTERN}\s*[:=]\s*)"
+    rf"(?im)^([ \t]*(?:[0-9]+:[ \t]+)?(?:-[ \t]+|export[ \t]+|ENV[ \t]+)?{_SENSITIVE_VAR_PATTERN}\s*[:=]\s*)"
     r"([^\s'\"`#{\[<][^\r\n#]*?)(?:[ \t]*(?:#.*)?)$"
+)
+_DOCKER_SPACE_ENV_RE = re.compile(
+    rf"(?im)^([ \t]*(?:[0-9]+:[ \t]+)?ENV[ \t]+{_SENSITIVE_VAR_PATTERN}[ \t]+)"
+    r"([^\s'\"`#=][^\r\n#]*?)([ \t]*(?:#.*)?)$"
 )
 
 _XML_SECRET_TAG_RE = re.compile(
-    r"(?i)(<(?:password|passwd|db_password|jwt_secret|secret|secretKey|apiKey|api_key|accessToken|access_token|clientSecret|privateKey)>)"
-    r"([^<\r\n]{4,})(</[^>]+>)"
+    r"(?is)(<([A-Za-z0-9_:-]*(?:password|passwd|passphrase|secret|secretKey|apiKey|api_key|accessToken|access_token|authToken|auth_token|refreshToken|refresh_token|clientSecret|privateKey|signingKey|encryptionKey|masterKey|credential)(?:[A-Za-z0-9_:-]*))(?:\s[^>]*)?>)"
+    r"([^<]{2,})(</\2>)"
 )
 
 _HEX_KEY_ASSIGN_RE = re.compile(
@@ -339,8 +356,9 @@ def redact_context_snippet(snippet: str) -> str:
     """Scrub secrets across flagged AND neighboring context lines in extracted evidence snippets."""
     if not snippet:
         return snippet
+    pre_masked = mask_source_evidence(snippet)
     safe_lines: list[str] = []
-    for ln in snippet.splitlines():
+    for ln in pre_masked.splitlines():
         if _SENSITIVE_CONTEXT_LINE_RE.search(ln):
             safe_lines.append(redact_secret_line_literals(ln))
         else:
@@ -400,11 +418,34 @@ def redact_text(text: str) -> tuple[str, int]:
         count += hits
         return updated
 
-    # 1. Multiline, escaped, base64-encoded, and truncated PEM private keys
+    # 1. Multiline, escaped, base64-encoded, and truncated PEM private keys, XML comments, CDATA, and YAML block scalars
     result = _subn(_ESCAPED_PEM_RE, "[REDACTED_PRIVATE_KEY_BLOCK]", text)
     result = _subn(_PEM_PRIVATE_KEY_RE, "[REDACTED_PRIVATE_KEY_BLOCK]", result)
     result = _subn(_TRUNCATED_PEM_RE, "[REDACTED_PRIVATE_KEY_BLOCK]", result)
     result = _subn(_B64_PEM_RE, "[REDACTED_PRIVATE_KEY_BLOCK]", result)
+
+    def _mask_xml_comment(match: re.Match[str]) -> str:
+        nonlocal count
+        if "[REDACTED_COMMENT]" in match.group(1):
+            return match.group(0)
+        count += 1
+        end_tok = " -->" if match.group(0).endswith("-->") else ""
+        return f"<!-- {_mask_multiline_preserving_lines(match.group(1), '[REDACTED_COMMENT]')}{end_tok}"
+
+    def _mask_cdata(match: re.Match[str]) -> str:
+        nonlocal count
+        inner = match.group(1)
+        if inner.startswith("[REDACTED") or is_allowed_structural_token(inner):
+            return match.group(0)
+        count += 1
+        return f"<![CDATA[{_mask_multiline_preserving_lines(inner, REDACTED)}]]>"
+
+    result = _XML_COMMENT_RE.sub(_mask_xml_comment, result)
+    result = _XML_CDATA_RE.sub(_mask_cdata, result)
+    yaml_masked = _mask_yaml_block_scalars(result, mask_all_keys=False)
+    if yaml_masked != result:
+        count += yaml_masked.count(REDACTED) - result.count(REDACTED)
+        result = yaml_masked
 
     # 2. Database & URI connection-string passwords + query-string secret params
     def _mask_uri(match: re.Match[str]) -> str:
@@ -449,11 +490,11 @@ def redact_text(text: str) -> tuple[str, int]:
 
     def _mask_xml_secret(match: re.Match[str]) -> str:
         nonlocal count
-        val = match.group(2).strip()
-        if not val or _looks_like_non_secret_expr(val):
+        val = match.group(3).strip()
+        if not val or _looks_like_non_secret_expr(val) or is_allowed_structural_token(val):
             return match.group(0)
         count += 1
-        return f"{match.group(1)}{REDACTED}{match.group(3)}"
+        return f"{match.group(1)}{_mask_multiline_preserving_lines(match.group(3), REDACTED)}{match.group(4)}"
 
     result, call_hits = _redact_balanced_call_secrets(result)
     count += call_hits
@@ -464,18 +505,29 @@ def redact_text(text: str) -> tuple[str, int]:
     result = _QUOTED_ASSIGN_RE.sub(_mask_prefixed_lit, result)
     result = _XML_SECRET_TAG_RE.sub(_mask_xml_secret, result)
 
-    # 6. Unquoted .env / YAML assignments (including line-numbered report snippets)
+    # 6. Unquoted .env / YAML / Docker ENV assignments (including punctuation-containing values like my(secret)pass & foo;bar)
     def _mask_unquoted(match: re.Match[str]) -> str:
         nonlocal count
         prefix, val = match.group(1), match.group(2).strip()
         if not val or _looks_like_non_secret_expr(val):
             return match.group(0)
-        if any(ch in val for ch in ("(", ")", ";", "{", "}")):
+        if re.fullmatch(r"[|>](?:[+-]?\d*|\d*[+-]?)", val):
+            return match.group(0)
+        if re.match(r"^(?:new\s+)?[A-Za-z_$][A-Za-z0-9_$.]*\s*\([^()\r\n]*\)\s*;?$", val):
             return match.group(0)
         count += 1
         return f"{prefix}{REDACTED}"
 
+    def _mask_docker_space(match: re.Match[str]) -> str:
+        nonlocal count
+        val = match.group(2).strip()
+        if not val or _looks_like_non_secret_expr(val) or is_allowed_structural_token(val):
+            return match.group(0)
+        count += 1
+        return f"{match.group(1)}{REDACTED}{match.group(3)}"
+
     result = _UNQUOTED_ENV_ASSIGN_RE.sub(_mask_unquoted, result)
+    result = _DOCKER_SPACE_ENV_RE.sub(_mask_docker_space, result)
 
     # 7. Long hex or raw-byte key assignments
     def _mask_hex(match: re.Match[str]) -> str:
@@ -529,22 +581,65 @@ def _is_safe_placeholder_value(val: str) -> bool:
     return stripped.lower() in {"change-me-in-env", "placeholder"}
 
 
+def _is_genuine_metadata_value(key: str | None, value: Any) -> bool:
+    """Distinguish genuinely safe metadata values from credentials hidden under allowlisted metadata keys (Finding 4)."""
+    if not key:
+        return False
+    norm = re.sub(r"[-_\s]+", "", key.strip().lower())
+    if norm not in _SAFE_METADATA_NORMALIZED_KEYS:
+        return False
+    if isinstance(value, str):
+        stripped = value.strip()
+        if not stripped or stripped.startswith("[REDACTED"):
+            return True
+        if norm in ("algorithm", "ciphermode", "passwordkdf"):
+            return is_allowed_structural_token(stripped) and not stripped.startswith(("process.env", "os."))
+        if norm in ("tokenendpoint",):
+            return bool(re.match(r"^https?://[^:@/\s]+(?::\d+)?(?:/[^\s]*)?$", stripped, re.IGNORECASE))
+        if norm == "secretpath":
+            return stripped.startswith(("./", "../", "/")) or bool(re.fullmatch(r"[A-Za-z0-9_./-]+", stripped))
+        if norm == "secretenvvar":
+            return bool(re.fullmatch(r"[A-Z][A-Z0-9_]{1,64}", stripped))
+        if norm == "apikeyheader":
+            return bool(re.fullmatch(r"[Xx]-[A-Za-z0-9-]+|Authorization", stripped))
+        if norm in ("publickey",):
+            return stripped.startswith(("-----BEGIN PUBLIC KEY-----", "ssh-ed25519 ", "ssh-rsa ", "ecdsa-sha2-")) or bool(
+                re.search(r"\.(?:pub|crt|cer)$", stripped, re.IGNORECASE)
+            )
+        if norm == "publickeyid":
+            return bool(re.fullmatch(r"[A-Za-z0-9._:-]{1,64}", stripped)) and len(stripped) <= 36
+        if norm in ("verificationstatus", "verificationmethod"):
+            return stripped.lower() in {"verified", "suspected", "needs_investigation", "not_tested", "resolved", "tls", "x509"}
+        if norm in ("keysizebits", "keylength"):
+            return stripped.isdigit()
+        return False
+    if isinstance(value, int) and not isinstance(value, bool) and norm in ("keysizebits", "keylength"):
+        return 0 < value <= 16384
+    return False
+
+
 def redact_object(
     value: Any,
     parent_key: str | None = None,
     *,
     in_sensitive_context: bool = False,
 ) -> tuple[Any, int]:
-    """Recursively redact plural/nested/scalar secrets while preserving safe metadata & placeholders (V4-H6)."""
+    """Recursively redact plural/nested/scalar secrets while preserving safe metadata & placeholders (V4-H6 + Finding 4)."""
     if isinstance(value, dict):
         total = 0
         out: dict[str, Any] = {}
         for k, v in value.items():
             k_str = str(k)
-            if _is_safe_metadata_key(k_str):
+            if in_sensitive_context:
+                # Inside a sensitive container, keep sensitivity inherited unless a scalar leaf proves genuine metadata.
+                if not isinstance(v, (dict, list, tuple)) and _is_genuine_metadata_value(k_str, v):
+                    out[k] = v
+                    continue
+                child_sensitive = True
+            elif _is_safe_metadata_key(k_str):
                 child_sensitive = False
             else:
-                child_sensitive = in_sensitive_context or _is_sensitive_json_key(k_str)
+                child_sensitive = _is_sensitive_json_key(k_str)
             redacted_v, hits = redact_object(v, parent_key=k_str, in_sensitive_context=child_sensitive)
             out[k] = redacted_v
             total += hits

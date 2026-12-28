@@ -101,7 +101,11 @@ agent configs (entry:
   entry: `../cve-research/vuln-db/entries/2026-10-04-cve-2026-105135.md`).
   Same verdict when the endpoint is authenticated but reachable from
   untrusted users — model output is user output for exec sinks (§4). Safe
-  shape: sandboxed interpreter (container/no host mounts, AST allowlist,
+  shape: sandboxed interpreter (container with its OWN IPC/PID namespaces —
+  never `--ipc=host`; bwrap-class launchers need `--unshare-ipc` /
+  `--unshare-all`, a missing flag silently shares SysV/POSIX IPC objects
+  across tenant sessions — ToB Lean-web-editor escape, container-iac-security
+  carries the compose-side grep; no host mounts, AST allowlist,
   restricted builtins, no network) + authenticated driving endpoint +
   non-public bind:
 ```bash

@@ -84,32 +84,45 @@ class TestTLSScanner(unittest.TestCase):
 
     def test_tls13_supported_and_tls12_only_verified_states(self) -> None:
         scope = self._localhost_scope(8443)
-        with mock.patch.object(
-            tls_scanner,
-            "_probe_tls_version",
-            side_effect=[
-                {"connected": True, "negotiated_version": "TLSv1.3", "cipher_name": "TLS_AES_256_GCM_SHA384", "error_type": None, "error_message": None},
-                {"connected": True, "negotiated_version": "TLSv1.2", "cipher_name": "ECDHE-RSA-AES256-GCM-SHA384", "error_type": None, "error_message": None},
-            ],
-        ):
-            res = tls_scanner.check_tls_endpoint("127.0.0.1", 8443, scope_data=scope, scope_schema=self.scope_schema, reference_time=self.ref_time)
-            self.assertEqual(res["scan_status"], "completed_clean")
-            self.assertTrue(res["tls13_supported"])
-            self.assertEqual(res["negotiated_protocol"], "TLSv1.3")
-            self.assertEqual(res["findings"], [])
 
-        with mock.patch.object(
-            tls_scanner,
-            "_probe_tls_version",
-            side_effect=[
-                {"connected": False, "negotiated_version": None, "error_type": "tls_handshake_error", "error_message": "unsupported protocol"},
-                {"connected": True, "negotiated_version": "TLSv1.2", "cipher_name": "ECDHE-RSA-AES256-GCM-SHA384", "error_type": None, "error_message": None},
-            ],
-        ):
-            res2 = tls_scanner.check_tls_endpoint("127.0.0.1", 8443, scope_data=scope, scope_schema=self.scope_schema, reference_time=self.ref_time)
-            self.assertEqual(res2["scan_status"], "completed_with_findings")
-            self.assertFalse(res2["tls13_supported"])
-            self.assertEqual(res2["findings"][0]["rule_id"], "cses.tls.tls13-not-supported")
+        def _all_legacy_disabled(host: str, port: int, *, proto_label: str, **_kw: object) -> dict:
+            return {
+                "protocol": proto_label,
+                "status": "disabled",
+                "connected": False,
+                "negotiated_version": None,
+                "error_type": "tls_protocol_rejected",
+                "error_message": "alert protocol version",
+            }
+
+        with mock.patch.object(tls_scanner, "_probe_legacy_tls_version", side_effect=_all_legacy_disabled):
+            with mock.patch.object(
+                tls_scanner,
+                "_probe_tls_version",
+                side_effect=[
+                    {"connected": True, "negotiated_version": "TLSv1.3", "cipher_name": "TLS_AES_256_GCM_SHA384", "error_type": None, "error_message": None},
+                    {"connected": True, "negotiated_version": "TLSv1.2", "cipher_name": "ECDHE-RSA-AES256-GCM-SHA384", "error_type": None, "error_message": None},
+                ],
+            ):
+                res = tls_scanner.check_tls_endpoint("127.0.0.1", 8443, scope_data=scope, scope_schema=self.scope_schema, reference_time=self.ref_time)
+                self.assertEqual(res["scan_status"], "completed_clean")
+                self.assertTrue(res["coverage_complete"])
+                self.assertTrue(res["tls13_supported"])
+                self.assertEqual(res["negotiated_protocol"], "TLSv1.3")
+                self.assertEqual(res["findings"], [])
+
+            with mock.patch.object(
+                tls_scanner,
+                "_probe_tls_version",
+                side_effect=[
+                    {"connected": False, "negotiated_version": None, "error_type": "tls_handshake_error", "error_message": "unsupported protocol"},
+                    {"connected": True, "negotiated_version": "TLSv1.2", "cipher_name": "ECDHE-RSA-AES256-GCM-SHA384", "error_type": None, "error_message": None},
+                ],
+            ):
+                res2 = tls_scanner.check_tls_endpoint("127.0.0.1", 8443, scope_data=scope, scope_schema=self.scope_schema, reference_time=self.ref_time)
+                self.assertEqual(res2["scan_status"], "completed_with_findings")
+                self.assertFalse(res2["tls13_supported"])
+                self.assertEqual(res2["findings"][0]["rule_id"], "cses.tls.tls13-not-supported")
 
     def test_sslyze_adapter_never_reports_untested_tls13_as_verified(self) -> None:
         raw_untested = {

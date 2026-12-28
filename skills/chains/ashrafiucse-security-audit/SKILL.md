@@ -224,6 +224,13 @@ Knowledge base: <N> vuln-db entries (newest YYYY-MM-DD) | Live checks: OSV.dev +
 ## Not assessed
 - <actor × surface cell> — why, and the scan that would close it
 
+## False positives dispositioned
+<hits you killed during triage (test files, safe options, examples) with the
+one-line why — the precision half of the report. **Confirmed false positives
+that reveal a real pattern gap** (a grep that fires on a shape it shouldn't,
+not just triage noise) → file the `[fp]` template so the pattern gets a
+guard; triage noise itself needs no report.>
+
 ## Census receipts
 | Census | hits | dispositioned |
 |---|---|---|

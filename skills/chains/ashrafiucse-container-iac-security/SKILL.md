@@ -27,6 +27,11 @@ Check each Dockerfile:
 - `privileged: true` → CRITICAL unless strongly justified (enumerating what it grants: all caps, host devices)
 - `volumes: /var/run/docker.sock` mounted → CRITICAL (container escape = host root)
 - `network_mode: host` → HIGH (bypasses network isolation)
+- **Shared IPC namespace on services running untrusted or multi-tenant code** (`ipc: host` in compose / `--ipc=host|--ipc host` in docker run; k8s `hostIPC: true`) — severity by combination: network-reachable (published port/ingress) + untrusted/multi-tenant code → **Critical** (one tenant session reads or poisons another's SysV/POSIX IPC objects — the Trail-of-Bits Lean web editor escape: a Bubblewrap launcher missing `--unshare-ipc` let one session read another's messages); `ipc: host` on a single-tenant internal service without untrusted code → HIGH config note. Namespace-sandbox launchers (bwrap/bubblewrap, nsjail) missing the unshare flags are the same finding:
+```bash
+rg -n -i 'ipc:\s*.?host\b|--ipc[= ]+.?host\b|hostIPC:\s*.?true\b' docker-compose.y*ml compose.y*ml k8s/ helm/ 2>/dev/null
+rg -n 'bwrap|bubblewrap|nsjail' . --glob '{**/*.sh,**/*.service,**/*.yml,**/Dockerfile*}' 2>/dev/null | rg -v -i 'unshare' | head
+```
 - `cap_add: SYS_ADMIN|NET_ADMIN|...` → flag each with justification check
 - Host paths mounted writable (`/:/host`) → CRITICAL
 - Default/weak service passwords (`POSTGRES_PASSWORD: postgres`) with published ports (`ports:` mapping to host) → HIGH

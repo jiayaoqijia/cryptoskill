@@ -224,6 +224,16 @@ class TestMilestone050Fixes(unittest.TestCase):
             scope_path = Path(tmp) / "scope.json"
             scope_path.write_text(json.dumps(scope), encoding="utf-8")
 
+            def _fake_legacy_disabled(host: str, port: int, *, proto_label: str, **_kwargs: object) -> dict:
+                return {
+                    "protocol": proto_label,
+                    "status": "disabled",
+                    "connected": False,
+                    "negotiated_version": None,
+                    "error_type": "tls_protocol_rejected",
+                    "error_message": "alert protocol version",
+                }
+
             def _fake_legacy_probe(host: str, port: int, *, proto_label: str, **_kwargs: object) -> dict:
                 return {
                     "protocol": proto_label,
@@ -234,7 +244,7 @@ class TestMilestone050Fixes(unittest.TestCase):
                     "error_message": "ConnectionRefusedError: synthetic closed test port",
                 }
 
-            with mock.patch.object(tls_scanner, "_probe_legacy_tls_version", side_effect=_fake_legacy_probe):
+            with mock.patch.object(tls_scanner, "_probe_legacy_tls_version", side_effect=_fake_legacy_disabled):
                 # 1. Weak negotiated cipher -> finding + CLI exit 1
                 with mock.patch.object(
                     tls_scanner,
@@ -260,6 +270,8 @@ class TestMilestone050Fixes(unittest.TestCase):
                 ):
                     res_pfs = tls_scanner.check_tls_endpoint("127.0.0.1", 8443, scope_data=scope, scope_schema=scope_schema, reference_time=ref_time)
                 self.assertTrue(any(f["rule_id"] == "cses.tls.weak-or-non-pfs-cipher" for f in res_pfs["findings"]))
+
+            with mock.patch.object(tls_scanner, "_probe_legacy_tls_version", side_effect=_fake_legacy_probe):
 
                 # 3. Partial TLS check MUST exit 2 by default and 0 only with --allow-partial
                 with mock.patch.object(

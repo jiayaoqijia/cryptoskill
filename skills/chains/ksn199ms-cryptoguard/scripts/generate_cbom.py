@@ -47,7 +47,7 @@ def sanitize_csv_cell(value: Any) -> str:
 
 
 def _resolve_algorithm_family(algorithm: str, cls: Any) -> str:
-    """Resolve standardized CBOM algorithm family without breaking hyphenated PQC names."""
+    """Resolve standardized CBOM algorithm family without breaking composite signatures or PQC names (Finding 2)."""
     upper = (algorithm or "").upper()
     if "ML-KEM" in upper or "MLKEM" in upper:
         return "ML-KEM"
@@ -55,6 +55,9 @@ def _resolve_algorithm_family(algorithm: str, cls: Any) -> str:
         return "ML-DSA"
     if "SLH-DSA" in upper or "SLHDSA" in upper:
         return "SLH-DSA"
+    # Composite signatures, asymmetric primitives, KDFs, MACs, and 3DES keep their true family BEFORE hash substring matches.
+    if cls.family and cls.family not in ("unknown", "SHA-2/SHA-3"):
+        return cls.family
     if "SHA3-" in upper or "SHA-3" in upper:
         return "SHA-3"
     if any(tok in upper for tok in ("SHA-224", "SHA224", "SHA-256", "SHA256", "SHA-384", "SHA384", "SHA-512", "SHA512")):

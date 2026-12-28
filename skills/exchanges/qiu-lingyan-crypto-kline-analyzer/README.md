@@ -75,11 +75,12 @@ python3 scripts/backtest.py --symbol BTCUSDT --interval 4h --limit 1000 --fee-bp
 ## What you get
 
 **Indicators** — MA5/10/20/60, MACD (12, 26, 9), Wilder RSI(14), Bollinger Bands (20, 2);
-plus 24h ticker with `--realtime`.
+plus a one-time snapshot of the 24h ticker with `--realtime` (latest price, 24h change,
+high/low and quote volume — fetched once, not a live stream).
 
-**Candlestick patterns** — Doji, Hammer, Hanging man / shooting star, Bullish engulfing,
-Bearish engulfing (textbook body/wick definitions, applied to the latest bar and the two
-bars before it).
+**Candlestick patterns** — Doji, Hammer, Inverted hammer, Hanging man / shooting star,
+Bullish engulfing, Bearish engulfing (textbook body/wick definitions, applied to the latest
+bar and the two bars before it).
 
 **Volume** — last-bar volume vs the prior 5-bar and 20-bar averages, with a volume-price
 read (for example, "heavy volume — falling (selling pressure)").
@@ -110,7 +111,7 @@ BTCUSDT 4h — Technical Analysis
 ========================================================
 [24h Ticker]
   Last price: 48,418.79  Change: -1.68%
-[Latest candle] 2026-12-28 04:00 UTC (unfinished — indicators use live data)
+[Latest candle] 2026-12-28 04:00 UTC (unfinished — indicators are provisional)
 
 [Trend — moving averages]
   MA5: 49,287.24  price below
@@ -161,7 +162,7 @@ The full output is in [examples/report.txt](examples/report.txt).
 | `--symbol` | `BTCUSDT` | Binance trading pair |
 | `--interval` | `1d` | `1m 3m 5m 15m 30m 1h 2h 4h 6h 8h 12h 1d 3d 1w` |
 | `--limit` | `60` | candles, 1–1000 |
-| `--realtime` | off | include 24h ticker |
+| `--realtime` | off | include a one-time 24h ticker snapshot |
 | `--futures` | off | include funding rate / mark price / open interest |
 | `--plot` / `--no-plot` | on | draw chart if matplotlib is installed |
 | `--output` | `./charts/{SYMBOL}_{interval}.png` | chart path |
@@ -192,17 +193,20 @@ python3 scripts/backtest.py --symbol BTCUSDT --interval 4h --limit 1000 \
 
 ## Backtest
 
-The backtest is deliberately simple and reproducible: signals at bar *i*'s close are applied
-to bar *i+1*'s close-to-close return (no look-ahead), the position is long (1) or flat (0),
-and a fee is charged on every position change (`--fee-bps`, default 10 bps per side).
-By default it goes long at score ≥ +2 and flat at score ≤ −1.
+The backtest is deliberately simple and reproducible: a signal computed from bar *i*'s close is
+filled at that same close and earns bar *i+1*'s close-to-close return (no look-ahead; there is
+no next-open fill), still-forming candles are excluded, the position is long (1) or flat (0),
+and a fee is charged on every position change (`--fee-bps`, default 10 bps per side; it must be
+a finite number in `[0, 10000)` and is rejected otherwise).
+By default it goes long at score ≥ +2 and flat at score ≤ −1; `--enter` must be greater than
+`--exit` so the two thresholds cannot conflict.
 
-Run on the latest 1000 BTCUSDT 4h candles (2026-12-28, 10 bps per side):
+Run on the latest 1000 BTCUSDT 4h candles fetched (the still-forming candle is excluded, 999 completed; 2026-12-28, 10 bps per side):
 
 | Metric | Value |
 |---|---|
 | Strategy return | −13.16% |
-| Buy & hold | −24.61% |
+| Buy & hold | −25.15% |
 | Max drawdown | −33.52% |
 | Trades | 48 |
 | Win rate | 14.6% |
@@ -235,8 +239,8 @@ flowchart LR
 | `scripts/kline_analyzer.py` | Indicators, patterns, volume, score, report rendering, chart |
 | `scripts/multi_timeframe.py` | Multi-timeframe table and combined score |
 | `scripts/batch_analyze.py` | Loop over several symbols |
-| `scripts/backtest.py` | Next-bar score backtest with fees and drawdown |
-| `tests/` | 18 offline unit tests (synthetic candles, no network) |
+| `scripts/backtest.py` | Close-to-close score backtest (signal and fill at bar close) with fees and drawdown |
+| `tests/` | 34 offline unit tests (synthetic candles, no network) |
 | `install.sh` | Copies the skill into agent skill folders |
 
 The core scripts import only the Python standard library. `matplotlib` is imported lazily
@@ -260,12 +264,13 @@ proxy. No credentials are ever needed or accepted.
 - **Probabilities are a display mapping**, not a fitted model. The score is an unweighted sum
   of seven rule-based votes clamped to −5..+5.
 - **Indicator definitions vary by platform.** RSI here is Wilder-smoothed; MACD is
-  EMA(12) − EMA(26) with an EMA(9) signal and a ×2 histogram; Bollinger Bands use the sample
-  standard deviation over 20 bars.
+  EMA(12) − EMA(26) with an EMA(9) signal and a ×2 histogram; Bollinger Bands use the
+  population standard deviation over 20 bars.
 - **Pattern detection is textbook-simple** (body/wick ratios on the last three bars). It does
   not detect chart patterns or multi-bar structures beyond two-candle engulfing.
-- **Backtest is simplified**: close-to-close fills, no slippage, no funding, no borrow
-  costs, single position, static thresholds.
+- **Backtest is simplified**: close-to-close fills (signal computed at bar *i*'s close and
+  filled at that close, no next-open fill), no slippage, no funding, no borrow costs, single
+  position, static thresholds.
 - **Futures data may be unavailable** depending on network region; the script reports what
   it can fetch and never invents numbers.
 - **Binance spot pair availability varies.** Symbols are passed through as-is; delisted or

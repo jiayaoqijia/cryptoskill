@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "app.rwalp/rwalp-mcp",
+  "title": "RWA LP Pools API & Remote MCP Server",
+  "description": "Free RWA LP pools API & MCP: live on-chain tokenized stock yields, dilution audits & simulator.",
+  "version": "1.0.1",
+  "websiteUrl": "https://rwalp.app/docs",
+  "repository": {
+    "url": "https://github.com/Jack1893/rwalp-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://rwalp.app/mcp"
+    }
+  ]
+}

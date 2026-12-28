@@ -232,9 +232,9 @@ def _summarize_pqc_readiness(inventory: dict[str, Any] | None, findings: list[di
         cls = classify_algorithm(algo, purpose=purpose)
         if cls.family in ("ML-KEM", "ML-DSA", "SLH-DSA") or "MLKEM" in algo.upper():
             pqc_present.append(c["component_name"])
-        elif purpose in ("key-exchange", "key-encapsulation") and cls.quantum_vulnerable is True:
+        elif (purpose in ("key-exchange", "key-encapsulation") or cls.quantum_exposure == "high_hndl") and cls.quantum_vulnerable is True:
             ke_vulnerable.append(c["component_name"])
-        elif purpose == "digital-signature" and cls.quantum_vulnerable is True:
+        elif (purpose in ("digital-signature", "signature", "signing") or cls.primitive_type == "signature") and cls.quantum_vulnerable is True:
             sig_vulnerable.append(c["component_name"])
 
     hndl_findings = [f["finding_id"] for f in findings if f.get("quantum_exposure") == "high_hndl"]

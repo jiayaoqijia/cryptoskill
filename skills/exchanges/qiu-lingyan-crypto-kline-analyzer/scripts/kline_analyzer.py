@@ -5,13 +5,17 @@ Standard library only (matplotlib is optional, for charts).
 """
 import argparse
 import json
+import math
 import os
+import re
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 
 VERSION = "1.1.0"
 
@@ -51,10 +55,67 @@ def _env_hosts(var, defaults):
     return hosts or list(defaults)
 
 
+RETRYABLE_HTTP = {408, 418, 429, 451}
+MAX_RETRY_AFTER_SECONDS = 5.0
+DEFAULT_RETRY_DELAY_SECONDS = 1.0
+MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+MAX_ERROR_BYTES = 4096
+
+_UNSAFE_TERMINAL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
+
+
+def sanitize_terminal(value, limit=None):
+    """Remove control characters and bidi overrides from text shown in a terminal."""
+    text = _UNSAFE_TERMINAL_RE.sub(" ", str(value))
+    if limit is not None:
+        text = text[:limit]
+    return text
+
+
+def _retry_after_seconds(headers):
+    if headers is None:
+        return None
+    try:
+        raw = headers.get("Retry-After")
+    except AttributeError:
+        return None
+    if raw is None:
+        return None
+    raw_text = str(raw).strip()
+    try:
+        delay = float(raw_text)
+    except (TypeError, ValueError):
+        try:
+            when = parsedate_to_datetime(raw_text)
+        except (TypeError, ValueError, IndexError, OverflowError):
+            return None
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=timezone.utc)
+        delay = (when - datetime.now(timezone.utc)).total_seconds()
+    if not math.isfinite(delay) or delay <= 0:
+        return None
+    return delay
+
+
+def _read_bounded(resp, limit):
+    chunks = []
+    remaining = limit + 1
+    while remaining > 0:
+        chunk = resp.read(min(65536, remaining))
+        if not chunk:
+            break
+        chunks.append(chunk)
+        remaining -= len(chunk)
+    data = b"".join(chunks)
+    if len(data) > limit:
+        raise ValueError(f"response body exceeds {limit} bytes")
+    return data
+
+
 def _request_json(hosts, path, params):
     query = urllib.parse.urlencode(params)
     last_err = None
-    for host in hosts:
+    for idx, host in enumerate(hosts):
         url = f"{host.rstrip('/')}{path}?{query}"
         req = urllib.request.Request(
             url,
@@ -63,23 +124,46 @@ def _request_json(hosts, path, params):
                 "Accept": "application/json",
             },
         )
-        try:
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                return json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
+        for attempt in range(2):
             try:
-                body = e.read().decode("utf-8", "ignore")[:300]
-            except Exception:
-                body = ""
-            if 400 <= e.code < 500 and e.code not in (408, 418, 429, 451):
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    raw = _read_bounded(resp, MAX_RESPONSE_BYTES)
+                    return json.loads(raw.decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                try:
+                    raw = _read_bounded(e, MAX_ERROR_BYTES)
+                    body = raw.decode("utf-8", "ignore")[:300]
+                except Exception:
+                    body = ""
                 try:
                     msg = json.loads(body).get("msg", body)
                 except Exception:
                     msg = body
-                raise RuntimeError(f"Binance API error HTTP {e.code}: {msg}")
-            last_err = f"HTTP {e.code}"
-        except (urllib.error.URLError, TimeoutError, ValueError, OSError) as e:
-            last_err = str(e)
+                msg = sanitize_terminal(msg, 300)
+                if 400 <= e.code < 500 and e.code not in RETRYABLE_HTTP:
+                    raise RuntimeError(f"Binance API error HTTP {e.code}: {msg}")
+                last_err = f"HTTP {e.code}" + (f": {msg}" if msg else "")
+                has_next = idx + 1 < len(hosts)
+                if e.code in RETRYABLE_HTTP:
+                    delay = _retry_after_seconds(e.headers)
+                    if delay is not None and delay > MAX_RETRY_AFTER_SECONDS:
+                        raise RuntimeError(
+                            f"Binance API request failed: {last_err} "
+                            f"(Retry-After {delay:g}s exceeds {MAX_RETRY_AFTER_SECONDS:g}s cap; not retrying)"
+                        )
+                    if has_next:
+                        if delay is None and e.code in (418, 429):
+                            delay = DEFAULT_RETRY_DELAY_SECONDS
+                        if delay:
+                            time.sleep(delay)
+                        break
+                    if e.code in (418, 429) and delay is not None and attempt == 0:
+                        time.sleep(delay)
+                        continue
+                break
+            except (urllib.error.URLError, TimeoutError, ValueError, OSError) as e:
+                last_err = sanitize_terminal(e, 300)
+                break
     raise RuntimeError(f"Binance API request failed: {last_err}")
 
 
@@ -92,17 +176,29 @@ def fetch_klines(symbol, interval="1d", limit=60):
         "/api/v3/klines",
         {"symbol": symbol.upper(), "interval": interval, "limit": limit},
     )
-    return [{
-        "open_time": int(k[0]),
-        "open": float(k[1]),
-        "high": float(k[2]),
-        "low": float(k[3]),
-        "close": float(k[4]),
-        "volume": float(k[5]),
-        "close_time": int(k[6]),
-        "quote_volume": float(k[7]),
-        "trades": int(k[8]),
-    } for k in raw]
+    if not isinstance(raw, list):
+        raise RuntimeError("Binance API returned an invalid kline payload")
+    if not raw:
+        raise RuntimeError("Binance API returned no klines")
+    if len(raw) > limit:
+        raise RuntimeError(
+            f"Binance API returned {len(raw)} klines for requested limit {limit}")
+    rows = []
+    for k in raw:
+        if not isinstance(k, (list, tuple)) or len(k) < 9:
+            raise RuntimeError("Binance API returned a malformed kline record")
+        rows.append({
+            "open_time": int(k[0]),
+            "open": float(k[1]),
+            "high": float(k[2]),
+            "low": float(k[3]),
+            "close": float(k[4]),
+            "volume": float(k[5]),
+            "close_time": int(k[6]),
+            "quote_volume": float(k[7]),
+            "trades": int(k[8]),
+        })
+    return rows
 
 
 def fetch_realtime(symbol):
@@ -135,8 +231,8 @@ def fetch_futures_context(symbol):
         if nft:
             out["next_funding_time"] = datetime.fromtimestamp(int(nft) / 1000, tz=timezone.utc).strftime(
                 "%Y-%m-%d %H:%M UTC")
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"[futures] premiumIndex unavailable for {sym}: {e}", file=sys.stderr)
     try:
         hist = _request_json(
             hosts,
@@ -147,10 +243,14 @@ def fetch_futures_context(symbol):
             first = float(hist[0]["sumOpenInterest"])
             last = float(hist[-1]["sumOpenInterest"])
             out["open_interest"] = last
-            if first:
+            try:
+                span_ms = int(hist[-1]["timestamp"]) - int(hist[0]["timestamp"])
+            except (KeyError, TypeError, ValueError):
+                span_ms = None
+            if first and span_ms is not None and span_ms >= 24 * 3600 * 1000:
                 out["open_interest_change_24h_pct"] = (last - first) / first * 100
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"[futures] openInterestHist unavailable for {sym}: {e}", file=sys.stderr)
     return out or None
 
 
@@ -159,10 +259,11 @@ def _mean(vals):
 
 
 def _stdev(vals):
-    if len(vals) < 2:
+    """Population standard deviation, matching the standard BOLL(20,2) definition."""
+    if not vals:
         return None
     m = _mean(vals)
-    return (sum((v - m) ** 2 for v in vals) / (len(vals) - 1)) ** 0.5
+    return (sum((v - m) ** 2 for v in vals) / len(vals)) ** 0.5
 
 
 def _ema_series(vals, span):
@@ -256,9 +357,15 @@ def detect_patterns(rows, idx=None):
     if body / rng < 0.1:
         patterns.append(("Doji", "十字星", 0))
     if lower_shadow > body * 2 and upper_shadow < body * 0.5:
-        patterns.append(("Hammer", "锤子线", 1 if down_before else 0))
+        if up_before:
+            patterns.append(("Hanging man", "上吊线", -1))
+        else:
+            patterns.append(("Hammer", "锤子线", 1 if down_before else 0))
     if upper_shadow > body * 2 and lower_shadow < body * 0.5:
-        patterns.append(("Hanging man / shooting star", "上吊线/流星线", -1 if up_before else 0))
+        if up_before:
+            patterns.append(("Shooting star", "流星线", -1))
+        else:
+            patterns.append(("Inverted hammer", "倒锤子线", 1 if down_before else 0))
     if c > o and po > pc and c >= po and o <= pc and body > abs(pc - po):
         patterns.append(("Bullish engulfing", "看涨吞没", 1))
     if c < o and po < pc and c <= po and o >= pc and body > abs(pc - po):
@@ -369,15 +476,21 @@ def compute_signals(rows, idx=None):
         elif close < boll_low:
             add("Bollinger Bands", "布林带", 1, "close below lower band — short-term oversold",
                 "价格跌破下轨，短线超卖")
+        elif close == boll_mid:
+            add("Bollinger Bands", "布林带", 0, "close at midline — neutral",
+                "价格持平中轨，中性")
+        elif close == boll_up:
+            add("Bollinger Bands", "布林带", 0, "close at upper band — neutral",
+                "价格触及上轨，中性")
+        elif close == boll_low:
+            add("Bollinger Bands", "布林带", 0, "close at lower band — neutral",
+                "价格触及下轨，中性")
         elif close > boll_mid:
             add("Bollinger Bands", "布林带", 1, "close above midline — relatively strong",
                 "价格运行于中轨上方，偏强")
-        elif close < boll_mid:
+        else:
             add("Bollinger Bands", "布林带", -1, "close below midline — relatively weak",
                 "价格运行于中轨下方，偏弱")
-        else:
-            add("Bollinger Bands", "布林带", 0, "close at midline — neutral",
-                "价格持平中轨，中性")
     patterns = detect_patterns(rows, idx)
     p_score = sum(b for _, _, b in patterns)
     if p_score:
@@ -422,9 +535,18 @@ def build_analysis(rows, symbol, interval, realtime=None, futures=None):
         p_down = 95 - p_up
     p_flat = 100 - p_up - p_down
 
+    ma20 = last["ma20"]
+    has_ma20 = ma20 is not None
+    above_ma20 = has_ma20 and close > ma20
+    below_ma20 = has_ma20 and close < ma20
     if score >= 3:
-        advice = "Strong bullish confluence: buy pullbacks or hold longs; keep a stop below MA20."
-        advice_zh = "多头信号集中：可逢回调低吸或持有多单，跌破MA20止损"
+        if above_ma20:
+            advice = "Strong bullish confluence: buy pullbacks or hold longs; keep a stop below MA20."
+            advice_zh = "多头信号集中：可逢回调低吸或持有多单，跌破MA20止损"
+        else:
+            advice = ("Strong bullish confluence: buy pullbacks or hold longs; "
+                      "place a stop near recent support.")
+            advice_zh = "多头信号集中：可逢回调低吸或持有多单，以近期支撑位设置止损"
     elif score >= 1:
         advice = "Moderately bullish: consider light longs, confirm with volume."
         advice_zh = "偏多：轻仓试多或持有，注意量能配合"
@@ -432,8 +554,13 @@ def build_analysis(rows, symbol, interval, realtime=None, futures=None):
         advice = "Balanced: stay flat and wait for a directional break."
         advice_zh = "多空平衡：观望为主，等待方向选择"
     elif score > -3:
-        advice = "Moderately bearish: trim longs or light shorts, exit above MA20."
-        advice_zh = "偏空：反弹减仓或轻仓高空，升破MA20离场"
+        if below_ma20:
+            advice = "Moderately bearish: trim longs or light shorts, exit above MA20."
+            advice_zh = "偏空：反弹减仓或轻仓高空，升破MA20离场"
+        else:
+            advice = ("Moderately bearish: trim longs or light shorts, "
+                      "place a stop near recent resistance.")
+            advice_zh = "偏空：反弹减仓或轻仓高空，以近期阻力位设置止损"
     else:
         advice = "Strong bearish confluence: prioritise risk-off; do not catch a falling knife."
         advice_zh = "空头信号集中：以规避风险为主，勿盲目抄底"
@@ -441,7 +568,7 @@ def build_analysis(rows, symbol, interval, realtime=None, futures=None):
     last_time = datetime.fromtimestamp(last["open_time"] / 1000, tz=timezone.utc)
     unfinished = last["close_time"] > int(datetime.now(tz=timezone.utc).timestamp() * 1000)
     return {
-        "symbol": symbol.upper(),
+        "symbol": sanitize_terminal(symbol.upper()),
         "interval": interval,
         "bars": len(rows),
         "last_candle_time": last_time.strftime("%Y-%m-%d %H:%M UTC"),
@@ -465,6 +592,9 @@ def build_analysis(rows, symbol, interval, realtime=None, futures=None):
         },
         "advice": advice,
         "advice_zh": advice_zh,
+        "disclaimer": ("Generated by a program for research/education only; "
+                       "not investment advice."),
+        "disclaimer_zh": "本报告由程序自动生成，仅供学习研究，不构成投资建议。",
     }
 
 
@@ -482,6 +612,25 @@ def _fmt_price(v):
     if abs(v) >= 1000:
         return f"{v:,.2f}"
     return f"{v:.6g}"
+
+
+def format_futures_summary(fx, lang="en"):
+    """Compact one-line futures context for batch/multi-timeframe text output."""
+    if not fx:
+        return None
+    zh = lang == "zh"
+    parts = []
+    if fx.get("funding_rate") is not None:
+        parts.append(("资金费率" if zh else "funding") + f" {fx['funding_rate'] * 100:+.4f}%")
+    if fx.get("open_interest") is not None:
+        chg = fx.get("open_interest_change_24h_pct")
+        item = ("持仓量" if zh else "OI") + f" {fx['open_interest']:,.2f}"
+        if chg is not None:
+            item += f" (24h {chg:+.2f}%)"
+        parts.append(item)
+    if not parts:
+        return None
+    return " | ".join(parts)
 
 
 def print_report(a, lang="en"):
@@ -513,7 +662,7 @@ def print_report(a, lang="en"):
             chg_s = f"  ({tr('24h change', '24h变化')} {chg:+.2f}%)" if chg is not None else ""
             print("  " + tr("Open interest", "持仓量") + f": {fx['open_interest']:,.2f}{chg_s}")
     print(tr("[Latest candle]", "【最新K线】") + f" {a['last_candle_time']}"
-          + (" " + tr("(unfinished — indicators use live data)", "（未收盘，指标为进行中数据）") if a["unfinished"] else ""))
+          + (" " + tr("(unfinished — indicators are provisional)", "（未收盘，指标为进行中数据）") if a["unfinished"] else ""))
     print()
     print(tr("[Trend — moving averages]", "【趋势指标 · 均线】"))
     for name in ("ma5", "ma10", "ma20", "ma60"):
@@ -557,12 +706,16 @@ def print_report(a, lang="en"):
             pos = ("above upper band", "上轨上方")
         elif close < ind["boll_low"]:
             pos = ("below lower band", "下轨下方")
+        elif close == ind["boll_mid"]:
+            pos = ("at midline", "位于中轨")
+        elif close == ind["boll_up"]:
+            pos = ("at upper band", "位于上轨")
+        elif close == ind["boll_low"]:
+            pos = ("at lower band", "位于下轨")
         elif close > ind["boll_mid"]:
             pos = ("above midline", "中轨上方")
-        elif close < ind["boll_mid"]:
-            pos = ("below midline", "中轨下方")
         else:
-            pos = ("at midline", "位于中轨")
+            pos = ("below midline", "中轨下方")
         print("  " + tr("Position", "当前位置") + f": {pos[1] if zh else pos[0]}")
         print()
     print(tr("[Candlestick patterns]", "【K线形态】"))
@@ -617,7 +770,7 @@ def plot_chart(rows, symbol, interval, out_path):
     x = list(range(n))
     fig, (ax, axv) = plt.subplots(2, 1, figsize=(12, 7), sharex=True,
                                   gridspec_kw={"height_ratios": [3, 1]})
-    up_color, down_color = "#d62728", "#2ca02c"
+    up_color, down_color = "#2ca02c", "#d62728"
     for i, r in enumerate(rows):
         o, h, l, c = r["open"], r["high"], r["low"], r["close"]
         color = up_color if c >= o else down_color
@@ -631,7 +784,7 @@ def plot_chart(rows, symbol, interval, out_path):
         if any(v is not None for v in series):
             ax.plot(x, series, linewidth=1.1, label=col.upper())
     ax.legend(loc="upper left")
-    ax.set_title(f"{symbol.upper()} {interval}")
+    ax.set_title(f"{sanitize_terminal(symbol.upper())} {sanitize_terminal(interval)}")
     ax.grid(alpha=0.3)
     axv.bar(x, [r["volume"] for r in rows],
             color=[up_color if r["close"] >= r["open"] else down_color for r in rows])
@@ -647,9 +800,9 @@ def plot_chart(rows, symbol, interval, out_path):
     parent = os.path.dirname(os.path.abspath(out_path))
     os.makedirs(parent, exist_ok=True)
     fd, tmp_path = tempfile.mkstemp(prefix=".chart-", suffix=".png", dir=parent)
-    os.close(fd)
     try:
-        fig.savefig(tmp_path, dpi=150, format="png")
+        with os.fdopen(fd, "wb") as tmp_file:
+            fig.savefig(tmp_file, dpi=150, format="png")
         os.replace(tmp_path, out_path)
     finally:
         plt.close(fig)
@@ -661,8 +814,15 @@ def plot_chart(rows, symbol, interval, out_path):
     return True
 
 
+def _safe_filename_component(value, fallback):
+    cleaned = re.sub(r"[^A-Za-z0-9]+", "_", str(value)).strip("_")
+    return cleaned or fallback
+
+
 def default_chart_path(symbol, interval):
-    return os.path.join(os.getcwd(), "charts", f"{symbol.upper()}_{interval}.png")
+    sym = _safe_filename_component(symbol.upper(), "SYMBOL")
+    itv = _safe_filename_component(interval, "INTERVAL")
+    return os.path.join(os.getcwd(), "charts", f"{sym}_{itv}.png")
 
 
 def main():
@@ -670,7 +830,7 @@ def main():
     p.add_argument("--symbol", default="BTCUSDT", help="Trading pair (e.g. BTCUSDT)")
     p.add_argument("--interval", default="1d", help="K-line interval: 15m/1h/4h/1d/1w ...")
     p.add_argument("--limit", type=int, default=60, help="Number of candles, 1-1000 (default 60)")
-    p.add_argument("--realtime", action="store_true", help="Include 24h ticker")
+    p.add_argument("--realtime", action="store_true", help="Include a one-time snapshot of the 24h ticker")
     p.add_argument("--futures", action="store_true", help="Include funding rate / open interest (USDⓈ-M perpetual)")
     p.add_argument("--plot", action="store_true", default=True, help="Generate a candlestick chart (default: on)")
     p.add_argument("--no-plot", dest="plot", action="store_false", help="Do not generate a chart")
@@ -686,7 +846,7 @@ def main():
         fx = fetch_futures_context(args.symbol) if args.futures else None
         a = build_analysis(rows, args.symbol, args.interval, rt, fx)
     except (RuntimeError, ValueError) as e:
-        print(f"Error: {e}", file=sys.stderr)
+        print(f"Error: {sanitize_terminal(e)}", file=sys.stderr)
         sys.exit(1)
 
     if args.json:
@@ -696,7 +856,7 @@ def main():
     if args.plot:
         out = args.output or default_chart_path(args.symbol, args.interval)
         if plot_chart(rows, args.symbol, args.interval, out):
-            msg = f"Chart saved: {os.path.abspath(out)}"
+            msg = f"Chart saved: {sanitize_terminal(os.path.abspath(out))}"
             if args.json:
                 print(msg, file=sys.stderr)
             else:

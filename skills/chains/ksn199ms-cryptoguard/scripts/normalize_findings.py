@@ -207,6 +207,54 @@ def _resolve_source_path(file_path: str, source_root: Path | None = None) -> tup
     return None, None
 
 
+def _infer_language_for_path(file_path: str) -> str | None:
+    p = Path(file_path)
+    name = p.name.lower()
+    if name == "dockerfile" or name.startswith("dockerfile."):
+        return "dockerfile"
+    if name == ".env" or name.startswith(".env."):
+        return "env"
+    ext_map = {
+        ".py": "python",
+        ".js": "javascript",
+        ".jsx": "javascript",
+        ".mjs": "javascript",
+        ".cjs": "javascript",
+        ".ts": "typescript",
+        ".tsx": "typescript",
+        ".java": "java",
+        ".go": "go",
+        ".rs": "rust",
+        ".c": "c",
+        ".h": "c",
+        ".cpp": "cpp",
+        ".cc": "cpp",
+        ".cxx": "cpp",
+        ".hpp": "cpp",
+        ".cs": "csharp",
+        ".php": "php",
+        ".rb": "ruby",
+        ".kt": "kotlin",
+        ".kts": "kotlin",
+        ".swift": "swift",
+        ".dart": "dart",
+        ".yaml": "yaml",
+        ".yml": "yaml",
+        ".xml": "xml",
+        ".json": "json",
+        ".env": "env",
+        ".properties": "config",
+        ".ini": "config",
+        ".conf": "config",
+        ".cfg": "config",
+        ".toml": "toml",
+        ".tf": "terraform",
+        ".tfvars": "terraform",
+        ".gradle": "gradle",
+    }
+    return ext_map.get(p.suffix.lower())
+
+
 def _reconstruct_snippet_from_disk(
     *,
     file_path: str,
@@ -223,23 +271,31 @@ def _reconstruct_snippet_from_disk(
     is_secret_rule = any(
         tok in rule_id.lower() for tok in ("secret", "password", "token", "key", "credential", "jwt", "hmac")
     )
+    inferred_lang = _infer_language_for_path(file_path)
     resolved, rejection_reason = _resolve_source_path(file_path, source_root=source_root)
     if rejection_reason:
         return f"(source snippet blocked: {rejection_reason})", False
 
     if resolved is not None and start_line >= 1:
         try:
-            raw_lines = resolved.read_text(encoding="utf-8", errors="replace").splitlines()
+            raw_text = resolved.read_text(encoding="utf-8", errors="replace")
+            raw_lines = raw_text.splitlines()
             if start_line <= len(raw_lines):
                 s_idx = max(0, start_line - 2)
                 e_idx = min(len(raw_lines), (end_line or start_line) + 1)
-                ctx_start = max(0, s_idx - 20)
-                masked_window = mask_source_evidence("\n".join(raw_lines[ctx_start:e_idx])).splitlines()
-                rel_s = s_idx - ctx_start
-                rel_e = e_idx - ctx_start
+                if len(raw_text) <= 250_000:
+                    masked_lines = mask_source_evidence(raw_text, language=inferred_lang).splitlines()
+                    rel_s = s_idx
+                else:
+                    ctx_start = max(0, s_idx - 20)
+                    masked_lines = mask_source_evidence(
+                        "\n".join(raw_lines[ctx_start:e_idx]),
+                        language=inferred_lang,
+                    ).splitlines()
+                    rel_s = s_idx - ctx_start
                 rendered: list[str] = []
                 for offset, idx in enumerate(range(s_idx, e_idx)):
-                    ln_str = masked_window[rel_s + offset] if (rel_s + offset) < len(masked_window) else raw_lines[idx]
+                    ln_str = masked_lines[rel_s + offset] if (rel_s + offset) < len(masked_lines) else raw_lines[idx]
                     if is_secret_rule and (start_line - 1) <= idx <= ((end_line or start_line) - 1):
                         ln_str = redact_secret_line_literals(ln_str)
                     rendered.append(f"{idx + 1}: {ln_str}")
@@ -256,7 +312,7 @@ def _reconstruct_snippet_from_disk(
         )
     if not cleaned:
         return "(line not captured)", False
-    cleaned = mask_source_evidence(cleaned)
+    cleaned = mask_source_evidence(cleaned, language=inferred_lang)
     if is_secret_rule:
         cleaned = redact_secret_line_literals(cleaned)
     redacted, _ = redact_text(cleaned)
@@ -873,7 +929,10 @@ def adapt_canonical(
                 ev.startswith("(source snippet ")
                 or ev in ("(no snippet recorded)", "(no SARIF snippet)", "(line not captured)")
             ):
-                item = {**item, "evidence": mask_source_evidence(ev)}
+                inferred_lang = _infer_language_for_path(str(item.get("file", "")))
+                ev_masked = mask_source_evidence(ev, language=inferred_lang)
+                ev_masked = redact_context_snippet(ev_masked)
+                item = {**item, "evidence": ev_masked}
         masked_findings.append(item)
     out["findings"] = masked_findings
     out.setdefault("schema_version", "1.0.0")
@@ -886,7 +945,8 @@ def adapt_canonical(
             out["scan_status"] = "completed_with_findings"
         else:
             out["scan_status"] = "completed_clean"
-    return out
+    redacted_out, _ = redact_object(out)
+    return redacted_out
 
 
 _ADAPTERS = {
