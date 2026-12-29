@@ -181,12 +181,11 @@ res.data.forEach(a => console.log(`${a.title} — ${a.url}`));
 
 TypeScript/Bun framework for autonomous X/Twitter agents posting Web3 content.
 
-```bash
-git clone https://github.com/ChainGPT-org/AgenticOS.git && cd AgenticOS
-bun install && bun start
-```
+The AgenticOS repository is archived and can't be cloned any more, so there is nothing to install from it. Don't fetch
+someone else's copy: it would run next to your X, ChainGPT and encryption keys. Build a new agent on the ChainGPT LLM
+API instead (`reference/llm-chatbot.md`).
 
-> Full setup, env vars, webhook config, deployment: `reference/agenticos.md`
+> For people who already run a fork (env vars, webhook config, deployment): `reference/agenticos.md`
 
 ### 7. Solidity LLM (Open-Source)
 

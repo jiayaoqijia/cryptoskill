@@ -26,7 +26,7 @@ chaingpt_dex_approve_tx token=<inputToken> spender=<spokePoolAddress from quote>
 [user signs the approval]
        │
        ▼
-chaingpt_bridge_build_deposit_tx (requires acknowledgeMainnet=true)
+chaingpt_bridge_build_deposit_tx (requires acknowledgeMainnet=true and minAmountOut)
 [user signs the deposit on the ORIGIN chain]
        │  (~seconds later)
        ▼
@@ -42,6 +42,7 @@ Ethereum · Base · Arbitrum · Optimism · Polygon · BSC · Avalanche · Blast
 
 ## Key behavior
 
+- **`minAmountOut`**: the least the recipient may get, in the output token's smallest unit. For the same token on both chains, take the input less the highest total fee the user accepts. Don't copy it from the quote.
 - **Fee math**: input − relay_fee − lp_fee = output. The quote returns the exact `outputAmount` needed to keep the relayer profitable. Don't modify it.
 - **Native vs ERC-20**: native bridging (ETH→ETH on a different chain) is value-bearing; the deposit tx must include `value: inputAmount`. ERC-20 sets `value: 0` and uses the prior approval.
 - **Exclusivity**: each quote names an `exclusiveRelayer` for the first `exclusivityDeadline` seconds. Other relayers can fill after.

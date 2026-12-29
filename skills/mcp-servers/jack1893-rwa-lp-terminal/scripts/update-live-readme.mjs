@@ -95,6 +95,7 @@ try {
   const topSlugs = [...new Set([...widePools, ...oraclePools].map((p) => slugify(p.ticker)).filter(Boolean))];
   const urlList = [
     `${SITE}/`,
+    `${SITE}/best-pools`,
     `${SITE}/ai`,
     `${SITE}/docs`,
     `${SITE}/stocks`,

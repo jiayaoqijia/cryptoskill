@@ -42,7 +42,8 @@ chaingpt_dex_jupiter_build_swap_tx (requires acknowledgeMainnet)
 2. **ALWAYS surface the price impact and USD cost** from `chaingpt_dex_quote` before asking for confirmation.
 3. **If `chaingpt_risk_token` raises a honeypot or cannot-sell-all flag, REFUSE the swap.** Surface the flag and require an explicit user override before re-running.
 4. **For >$1,000 trades, also call `chaingpt_audit_contract`** on the outToken's contract if it's a freshly-deployed or unverified contract. The audit gate is the ChainGPT-native moat.
-5. **For ERC-20 swaps, always insert the approval step.** Skipping approval is the single most common cause of failed swaps.
+5. **Always work `minAmountOut` out from an independent price** (`chaingpt_research_token` or a price the user gives), never from the quote of the provider that builds the swap. Ask `chaingpt_research_token` by token address and chain: it then shows the price of exactly that token, or none. Several tokens can share a symbol, and the same address can be another token on another chain. The price comes from a single pool, so keep to the builder's own second price check as well. `minAmountOut` is the least output you accept, in the output token's smallest unit. Show it to the user with the amounts.
+6. **For ERC-20 swaps, always insert the approval step.** Skipping approval is the single most common cause of failed swaps.
 
 ## What the build-tx response looks like
 
