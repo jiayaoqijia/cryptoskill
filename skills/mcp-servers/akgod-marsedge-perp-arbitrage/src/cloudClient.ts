@@ -7,7 +7,9 @@ import {
   round6,
 } from "./fees.js";
 import {
+  annualizedCarryAprPct,
   buildPairChartUrl,
+  calcBreakevenHoldHours,
   evaluatePairFunding,
   lookupLegFunding,
   projectHoldingFunding,
@@ -15,6 +17,7 @@ import {
 import {
   EXECUTABLE_EXCHANGES,
   ExchangeId,
+  FundingCarryOpportunity,
   HISTORY_THRESHOLDS_BPS,
   MeanWindow,
   RawBaselineResponse,
@@ -46,6 +49,21 @@ export interface ScanSpreadsParams {
   executable_only?: boolean;
   exclude_funding_traps?: boolean;
   sort_by?: "deviation_desc" | "gross_spread_desc" | "top_book_desc";
+  limit?: number;
+}
+
+export interface ScanFundingCarryParams {
+  category?: "all" | "crypto" | "stocks_etf";
+  symbols?: string[];
+  exchanges?: string[];
+  venue_mode?: "all" | "cross_exchange" | "same_exchange";
+  min_net_8h_funding_pct?: number;
+  min_gross_open_spread_pct?: number;
+  max_breakeven_hold_hours?: number;
+  min_coverage_pct?: number;
+  min_top_book_usdt?: number;
+  executable_only?: boolean;
+  sort_by?: "apr_desc" | "fast_breakeven_asc" | "top_book_desc";
   limit?: number;
 }
 
@@ -205,7 +223,7 @@ export class MarsEdgeCloudClient {
     const task = (async () => {
       const headers: Record<string, string> = {
         Accept: "application/json",
-        "User-Agent": "@marsedge/mcp-server/1.1.0",
+        "User-Agent": "@marsedge/mcp-server/1.2.0",
       };
       if (this.apiKey) {
         headers["Authorization"] = `Bearer ${this.apiKey}`;
@@ -318,6 +336,38 @@ export class MarsEdgeCloudClient {
     return matched;
   }
 
+  private collectFreshQuotesForAsset(
+    asset: string,
+    snapshot: RawMarketSnapshot,
+    blocked: string[]
+  ): Array<[ExchangeId, RawMarketQuote]> {
+    const rawQuotes: Array<[ExchangeId, RawMarketQuote]> = [];
+    for (const [venue, q] of Object.entries(snapshot.assets?.[asset] ?? {})) {
+      try {
+        const ex = normalizeExchangeId(venue);
+        rawQuotes.push([ex, q]);
+      } catch {
+        continue;
+      }
+    }
+    for (const [venue, list] of Object.entries(
+      snapshot.variants?.[asset] ?? {}
+    )) {
+      try {
+        const ex = normalizeExchangeId(venue);
+        for (const q of list) rawQuotes.push([ex, q]);
+      } catch {
+        continue;
+      }
+    }
+    return rawQuotes.filter(([venue, q]) => {
+      if (!q || q.expiresAt <= snapshot.serverTime) return false;
+      if (q.ask <= 0 || q.bid <= 0) return false;
+      if (blocked.includes(`${venue}|${q.instrument}`)) return false;
+      return true;
+    });
+  }
+
   async scanSpreads(params: ScanSpreadsParams = {}) {
     const window: MeanWindow = params.mean_window ?? "24h";
     const category = params.category ?? "all";
@@ -375,32 +425,7 @@ export class MarsEdgeCloudClient {
       const blocked = snapshot.corporateActions?.blocked?.[asset] ?? [];
       if (blocked.includes("*")) continue;
 
-      const rawQuotes: Array<[ExchangeId, RawMarketQuote]> = [];
-      for (const [venue, q] of Object.entries(snapshot.assets?.[asset] ?? {})) {
-        try {
-          const ex = normalizeExchangeId(venue);
-          rawQuotes.push([ex, q]);
-        } catch {
-          continue;
-        }
-      }
-      for (const [venue, list] of Object.entries(
-        snapshot.variants?.[asset] ?? {}
-      )) {
-        try {
-          const ex = normalizeExchangeId(venue);
-          for (const q of list) rawQuotes.push([ex, q]);
-        } catch {
-          continue;
-        }
-      }
-
-      const fresh = rawQuotes.filter(([venue, q]) => {
-        if (!q || q.expiresAt <= snapshot.serverTime) return false;
-        if (q.ask <= 0 || q.bid <= 0) return false;
-        if (blocked.includes(`${venue}|${q.instrument}`)) return false;
-        return true;
-      });
+      const fresh = this.collectFreshQuotesForAsset(asset, snapshot, blocked);
 
       if (fresh.length >= 2) {
         liveAssetsCount += 1;
@@ -590,6 +615,233 @@ export class MarsEdgeCloudClient {
     };
   }
 
+  /**
+   * Scan delta-neutral positive funding-carry pairs across 13 executable CEX & Perp DEX venues,
+   * combining normalized 8-hour net funding APR with live L1 entry spread and 4-leg fee breakeven hours.
+   */
+  async scanFundingCarry(params: ScanFundingCarryParams = {}) {
+    const category = params.category ?? "all";
+    const venueMode = params.venue_mode ?? "all";
+    const minNet8h = params.min_net_8h_funding_pct ?? 0.03;
+    const minGrossSpread = params.min_gross_open_spread_pct ?? -0.15;
+    const maxBreakevenHours = params.max_breakeven_hold_hours ?? 24;
+    const minCov = params.min_coverage_pct ?? 85;
+    const minBook = params.min_top_book_usdt ?? 500;
+    const executableOnly = params.executable_only ?? true;
+    const sortBy = params.sort_by ?? "apr_desc";
+    const maxCap = this.apiKey ? 25 : 10;
+    const limit = Math.min(Math.max(1, params.limit ?? 10), maxCap);
+
+    const allowedExchanges = params.exchanges?.length
+      ? new Set<ExchangeId>(params.exchanges.map(normalizeExchangeId))
+      : null;
+
+    const [catalog, snapshot, baseline24h, fundingDoc] = await Promise.all([
+      this.getCatalog(),
+      this.getMarket(),
+      this.getBaselineMap("24h"),
+      this.getFunding(),
+    ]);
+
+    if (!fundingDoc || !fundingDoc.venues) {
+      throw new Error(
+        "Live multi-venue funding feed is temporarily unavailable; retry shortly."
+      );
+    }
+
+    const nowMs = snapshot.serverTime || Date.now();
+    const symbolFilter = this.resolveMatchingAssets(
+      params.symbols,
+      catalog,
+      snapshot
+    );
+    const expectedSamples24h = 24 * 3600;
+    const equityOffHours = isUsEquityOffHours(nowMs);
+    const maxSkew = snapshot.pairMaxSkewMs || 8000;
+    const maxRatio = snapshot.corporateActions?.maxPriceRatio ?? 1.5;
+
+    const candidates: FundingCarryOpportunity[] = [];
+    const assetKeys = new Set([
+      ...Object.keys(snapshot.assets || {}),
+      ...Object.keys(snapshot.variants || {}),
+    ]);
+
+    for (const asset of assetKeys) {
+      if (symbolFilter && !symbolFilter.has(asset)) continue;
+      const listing = catalog.listed?.[asset];
+      const equity = isEquityAsset(asset, listing?.kind);
+      const assetCategory: "crypto" | "stocks_etf" = equity
+        ? "stocks_etf"
+        : "crypto";
+      if (category !== "all" && category !== assetCategory) continue;
+
+      const blocked = snapshot.corporateActions?.blocked?.[asset] ?? [];
+      if (blocked.includes("*")) continue;
+
+      const fresh = this.collectFreshQuotesForAsset(asset, snapshot, blocked);
+      if (fresh.length < 2) continue;
+      const sym = displaySymbol(asset, listing?.symbol);
+
+      for (const [longVenue, longQ] of fresh) {
+        if (allowedExchanges && !allowedExchanges.has(longVenue)) continue;
+        const longExec = EXECUTABLE_EXCHANGES.has(longVenue);
+        if (executableOnly && !longExec) continue;
+        const longFund = lookupLegFunding(
+          fundingDoc,
+          longVenue,
+          longQ.instrument,
+          nowMs
+        );
+        if (!longFund) continue;
+        const longQuoteCurr = longQ.quoteCurrency ?? "USDT";
+
+        for (const [shortVenue, shortQ] of fresh) {
+          if (allowedExchanges && !allowedExchanges.has(shortVenue)) continue;
+          const shortExec = EXECUTABLE_EXCHANGES.has(shortVenue);
+          if (executableOnly && !shortExec) continue;
+          if (longVenue === shortVenue && longQ.instrument === shortQ.instrument)
+            continue;
+          if (venueMode === "cross_exchange" && longVenue === shortVenue)
+            continue;
+          if (venueMode === "same_exchange" && longVenue !== shortVenue)
+            continue;
+
+          const legDeltaMs = Math.abs(longQ.time - shortQ.time);
+          if (legDeltaMs > maxSkew) continue;
+          if (!priceUnitsComparable(equity, longQ, shortQ, maxRatio)) continue;
+
+          const minTopBook = Math.min(longQ.askUsdt, shortQ.bidUsdt);
+          if (minTopBook < minBook) continue;
+
+          const shortFund = lookupLegFunding(
+            fundingDoc,
+            shortVenue,
+            shortQ.instrument,
+            nowMs
+          );
+          if (!shortFund) continue;
+
+          const fundingEval = evaluatePairFunding(longFund, shortFund, null);
+          const net8hPct = fundingEval.net_funding_8h_equiv_pct;
+          if (net8hPct === null || net8hPct < minNet8h) continue;
+          if (fundingEval.is_funding_trap) continue;
+
+          const grossPct = ((shortQ.bid - longQ.ask) / longQ.ask) * 100;
+          if (grossPct < minGrossSpread) continue;
+
+          const bKey = `${asset}|${longVenue}|${longQ.instrument}|${shortVenue}|${shortQ.instrument}`;
+          const bStats = baseline24h.get(bKey);
+          const validSamples = bStats?.[1] ?? 0;
+          const coverage24hPct = Math.min(
+            100,
+            (validSamples / expectedSamples24h) * 100
+          );
+          if (coverage24hPct < minCov) continue;
+
+          const estFeePct = estimateRoundtripFeePct(longVenue, shortVenue);
+          const breakevenHours = calcBreakevenHoldHours(
+            grossPct,
+            estFeePct,
+            net8hPct
+          );
+          if (breakevenHours === null || breakevenHours > maxBreakevenHours)
+            continue;
+
+          const hist24hMeanPct = bStats ? round4(bStats[0] / 100) : null;
+          const shortQuoteCurr = shortQ.quoteCurrency ?? "USDT";
+          const botExecutable = longExec && shortExec;
+          const riskFlags: string[] = [];
+          if (grossPct < 0) riskFlags.push("NEGATIVE_ENTRY_SPREAD");
+          if (
+            longFund.interval_h !== shortFund.interval_h
+          ) {
+            riskFlags.push("MIXED_FUNDING_INTERVALS");
+          }
+          if (coverage24hPct < 85) riskFlags.push("LOW_COVERAGE");
+          if (minTopBook < 1000) riskFlags.push("THIN_TOP_BOOK");
+          if (legDeltaMs > 3000) riskFlags.push("WIDE_LEG_DELTA");
+          if (equity && asset.startsWith("US.") && equityOffHours)
+            riskFlags.push("EQUITY_OFF_HOURS");
+
+          candidates.push({
+            pair_id: `${asset}:${longVenue}|${longQ.instrument}->${shortVenue}|${shortQ.instrument}`,
+            asset,
+            symbol: sym,
+            category: assetCategory,
+            long_leg: {
+              exchange: longVenue,
+              contract: longQ.instrument,
+              quote: longQuoteCurr,
+              ask1: round6(longQ.ask),
+              ask1_usdt: round4(longQ.askUsdt),
+              default_taker_bps: DEFAULT_TAKER_BPS[longVenue],
+              funding_rate_pct: longFund.rate_pct,
+              funding_interval_h: longFund.interval_h,
+              next_funding_mins: longFund.next_settlement_mins,
+            },
+            short_leg: {
+              exchange: shortVenue,
+              contract: shortQ.instrument,
+              quote: shortQuoteCurr,
+              bid1: round6(shortQ.bid),
+              bid1_usdt: round4(shortQ.bidUsdt),
+              default_taker_bps: DEFAULT_TAKER_BPS[shortVenue],
+              funding_rate_pct: shortFund.rate_pct,
+              funding_interval_h: shortFund.interval_h,
+              next_funding_mins: shortFund.next_settlement_mins,
+            },
+            net_funding_8h_equiv_pct: net8hPct,
+            annualized_carry_apr_pct: annualizedCarryAprPct(net8hPct),
+            gross_open_spread_pct: round4(grossPct),
+            hist_24h_mean_pct: hist24hMeanPct,
+            est_roundtrip_fee_pct: estFeePct,
+            breakeven_hold_hours: breakevenHours,
+            coverage_24h_pct: round4(coverage24hPct),
+            min_top_book_usdt: round4(minTopBook),
+            leg_delta_ms: legDeltaMs,
+            bot_executable: botExecutable,
+            risk_flags: riskFlags,
+            chart_url: this.chartUrl(sym, {
+              longVenue,
+              longContract: longQ.instrument,
+              shortVenue,
+              shortContract: shortQ.instrument,
+              range: "24h",
+            }),
+          });
+        }
+      }
+    }
+
+    candidates.sort((a, b) => {
+      if (sortBy === "fast_breakeven_asc") {
+        const diff =
+          (a.breakeven_hold_hours ?? Infinity) -
+          (b.breakeven_hold_hours ?? Infinity);
+        if (Math.abs(diff) > 1e-6) return diff;
+        return b.annualized_carry_apr_pct - a.annualized_carry_apr_pct;
+      }
+      if (sortBy === "top_book_desc") {
+        return b.min_top_book_usdt - a.min_top_book_usdt;
+      }
+      const aprDiff = b.annualized_carry_apr_pct - a.annualized_carry_apr_pct;
+      if (Math.abs(aprDiff) > 1e-6) return aprDiff;
+      return b.gross_open_spread_pct - a.gross_open_spread_pct;
+    });
+
+    return {
+      tier: this.apiKey ? "pro_realtime" : "free_cached",
+      snapshot_ts_ms: snapshot.updatedAt || snapshot.serverTime,
+      funding_updated_ts_ms: fundingDoc.updatedAt,
+      market_summary: {
+        funding_venues_online: fundingDoc.venueCount,
+        funding_contracts_tracked: fundingDoc.contractCount,
+        matched_carry_pairs_total: candidates.length,
+      },
+      opportunities: candidates.slice(0, limit),
+    };
+  }
+
   private async resolveSingleAsset(
     symbolOrAsset: string,
     longVenue: ExchangeId,
@@ -606,7 +858,7 @@ export class MarsEdgeCloudClient {
     );
     if (!matches || matches.size === 0) {
       throw new Error(
-        `Asset '${symbolOrAsset}' not found on MarsEdge. Try ticker like 'BTC', 'ETH', 'NVDA', or 'US.NVDA'.`
+        `Asset '${symbolOrAsset}' not found on MarsEdge. Try ticker like 'BTC', 'ETH', 'NVDA', 'AAPL', or 'US.NVDA'.`
       );
     }
     let chosen = [...matches][0];
@@ -818,6 +1070,10 @@ export class MarsEdgeCloudClient {
             }
           : null,
         net_funding_8h_equiv_pct: fundingEval.net_funding_8h_equiv_pct,
+        annualized_carry_apr_pct:
+          fundingEval.net_funding_8h_equiv_pct !== null
+            ? annualizedCarryAprPct(fundingEval.net_funding_8h_equiv_pct)
+            : null,
         imminent_45m_net_funding_pct: fundingEval.imminent_45m_net_funding_pct,
         is_funding_trap: fundingEval.is_funding_trap,
         trap_reason: fundingEval.trap_reason,

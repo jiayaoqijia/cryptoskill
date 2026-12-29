@@ -4,6 +4,7 @@ import {
   MeanWindow,
   PairFundingEvaluation,
   RawFundingResponse,
+  RawFundingTuple,
 } from "./types.js";
 
 /** Window (minutes) within which an upcoming adverse funding timestamp is considered imminent. */
@@ -16,6 +17,31 @@ export const ADVERSE_FUNDING_TRAP_PCT = 0.15;
 export const MIN_EDGE_EROSION_TRAP_PCT = 0.05;
 
 const HOUR_MS = 3_600_000;
+
+const QUOTE_SUFFIX_RE =
+  /(?:[-_](?:USDG|USDC|USDT|USD)(?:[-_]SWAP)?|USDTM|USDCM)$/i;
+
+function resolveFundingTuple(
+  venueMap: Record<string, RawFundingTuple>,
+  instrument: string
+): RawFundingTuple | undefined {
+  if (venueMap[instrument]) return venueMap[instrument];
+  const upper = instrument.toUpperCase();
+  if (venueMap[upper]) return venueMap[upper];
+
+  const stripped = upper.replace(QUOTE_SUFFIX_RE, "");
+  if (stripped && stripped !== upper && venueMap[stripped]) {
+    return venueMap[stripped];
+  }
+
+  for (const [k, v] of Object.entries(venueMap)) {
+    const ku = k.toUpperCase();
+    if (ku === upper || (stripped && ku === stripped)) {
+      return v;
+    }
+  }
+  return undefined;
+}
 
 /**
  * Resolve a single leg's funding rate tuple from `/funding` snapshot and roll
@@ -31,19 +57,7 @@ export function lookupLegFunding(
   const venueMap = doc.venues[venue];
   if (!venueMap) return null;
 
-  let tuple = venueMap[instrument];
-  if (!tuple) {
-    const upper = instrument.toUpperCase();
-    tuple = venueMap[upper];
-    if (!tuple) {
-      for (const [k, v] of Object.entries(venueMap)) {
-        if (k.toUpperCase() === upper) {
-          tuple = v;
-          break;
-        }
-      }
-    }
-  }
+  const tuple = resolveFundingTuple(venueMap, instrument);
   if (!Array.isArray(tuple) || tuple.length < 3) return null;
 
   const [rateBps, rawIntervalH, rawNextMs] = tuple;
@@ -76,6 +90,32 @@ export function lookupLegFunding(
 }
 
 /**
+ * Convert an 8-hour equivalent net funding carry percentage into simple annualized APR %.
+ * (3 x 8-hour windows per day x 365 days = 1,095 intervals/year).
+ */
+export function annualizedCarryAprPct(net8hPct: number): number {
+  return round4(net8hPct * 3 * 365);
+}
+
+/**
+ * Compute continuous-equivalent hours of positive net funding carry required to recover
+ * net 4-leg fee friction after accounting for live opening orderbook spread:
+ * - Returns `0` when `grossOpenSpreadPct >= estRoundtripFeePct` (already net-positive at entry).
+ * - Returns `null` when `net8hPct <= 0` and entry spread does not cover 4-leg fees.
+ */
+export function calcBreakevenHoldHours(
+  grossOpenSpreadPct: number,
+  estRoundtripFeePct: number,
+  net8hPct: number
+): number | null {
+  const upfrontDeficitPct = estRoundtripFeePct - grossOpenSpreadPct;
+  if (upfrontDeficitPct <= 0) return 0;
+  if (!Number.isFinite(net8hPct) || net8hPct <= 0) return null;
+  const hourlyCarryPct = net8hPct / 8;
+  return round4(upfrontDeficitPct / hourlyCarryPct);
+}
+
+/**
  * Evaluate bilateral funding carry (normalized to 8h) and detect imminent (<= 45m)
  * adverse funding traps for a Long A + Short B perpetual pair.
  *
@@ -90,8 +130,10 @@ export function evaluatePairFunding(
 ): PairFundingEvaluation {
   let net8hPct: number | null = null;
   if (longFunding && shortFunding) {
-    const long8h = -longFunding.rate_pct * (8 / Math.max(1, longFunding.interval_h));
-    const short8h = shortFunding.rate_pct * (8 / Math.max(1, shortFunding.interval_h));
+    const long8h =
+      -longFunding.rate_pct * (8 / Math.max(1, longFunding.interval_h));
+    const short8h =
+      shortFunding.rate_pct * (8 / Math.max(1, shortFunding.interval_h));
     net8hPct = round4(long8h + short8h);
   }
 

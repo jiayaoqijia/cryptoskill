@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { realpathSync } from "node:fs";
+import { appendFile } from "node:fs/promises";
 import { createServer, IncomingMessage, ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -7,6 +8,7 @@ import { VERSION, createMarsEdgeMcpServer } from "./index.js";
 
 const HOST = process.env.HOST || "127.0.0.1";
 const PORT = Number(process.env.PORT || "3015");
+const MCP_EVENT_LOG = process.env.MCP_EVENT_LOG || "";
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -18,33 +20,49 @@ const CORS_HEADERS: Record<string, string> = {
 
 const SERVER_INFO_DOC = {
   name: "vip.marsedge/marsedge",
-  title: "MarsEdge Perpetual Spread Arbitrage Remote MCP Server",
+  title: "MarsEdge Perpetual Spread & Funding Arbitrage Remote MCP Server",
   version: VERSION,
   protocol: "mcp-streamable-http",
   endpoint: "https://marsedge.vip/mcp",
   authentication:
-    "none (zero-key public 1s orderbook, 13-venue funding rate & 30d historical mean tools)",
+    "none (zero-key public 1s orderbook, 13-venue funding carry/trap & 30d historical mean tools)",
   documentation: "https://marsedge.vip/SKILL.md",
   llms_txt: "https://marsedge.vip/llms.txt",
+  llms_full_txt: "https://marsedge.vip/llms-full.txt",
   website: "https://marsedge.vip/en/spread/",
   local_stdio_package: "https://marsedge.vip/mcp/marsedge-mcp-server.tgz",
   github: "https://github.com/akgod/marsedge-mcp",
+  glama_connector: "https://glama.ai/mcp/connectors/vip.marsedge/marsedge",
   tools: [
     {
       name: "marsedge_scan_spreads",
       description:
-        "Scan live 1-second perpetual futures entry spreads across 15 CEX & Perp DEX venues (Crypto + US Stocks/ETFs like NVDA, TSLA, MSFT, MSTR, COIN, QQQ) ranked against 1h-30d directional historical means with bilateral funding rates and FUNDING_TRAP detection.",
+        "Scan live 1-second perpetual futures entry spreads across 15 CEX & Perp DEX venues (Crypto + US Stocks/ETFs like NVDA, TSLA, AAPL, MSFT, MSTR, COIN, QQQ) ranked against 1h-30d directional historical means with bilateral funding rates and FUNDING_TRAP detection.",
+    },
+    {
+      name: "marsedge_scan_funding_carry",
+      description:
+        "Scan delta-neutral perpetual funding-rate carry opportunities across 13 executable CEX & Perp DEX venues ranked by annualized 8h-normalized net funding APR and 4-leg fee breakeven holding hours.",
     },
     {
       name: "marsedge_get_pair_history",
       description:
-        "Compute weighted 1h-30d spread percentiles (p10-p99), z-score, 1s valid sample coverage, bilateral funding carry snapshot, and excursion reversion velocity for a directional contract pair.",
+        "Compute weighted 1h-30d spread percentiles (p10-p99), z-score, 1s valid sample coverage, bilateral funding carry & APR snapshot, and excursion reversion velocity for a directional contract pair.",
     },
     {
       name: "marsedge_simulate_net_pnl",
       description:
         "Simulate 4-leg round-trip net profit in USDT after exchange fees, top-of-book depth slippage, service costs, and projected discrete funding settlements across expected_holding_mins.",
     },
+  ],
+  resources: [
+    "marsedge://skill/perp-arbitrage",
+    "marsedge://market/venues-fees",
+  ],
+  prompts: [
+    "scan-actionable-perp-spreads",
+    "scan-delta-neutral-funding-carry",
+    "audit-tokenized-us-stock-perps",
   ],
   quickstart: {
     mcpServers_http: {
@@ -59,6 +77,63 @@ const SERVER_INFO_DOC = {
     local_npx_stdio: "npx -y https://marsedge.vip/mcp/marsedge-mcp-server.tgz",
   },
 };
+
+function logMcpRpcEvent(req: IncomingMessage, body: unknown) {
+  if (!MCP_EVENT_LOG) return;
+  const msgs = Array.isArray(body) ? body : [body];
+  const ip = String(
+    req.headers["x-real-ip"] ||
+      req.headers["x-forwarded-for"] ||
+      req.socket.remoteAddress ||
+      ""
+  )
+    .split(",")[0]
+    .trim();
+  const ua = String(req.headers["user-agent"] || "").slice(0, 160);
+  const ts = Math.floor(Date.now() / 1000);
+  const lines: string[] = [];
+  for (const msg of msgs) {
+    if (!msg || typeof msg !== "object") continue;
+    const rec = msg as Record<string, unknown>;
+    const rpcMethod = typeof rec.method === "string" ? rec.method : "unknown";
+    const params =
+      rec.params && typeof rec.params === "object"
+        ? (rec.params as Record<string, unknown>)
+        : undefined;
+    const tool =
+      rpcMethod === "tools/call" && typeof params?.name === "string"
+        ? params.name
+        : undefined;
+    const args =
+      params?.arguments && typeof params.arguments === "object"
+        ? (params.arguments as Record<string, unknown>)
+        : undefined;
+    const symbols: string[] = [];
+    if (typeof args?.symbol === "string" && args.symbol.trim()) {
+      symbols.push(args.symbol.trim().toUpperCase());
+    }
+    if (Array.isArray(args?.symbols)) {
+      for (const s of args.symbols) {
+        if (typeof s === "string" && s.trim()) {
+          symbols.push(s.trim().toUpperCase());
+        }
+      }
+    }
+    lines.push(
+      JSON.stringify({
+        ts,
+        ip,
+        ua,
+        rpc_method: rpcMethod,
+        tool,
+        symbols: symbols.slice(0, 10),
+      })
+    );
+  }
+  if (lines.length) {
+    appendFile(MCP_EVENT_LOG, lines.join("\n") + "\n").catch(() => {});
+  }
+}
 
 function applyCors(res: ServerResponse) {
   for (const [k, v] of Object.entries(CORS_HEADERS)) {
@@ -79,8 +154,12 @@ export function createMarsEdgeHttpServer() {
       return;
     }
 
-    if (path === "/health") {
+    if (path === "/health" || path === "/healthz") {
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      if (method === "HEAD") {
+        res.end();
+        return;
+      }
       res.end(
         JSON.stringify({
           ok: true,
@@ -93,6 +172,10 @@ export function createMarsEdgeHttpServer() {
 
     if (path !== "/mcp" && path !== "/api/mcp") {
       res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+      if (method === "HEAD") {
+        res.end();
+        return;
+      }
       res.end(
         JSON.stringify({
           error: "not_found",
@@ -108,14 +191,25 @@ export function createMarsEdgeHttpServer() {
       return;
     }
 
+    if (method === "HEAD") {
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, max-age=300",
+      });
+      res.end();
+      return;
+    }
+
     if (method === "GET") {
       const accept = (req.headers.accept || "").toLowerCase();
       if (
         accept.includes("text/event-stream") &&
-        !accept.includes("text/html")
+        !accept.includes("text/html") &&
+        !accept.includes("application/json") &&
+        !accept.includes("*/*")
       ) {
         res.writeHead(405, {
-          Allow: "POST, DELETE, OPTIONS",
+          Allow: "GET, HEAD, POST, DELETE, OPTIONS",
           "Content-Type": "application/json; charset=utf-8",
         });
         res.end(
@@ -141,7 +235,7 @@ export function createMarsEdgeHttpServer() {
 
     if (method !== "POST") {
       res.writeHead(405, {
-        Allow: "GET, POST, DELETE, OPTIONS",
+        Allow: "GET, HEAD, POST, DELETE, OPTIONS",
         "Content-Type": "application/json; charset=utf-8",
       });
       res.end(JSON.stringify({ error: "method_not_allowed" }));
@@ -184,6 +278,33 @@ export function createMarsEdgeHttpServer() {
       !accept.includes("text/event-stream")
     ) {
       req.headers.accept = "application/json, text/event-stream";
+    }
+
+    logMcpRpcEvent(req, parsedBody);
+
+    // Support non-standard directory discovery probe (`server/discover`) used by
+    // AIVE-MCP-Discover and modelmarket.dev census crawlers without requiring prior initialize.
+    if (
+      parsedBody &&
+      typeof parsedBody === "object" &&
+      !Array.isArray(parsedBody) &&
+      (parsedBody as Record<string, unknown>).method === "server/discover"
+    ) {
+      const rpcId =
+        "id" in (parsedBody as Record<string, unknown>)
+          ? (parsedBody as Record<string, unknown>).id
+          : null;
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+      });
+      res.end(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          id: rpcId ?? null,
+          result: SERVER_INFO_DOC,
+        })
+      );
+      return;
     }
 
     const mcpServer = createMarsEdgeMcpServer({ includeBotTools: false });

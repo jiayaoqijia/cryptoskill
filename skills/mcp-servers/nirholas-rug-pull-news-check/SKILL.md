@@ -1,7 +1,7 @@
 ---
 name: rug-pull-news-check
 description: Use news coverage, community signals, and on-chain reporting to assess whether a crypto project shows signs of being a scam, rug pull, or exit scam. Supplements contract-level analysis with news intelligence. Use when the user asks if a project is legitimate or wants a credibility check before investing.
-license: MIT
+license: Proprietary. All rights reserved, see LICENSE
 metadata:
   category: security
   difficulty: beginner
@@ -23,7 +23,7 @@ Use when the user asks about:
 
 ## Data Sources
 
-Every endpoint answers without a key, within limits per IP address and hour: 120 requests to the news, prices, market, archive, signals, trending, unlocks and Fear & Greed routes, 20 to the others. Without a key `/api/news` returns at most 3 articles per call; search, breaking news and the archive are not cut. On HTTP 429 wait instead of retrying, since repeated 429s block the address for an hour. A key from https://cryptocurrency.cv/keys, sent as `X-API-Key`, raises the limits.
+News, prices, market data and the last 30 days of the archive answer without a key, within limits per IP address and hour: 120 requests to the news, prices, market, archive, trending, unlocks and Fear & Greed routes, 20 to the others. AI answers, sentiment, narratives, signals and older archive dates may answer HTTP 402 with a price: leave that part out and say so. Never pay, or start a payment, unless the user asked for it. Without a key `/api/news` returns at most 3 articles per call; search, breaking news and the archive are not cut. On HTTP 429 wait instead of retrying, since repeated 429s block the address for an hour. A key from https://cryptocurrency.cv/keys, sent as `X-API-Key`, raises the limits.
 
 If the `free-crypto-news` MCP server is connected, prefer its tools: they call these same endpoints.
 

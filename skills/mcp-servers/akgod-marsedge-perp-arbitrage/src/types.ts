@@ -219,3 +219,44 @@ export interface SpreadOpportunity {
   risk_flags: string[];
   chart_url: string;
 }
+
+export interface FundingCarryOpportunity {
+  pair_id: string;
+  asset: string;
+  symbol: string;
+  category: "crypto" | "stocks_etf";
+  long_leg: {
+    exchange: ExchangeId;
+    contract: string;
+    quote: string;
+    ask1: number;
+    ask1_usdt: number;
+    default_taker_bps: number;
+    funding_rate_pct: number;
+    funding_interval_h: number;
+    next_funding_mins: number;
+  };
+  short_leg: {
+    exchange: ExchangeId;
+    contract: string;
+    quote: string;
+    bid1: number;
+    bid1_usdt: number;
+    default_taker_bps: number;
+    funding_rate_pct: number;
+    funding_interval_h: number;
+    next_funding_mins: number;
+  };
+  net_funding_8h_equiv_pct: number;
+  annualized_carry_apr_pct: number;
+  gross_open_spread_pct: number;
+  hist_24h_mean_pct: number | null;
+  est_roundtrip_fee_pct: number;
+  breakeven_hold_hours: number | null;
+  coverage_24h_pct: number;
+  min_top_book_usdt: number;
+  leg_delta_ms: number;
+  bot_executable: boolean;
+  risk_flags: string[];
+  chart_url: string;
+}

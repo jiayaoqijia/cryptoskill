@@ -1,11 +1,16 @@
-# marsedge-mcp
+# marsedge-mcp — Crypto & Tokenized Stock Perpetual Spread & Funding Rate Arbitrage MCP Server
+
+**English** | **[简体中文 (README.zh-CN.md)](./README.zh-CN.md)** · **[Live 3-Min Market Briefing (`live.md`)](https://marsedge.vip/en/spread/live.md)** · **[中文实时套利简报](https://marsedge.vip/spread/live.md)**
 
 [![Glama MCP Server](https://glama.ai/mcp/servers/akgod/marsedge-mcp/badges/score.svg)](https://glama.ai/mcp/servers/akgod/marsedge-mcp)
+[![Glama MCP Connector](https://glama.ai/mcp/connectors/vip.marsedge/marsedge/badges/score.svg)](https://glama.ai/mcp/connectors/vip.marsedge/marsedge)
+[![Add to Claude](https://img.shields.io/badge/Add_to-Claude-D97757?logo=claude&logoColor=white)](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=MarsEdge&connectorUrl=https%3A%2F%2Fmarsedge.vip%2Fmcp)
+[![Install in Cursor](https://img.shields.io/badge/Install_in-Cursor-000000?logo=cursor&logoColor=white)](cursor://anysphere.cursor-deeplink/mcp/install?name=marsedge&config=eyJ1cmwiOiJodHRwczovL21hcnNlZGdlLnZpcC9tY3AifQ%3D%3D)
 [![MCP Protocol](https://img.shields.io/badge/MCP-2025--06--18-blue)](https://modelcontextprotocol.io)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6)](./src)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-Open-source **TypeScript Model Context Protocol (MCP) server** (`v1.1.0`, supporting both `StdioServerTransport` and stateless `StreamableHTTPServerTransport`) implementing real-time cross-venue perpetual futures spread pairing, 13-venue bilateral funding-rate carry & `FUNDING_TRAP` detection, directional mean-reversion statistics, 4-leg fee/slippage/funding net PnL simulation, and optional local REST diagnostics for a self-hosted execution daemon.
+Open-source **TypeScript Model Context Protocol (MCP) server** (`v1.2.0`, published on the Official MCP Registry as `vip.marsedge/marsedge`, supporting both `StdioServerTransport` and stateless `StreamableHTTPServerTransport`) implementing real-time cross-venue perpetual futures spread pairing, 13-venue delta-neutral funding-rate carry APR & `FUNDING_TRAP` detection, directional mean-reversion statistics, 4-leg fee/slippage/funding net PnL simulation, native MCP Resources & Prompts, and optional local REST diagnostics for a self-hosted execution daemon.
 
 Built on `@modelcontextprotocol/sdk` and `zod`, running locally on Node.js `>= 20`, Docker, or zero-install Streamable HTTP (`https://marsedge.vip/mcp`) with **zero API keys required** for market analysis.
 
@@ -15,7 +20,9 @@ Built on `@modelcontextprotocol/sdk` and `zod`, running locally on Node.js `>= 2
 
 Explore the real-time web interface, methodology references, and self-hosted execution documentation on **MarsEdge**:
 
-- **[Crypto Perpetual Spread Arbitrage Dashboard](https://marsedge.vip/en/spread/)** — Live 1-second order-book spread scanner, bilateral funding rates & 1h–30d historical mean deviations ([BTC](https://marsedge.vip/en/spread/?asset=BTC#board) · [ETH](https://marsedge.vip/en/spread/?asset=ETH#board) · [SOL](https://marsedge.vip/en/spread/?asset=SOL#board) · [NVDA](https://marsedge.vip/en/spread/?asset=NVDA#board) · [TSLA](https://marsedge.vip/en/spread/?asset=TSLA#board) · [QQQ](https://marsedge.vip/en/spread/?asset=QQQ#board))
+- **[Crypto Perpetual Spread Arbitrage Dashboard](https://marsedge.vip/en/spread/)** — Live 1-second order-book spread scanner, bilateral funding rates & 1h–30d historical mean deviations ([BTC](https://marsedge.vip/en/spread/?asset=BTC#board) · [ETH](https://marsedge.vip/en/spread/?asset=ETH#board) · [SOL](https://marsedge.vip/en/spread/?asset=SOL#board) · [NVDA](https://marsedge.vip/en/spread/?asset=NVDA#board) · [TSLA](https://marsedge.vip/en/spread/?asset=TSLA#board) · [AAPL](https://marsedge.vip/en/spread/?asset=AAPL#board) · [QQQ](https://marsedge.vip/en/spread/?asset=QQQ#board))
+- **[Perpetual Arbitrage Scanners, Hyperliquid vs. Lighter & Funding MCP Comparison](./docs/perpetual-arbitrage-tools-comparison.md)** — Quantitative comparison across CoinGlass, Loris Tools, ArbitrageScanner, Hummingbot, `funding-rates-mcp`, and MarsEdge (`EN` + `简体中文`)
+- **[Tokenized US Stock Perpetuals (`NVDA`, `TSLA`, `AAPL`, `QQQ`) & Non-Custodial Self-Hosted Bot Guide](./docs/tokenized-us-stock-perpetuals-and-self-hosted-bot.md)** — 24/7 Hyperliquid HIP-3 vs. Lighter USDC/USDG vs. CEX equity perp arbitrage mechanics & zero-trust Docker VPS execution (`EN` + `简体中文`)
 - **[Hyperliquid, Lighter & Aster vs. CEX 4-Leg Fee & Spread Guide](https://marsedge.vip/en/spread/markets/#venues)** — Why pairing 0-fee / low-fee on-chain Perp DEX legs with CEX order books cuts 4-leg round-trip friction in half ([HYPE](https://marsedge.vip/en/spread/?asset=HYPE#board) · [0G](https://marsedge.vip/en/spread/?asset=0G#board))
 - **[Perpetual Arbitrage Strategy Matrix](https://marsedge.vip/en/spread/markets/#comparison)** — Compare Cross-Exchange Crypto Spreads, Same-Exchange USDT/USDC Perpetual Basis, and Tokenized US Stock/ETF Perpetual Arbitrage
 - **[1-Second Spread & Sample Coverage Methodology](https://marsedge.vip/en/spread/methodology/#net-pnl)** — Gross entry spread formulas, directional window means, and leg-skew filters
@@ -26,18 +33,18 @@ Explore the real-time web interface, methodology references, and self-hosted exe
 
 ## Source Code & Repository Structure
 
-All MCP protocol handling, contract pairing, bilateral funding-rate trap detection, corporate-action filtering, distribution percentile math, and 4-leg PnL simulations are implemented directly in TypeScript under [`src/`](./src):
+All MCP protocol handling, contract pairing, bilateral funding-carry APR & trap detection, corporate-action filtering, distribution percentile math, and 4-leg PnL simulations are implemented directly in TypeScript under [`src/`](./src):
 
 | File | Responsibility |
 | :--- | :--- |
-| [`src/index.ts`](./src/index.ts) | MCP `StdioServerTransport` entrypoint (`createMarsEdgeMcpServer`), registering all 7 Zod-typed tools plus `--self-test` CLI verification. |
-| [`src/httpServer.ts`](./src/httpServer.ts) | Stateless MCP `StreamableHTTPServerTransport` server (`createMarsEdgeHttpServer`) exposing the 3 zero-key public market analysis tools over HTTP `POST /mcp` and discovery metadata over `GET /mcp`. |
-| [`src/cloudClient.ts`](./src/cloudClient.ts) | Local orderbook & funding pairing engine: fetches public L1 quote, baseline, and 13-venue funding JSON snapshots (with in-memory TTL deduplication), filters expired/skewed quotes and equity split corporate actions, computes weighted spread percentiles (`p10`–`p99`) & z-scores, simulates 4-leg + holding-horizon net PnL, and generates exact pair modal deep links. |
-| [`src/funding.ts`](./src/funding.ts) | Pure quantitative funding module: normalizes mixed `1h`/`4h`/`8h` funding intervals into 8-hour bilateral net carry, flags imminent (`<= 45m`) adverse `FUNDING_TRAP` settlements (`>= 15 bps` or `>= 50%` edge erosion), projects discrete settlements across `expected_holding_mins`, and formats `?asset=&long=&short=&range=#board` deep links. |
+| [`src/index.ts`](./src/index.ts) | MCP `StdioServerTransport` entrypoint (`createMarsEdgeMcpServer`), registering 8 Zod-typed tools, 2 MCP Resources, 3 MCP Prompts, and `--self-test` CLI verification. |
+| [`src/httpServer.ts`](./src/httpServer.ts) | Stateless MCP `StreamableHTTPServerTransport` server (`createMarsEdgeHttpServer`) exposing the 4 zero-key public market & funding analysis tools plus MCP Resources & Prompts over HTTP `POST /mcp` and discovery metadata over `GET /mcp`. |
+| [`src/cloudClient.ts`](./src/cloudClient.ts) | Local orderbook & funding pairing engine: pairs live L1 quotes, baselines, and 13-venue funding snapshots for both mean-reversion spread discovery (`scanSpreads`) and delta-neutral funding carry (`scanFundingCarry`), computes weighted spread percentiles (`p10`–`p99`) & z-scores, simulates 4-leg + holding-horizon net PnL, and generates exact pair modal deep links. |
+| [`src/funding.ts`](./src/funding.ts) | Pure quantitative funding module: resolves cross-venue contract suffixes (including HIP-3 namespaces and `-USDG` stock perps), normalizes mixed `1h`/`4h`/`8h` intervals into 8h bilateral net carry & annualized APR, computes 4-leg fee breakeven hours, flags imminent (`<= 45m`) `FUNDING_TRAP` settlements, and projects discrete settlements across `expected_holding_mins`. |
 | [`src/botClient.ts`](./src/botClient.ts) | Optional local REST client for a user's self-hosted Docker bot (`127.0.0.1:8787`), implementing SHA-256 hash-locked two-phase `preview` → `apply` strategy commits without exposing exchange credentials to the LLM. |
 | [`src/fees.ts`](./src/fees.ts) | Venue ID normalization, default public tier-0 taker fee models (bps) across 15 CEX & Perp DEX venues, and 4-leg round-trip cost calculation. |
 | [`src/types.ts`](./src/types.ts) | TypeScript interfaces for raw L1 orderbooks, funding tuples, baseline routes, historical buckets/events, and normalized MCP tool outputs. |
-| [`test/mcp-server.test.mjs`](./test/mcp-server.test.mjs) | Automated unit, funding-trap math, `InMemoryTransport`, and `StreamableHTTPClientTransport` protocol tests (`npm test`). |
+| [`test/mcp-server.test.mjs`](./test/mcp-server.test.mjs) | Automated unit, funding-carry/trap math, MCP Resource/Prompt, `InMemoryTransport`, and `StreamableHTTPClientTransport` protocol tests (`npm test`). |
 | [`Dockerfile`](./Dockerfile) | Multi-stage `node:22-alpine` build for containerized MCP hosts and automated sandboxes. |
 | [`SKILL.md`](./SKILL.md) | Companion Agent Skill specification encoding 5-gate quantitative spread & funding verification rules. |
 
@@ -73,7 +80,7 @@ npm install
 npm run build
 npm test
 
-# Optional: verify live public market feed + funding pairing & PnL calculation
+# Optional: verify live public market feed + funding carry/trap pairing & PnL calculation
 npm run self-test
 ```
 
@@ -111,49 +118,35 @@ docker run -i --rm marsedge-mcp
 
 ---
 
-## Registered MCP Tools (7 Tools)
+## Registered MCP Tools (8 Tools), Resources & Prompts
 
-### Market Analysis Tools (No Authentication Required — Available on Both Remote HTTP & Local Stdio)
-1. **`marsedge_scan_spreads`** — Pairs live 1-second top-of-book `Ask1`/`Bid1` quotes across up to 15 CEX and Perp DEX venues (`binance`, `okx`, `bybit`, `bitget`, `gate`, `kucoin`, `mexc`, `htx`, `hyperliquid`, `lighter`, `lighter_rh`, `aster`, `arcus`, `polymarket`, `kalshi`), covering crypto and tokenized US equities/ETFs (`NVDA`, `TSLA`, `QQQ`, `TLT`). Ranks pairs by deviation from `1h`–`30d` directional historical mean, enriches legs with real-time funding rates, countdowns, and 8h-normalized net carry (`net_funding_8h_equiv_pct`), flags or excludes imminent `FUNDING_TRAP` pairs (`exclude_funding_traps`), and returns direct pair chart modal deep links.
-2. **`marsedge_get_pair_history`** — Computes weighted historical spread percentiles (`p10`, `p50`, `p90`, `p99`), standard deviation, live z-score, sample coverage ratio, live bilateral `funding_snapshot`, and historical excursion/reversion durations for a directional contract pair.
-3. **`marsedge_simulate_net_pnl`** — Simulates round-trip net profit in USDT for a target per-leg notional size and `expected_holding_mins` (default `60`), deducting 4-leg exchange fees, estimated top-of-book depth overflow slippage, execution costs, and discrete funding settlements crossed before exit (returning `verdict = "FUNDING_TRAP"` when imminent adverse funding flips a seemingly wide spread negative).
+### Public Market & Funding Analysis Tools (Zero Auth — Both Remote HTTP & Local Stdio)
+1. **`marsedge_scan_spreads`** — Scans live 1-second top-of-book `Ask1`/`Bid1` spreads across 15 CEX and Perp DEX venues (crypto + tokenized US equities/ETFs like `NVDA`, `TSLA`, `AAPL`, `QQQ`), ranked by deviation above `1h`–`30d` directional historical mean with bilateral funding rates, `FUNDING_TRAP` detection (`exclude_funding_traps`), sample coverage, and direct pair modal deep links.
+2. **`marsedge_scan_funding_carry`** — Scans delta-neutral positive funding-rate carry opportunities across 13 executable CEX and Perp DEX venues, ranking pairs by annualized 8h-normalized net funding APR (`annualized_carry_apr_pct`) while enforcing live orderbook entry spread floors and maximum 4-leg fee breakeven holding hours (`breakeven_hold_hours`).
+3. **`marsedge_get_pair_history`** — Computes weighted historical spread percentiles (`p10`, `p50`, `p90`, `p99`), standard deviation, live z-score, sample coverage ratio, live bilateral `funding_snapshot` (incl. annualized APR), and historical excursion/reversion durations.
+4. **`marsedge_simulate_net_pnl`** — Simulates round-trip net profit in USDT for a target per-leg notional size and `expected_holding_mins` (default `60`), deducting 4-leg exchange fees, top-of-book depth overflow slippage, execution costs, and discrete funding settlements crossed before exit.
 
 ### Optional Local Self-Hosted Daemon Tools (`MARSEDGE_BOT_URL`, Local Stdio Only)
-When `MARSEDGE_BOT_URL` is unset, these tools return a deterministic `{ "configured": false }` status object without making network calls:
-4. **`marsedge_bot_overview`** — Reads daemon health, connected venue names (never API secrets), active hedged rounds, local hard risk ceilings, and realized PnL summary.
-5. **`marsedge_bot_diagnose_logs`** — Aggregates runtime trade-blocker counts (e.g., insufficient top-of-book depth, slippage guard, uninitialized isolated leverage) from local SQLite execution logs.
-6. **`marsedge_bot_configure_strategy`** — Enforces two-phase SHA-256 hash-locked `preview` → human confirmation → `apply` strategy configuration bounded by local hard leverage and position limits.
-7. **`marsedge_bot_set_run_state`** — Pauses new openings (`pause_opening` / `close_only`) on the local daemon. Raw single-leg order placement is intentionally excluded to prevent prompt-injection directional exposure.
+5. **`marsedge_bot_overview`** — Reads daemon health, connected venue names (never API secrets), active hedged rounds, local hard risk ceilings, and realized PnL summary.
+6. **`marsedge_bot_diagnose_logs`** — Aggregates runtime trade-blocker counts from local SQLite execution logs.
+7. **`marsedge_bot_configure_strategy`** — Enforces two-phase SHA-256 hash-locked `preview` → human confirmation → `apply` strategy configuration bounded by local Passkey risk ceilings.
+8. **`marsedge_bot_set_run_state`** — Pauses new openings (`pause_opening` / `close_only`) or resumes the local daemon.
 
----
-
-## Configuration (Optional Environment Variables)
-
-No environment variables are needed for market discovery, funding-trap analysis, historical distribution stats, or net PnL simulation.
-
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `MARSEDGE_API_URL` | `https://marsedge.vip/spread/api` | Public JSON feed base URL for L1 quotes, funding rates, catalog, and baselines. |
-| `MARSEDGE_BOT_URL` | *(unset)* | Optional local/SSH-tunneled URL of a self-hosted MarsEdge Bot daemon (e.g. `http://127.0.0.1:8787`). |
-| `MARSEDGE_BOT_TOKEN` | *(unset)* | Optional scoped bearer token (`mebot_ro_*` read-only or `mebot_rw_*` strategy config) for `MARSEDGE_BOT_URL`. |
-
----
-
-## Example Prompts
-
-- *"Scan cross-exchange perpetual spreads across `hyperliquid`, `lighter`, `aster`, and `binance` against a 24h mean with `exclude_funding_traps=true`, >=90% sample coverage, and >=1,000 USDT top-of-book depth."*
-- *"Check 7-day historical spread percentiles and simulate 4-leg after-fee + 60-minute funding net PnL for 1,500 USDT/leg on `NVDA` (`stocks_etf` category)."*
-- *"Diagnose my local bot runtime logs over the past 24 hours and summarize the top block reasons."*
+### Native MCP Resources & Prompts
+- **Resources:** `marsedge://skill/perp-arbitrage` (5-Gate Quant Checklist `SKILL.md`) and `marsedge://market/venues-fees` (15-venue default taker fee & execution schedule).
+- **Prompts:** `scan-actionable-perp-spreads`, `scan-delta-neutral-funding-carry`, and `audit-tokenized-us-stock-perps`.
 
 ---
 
 ## Online Inspection & Quality Score (Glama)
 
 [![akgod/marsedge-mcp MCP server](https://glama.ai/mcp/servers/akgod/marsedge-mcp/badges/score.svg)](https://glama.ai/mcp/servers/akgod/marsedge-mcp)
+[![MarsEdge MCP connector](https://glama.ai/mcp/connectors/vip.marsedge/marsedge/badges/score.svg)](https://glama.ai/mcp/connectors/vip.marsedge/marsedge)
 
-You can inspect `akgod/marsedge-mcp` on the [Glama MCP Server Directory](https://glama.ai/mcp/servers/akgod/marsedge-mcp) before installing it locally:
-- Browse all 7 registered tools, input schemas, and check the repository's automated quality & security score (**Rated A**).
-- Test live market discovery online using the [Glama MCP Inspector](https://glama.ai/mcp/inspector).
+Inspect MarsEdge (**Rated A**) on Glama before installing:
+- **Open-Source Stdio Package:** [glama.ai/mcp/servers/akgod/marsedge-mcp](https://glama.ai/mcp/servers/akgod/marsedge-mcp)
+- **Hosted Streamable HTTP Connector:** [glama.ai/mcp/connectors/vip.marsedge/marsedge](https://glama.ai/mcp/connectors/vip.marsedge/marsedge)
+- Test live market & funding discovery online in the [Glama MCP Inspector](https://glama.ai/mcp/inspector).
 
 ---
 
