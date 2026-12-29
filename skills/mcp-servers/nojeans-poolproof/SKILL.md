@@ -1,11 +1,11 @@
 ---
 name: poolproof
-description: Run 23 zero-key DeFi/Solana/EVM checks, live cross-venue market/risk feeds (Hyperliquid HIP-3 RWA/equities, 6-venue perp funding spreads, 1m L2 orderbook microstructure, multi-chain DeFi liquidations across 35 lending markets/19 chains, pump.fun creator history, batch wallets, token safety, exit cost, stablecoin pegs, pools, chain TVL) and open-web/domain/dev utilities (URL/PDF to Markdown, DNS/RDAP/TLS/ASN, HTTP probe, GitHub, ArXiv, Telegram, SEC EDGAR, npm/PyPI + OSV) via Poolproof MCP/REST with free tier and optional x402 Base USDC auto-pay.
+description: Run 23 zero-key DeFi/Solana/EVM checks, live cross-venue market/risk feeds (Hyperliquid HIP-3 RWA/equities, 6-venue perp funding spreads with liquidity/actionable filters, 1m L2 orderbook microstructure, multi-chain DeFi liquidations across 56 lending markets/21 chains with large events & bad-debt detection, pump.fun creator history, batch wallets, token safety with DexScreener market context, exit cost, stablecoin pegs, pools, chain TVL) and open-web/domain/dev utilities (URL/PDF to Markdown, DNS/RDAP/TLS/ASN, HTTP probe, GitHub, ArXiv, Telegram, SEC EDGAR, npm/PyPI + OSV) via Poolproof MCP/REST with free tier and optional x402 Base USDC auto-pay.
 license: MIT
 compatibility: Requires Node.js >= 20 (npx -y poolproof-mcp) or HTTPS access to https://poolproof.ru
 metadata:
   author: nojeans
-  version: "1.2.0"
+  version: "1.3.0"
   homepage: https://poolproof.ru
   repository: https://github.com/nojeans/poolproof-mcp
 ---
@@ -16,7 +16,7 @@ Poolproof provides **23 interactive MCP tools** (plus 1 REST-only bulk dataset e
 
 - **No accounts, no API keys, no monthly subscriptions.**
 - **Free tier:** `3 calls/hour/IP` (`6 calls/hour` per `/24` subnet), shared across `/free/*` and `/mcp`.
-- **Paid tier (x402 v2):** `$0.003–$0.020` per call in Base USDC (`eip155:8453`), settled automatically by `poolproof-mcp` when the free tier limit is hit and an optional dedicated hot wallet key is configured.
+- **Paid tier (x402 v2):** `$0.003–$0.020` per call in Base USDC (`eip155:8453`), settled automatically by `poolproof-mcp` when the free tier limit is hit and an optional dedicated hot wallet key is configured. Checks returning `ok: false` are never settled.
 
 ---
 
@@ -58,7 +58,7 @@ https://poolproof.ru/mcp
 
 ### 1. Solana Token & Deployer Due Diligence
 Before touching a Solana token:
-1. Call `safety` (`mint`) — checks live mint/freeze authority, holder concentration, Token-2022 transfer risks, and fused deployer history.
+1. Call `safety` (`mint`) — checks live mint/freeze authority, holder concentration, Token-2022 transfer risks, cached DexScreener market context (`price_usd`, `liquidity_usd`, `volume_24h_usd`, `fdv_usd`, `pair_created_at`, `THIN_LIQUIDITY`), and fused deployer history.
 2. Call `launch` (`mint`) or `deployer` (`wallet`) — checks how many prior tokens this creator wallet launched since `2026-08-10`, how many reached the exchange, and whether the creator bought their own bonding curve.
 3. Call `exit_cost` (`mint`, `size`) — quotes exiting the position at the user's *actual* size against a live router (not theoretical slippage).
 4. Call `known` (`q`) — checks curated research notes for dead redemption bridges, ticker collisions, ended points programmes, or closed marketplaces.
@@ -66,7 +66,7 @@ Before touching a Solana token:
 ### 2. Live pump.fun Launch Feed & Batch Wallet Screening
 1. Poll `launches` (`limit`, optional `only`: `first_time | serial | bought_curve | graduated | clean`) and pass `next_since` as `since` on subsequent calls to fetch only new launches.
 2. Screen candidate deployer lists in one call with `deployer_batch` (`wallets`: up to 50 comma-separated via `GET` or up to 100 as JSON array via `POST` / MCP).
-3. For offline analysis of the full ledger (`772k+` deployers, `3.3M+` launches), call REST endpoint `GET /free/export/creators` first for the free JSON schema, SHA-256 manifest, and 20 sample rows, then `GET /v1/export/creators` (`$0.250` USDC via x402) to download the hourly `.csv.gz` snapshot.
+3. For offline analysis of the full ledger (`772k+` deployers, `3.3M+` launches), call REST endpoint `GET /free/export/creators` first for the free JSON schema, SHA-256 manifest, and 20 sample rows, then `GET /v1/export/creators` (`$0.250` USDC via x402) to download the hourly `~39 MB` `.csv.gz` snapshot.
 
 ### 3. DeFi Yield Pool, Stablecoin Peg & Chain Vitality
 1. Call `pool` (`pool` UUID from DefiLlama) to inspect underlying asset pegs, APY sustainability vs history, emission dependence, and exit depth.
@@ -85,11 +85,11 @@ Before touching a Solana token:
 - Use `sec_filing` (`ticker` or `cik`, optional `form`, `limit`) for official SEC EDGAR filings (`10-K`, `10-Q`, `8-K`, Form 4, NT late-filing alerts, Item 4.02 restatements) and a compact Markdown digest.
 - Use `pkg_audit` (`ecosystem`, `name`, optional `version`) to audit npm or PyPI packages via official registries plus OSV.dev CVE/GHSA vulnerability advisories.
 
-### 5. Live Cross-Venue Market & DeFi Risk Feeds (Updated Every 30–120s)
+### 5. Live Cross-Venue Market & DeFi Risk Feeds (Updated Every 60–120s)
 - Use `hip3_rwa` (optional `coin`, `dex`, `min_oi`, `limit`) for 24/7 Hyperliquid HIP-3 RWA, equities, commodities, and pre-IPO OI, NYSE market-closed status, and cross-DEX funding/mark spreads.
-- Use `perp_spreads` (optional `coin`, `venue`, `min_apr`, `limit`) for cross-exchange perp funding and price basis spreads across Hyperliquid, Lighter, Paradex, dYdX v4, Aster, and Kraken Futures.
+- Use `perp_spreads` (optional `coin`, `venue`, `min_apr`, `min_vol`, `min_oi`, `max_basis_bps`, `asset_class`: `crypto|tradfi`, `only_actionable`: `true|false`, `limit`) for cross-exchange perp funding and price basis spreads across Hyperliquid, Lighter, Paradex, dYdX v4, Aster, and Kraken Futures. Pass `only_actionable=true`, `min_vol=1000000`, and `max_basis_bps=50` to filter out skewed or illiquid pairs.
 - Use `hl_microstructure` (optional `coin`) for 1-minute Hyperliquid L2 orderbook telemetry (Top 12: spread, $25k round-trip slippage, OBI5/OBI20, 10bp depth, CVD) plus Coinbase spot basis.
-- Use `defi_liquidations` (optional `window`: `24h|7d`, `chain`, `protocol`, `limit`) for aggregated liquidation counts, seized USD, bonus USD, and median gas USD across 35 lending markets and 19 chains (Aave V3/V4, Morpho Blue, Euler V2, Lista, Tydro, HyperLend).
+- Use `defi_liquidations` (optional `window`: `24h|7d`, `chain`, `protocol`, `limit`) for aggregated liquidation counts, seized USD, bonus USD, `recent_large_events` (`>= $10k` seized or `>= $100` bad debt, sanitized without wallet addresses or tx hashes), `bad_debt_by_venue`, `BAD_DEBT_DETECTED` flag, and median gas USD across **56 lending markets and 21 chains** (Aave V3/V4, Morpho Blue, Euler V2, Lista, Tydro, HyperLend).
 
 ---
 
@@ -98,7 +98,7 @@ Before touching a Solana token:
 | MCP Tool | REST Endpoint | Required Args | Optional Args | Price (USDC) |
 |---|---|---|---|---:|
 | `hip3_rwa` | `GET /v1/hip3-rwa` | — | `coin`, `dex`, `min_oi`, `limit` | `$0.005` |
-| `perp_spreads` | `GET /v1/perp-spreads` | — | `coin`, `venue`, `min_apr`, `limit` | `$0.005` |
+| `perp_spreads` | `GET /v1/perp-spreads` | — | `coin`, `venue`, `min_apr`, `min_vol`, `min_oi`, `max_basis_bps`, `asset_class`, `only_actionable`, `limit` | `$0.005` |
 | `hl_microstructure` | `GET /v1/hl-microstructure` | — | `coin` | `$0.004` |
 | `defi_liquidations` | `GET /v1/defi-liquidations` | — | `window`, `chain`, `protocol`, `limit` | `$0.005` |
 | `read` | `GET /v1/read` | `url` | `max_chars`, `include_links` | `$0.004` |
@@ -121,7 +121,7 @@ Before touching a Solana token:
 | `deployer_batch` | `GET/POST /v1/deployer-batch` | `wallets` | — | `$0.015` |
 | `known` | `GET /v1/known` | `q` | — | `$0.020` |
 
-**Bulk dataset export (REST/x402 only, not an MCP tool):** `GET /v1/export/creators` (`$0.250` USDC, hourly `.csv.gz` snapshot of all `772k+` recorded pump.fun deployers; free JSON manifest + 20 sample rows at `GET /free/export/creators`).
+**Bulk dataset export (REST/x402 only, not an MCP tool):** `GET /v1/export/creators` (`$0.250` USDC, hourly `~39 MB` `.csv.gz` snapshot of all `772k+` recorded pump.fun deployers; free JSON manifest + 20 sample rows at `GET /free/export/creators`).
 
 ---
 

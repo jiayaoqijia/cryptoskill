@@ -1,0 +1,284 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RWA LP Terminal — On-Chain Tokenized Stock LP API",
+    "version": "1.0.2",
+    "description": "Live on-chain liquidity pool yields, Net LP Fees (after live protocol fee switches), active-liquidity dilution (activeConc), Metric Oracle AMM 5m markout, and 7d/14d/28d Idle Stock vs LP simulations across Ethereum, Solana, Base, BSC, and Robinhood Chain."
+  },
+  "servers": [
+    {
+      "url": "https://rwalp.app"
+    }
+  ],
+  "paths": {
+    "/ai": {
+      "get": {
+        "operationId": "getMarketOverview",
+        "summary": "Get live cross-chain RWA stock LP market overview and top pools",
+        "description": "Returns a compact (~3 KB) live Markdown brief with cross-chain TVL, 24h volume, 24h & 7d Net LP Fees, Top 10 Wide V3 pools (passive +-20%), Top 5 Oracle AMM (Metric) pools, and Top 5 MM-Tight L2 pools (with passive dilution warnings). Use this first for broad market or top-yield questions.",
+        "x-openai-isConsequential": false,
+        "responses": {
+          "200": {
+            "description": "Live Markdown cross-chain RWA LP market brief",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/{ticker}": {
+      "get": {
+        "operationId": "getStockBriefAndSimulation",
+        "summary": "Get live LP pools, risk audit, and Idle vs LP simulation for a specific stock or ETF",
+        "description": "Returns a compact (~2.5 KB) live Markdown brief for any tokenized stock or ETF (e.g. NVDA, TSLA, GOOGL, MU, AAPL, QQQ, SPY, MSTR, SPCX, ANT, or company names like Nvidia, SpaceX, Anthropic), including a live Idle Stock (0%) vs LP simulation for the requested capital and horizon (7, 14, or 28 days) at +-20% range, all live pools up to top 15 by TVL, protocol fee switches, and risk audit.",
+        "x-openai-isConsequential": false,
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "description": "Stock or ETF ticker, wrapped symbol, or company name (e.g. NVDA, TSLA, MU, GOOGL, QQQ, SPCX, ANT, Nvidia, SpaceX).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "capital",
+            "in": "query",
+            "required": false,
+            "description": "Deposit size in USD for the Idle Stock vs LP simulation (default: 25000, range 100 to 100000000).",
+            "schema": {
+              "type": "number",
+              "default": 25000,
+              "minimum": 100,
+              "maximum": 100000000
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "Holding horizon in days for the simulation: 7, 14, or 28 (default: 28).",
+            "schema": {
+              "type": "integer",
+              "enum": [7, 14, 28],
+              "default": 28
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Live Markdown per-stock LP brief and Idle vs LP simulation",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticker not found (returns list of popular live tickers)",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pools.json": {
+      "get": {
+        "operationId": "searchStockLpPools",
+        "summary": "Search, filter, and sort structured RWA tokenized stock liquidity pools (JSON)",
+        "description": "Returns structured JSON for tokenized stock & ETF liquidity pools filtered by ticker, blockchain, AMM mechanism (wide_v3, oracle_amm, mm_tight), minimum TVL, and sort metric. All fees and $/1k are NET LP fees after live on-chain protocol fee switches and active-liquidity dilution. Keep limit <= 20 for concise responses.",
+        "x-openai-isConsequential": false,
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "description": "Optional canonical ticker or wrapped symbol (e.g. NVDA, TSLA, MU, GOOGL, SPY, QQQ, SPCX, ANT).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chain",
+            "in": "query",
+            "required": false,
+            "description": "Blockchain filter.",
+            "schema": {
+              "type": "string",
+              "enum": ["ethereum", "solana", "base", "bsc", "robinhood"]
+            }
+          },
+          {
+            "name": "mechanism",
+            "in": "query",
+            "required": false,
+            "description": "AMM mechanism: wide_v3 (passive-friendly ranges), oracle_amm (Metric active bins, 0% fixed fee), or mm_tight (activeConc >= 100x, severe passive dilution).",
+            "schema": {
+              "type": "string",
+              "enum": ["wide_v3", "oracle_amm", "mm_tight"]
+            }
+          },
+          {
+            "name": "minTvl",
+            "in": "query",
+            "required": false,
+            "description": "Minimum pool TVL in USD (default: 20000; use 1000 to inspect smaller or newer pools).",
+            "schema": {
+              "type": "integer",
+              "default": 20000,
+              "minimum": 0,
+              "maximum": 100000000
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "Descending sort metric (prefer fee1k20_7d for sustainable 7-day Net LP yield, markout7d for Metric oracle_amm, or tvl for liquidity depth).",
+            "schema": {
+              "type": "string",
+              "enum": ["fee1k20_7d", "fee1k20", "fee1k10", "fees24h", "fees7d", "tvl", "vol24h", "markout7d"],
+              "default": "fee1k20_7d"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of pools to return (default: 15, max: 30).",
+            "schema": {
+              "type": "integer",
+              "default": 15,
+              "minimum": 1,
+              "maximum": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Filtered list of on-chain tokenized stock liquidity pools",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PoolsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pool": {
+      "get": {
+        "operationId": "getPoolLiveDetail",
+        "summary": "Inspect live on-chain RPC state and swap details for a single pool",
+        "description": "Fetches live on-chain detail (current price, tick, active liquidity concentration, fee tier, protocol fee switch, and recent swap activity) for a specific pool identified by chain and pool contract address / ID.",
+        "x-openai-isConsequential": false,
+        "parameters": [
+          {
+            "name": "chain",
+            "in": "query",
+            "required": true,
+            "description": "Blockchain of the pool.",
+            "schema": {
+              "type": "string",
+              "enum": ["ethereum", "solana", "base", "bsc", "robinhood"]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "On-chain pool contract address or pool ID (from searchStockLpPools).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Live single-pool on-chain detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PoolDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PoolRecord": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "pair": { "type": "string" },
+          "ticker": { "type": "string" },
+          "chain": { "type": "string" },
+          "venue": { "type": "string" },
+          "poolType": { "type": "string" },
+          "mechanism": { "type": "string" },
+          "feePct": { "type": "number" },
+          "protocolFeePct": { "type": "number" },
+          "stakedPct": { "type": "number" },
+          "tvlUsd": { "type": "integer" },
+          "vol24h": { "type": "integer" },
+          "fees24h": { "type": "number" },
+          "fees7d": { "type": "number" },
+          "feePer1k20_24h": { "type": "number" },
+          "feePer1k20_7d": { "type": "number" },
+          "feePer1k10_24h": { "type": "number" },
+          "activeConc": { "type": "number" },
+          "metricMarkout7dPer1k": { "type": "number" },
+          "metricMarkout7d": { "type": "number" },
+          "executeUrl": { "type": "string" }
+        }
+      },
+      "PoolsResponse": {
+        "type": "object",
+        "properties": {
+          "updatedIso": { "type": "string" },
+          "count": { "type": "integer" },
+          "totalMatched": { "type": "integer" },
+          "pools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PoolRecord"
+            }
+          }
+        }
+      },
+      "PoolDetailResponse": {
+        "type": "object",
+        "properties": {
+          "ok": { "type": "boolean" },
+          "chain": { "type": "string" },
+          "id": { "type": "string" },
+          "pair": { "type": "string" },
+          "venue": { "type": "string" },
+          "tvlUsd": { "type": "number" },
+          "feePct": { "type": "number" },
+          "protocolFeePct": { "type": "number" },
+          "activeConc": { "type": "number" }
+        }
+      }
+    }
+  }
+}

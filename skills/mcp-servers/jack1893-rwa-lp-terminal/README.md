@@ -2,6 +2,8 @@
 
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-app.rwalp%2Frwalp--mcp-7460ff)](https://registry.modelcontextprotocol.io/v0/servers?search=rwalp)
 [![Glama MCP Connector](https://glama.ai/mcp/connectors/app.rwalp/rwalp-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/app.rwalp/rwalp-mcp)
+[![mcptry](https://mcptry.com/badge/app.rwalp/rwalp-mcp)](https://mcptry.com/servers/app.rwalp/rwalp-mcp)
+[![Live Market Snapshot](https://rwalp.app/badge/market.svg)](https://rwalp.app)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-10b981)](https://rwalp.app/openapi.json)
 [![Live Docs](https://img.shields.io/badge/Docs-rwalp.app%2Fdocs-3b82f6)](https://rwalp.app/docs)
 [![License: MIT](https://img.shields.io/badge/License-MIT-slate)](./LICENSE)
@@ -11,14 +13,49 @@
 Built for AI agents (Antigravity, ChatGPT, Codex, Claude, Cursor, Windsurf, OpenCode, LM Studio, Ollama, Grok), quant researchers, and DeFi liquidity providers who want **real on-chain Net LP Fees** instead of inflated headline APRs.
 
 - **Web Terminal:** https://rwalp.app
+- **Ultra-Light Live AI Markdown Briefs (~5 KB, zero-setup for Grok / `@grok` / ChatGPT / Perplexity / Claude web):** `https://rwalp.app/ai` · `https://rwalp.app/ai/NVDA` · `https://rwalp.app/ai/NVDA?capital=50000&days=14`
 - **API & MCP Developer Docs:** https://rwalp.app/docs
-- **Remote MCP Endpoint (Streamable HTTP):** `https://rwalp.app/mcp`
+- **Remote MCP Endpoint (Streamable HTTP):** `https://rwalp.app/mcp` ([1-Click Install in Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=rwalp&config=eyJ1cmwiOiJodHRwczovL3J3YWxwLmFwcC9tY3AifQ==))
 - **Compact Pools REST API:** `https://rwalp.app/api/pools.json`
-- **OpenAPI 3.1 Specification:** `https://rwalp.app/openapi.json`
+- **OpenAPI 3.1 & ChatGPT Actions Specs:** `https://rwalp.app/openapi.json` · `https://rwalp.app/openapi-gpt.json`
+- **Live RSS Feed & Embeddable SVG Badges:** `https://rwalp.app/feed.xml` · `https://rwalp.app/badge/NVDA.svg`
 - **Agent Skill Guide:** `https://rwalp.app/skill.md`
 - **Glama Live Directory & Score (Grade A):** https://glama.ai/mcp/connectors/app.rwalp/rwalp-mcp
 - **AI Catalog / Server Card:** `https://rwalp.app/.well-known/ai-catalog.json` · `https://rwalp.app/.well-known/mcp/server-card.json`
 - **Free vs Pro Plans:** https://rwalp.app/pricing
+
+### Live Daily RWA LP Leaderboard (Auto-Updated via GitHub Actions)
+
+<!-- LIVE-POOLS-START -->
+> Last auto-sync: **2026-12-28 22:35 UTC** · Source: [`https://rwalp.app/ai`](https://rwalp.app/ai) & [`https://rwalp.app/api/pools.json`](https://rwalp.app/api/pools.json) (all fees are Net LP Fees after live protocol fee switches).
+
+**Top 5 Wide V3 Pools (TVL >= $20K · Passive ±20% Net `$/1k`)**
+
+| Pair | Chain | Venue | TVL | 24h $/1k | 7d $/1k | Conc | Proto Cut | AI Brief |
+| --- | --- | --- | ---: | ---: | ---: | --- | ---: | --- |
+| [SPCXon/WETH](https://rwalp.app/stock/spcx) | ethereum | Uniswap V3 | $1.21M | $4.33 | **$32.18** | 1x | 16.67% | [Brief](https://rwalp.app/ai/spcx) |
+| [ANT/WETH](https://rwalp.app/stock/ant) | robinhood | Uniswap V3 | $781.9K | $2.92 | **$20.01** | 1.3x | 16.67% | [Brief](https://rwalp.app/ai/ant) |
+| [BNCB/USDT](https://rwalp.app/stock/bnc) | bsc | PancakeSwap V3 | $180.7K | $4.32 | **$18.80** | 11.2x | 32% | [Brief](https://rwalp.app/ai/bnc) |
+| [MSTR/USDG](https://rwalp.app/stock/mstr) | robinhood | Uniswap V3 | $181.9K | $2.62 | **$18.41** | 14.9x | 16.67% | [Brief](https://rwalp.app/ai/mstr) |
+| [BNCB/USDT](https://rwalp.app/stock/bnc) | bsc | PancakeSwap V3 | $73.2K | $7.07 | **$18.15** | 0.8x | 34% | [Brief](https://rwalp.app/ai/bnc) |
+
+**Top 3 Metric Oracle AMM Pools (0% Fixed Fee · 7d 5m Post-Trade Markout)**
+
+| Pair | Chain | TVL | 24h Vol | 7d Markout $/1k | 7d Total Markout |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [USO/USDG](https://rwalp.app/stock/uso) | robinhood | $2.4K | $130.1K | **+$154.95** | +$373.16 |
+| [BNCB/USDT](https://rwalp.app/stock/bnc) | bsc | $7.4K | $143.8K | **+$64.80** | +$480.65 |
+| [BNCB/USDT](https://rwalp.app/stock/bnc) | bsc | $4.4K | $77.1K | **+$46.04** | +$201.95 |
+<!-- LIVE-POOLS-END -->
+
+### Embeddable Live Yield Badges (SVG)
+
+[![NVDA LP](https://rwalp.app/badge/NVDA.svg)](https://rwalp.app/stock/nvda)
+[![TSLA LP](https://rwalp.app/badge/TSLA.svg)](https://rwalp.app/stock/tsla)
+[![QQQ LP](https://rwalp.app/badge/QQQ.svg)](https://rwalp.app/stock/qqq)
+[![GOOGL LP](https://rwalp.app/badge/GOOGL.svg)](https://rwalp.app/stock/googl)
+
+Embed any stock ticker in Markdown: `[![NVDA LP](https://rwalp.app/badge/NVDA.svg)](https://rwalp.app/stock/nvda)` (or macro badge `https://rwalp.app/badge/market.svg`).
 
 ### Inspect & Test Online on Glama
 
