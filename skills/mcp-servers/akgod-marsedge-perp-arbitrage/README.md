@@ -18,9 +18,9 @@ Explore the real-time web interface, methodology references, and self-hosted exe
 - **[Crypto Perpetual Spread Arbitrage Dashboard](https://marsedge.vip/en/spread/)** — Live 1-second order-book spread scanner, bilateral funding rates & 1h–30d historical mean deviations ([BTC](https://marsedge.vip/en/spread/?asset=BTC#board) · [ETH](https://marsedge.vip/en/spread/?asset=ETH#board) · [SOL](https://marsedge.vip/en/spread/?asset=SOL#board) · [NVDA](https://marsedge.vip/en/spread/?asset=NVDA#board) · [TSLA](https://marsedge.vip/en/spread/?asset=TSLA#board) · [QQQ](https://marsedge.vip/en/spread/?asset=QQQ#board))
 - **[Hyperliquid, Lighter & Aster vs. CEX 4-Leg Fee & Spread Guide](https://marsedge.vip/en/spread/markets/#venues)** — Why pairing 0-fee / low-fee on-chain Perp DEX legs with CEX order books cuts 4-leg round-trip friction in half ([HYPE](https://marsedge.vip/en/spread/?asset=HYPE#board) · [0G](https://marsedge.vip/en/spread/?asset=0G#board))
 - **[Perpetual Arbitrage Strategy Matrix](https://marsedge.vip/en/spread/markets/#comparison)** — Compare Cross-Exchange Crypto Spreads, Same-Exchange USDT/USDC Perpetual Basis, and Tokenized US Stock/ETF Perpetual Arbitrage
-- **[1-Second Spread & Sample Coverage Methodology](https://marsedge.vip/en/spread/methodology/)** — Gross entry spread formulas, directional window means, and leg-skew filters
+- **[1-Second Spread & Sample Coverage Methodology](https://marsedge.vip/en/spread/methodology/#net-pnl)** — Gross entry spread formulas, directional window means, and leg-skew filters
 - **[Self-Hosted Perp Arbitrage Bot & MCP Setup](https://marsedge.vip/en/automation/#mcp)** — Non-custodial Docker deployment on Ubuntu VPS + multi-agent MCP configs
-- **[Universal Quant Skill (`SKILL.md`)](https://marsedge.vip/SKILL.md)** · **[LLM Index (`llms.txt`)](https://marsedge.vip/llms.txt)** · **[MarsEdge 中文官网](https://marsedge.vip/)**
+- **[Universal Quant Skill (`SKILL.md`)](https://marsedge.vip/SKILL.md)** · **[LLM Index (`llms.txt`)](https://marsedge.vip/llms.txt) · [Full Technical & Formula Spec (`llms-full.txt`)](https://marsedge.vip/llms-full.txt)** · **[MarsEdge 中文官网](https://marsedge.vip/)**
 
 ---
 
