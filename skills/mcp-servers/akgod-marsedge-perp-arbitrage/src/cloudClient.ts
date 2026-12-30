@@ -85,6 +85,7 @@ export interface SimulateNetPnlParams {
   short_exchange: string;
   short_contract?: string;
   per_leg_usdt: number;
+  leverage?: number;
   expected_holding_mins?: number;
   target_exit_spread_pct?: number;
   long_fee_bps?: number;
@@ -1191,6 +1192,7 @@ export class MarsEdgeCloudClient {
 
     const exitSpreadPct = params.target_exit_spread_pct ?? mean24hPct;
     const perLeg = params.per_leg_usdt;
+    const leverage = Math.min(20, Math.max(1, params.leverage ?? 2));
     const expectedHoldingMins = params.expected_holding_mins ?? 60;
 
     const longBps = params.long_fee_bps ?? DEFAULT_TAKER_BPS[longEx];
@@ -1239,6 +1241,15 @@ export class MarsEdgeCloudClient {
     const netPnlUsdt =
       netBeforeFundingUsdt + holdingFunding.projected_funding_net_usdt;
     const netRoiPct = (netPnlUsdt / perLeg) * 100;
+    const totalMarginDeployedUsdt = (2 * perLeg) / leverage;
+    const expectedNetRoePct =
+      totalMarginDeployedUsdt > 0
+        ? (netPnlUsdt / totalMarginDeployedUsdt) * 100
+        : 0;
+    const estSingleLegLiqMovePct = Math.max(0, (1 / leverage - 0.01) * 100);
+    const spotPerpMarginUsdt = perLeg * (1 + 1 / leverage);
+    const spotPerpEstFeeUsdt = perLeg * 0.003;
+    const feeSavingVsSpotPerpUsdt = spotPerpEstFeeUsdt - exchangeFees4Legs;
     const breakevenExitSpreadPct =
       entrySpreadPct -
       ((totalTradingCostsUsdt - holdingFunding.projected_funding_net_usdt) /
@@ -1342,6 +1353,17 @@ export class MarsEdgeCloudClient {
       },
       expected_net_pnl_usdt: round4(netPnlUsdt),
       expected_net_roi_pct: round4(netRoiPct),
+      capital_efficiency: {
+        per_leg_leverage: round4(leverage),
+        total_margin_deployed_usdt: round4(totalMarginDeployedUsdt),
+        expected_net_roe_pct: round4(expectedNetRoePct),
+        est_single_leg_liq_move_pct: round4(estSingleLegLiqMovePct),
+        spot_perp_cash_and_carry_comparison: {
+          spot_perp_margin_usdt: round4(spotPerpMarginUsdt),
+          spot_perp_est_4leg_fee_usdt: round4(spotPerpEstFeeUsdt),
+          fee_saving_vs_spot_perp_usdt: round4(feeSavingVsSpotPerpUsdt),
+        },
+      },
       breakeven_exit_spread_pct: round4(breakevenExitSpreadPct),
       risk_flags: riskFlags,
       scope_note:

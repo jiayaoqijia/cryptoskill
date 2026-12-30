@@ -1,0 +1,29 @@
+# SwapRail
+> Non-custodial best-price token swaps & micro-priced x402 v2 DeFi endpoints on 10 EVM chains for AI agents and people. MCP server + REST + x402. No account, no API key. 0.15% on-chain swap fee included in quotes. Live TxGuard pre-sign safety.
+
+**Public address (v0.6.3):** The canonical public URL is https://swaprail.txguard.app. The previous URL https://swaprail.aiutino-sfida.workers.dev still works with the same service, prices, and credits. TxGuard is at https://txguard.app; https://txguard.aiutino-sfida.workers.dev also still works.
+
+- MCP (Streamable HTTP, JSON-RPC 2.0): https://swaprail.txguard.app/mcp (tools: swap_quote, swap_build, swap_chains, swap_encode_call, swap_token_prices, swap_token_price, swap_pro_quote, swap_safe_build)
+- Claude Code CLI: claude mcp add --transport http swaprail https://swaprail.txguard.app/mcp
+- Free REST:
+  - GET/POST /v1/quote?chain=base&tokenIn=<addr|native>&tokenOut=<addr>&amountIn=<base units>&precheck=true
+  - POST /v1/build {chain, tokenIn, tokenOut, amountIn, sender, recipient?, slippageBps?, precheck?} -> {tx:{to,data,value}, approval, amountOut, preflight, precheck?}
+  - GET /v1/chains | GET /v1/info | GET /v1/pricing | GET /health
+- Paid x402 v2 REST (Base USDC eip155:8453, Coinbase Developer Platform (CDP) facilitator as primary, PayAI as fallback, pay-after-success):
+  - POST /v1/encode-call ($0.001 USDC): {chain?, op, token?, spender?, amount?, signature?, args?} -> deterministic <50ms EVM ABI calldata + safety hint
+  - POST /v1/token-prices ($0.005 USDC): {chain?, tokens:[1..20], includeDex?} -> batch live USD + DEX spot prices & 24h change across 10 chains
+  - POST /v1/token-price ($0.002 USDC): {chain?, token, amount?, quoteToken?} -> DEX spot price + DeFiLlama USD + liquidity/price-impact check
+  - POST /v1/pro-quote ($0.002 USDC): {chain?, tokenIn, tokenOut, amountIn} -> best-route quote + live TxGuard safety verdict + gas & slippage guidance
+  - POST /v1/safe-build ($0.005 USDC): {chain?, tokenIn, tokenOut, amountIn, sender, recipient?, slippageBps?} -> unsigned swap calldata + live TxGuard simulation & honeypot check (omits unsignedTx if BLOCK)
+- Discovery: https://swaprail.txguard.app/.well-known/x402 | https://swaprail.txguard.app/x402 | https://swaprail.txguard.app/openapi.json | https://swaprail.txguard.app/apis.json | https://swaprail.txguard.app/skill.md | https://swaprail.txguard.app/.well-known/agent-card.json
+- Companion Pre-Sign Firewall (TxGuard): https://txguard.app/llms.txt
+Chains: base, arbitrum, ethereum, optimism, polygon, bsc, avalanche, linea, scroll, zksync. Engine: KyberSwap aggregator.
+
+- Interactive Docs: https://swaprail.txguard.app/docs
+- A2A JSON-RPC 2.0 + x402 v0.1: POST https://swaprail.txguard.app/a2a (Card: /.well-known/agent-card.json)
+- POST /v1/starter-pass ($0.10 USDC): Mint or top up a 50-credit Starter Pass (srk_..., 90-day TTL, X-SwapRail-Key, x402-fetch v1 compatible)
+- POST /v1/credit-pass ($1.00 Base USDC via x402 = 600 credits, 90-day TTL -> returns X-SwapRail-Key srk_... usable across all 5 micro-endpoints: encode-call 1 cr, token-price 2 cr, pro-quote 2 cr, token-prices 5 cr, safe-build 5 cr)
+- GET /v1/credit-balance (check remaining credits & expiry for X-SwapRail-Key)
+- POST /a2a or /a2a/ (A2A JSON-RPC 2.0 + Google A2A x402 v0.1, 9 skills, tasks/list ListTasks, -32001 TaskNotFoundError, -32005 ContentTypeNotSupportedError)
+- Agent skills: `npx skills add idioma/swaprail` (skills.sh.json + 3 SKILL.md skills)
+- TypeScript adapters: `adapters/agentkit-swaprail-provider.ts` (Coinbase AgentKit) & `adapters/vercel-ai-swaprail.ts` (Vercel AI SDK)

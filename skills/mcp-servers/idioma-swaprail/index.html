@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SwapRail: best-price swaps on Base for people and AI agents</title>
+<meta name="description" content="Non-custodial token swaps on Base and 9 other EVM chains at the best price across 100+ DEXs. Web app, REST API and MCP server for AI agents. No account, no API key.">
+<style>body{font-family:system-ui;max-width:760px;margin:2em auto;padding:0 1em;line-height:1.5;color:#111}code,pre{background:#f3f3f3;padding:2px 4px;border-radius:4px}pre{padding:1em;overflow:auto}.box{border:1px solid #ddd;border-radius:10px;padding:1em;margin:1em 0}.btn{display:inline-block;padding:.35em .75em;border:1px solid #ccc;border-radius:6px;text-decoration:none;color:#111;margin:.2em .3em .2em 0;font-size:.9em}input,select,button{font-size:1em;padding:.4em;margin:.2em 0}button{cursor:pointer}#log{white-space:pre-wrap;font-size:.9em;color:#333}</style><link rel="icon" href="/logo-400.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SwapRail","applicationCategory":"FinanceApplication","operatingSystem":"Web","url":"https://swaprail.txguard.app","description":"Non-custodial best-price token swaps on 10 EVM chains for people and AI agents. Remote MCP server and REST API, no API key.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free to call; 0.15% fee on executed swaps"}}</script>
+</head><body>
+<h1>SwapRail</h1>
+<p class='note' id='public-domain'>The canonical public URL is https://swaprail.txguard.app. The previous URL https://swaprail.aiutino-sfida.workers.dev still works with the same service, prices, and credits. TxGuard is at https://txguard.app; https://txguard.aiutino-sfida.workers.dev also still works.</p>
+<p><b>Best-price token swaps, non-custodial.</b> Routes are aggregated over 100+ DEXs (KyberSwap engine). You sign in your own wallet; SwapRail never holds funds. Fee: <b>0.15%</b> of output, included in the quote. That is lower than most wallet swap fees, which run 0.25% to 0.875%.</p>
+<div class="box"><b>Swap on Base</b><br>
+<select id="tin"></select> → <select id="tout"></select><br>
+Amount: <input id="amt" value="0.001" size="12"> <button id="q">Quote</button> <button id="go">Connect &amp; swap</button>
+<div id="log"></div></div>
+<div class="box" style="border-color:#2f81f7"><b>&#10003; <a href="https://x402-trust.com/provider/swaprail.aiutino-sfida.workers.dev">Verified Provider on x402-trust.com</a></b> &middot; <b>Prepaid Credit Passes:</b> <code>POST /v1/starter-pass</code> = <b>$0.10 USDC &rarr; 50 credits</b> (<code>x402-fetch</code> v1 compatible) or <code>POST /v1/credit-pass</code> = <b>$1.00 USDC &rarr; 600 credits</b> (90-day TTL). Pay once, then send <code>X-SwapRail-Key: srk_...</code> on every paid call with no per-call signing. Balance: <code>GET /v1/credit-balance</code>.</div>
+<h2>Paid x402 v2 endpoints (Base USDC, pay-after-success)</h2>
+<table style="border-collapse:collapse;width:100%;font-size:.92em"><tr><th align="left">Endpoint</th><th align="left">x402 price</th><th align="left">Credit Pass</th><th align="left">What you get</th></tr>
+<tr><td><code>POST /v1/encode-call</code></td><td>$0.001</td><td>1 credit</td><td>Deterministic ABI calldata encoder (approve, revoke, transfer, wrap, Permit2, custom)</td></tr>
+<tr><td><code>POST /v1/token-price</code></td><td>$0.002</td><td>2 credits</td><td>Live DEX spot + DeFiLlama USD price, liquidity &amp; price-impact check</td></tr>
+<tr><td><code>POST /v1/pro-quote</code></td><td>$0.002</td><td>2 credits</td><td>Best-route quote + live <a href="https://txguard.app">TxGuard</a> safety verdict</td></tr>
+<tr><td><code>POST /v1/token-prices</code></td><td>$0.005</td><td>5 credits</td><td>Batch USD + DEX prices for up to 20 tokens</td></tr>
+<tr><td><code>POST /v1/safe-build</code></td><td>$0.005</td><td>5 credits</td><td>Unsigned swap calldata + TxGuard simulation; omitted on <code>BLOCK</code></td></tr>
+<tr><td><code>POST /v1/starter-pass</code></td><td>$0.10</td><td>&mdash;</td><td>Mint or top up a 50-credit Starter Pass (<code>srk_...</code>, <code>x402-fetch</code> v1 compatible)</td></tr>
+<tr><td><code>POST /v1/credit-pass</code></td><td>$1.00</td><td>&mdash;</td><td>Mint or top up a 600-credit prepaid pass (<code>srk_...</code>)</td></tr>
+</table>
+<p>Discovery: <a href="/.well-known/x402">/.well-known/x402</a> &middot; <a href="/x402">/x402 guide</a> &middot; <a href="/v1/pricing">/v1/pricing</a> &middot; <a href="/docs">/docs</a> &middot; <a href="/stats">/stats</a> (real usage counters). Supported chains (10): base, arbitrum, ethereum, optimism, polygon, bsc, avalanche, linea (KyberSwap) + scroll, zksync (SushiSwap). Pre-sign safety by <a href="https://txguard.app">TxGuard</a>.</p>
+<h2>Starter kits</h2>
+<p>Verified starter kits (TypeScript bot, Python bot, MCP client configs for Claude Desktop, Cursor, Windsurf, Cline, OpenClaw, LangGraph &amp; CrewAI): <a href="https://github.com/idioma/swaprail/tree/main/examples/starters">examples/starters</a>.</p>
+<h2>For AI agents and developers</h2>
+<p>MCP server (Streamable HTTP): <code>https://swaprail.txguard.app/mcp</code>. Tools: <code>swap_quote</code>, <code>swap_build</code>, <code>swap_chains</code>.</p>
+<p><b>1-click MCP install:</b>
+<a class="btn" href="cursor://anysphere.cursor-deeplink/mcp/install?name=swaprail&config=eyJ1cmwiOiJodHRwczovL3N3YXByYWlsLnR4Z3VhcmQuYXBwL21jcCJ9">Install in Cursor</a>
+<a class="btn" href="vscode:mcp/install?%7B%22name%22%3A%22swaprail%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fswaprail.txguard.app%2Fmcp%22%7D">Install in VS Code</a>
+<br>Claude Code CLI: <code>claude mcp add --transport http swaprail https://swaprail.txguard.app/mcp</code></p>
+<pre>GET  /v1/quote?chain=base&amp;tokenIn=native&amp;tokenOut=0x8335…2913&amp;amountIn=1000000000000000&amp;precheck=true
+POST /v1/build {"chain":"base","tokenIn":"native","tokenOut":"0x8335…2913","amountIn":"1000000000000000","sender":"0xYou","slippageBps":50,"precheck":true}
+→ {"tx":{"to","data","value"},"approval":null|{token,spender,amount},"amountOut","preflight":{…},"precheck":{…}}</pre>
+<p>Chains: base, arbitrum, ethereum, optimism, polygon, bsc, avalanche, linea, scroll, zksync. Free to call, no key. Optional <code>precheck: true</code> runs a free <a href="https://txguard.app">TxGuard</a> pre-sign safety check.</p>
+<p><a href="/v1/info">/v1/info</a> · <a href="/v1/chains">/v1/chains</a> · <a href="/openapi.json">OpenAPI 3.1</a> · <a href="/apis.json">APIs.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="/skill.md">skill.md</a> · <a href="/a2a">A2A discovery</a> · <a href="/stats">stats</a> · <a href="https://txguard.app">TxGuard</a> · <a href="https://github.com/idioma/swaprail">GitHub</a></p>
+<p style="font-size:.85em;color:#666">Software interface only. No custody, no advice. Swaps execute on third-party DEX contracts; check the quote and the amounts before signing. Not available where use of DEX interfaces is prohibited.</p>
+<script>
+const T={ETH:["native",18],USDC:["0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",6],WETH:["0x4200000000000000000000000000000000000006",18],cbBTC:["0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",8],USDT:["0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",6],AERO:["0x940181a94A35A4569E4529A3CDfB74e38FD98631",18],DAI:["0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb",18]};
+for(const k in T){tin.add(new Option(k,k));tout.add(new Option(k,k));} tout.value="USDC";
+const L=s=>log.textContent=s;
+function units(v,d){let[a,b=""]=String(v).trim().split(".");b=(b+"0".repeat(d)).slice(0,d);return (BigInt(a||"0")*10n**BigInt(d)+BigInt(b||"0")).toString();}
+function fmt(v,d){v=BigInt(v);const s=v.toString().padStart(d+1,"0");return s.slice(0,-d)+"."+s.slice(-d).replace(/0+$/,"").slice(0,8);}
+function args(){const i=T[tin.value],o=T[tout.value];return{chain:"base",tokenIn:i[0],tokenOut:o[0],amountIn:units(amt.value,i[1])};}
+q.onclick=async()=>{L("Quoting…");const r=await fetch("/v1/quote?"+new URLSearchParams(args()));const j=await r.json();L(j.error||("You get ≈ "+fmt(j.amountOut,T[tout.value][1])+" "+tout.value+" (≈ $"+(+j.amountOutUsd).toFixed(2)+"), fee 0.15% included, gas ≈ $"+(+j.gasUsd).toFixed(4)));};
+go.onclick=async()=>{try{if(!window.ethereum)return L("No wallet found. Open this page in a wallet browser (MetaMask, Rabby, Coinbase Wallet).");
+const [a]=await ethereum.request({method:"eth_requestAccounts"});
+try{await ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x2105"}]});}catch(e){}
+L("Building transaction…");const r=await fetch("/v1/build",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...args(),sender:a,slippageBps:50})});const j=await r.json();if(j.error)return L(j.error);
+if(j.approval){const al=await ethereum.request({method:"eth_call",params:[{to:j.approval.token,data:"0xdd62ed3e"+a.slice(2).toLowerCase().padStart(64,"0")+j.approval.spender.slice(2).toLowerCase().padStart(64,"0")},"latest"]});
+if(BigInt(al)<BigInt(j.approval.amount)){L("Approve "+tin.value+" in your wallet…");const h=await ethereum.request({method:"eth_sendTransaction",params:[{from:a,to:j.approval.token,data:"0x095ea7b3"+j.approval.spender.slice(2).toLowerCase().padStart(64,"0")+BigInt(j.approval.amount).toString(16).padStart(64,"0")}]});L("Approval sent: "+h+"\nWait for it to confirm, then press swap again.");return;}}
+L("Confirm the swap in your wallet…");const h=await ethereum.request({method:"eth_sendTransaction",params:[{from:a,to:j.tx.to,data:j.tx.data,value:"0x"+BigInt(j.tx.value).toString(16)}]});
+L("Swap sent: https://basescan.org/tx/"+h);}catch(e){L("Error: "+(e.message||e));}};
+</script></body></html>

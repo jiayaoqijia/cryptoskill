@@ -193,6 +193,16 @@ test("Remote Streamable HTTP MCP server v1.2.0 serves 4 public tools, resources,
     assert.equal(openApiJson.openapi, "3.0.3");
     assert.ok(openApiJson.paths["/api/agent/v1/spreads"]);
     assert.ok(openApiJson.paths["/api/agent/v1/funding-carry"]);
+    const simParams =
+      openApiJson.paths["/api/agent/v1/simulate-pnl"].get.parameters.map(
+        (p) => p.name
+      );
+    assert.ok(simParams.includes("leverage"));
+
+    const glamaSubResp = await fetch(
+      `http://127.0.0.1:${addr.port}/mcp/.well-known/glama.json`
+    );
+    assert.equal(glamaSubResp.status, 200);
 
     const venuesResp = await fetch(
       `http://127.0.0.1:${addr.port}/api/agent/v1/venues`

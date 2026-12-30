@@ -1,0 +1,132 @@
+{
+  "serverInfo": {
+    "name": "swaprail",
+    "title": "SwapRail",
+    "version": "0.6.3"
+  },
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "/mcp"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://swaprail.txguard.app/mcp"
+    }
+  ],
+  "tools": [
+    "swap_quote",
+    "swap_build",
+    "swap_chains",
+    "swap_encode_call",
+    "swap_token_price",
+    "swap_token_prices",
+    "swap_pro_quote",
+    "swap_safe_build",
+    "swap_credit_pass",
+    "swap_credit_balance"
+  ],
+  "authentication": {
+    "required": false,
+    "optionalPayment": {
+      "protocol": "x402",
+      "x402Version": 2,
+      "network": "eip155:8453",
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "payTo": "0xf6C8EdA067CAd4784F1DfB0bf17498795D6C3D60",
+      "discovery": "https://swaprail.txguard.app/.well-known/x402",
+      "creditPass": "https://swaprail.txguard.app/v1/credit-pass",
+      "creditPassDetails": {
+        "endpoint": "https://swaprail.txguard.app/v1/credit-pass",
+        "price": "1.00 USDC = 600 credits",
+        "ttlDays": 90,
+        "header": "X-SwapRail-Key",
+        "balance": "https://swaprail.txguard.app/v1/credit-balance"
+      }
+    }
+  },
+  "documentationUrl": "https://swaprail.txguard.app/docs",
+  "openapiUrl": "https://swaprail.txguard.app/openapi.json",
+  "paidEndpoints": [
+    {
+      "path": "/v1/encode-call",
+      "priceUsd": "0.001",
+      "credits": 1
+    },
+    {
+      "path": "/v1/token-price",
+      "priceUsd": "0.002",
+      "credits": 2
+    },
+    {
+      "path": "/v1/pro-quote",
+      "priceUsd": "0.002",
+      "credits": 2
+    },
+    {
+      "path": "/v1/token-prices",
+      "priceUsd": "0.005",
+      "credits": 5
+    },
+    {
+      "path": "/v1/safe-build",
+      "priceUsd": "0.005",
+      "credits": 5
+    },
+    {
+      "path": "/v1/credit-pass",
+      "priceUsd": "1.00",
+      "credits": 600
+    },
+    {
+      "method": "POST",
+      "path": "/v1/starter-pass",
+      "priceUsd": "0.10",
+      "credits": 50,
+      "description": "Starter x402 Credit Pass ($0.10 USDC = 50 credits, 90-day TTL, x402-fetch v1 compatible)"
+    }
+  ],
+  "chains": {
+    "supported": [
+      "base",
+      "arbitrum",
+      "ethereum",
+      "optimism",
+      "polygon",
+      "bsc",
+      "avalanche",
+      "linea",
+      "scroll",
+      "zksync"
+    ],
+    "engines": {
+      "kyberswap": [
+        "base",
+        "arbitrum",
+        "ethereum",
+        "optimism",
+        "polygon",
+        "bsc",
+        "avalanche",
+        "linea"
+      ],
+      "sushiswap": [
+        "scroll",
+        "zksync"
+      ]
+    }
+  },
+  "verification": {
+    "x402Trust": {
+      "status": "verified-provider",
+      "url": "https://x402-trust.com/provider/swaprail.aiutino-sfida.workers.dev"
+    }
+  },
+  "companion": {
+    "txguard": "https://txguard.app",
+    "description": "TxGuard pre-sign transaction safety firewall"
+  },
+  "a2a": "https://swaprail.txguard.app/a2a",
+  "stats": "https://swaprail.txguard.app/stats",
+  "starterKits": "https://github.com/idioma/swaprail/tree/main/examples/starters"
+}

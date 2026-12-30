@@ -507,6 +507,14 @@ export function createMarsEdgeMcpServer(
         .describe(
           "Notional USDT size per leg (e.g. 1000 = 1000 Long + 1000 Short = 4000 USDT 4-leg volume)."
         ),
+      leverage: z
+        .number()
+        .min(1)
+        .max(20)
+        .default(2)
+        .describe(
+          "Optional per-leg perpetual leverage (1x-20x, default 2x) used to compute total margin deployed, expected net ROE %, single-leg liquidation buffer %, and Spot-Perp fee/margin comparison."
+        ),
       expected_holding_mins: z
         .number()
         .int()

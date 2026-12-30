@@ -319,6 +319,13 @@ export const OPENAPI_SPEC = {
             description: "Notional size per leg in USDT (default 1000).",
           },
           {
+            name: "leverage",
+            in: "query",
+            schema: { type: "number", minimum: 1, maximum: 20, default: 2 },
+            description:
+              "Per-leg leverage (1-20, default 2) for margin ROE %, single-leg liquidation buffer %, and Spot-Perp comparison.",
+          },
+          {
             name: "expected_holding_mins",
             in: "query",
             schema: { type: "integer", minimum: 0, maximum: 10080, default: 60 },
@@ -702,6 +709,10 @@ export async function handleOpenApiRestRequest(
               sp.get("notional_usdt"),
             1000
           )!
+        ),
+        leverage: Math.min(
+          20,
+          Math.max(1, parseNum(sp.get("leverage"), 2)!)
         ),
         expected_holding_mins: Math.min(
           10080,

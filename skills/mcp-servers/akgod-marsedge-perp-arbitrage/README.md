@@ -12,7 +12,7 @@
 
 Open-source **TypeScript Model Context Protocol (MCP) server** (`v1.2.0`, published on the Official MCP Registry as `vip.marsedge/marsedge`, supporting both `StdioServerTransport` and stateless `StreamableHTTPServerTransport`) implementing real-time cross-venue perpetual futures spread pairing, 13-venue delta-neutral funding-rate carry APR & `FUNDING_TRAP` detection, directional mean-reversion statistics, 4-leg fee/slippage/funding net PnL simulation, native MCP Resources & Prompts, and optional local REST diagnostics for a self-hosted execution daemon.
 
-Built on `@modelcontextprotocol/sdk` and `zod`, running locally on Node.js `>= 20`, Docker, or zero-install Streamable HTTP (`https://marsedge.vip/mcp`) with **zero API keys required** for market analysis.
+Built on `@modelcontextprotocol/sdk` and `zod`, running locally on Node.js `>= 20`, Docker, or zero-install Streamable HTTP (`https://marsedge.vip/mcp`) and OpenAPI `3.0.3` (`https://marsedge.vip/openapi.json`) — **100% free forever (`$0`), with zero API keys, zero signup, and zero `x402` micropayments required** for market analysis.
 
 ---
 

@@ -1,0 +1,175 @@
+{
+  "name": "SwapRail",
+  "description": "Non-custodial best-price EVM token swaps, ultra-fast ABI calldata encoding, batch token pricing, prepaid Credit Pass, and micro-priced x402 v2 DeFi endpoints across 10 chains for AI agents. MCP + A2A + REST + x402, live TxGuard pre-sign safety.",
+  "url": "https://swaprail.txguard.app/a2a",
+  "version": "0.6.3",
+  "protocolVersion": "0.3.0",
+  "documentationUrl": "https://swaprail.txguard.app/docs",
+  "iconUrl": "https://swaprail.txguard.app/logo-400.png",
+  "provider": {
+    "organization": "SwapRail",
+    "url": "https://github.com/idioma/swaprail"
+  },
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false,
+    "extensions": [
+      {
+        "uri": "https://github.com/google-agentic-commerce/a2a-x402/blob/main/spec/v0.1",
+        "description": "Google A2A x402 Extension v0.1 for Base USDC micropayments on paid SwapRail DeFi skills.",
+        "required": false
+      }
+    ]
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "swap_quote",
+      "name": "Swap Quote (Free)",
+      "description": "Best-price swap quote across 100+ DEXs on 10 EVM chains with optional TxGuard token safety precheck.",
+      "tags": [
+        "swap",
+        "dex",
+        "quote",
+        "defi",
+        "free"
+      ],
+      "examples": [
+        "Quote swapping 0.01 ETH to USDC on Base"
+      ]
+    },
+    {
+      "id": "swap_build",
+      "name": "Swap Build (Free)",
+      "description": "Unsigned non-custodial swap transaction + ERC-20 approval with optional TxGuard tx simulation precheck.",
+      "tags": [
+        "swap",
+        "dex",
+        "transaction",
+        "defi",
+        "free"
+      ],
+      "examples": [
+        "Build unsigned swap calldata for 0.01 ETH to USDC on Base"
+      ]
+    },
+    {
+      "id": "swap_chains",
+      "name": "Supported Chains (Free)",
+      "description": "List all 10 supported EVM chains, chain IDs, canonical USDC addresses, and fee configuration.",
+      "tags": [
+        "chains",
+        "evm",
+        "defi",
+        "free"
+      ],
+      "examples": [
+        "List all EVM chains supported by SwapRail"
+      ]
+    },
+    {
+      "id": "swap_encode_call",
+      "name": "EVM Calldata Encoder (x402 $0.001)",
+      "description": "x402 ($0.001 Base USDC): Deterministic <50ms EVM ABI calldata encoder for erc20_approve, erc20_revoke, erc20_transfer, weth_wrap, weth_unwrap, permit2_approve, erc721_setApprovalForAll, or custom signature+args.",
+      "tags": [
+        "x402",
+        "abi",
+        "calldata",
+        "evm",
+        "defi"
+      ],
+      "examples": [
+        "Encode an ERC-20 revoke calldata for USDC on Base"
+      ]
+    },
+    {
+      "id": "swap_token_price",
+      "name": "Token Price & Liquidity (x402 $0.002)",
+      "description": "x402 ($0.002 Base USDC): Multi-chain live DEX spot price + DeFiLlama USD value + liquidity/impact check.",
+      "tags": [
+        "x402",
+        "price",
+        "dex",
+        "defi",
+        "evm"
+      ],
+      "examples": [
+        "Get live DEX spot price and liquidity status for ETH on Base"
+      ]
+    },
+    {
+      "id": "swap_token_prices",
+      "name": "Batch Token Prices (x402 $0.005)",
+      "description": "x402 ($0.005 Base USDC): Batch live USD + DEX spot prices & 24h change for up to 20 ERC-20 tokens across 10 EVM chains.",
+      "tags": [
+        "x402",
+        "prices",
+        "batch",
+        "defi",
+        "evm"
+      ],
+      "examples": [
+        "Batch price 5 tokens across Base and Arbitrum"
+      ]
+    },
+    {
+      "id": "swap_pro_quote",
+      "name": "Pro Quote + TxGuard Safety (x402 $0.002)",
+      "description": "x402 ($0.002 Base USDC): Best-route swap quote + automatic live TxGuard safety verdict + gas & slippage guidance.",
+      "tags": [
+        "x402",
+        "swap",
+        "quote",
+        "security",
+        "evm"
+      ],
+      "examples": [
+        "Get pro swap quote with TxGuard safety check on Base"
+      ]
+    },
+    {
+      "id": "swap_safe_build",
+      "name": "Safe Swap Build + TxGuard (x402 $0.005)",
+      "description": "x402 ($0.005 Base USDC): Unsigned swap calldata + live TxGuard pre-sign simulation & honeypot verdict; omits unsignedTx if BLOCK.",
+      "tags": [
+        "x402",
+        "swap",
+        "calldata",
+        "security",
+        "evm"
+      ],
+      "examples": [
+        "Build TxGuard-verified swap calldata on Base"
+      ]
+    },
+    {
+      "id": "swap_credit_pass",
+      "name": "Prepaid Credit Pass (x402 $1.00 = 600 cr)",
+      "description": "x402 ($1.00 Base USDC): Mint or top up an X-SwapRail-Key Credit Pass (600 credits, 90-day TTL) usable across all 5 micro-endpoints without per-call signing.",
+      "tags": [
+        "x402",
+        "credits",
+        "prepaid",
+        "api-key",
+        "defi"
+      ],
+      "examples": [
+        "Buy a 600-credit SwapRail Credit Pass for $1.00 USDC on Base"
+      ]
+    }
+  ],
+  "companionAgents": [
+    {
+      "name": "TxGuard",
+      "agentCard": "https://txguard.app/.well-known/agent-card.json"
+    }
+  ]
+}
