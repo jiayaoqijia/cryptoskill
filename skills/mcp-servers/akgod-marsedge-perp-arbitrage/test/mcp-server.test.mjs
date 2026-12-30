@@ -180,6 +180,11 @@ test("Remote Streamable HTTP MCP server v1.2.0 serves 4 public tools, resources,
     assert.equal(meta.protocol, "mcp-streamable-http");
     assert.equal(meta.version, "1.2.0");
     assert.equal(meta.tools.length, 4);
+    assert.equal(meta.live_briefing_en, "https://marsedge.vip/en/spread/live.md");
+    assert.equal(
+      meta.ai_plugin_manifest,
+      "https://marsedge.vip/.well-known/ai-plugin.json"
+    );
 
     const discResp = await fetch(baseUrl, {
       method: "POST",
