@@ -390,6 +390,12 @@ export function createMarsEdgeMcpServer(
         .boolean()
         .default(true)
         .describe("Restrict results to executable CEX & Perp DEX venues."),
+      exclude_funding_traps: z
+        .boolean()
+        .default(true)
+        .describe(
+          "If true (default), excludes pairs with imminent (<= 45m) adverse FUNDING_TRAP settlements."
+        ),
       sort_by: z
         .enum(["apr_desc", "fast_breakeven_asc", "top_book_desc"])
         .default("apr_desc")

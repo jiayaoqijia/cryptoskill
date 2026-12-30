@@ -193,6 +193,8 @@ export interface SpreadOpportunity {
     funding_rate_pct: number | null;
     funding_interval_h: number | null;
     next_funding_mins: number | null;
+    quote_ts_ms: number;
+    quote_age_ms: number;
   };
   short_leg: {
     exchange: ExchangeId;
@@ -204,6 +206,8 @@ export interface SpreadOpportunity {
     funding_rate_pct: number | null;
     funding_interval_h: number | null;
     next_funding_mins: number | null;
+    quote_ts_ms: number;
+    quote_age_ms: number;
   };
   gross_open_spread_pct: number;
   hist_mean_pct: number | null;
@@ -235,6 +239,8 @@ export interface FundingCarryOpportunity {
     funding_rate_pct: number;
     funding_interval_h: number;
     next_funding_mins: number;
+    quote_ts_ms: number;
+    quote_age_ms: number;
   };
   short_leg: {
     exchange: ExchangeId;
@@ -246,8 +252,11 @@ export interface FundingCarryOpportunity {
     funding_rate_pct: number;
     funding_interval_h: number;
     next_funding_mins: number;
+    quote_ts_ms: number;
+    quote_age_ms: number;
   };
   net_funding_8h_equiv_pct: number;
+  imminent_45m_net_funding_pct: number;
   annualized_carry_apr_pct: number;
   gross_open_spread_pct: number;
   hist_24h_mean_pct: number | null;

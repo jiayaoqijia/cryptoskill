@@ -158,6 +158,17 @@ Inspect MarsEdge (**Rated A**) on Glama before installing:
 
 ---
 
+## Rate Limits, Quotas & Pricing
+
+- **Public Web Scanner, Streamable HTTP MCP (`/mcp`), OpenAPI `3.0.3` REST (`/api/agent/v1/*`), and Live Markdown (`/en/spread/live.md`, `/skill.md`, `/llms-full.txt`)**:
+  - **Cost & Quota**: **100% Free (`$0`)**, zero API key or account registration, **no daily or monthly request quota cap**.
+  - **Fair-Use Rate Limits**: **`25 req/s` (`burst 50`) per IP** across `/mcp`, `/openapi.json`, `/api/agent/v1/*`, and public web routes (`HTTP 429` returns JSON `{"error":"rate_limited"}` with `Retry-After: 10`). Server-side memory caching (`2s–30s` TTL) absorbs burst traffic smoothly.
+- **Optional Non-Custodial Self-Hosted Execution Bot (`MarsEdge Bot`, Docker on your own Ubuntu VPS)**:
+  - **Subscription**: **`$0 / month`** (no fixed monthly SaaS subscription; dry-run inspection and MCP read-only diagnostics are `$0`).
+  - **Pay-As-You-Execute Metering**: **`0.002%` (`0.2 bps`) per verified executed Bot leg turnover** (`0.008%` / `0.8 bps` across a complete 4-leg open+close round trip — e.g., `$100 USDT` per leg × 4 legs = `0.008 MarsEdge Tokens`, where `1 MarsEdge Token = 1 USDT`). Full details: [OpenAPI Rate Limits & Pricing](https://marsedge.vip/en/spread/openapi/#rate-limits-pricing) and [Self-Hosted Bot Operations](https://marsedge.vip/en/automation/#operate).
+
+---
+
 ## License
 
 Released under the [MIT License](./LICENSE).

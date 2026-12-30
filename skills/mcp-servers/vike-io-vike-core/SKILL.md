@@ -52,7 +52,7 @@ No account is needed to start: with no key and no sign-in, the first command get
 before the first query. For more (400 a day), one of these:
 
 ```bash
-vike-data login                         # opens the browser: sign in on vike.io, click Allow (waits up to 5 min)
+vike-data login                         # opens the browser: sign in on vike.io and approve (waits up to 5 min)
 vike-data init                          # no browser (servers, CI): the user runs it and pastes an API key at its prompt + verify
 ```
 

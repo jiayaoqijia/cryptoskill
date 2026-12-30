@@ -9,6 +9,31 @@ Compare the [six test cases on FairVenue](https://fairvenue.xyz/agents/fill-repl
 [Agent skill](SKILL.md) · [JSON](data/v1.json) · [CSV](data/v1.csv) ·
 [Python reference](scripts/example.py) · [Tests](tests/test_example.py)
 
+## What if a fill arrives during cancellation?
+
+Run this [standalone Python test](scripts/cancel_race.py) with
+`python3 scripts/cancel_race.py`. It checks one synthetic five-unit order across six steps.
+The existing v1 fixtures stay separate.
+
+| Input | Filled | Open units | Cancelled | Cancel pending |
+| --- | ---: | ---: | ---: | --- |
+| Fill A for two units | 2 | 3 | 0 | No |
+| Send cancel | 2 | 3 | 0 | Yes |
+| Fill B for one unit | 3 | 2 | 0 | Yes |
+| Confirm cancellation of the remainder | 3 | 0 | 2 | No |
+| Restart from the event journal | 3 | 0 | 2 | No |
+| Receive B again | 3 | 0 | 2 | No |
+
+B is an ordinary fill while the order has `cancel_pending=True`. The fill IDs identify
+the executions. The journal also records when the cancel was sent and confirmed.
+This example assumes the confirmation accounts for all preceding fills.
+
+To compare your own offline handler, call `check(consume)` from `scripts.cancel_race`.
+Your callable receives an event and the JSON history before it. At restart, rebuild
+from that history in a fresh instance. Return a `State` after every step, including
+the cumulative count of automatic retries. The expected count is zero throughout.
+The checker reports the first mismatch. Use a fresh handler for each run.
+
 ## Worked example
 
 A bot requests five units. Two fill at $100.00 and two more at $100.10.

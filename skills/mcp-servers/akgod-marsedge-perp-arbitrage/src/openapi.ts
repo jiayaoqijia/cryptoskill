@@ -8,7 +8,7 @@ export const OPENAPI_SPEC = {
     title: "MarsEdge Perpetual Spread & Funding Arbitrage OpenAPI",
     version: VERSION,
     description:
-      "Zero-key public REST OpenAPI for ChatGPT Custom GPT Actions, Coze (扣子/豆包), Alibaba Bailian (阿里云百炼/通义千问), Dify, FastGPT, LobeChat, Claude, Gemini, Grok, and DeepSeek agents. Queries live 1-second perpetual futures top-of-book spreads, 1h-30d directional historical mean baselines, 13-venue 8h-normalized delta-neutral funding rate carry APR (8,900+ contracts), imminent <=45m FUNDING_TRAP warnings, 24/7 tokenized US stock perpetuals (NVDA, TSLA, AAPL, MSFT, COIN, MSTR, QQQ, SPY incl. Hyperliquid HIP-3 & 0-fee Lighter RH), tokenized gold & macro RWA perpetuals (PAXG, XAUT, TLT, USO), and 4-leg after-fee net PnL simulations across 15 CEX & Perp DEX venues.",
+      "Zero-key public REST OpenAPI for ChatGPT Custom GPT Actions, Coze (扣子/豆包), Alibaba Bailian (阿里云百炼/通义千问), Dify, FastGPT, LobeChat, Claude, Gemini, Grok, and DeepSeek agents. 100% free ($0, no API key, no daily/monthly quota cap; fair-use per-IP rate limit: 25 req/s, burst 50, HTTP 429 Retry-After: 10s). Queries live 1-second perpetual futures top-of-book spreads, 1h-30d directional historical mean baselines, 13-venue 8h-normalized delta-neutral funding rate carry APR (8,900+ contracts), imminent <=45m FUNDING_TRAP warnings, 24/7 tokenized US stock perpetuals (NVDA, TSLA, AAPL, MSFT, COIN, MSTR, QQQ, SPY incl. Hyperliquid HIP-3 & 0-fee Lighter RH), tokenized gold & macro RWA perpetuals (PAXG, XAUT, TLT, USO), and 4-leg after-fee net PnL simulations across 15 CEX & Perp DEX venues. Full rate-limit & self-hosted Bot pricing docs: https://marsedge.vip/en/spread/openapi/#rate-limits-pricing",
     contact: {
       name: "MarsEdge Quant Engineering",
       url: "https://marsedge.vip/en/spread/mcp/",
@@ -185,6 +185,13 @@ export const OPENAPI_SPEC = {
             name: "min_top_book_usdt",
             in: "query",
             schema: { type: "number", default: 500 },
+          },
+          {
+            name: "exclude_funding_traps",
+            in: "query",
+            schema: { type: "boolean", default: true },
+            description:
+              "Exclude pairs with imminent (<= 45m) adverse funding settlements (FUNDING_TRAP).",
           },
           {
             name: "sort_by",
@@ -445,6 +452,51 @@ export async function handleOpenApiRestRequest(
     return true;
   }
 
+  if (path === "/api/agent/v1") {
+    if (method !== "GET" && method !== "HEAD") {
+      sendJson(res, method, 405, { error: "method_not_allowed" }, 60);
+      return true;
+    }
+    onEvent("rest:index", []);
+    sendJson(
+      res,
+      method,
+      200,
+      {
+        service: "MarsEdge Zero-Key Perpetual Arbitrage OpenAPI 3.0.3 Gateway",
+        version: VERSION,
+        authentication: "none",
+        openapi_spec: "https://marsedge.vip/openapi.json",
+        mcp_endpoint: "https://marsedge.vip/mcp",
+        skill_onboarding: "https://marsedge.vip/skill.md",
+        live_markdown_en: "https://marsedge.vip/en/spread/live.md",
+        live_markdown_zh: "https://marsedge.vip/spread/live.md",
+        pricing_and_quotas_doc:
+          "https://marsedge.vip/en/spread/openapi/#rate-limits-pricing",
+        rate_limits_and_quotas: {
+          public_api_and_mcp_cost: "free ($0, no API key or account required)",
+          monthly_quota: "unlimited within fair-use per-IP rate limits",
+          per_ip_rate_limit: "25 req/s (burst 50), HTTP 429 Retry-After: 10s",
+        },
+        self_hosted_bot_pricing: {
+          monthly_subscription: "$0 / month",
+          verified_executed_leg_fee:
+            "0.002% (0.2 bps) per verified executed Bot leg (0.008% / 0.8 bps across 4 round-trip legs; 1 MarsEdge Token = 1 USDT)",
+          documentation: "https://marsedge.vip/en/automation/#operate",
+        },
+        endpoints: {
+          spreads: "https://marsedge.vip/api/agent/v1/spreads",
+          funding_carry: "https://marsedge.vip/api/agent/v1/funding-carry",
+          pair_history: "https://marsedge.vip/api/agent/v1/pair-history",
+          simulate_pnl: "https://marsedge.vip/api/agent/v1/simulate-pnl",
+          venues: "https://marsedge.vip/api/agent/v1/venues",
+        },
+      },
+      300
+    );
+    return true;
+  }
+
   if (!path.startsWith("/api/agent/v1/")) {
     return false;
   }
@@ -492,7 +544,10 @@ export async function handleOpenApiRestRequest(
         exchanges: parseCsvList(sp.get("exchanges")),
         venue_mode,
         quote_filter,
-        mean_window: parseWindow(sp.get("mean_window"), "24h"),
+        mean_window: parseWindow(
+          sp.get("mean_window") ?? sp.get("window"),
+          "24h"
+        ),
         min_gross_spread_pct: parseNum(sp.get("min_gross_spread_pct"), 0.05)!,
         min_deviation_pct: parseNum(sp.get("min_deviation_pct"), 0.15)!,
         min_coverage_pct: Math.min(
@@ -560,6 +615,10 @@ export async function handleOpenApiRestRequest(
           parseNum(sp.get("min_top_book_usdt"), 500)!
         ),
         executable_only: parseBool(sp.get("executable_only"), true),
+        exclude_funding_traps: parseBool(
+          sp.get("exclude_funding_traps"),
+          true
+        ),
         sort_by,
         limit: Math.min(
           25,
@@ -635,7 +694,15 @@ export async function handleOpenApiRestRequest(
         long_contract: sp.get("long_contract")?.trim() || undefined,
         short_exchange,
         short_contract: sp.get("short_contract")?.trim() || undefined,
-        per_leg_usdt: Math.max(10, parseNum(sp.get("per_leg_usdt"), 1000)!),
+        per_leg_usdt: Math.max(
+          10,
+          parseNum(
+            sp.get("per_leg_usdt") ??
+              sp.get("notional_per_leg_usdt") ??
+              sp.get("notional_usdt"),
+            1000
+          )!
+        ),
         expected_holding_mins: Math.min(
           10080,
           Math.max(0, Math.trunc(parseNum(sp.get("expected_holding_mins"), 60)!))

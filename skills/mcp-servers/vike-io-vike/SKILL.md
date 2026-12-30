@@ -78,7 +78,7 @@ When the user wants more than 50 requests a day, or hit the limit, tell them:
 
 > **For 400 requests a day, sign in with a free vike.io account:**
 >
-> 1. Run `vike-data login`. It opens vike.io in your browser: sign in (Google, GitHub, X or email) and click **Allow**. The CLI saves the sign-in and refreshes it by itself.
+> 1. Run `vike-data login`. It opens vike.io in your browser: sign in (Google, GitHub or email) and approve the connection. The CLI saves the sign-in and refreshes it by itself.
 > 2. No browser on this machine (a server, a container)? Get a key at https://vike.io/account?tab=api-keys&utm_source=skill&utm_medium=ai&utm_campaign=cli_skill (starts with `vk_`) and save it yourself: run `vike-data init` and paste the key at its prompt, or set `VIKE_API_KEY` in your shell or CI secrets. Don't paste the key into the chat.
 > 3. Verify: `vike-data doctor`.
 >
