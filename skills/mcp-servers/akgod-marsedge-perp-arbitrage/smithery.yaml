@@ -15,7 +15,7 @@ startCommand:
   commandFunction: |-
     (config) => ({
       command: 'npx',
-      args: ['-y', '@marsedge/mcp-server'],
+      args: ['-y', 'https://marsedge.vip/mcp/marsedge-mcp-server.tgz'],
       env: {
         ...(config.marsedgeApiKey ? { MARSEDGE_API_KEY: config.marsedgeApiKey } : {}),
         ...(config.marsedgeBotUrl ? { MARSEDGE_BOT_URL: config.marsedgeBotUrl } : {}),

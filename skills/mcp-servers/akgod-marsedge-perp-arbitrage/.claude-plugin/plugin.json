@@ -1,0 +1,29 @@
+{
+  "name": "marsedge-perp-arbitrage",
+  "version": "1.2.0",
+  "description": "Zero-key 1-second cross-exchange perpetual futures spread & 8h funding rate carry APR scanner, FUNDING_TRAP detector, 24/7 tokenized US stock perpetuals (NVDA, TSLA, AAPL, QQQ), and 4-leg net PnL simulator across 15 CEX & Perp DEX venues.",
+  "author": {
+    "name": "MarsEdge",
+    "url": "https://marsedge.vip/en/spread/"
+  },
+  "homepage": "https://marsedge.vip/en/spread/mcp/",
+  "repository": "https://github.com/akgod/marsedge-mcp",
+  "license": "MIT",
+  "keywords": [
+    "perpetual-futures",
+    "crypto-arbitrage",
+    "funding-rate-arbitrage",
+    "hyperliquid",
+    "lighter",
+    "binance",
+    "tokenized-stocks",
+    "quant-trading",
+    "mcp"
+  ],
+  "mcpServers": {
+    "marsedge": {
+      "type": "http",
+      "url": "https://marsedge.vip/mcp"
+    }
+  }
+}

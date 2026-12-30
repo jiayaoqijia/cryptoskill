@@ -1,0 +1,19 @@
+{
+  "name": "marsedge-marketplace",
+  "owner": {
+    "name": "MarsEdge",
+    "url": "https://marsedge.vip/en/"
+  },
+  "metadata": {
+    "description": "Official Claude Code & Agent Skills plugin marketplace for MarsEdge Perpetual Futures Spread & Funding Rate Arbitrage."
+  },
+  "plugins": [
+    {
+      "name": "marsedge-perp-arbitrage",
+      "source": "./",
+      "description": "Zero-key 1s cross-exchange perpetual futures spread & 8h funding carry APR scanner across 15 CEX & Perp DEX venues (Binance, OKX, Bybit, Hyperliquid, Lighter, Aster) + tokenized US stock perpetuals.",
+      "version": "1.2.0",
+      "category": "finance"
+    }
+  ]
+}

@@ -35,7 +35,11 @@
 ## 在线实时工具与量化文档入口
 
 - **[MarsEdge 实时跨所价差与净资费看板（中文）](https://marsedge.vip/spread/)** · **[双边正资费年化 APR 榜单（一键过滤资费陷阱）](https://marsedge.vip/spread/?sort=funding&notraps=1#board)** · **[English Live Board](https://marsedge.vip/en/spread/)**
-- **[DeepSeek、豆包、通义千问、Claude、ChatGPT、Gemini、Grok 零代码接入永续合约套利 MCP 指南](./docs/claude-chatgpt-gemini-grok-deepseek-doubao-qwen-mcp-guide.md)** —— 涵盖 Cherry Studio、LobeChat、Qwen-Agent、阿里云百炼、扣子 Coze / 火山方舟、OpenAI Responses API 与 Gemini CLI 一键配置（中英双语）· **[在线 7 大模型 MCP 接入中心](https://marsedge.vip/spread/mcp/)**
+- **[永续合约资金费率与跨所套利 MCP / OpenAPI 横向评测（对比 funding-rates-mcp / ProFunding / x402）](./docs/crypto-funding-rate-arbitrage-mcp-comparison-vs-profunding-kukapay.md)** —— 零密钥远程 HTTP MCP + OpenAPI 3.0.3（扣子 Coze / 阿里云百炼 / ChatGPT GPTs 一键导入）对比单类工具（中英双语）
+- **[币安 vs Hyperliquid 跨所套利、7×24 代币化黄金（`PAXG`/`XAUT`/`TLT`）、HIP-3 多池与 `FUNDING_TRAP` 排雷实战指南](./docs/binance-vs-hyperliquid-funding-arbitrage-gold-paxg-xaut-and-hip3-guide.md)** —— `8h vs 1h` 资费折算（对比 Loris/HyperLens/Otomato/CoinAnk）、黄金周末溢价、HIP-3 跨池与 45 分钟临期陷阱防御（中英双语）
+- **[负资金费率轧空套利（免借币）、挂单 Maker-Taker 五重防单腿滑点、盘前 Hyperps 与扣子 Coze / 阿里云百炼 OpenAPI 3.0.3 插件指南](./docs/negative-funding-squeeze-maker-taker-premarket-and-coze-bailian-openapi.md)** —— 极端负费率免借币对冲、Post-Only+IOC 孤儿单回滚、新币 TGE 收敛及免 403/451 封锁 OpenAPI 导入（中英双语）
+- **[在线 4 腿手续费与资金费率年化（APR）回本计算器](https://marsedge.vip/spread/calculator/)** · **[币安 vs Hyperliquid 套利看板](https://marsedge.vip/spread/binance-hyperliquid-arbitrage/)** · **[7×24 黄金 (`PAXG`/`XAUT`) 与美债 RWA 永续](https://marsedge.vip/spread/gold-rwa-perpetuals/)** · **[Hyperliquid HIP-3 跨池套利](https://marsedge.vip/spread/hyperliquid-hip3-arbitrage/)** · **[`FUNDING_TRAP` 实时排雷雷达](https://marsedge.vip/spread/funding-trap-defense/)**
+- **[DeepSeek、豆包、通义千问、Claude、ChatGPT、Gemini、Grok 零代码接入永续合约套利 MCP 指南](./docs/claude-chatgpt-gemini-grok-deepseek-doubao-qwen-mcp-guide.md)** —— 涵盖 Cherry Studio、LobeChat、Qwen-Agent、阿里云百炼、扣子 Coze / 火山方舟、ChatGPT GPTs OpenAPI（`https://marsedge.vip/openapi.json`）与 Gemini CLI 一键配置（中英双语）· **[在线 7 大模型 MCP 接入中心](https://marsedge.vip/spread/mcp/)**
 - **[8 小时标准化资金费率套利（8h Spread APR）与 Hyperliquid / Lighter 跨所实战指南](./docs/funding-rate-arbitrage-8h-apr-and-hyperliquid-lighter-guide.md)** —— `1h/4h/8h` 异构周期折算公式、`FUNDING_TRAP` 防御、期现 vs 跨所永续双腿对比及 0 费率 DEX 四腿回本测算（中英双语）· **[在线 8h 跨所资费矩阵看板](https://marsedge.vip/spread/funding-rate-arbitrage/)**
 - **[永续合约跨所套利工具、Hyperliquid vs Lighter 与资金费率 MCP 深度对比指南](./docs/perpetual-arbitrage-tools-comparison.md)** —— CoinGlass / Loris Tools / Hummingbot / `funding-rates-mcp` vs MarsEdge 量化选型对比（中英双语）· **[在线工具选型对比专页](https://marsedge.vip/spread/compare/)**
 - **[美股代币化永续合约（NVDA / TSLA / AAPL / QQQ）跨所套利与非托管自托管 Bot 架构指南](./docs/tokenized-us-stock-perpetuals-and-self-hosted-bot.md)** —— Hyperliquid HIP-3、Lighter USDC/USDG 与 CEX 7×24 美股永续对冲及 Docker 私有部署详解（中英双语）· **[在线 7×24 美股永续套利总览](https://marsedge.vip/spread/us-stock-perpetuals/)**
@@ -54,6 +58,7 @@
 | :--- | :--- |
 | [`src/index.ts`](./src/index.ts) | MCP `StdioServerTransport` 主入口（`createMarsEdgeMcpServer`），注册 8 个 Zod 强类型工具、2 个 MCP Resources、3 个 MCP Prompts 及 `--self-test` 自检命令。 |
 | [`src/httpServer.ts`](./src/httpServer.ts) | 无状态 `StreamableHTTPServerTransport` 服务（`createMarsEdgeHttpServer`），通过 `POST /mcp` 免 Key 提供 4 大公开市场与资费套利分析工具，并支持 `GET/HEAD /mcp` 元数据探针。 |
+| [`src/openapi.ts`](./src/openapi.ts) | 免密钥 OpenAPI `3.0.3` 规范（`/openapi.json`）与 REST 网关（`/api/agent/v1/{spreads,funding-carry,pair-history,simulate-pnl,venues}`），支持扣子 Coze、阿里云百炼、ChatGPT GPTs 与 Dify 一键 URL 导入。 |
 | [`src/cloudClient.ts`](./src/cloudClient.ts) | 盘口与资费配对核心引擎：融合 15 所一档盘口、多窗口历史均值基线与 13 所实时资费，驱动均值回归扫描（`scanSpreads`）、正资费套利扫描（`scanFundingCarry`）、加权分位数统计与 4 腿净利模拟。 |
 | [`src/funding.ts`](./src/funding.ts) | 双边资金费率量化模块：处理跨所合约后缀映射（含 HIP-3 命名空间与 `-USDG` 美股合约）、1h/4h/8h 周期统一 8h 折算、年化 APR、4 腿手续费回本时长、`<= 45m` `FUNDING_TRAP` 识别及离散结算点持仓推演。 |
 | [`src/botClient.ts`](./src/botClient.ts) | 本地自托管 Docker 套利守护进程（`127.0.0.1:8787`）零信任 REST 客户端，实现 SHA-256 哈希锁定的 `preview` → `apply` 两阶段策略变更。 |

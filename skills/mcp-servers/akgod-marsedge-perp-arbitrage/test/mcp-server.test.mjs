@@ -185,6 +185,26 @@ test("Remote Streamable HTTP MCP server v1.2.0 serves 4 public tools, resources,
       meta.ai_plugin_manifest,
       "https://marsedge.vip/.well-known/ai-plugin.json"
     );
+    assert.equal(meta.openapi_spec, "https://marsedge.vip/openapi.json");
+
+    const openApiResp = await fetch(`http://127.0.0.1:${addr.port}/openapi.json`);
+    assert.equal(openApiResp.status, 200);
+    const openApiJson = await openApiResp.json();
+    assert.equal(openApiJson.openapi, "3.0.3");
+    assert.ok(openApiJson.paths["/api/agent/v1/spreads"]);
+    assert.ok(openApiJson.paths["/api/agent/v1/funding-carry"]);
+
+    const venuesResp = await fetch(
+      `http://127.0.0.1:${addr.port}/api/agent/v1/venues`
+    );
+    assert.equal(venuesResp.status, 200);
+    const venuesJson = await venuesResp.json();
+    assert.equal(venuesJson.venues.length, 15);
+
+    const badHistResp = await fetch(
+      `http://127.0.0.1:${addr.port}/api/agent/v1/pair-history?symbol=BTC`
+    );
+    assert.equal(badHistResp.status, 400);
 
     const discResp = await fetch(baseUrl, {
       method: "POST",

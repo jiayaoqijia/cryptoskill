@@ -12,7 +12,7 @@ import { EXECUTABLE_EXCHANGES, EXCHANGE_IDS, MEAN_WINDOWS } from "./types.js";
 
 export const VERSION = "1.2.0";
 
-const cloud = new MarsEdgeCloudClient();
+export const cloud = new MarsEdgeCloudClient();
 const bot = new MarsEdgeBotClient();
 
 const MODULE_DIR = dirname(fileURLToPath(import.meta.url));
@@ -25,7 +25,7 @@ function loadBundledSkillMarkdown(): string {
   }
 }
 
-function buildVenueFeeScheduleDoc() {
+export function buildVenueFeeScheduleDoc() {
   return {
     version: VERSION,
     marsedge_bot_service_fee_bps_per_leg: 0.2,

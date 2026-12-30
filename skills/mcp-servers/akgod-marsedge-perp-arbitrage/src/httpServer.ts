@@ -5,6 +5,7 @@ import { createServer, IncomingMessage, ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { VERSION, createMarsEdgeMcpServer } from "./index.js";
+import { handleOpenApiRestRequest } from "./openapi.js";
 
 const HOST = process.env.HOST || "127.0.0.1";
 const PORT = Number(process.env.PORT || "3015");
@@ -33,6 +34,14 @@ const SERVER_INFO_DOC = {
   live_briefing_zh: "https://marsedge.vip/spread/live.md",
   llms_txt: "https://marsedge.vip/llms.txt",
   llms_full_txt: "https://marsedge.vip/llms-full.txt",
+  openapi_spec: "https://marsedge.vip/openapi.json",
+  rest_endpoints: {
+    spreads: "https://marsedge.vip/api/agent/v1/spreads",
+    funding_carry: "https://marsedge.vip/api/agent/v1/funding-carry",
+    pair_history: "https://marsedge.vip/api/agent/v1/pair-history",
+    simulate_pnl: "https://marsedge.vip/api/agent/v1/simulate-pnl",
+    venues: "https://marsedge.vip/api/agent/v1/venues",
+  },
   ai_plugin_manifest: "https://marsedge.vip/.well-known/ai-plugin.json",
   mcp_server_card: "https://marsedge.vip/.well-known/mcp/server-card.json",
   a2a_agent_card: "https://marsedge.vip/.well-known/agent-card.json",
@@ -41,9 +50,19 @@ const SERVER_INFO_DOC = {
   strategy_hubs: {
     funding_rate_arbitrage: "https://marsedge.vip/en/spread/funding-rate-arbitrage/",
     tools_comparison: "https://marsedge.vip/en/spread/compare/",
+    fee_and_apr_calculator: "https://marsedge.vip/en/spread/calculator/",
+    binance_vs_hyperliquid: "https://marsedge.vip/en/spread/binance-hyperliquid-arbitrage/",
+    binance_okx_bybit_cex: "https://marsedge.vip/en/spread/binance-okx-bybit-arbitrage/",
     hyperliquid_lighter_0fee: "https://marsedge.vip/en/spread/hyperliquid-lighter-arbitrage/",
+    hyperliquid_hip3_multi_builder: "https://marsedge.vip/en/spread/hyperliquid-hip3-arbitrage/",
     onchain_perp_dex_arbitrage: "https://marsedge.vip/en/spread/perp-dex-arbitrage/",
     tokenized_us_stock_perpetuals: "https://marsedge.vip/en/spread/us-stock-perpetuals/",
+    tokenized_gold_rwa_perpetuals: "https://marsedge.vip/en/spread/gold-rwa-perpetuals/",
+    funding_trap_defense_radar: "https://marsedge.vip/en/spread/funding-trap-defense/",
+    negative_funding_short_squeeze: "https://marsedge.vip/en/spread/negative-funding-rate-arbitrage/",
+    premarket_and_new_listing_tge: "https://marsedge.vip/en/spread/pre-market-new-listing-arbitrage/",
+    maker_taker_and_legging_defense: "https://marsedge.vip/en/spread/maker-taker-execution/",
+    openapi_coze_bailian_gpt_hub: "https://marsedge.vip/en/spread/openapi/",
     usdt_usdc_basis_arbitrage: "https://marsedge.vip/en/spread/usdt-usdc-basis-arbitrage/",
     quant_formula_glossary: "https://marsedge.vip/en/spread/glossary/",
     self_hosted_execution_bot: "https://marsedge.vip/en/automation/",
@@ -184,6 +203,47 @@ export function createMarsEdgeHttpServer() {
           service: "marsedge-mcp-http",
           version: VERSION,
         })
+      );
+      return;
+    }
+
+    const handledRest = await handleOpenApiRestRequest(
+      req,
+      res,
+      url,
+      path,
+      (endpoint, symbols) => {
+        logMcpRpcEvent(req, {
+          method: endpoint,
+          params: { name: endpoint, arguments: { symbols } },
+        });
+      }
+    );
+    if (handledRest) {
+      return;
+    }
+
+    if (
+      path === "/.well-known/glama.json" ||
+      path === "/mcp/.well-known/glama.json"
+    ) {
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, max-age=3600",
+      });
+      if (method === "HEAD") {
+        res.end();
+        return;
+      }
+      res.end(
+        JSON.stringify(
+          {
+            $schema: "https://glama.ai/mcp/schemas/connector.json",
+            maintainers: [{ email: "support@marsedge.vip" }],
+          },
+          null,
+          2
+        )
       );
       return;
     }
