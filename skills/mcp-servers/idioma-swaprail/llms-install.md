@@ -1,6 +1,6 @@
 # Install SwapRail (remote MCP server)
 
-**Public address (v0.6.3):** The canonical public URL is https://swaprail.txguard.app. The previous URL https://swaprail.aiutino-sfida.workers.dev still works with the same service, prices, and credits. TxGuard is at https://txguard.app; https://txguard.aiutino-sfida.workers.dev also still works.
+**Public address (v0.6.4):** The canonical public URL is https://swaprail.txguard.app. The previous URL https://swaprail.aiutino-sfida.workers.dev still works with the same service, prices, and credits. TxGuard is at https://txguard.app; https://txguard.aiutino-sfida.workers.dev also still works.
 
 SwapRail is hosted. There is nothing to clone or build and no API key.
 

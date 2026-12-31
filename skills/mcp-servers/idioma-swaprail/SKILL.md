@@ -7,7 +7,7 @@ homepage: https://swaprail.txguard.app
 
 # SwapRail Agent Skill
 
-**Public address (v0.6.3):** The canonical public URL is https://swaprail.txguard.app. The previous URL https://swaprail.aiutino-sfida.workers.dev still works with the same service, prices, and credits. TxGuard is at https://txguard.app; https://txguard.aiutino-sfida.workers.dev also still works.
+**Public address (v0.6.4):** The canonical public URL is https://swaprail.txguard.app. The previous URL https://swaprail.aiutino-sfida.workers.dev still works with the same service, prices, and credits. TxGuard is at https://txguard.app; https://txguard.aiutino-sfida.workers.dev also still works.
 
 Use SwapRail whenever an agent or user needs live multi-chain DEX spot prices, best-price EVM token swap quotes, or TxGuard-verified unsigned swap calldata without custody or API keys.
 
@@ -31,7 +31,7 @@ Use SwapRail whenever an agent or user needs live multi-chain DEX spot prices, b
 
 1. Call `POST /v1/token-price` ($0.002 USDC) or `POST /v1/pro-quote` ($0.002 USDC) to inspect live DEX spot price, price impact, slippage guidance, and TxGuard safety verdict.
 2. Call `POST /v1/safe-build` ($0.005 USDC) with `sender` to receive verified unsigned calldata (automatically withheld if TxGuard returns `BLOCK`).
-3. Sign and broadcast from the user's own wallet (SwapRail is strictly non-custodial; pay-after-success via PayAI facilitator).
+3. Sign and broadcast from the user's own wallet (SwapRail is strictly non-custodial; pay-after-success via the Coinbase CDP facilitator, with PayAI as fallback).
 
 ## Discovery
 - x402 Discovery: https://swaprail.txguard.app/.well-known/x402

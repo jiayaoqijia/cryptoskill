@@ -1,6 +1,6 @@
 # SwapRail
 
-**Public address (v0.6.3):** The canonical public URL is https://swaprail.txguard.app. The previous URL https://swaprail.aiutino-sfida.workers.dev still works with the same service, prices, and credits. TxGuard is at https://txguard.app; https://txguard.aiutino-sfida.workers.dev also still works.
+**Public address (v0.6.4):** The canonical public URL is https://swaprail.txguard.app. The previous URL https://swaprail.aiutino-sfida.workers.dev still works with the same service, prices, and credits. TxGuard is at https://txguard.app; https://txguard.aiutino-sfida.workers.dev also still works.
 
 Non-custodial best-price token swaps and micro-priced **x402 v2** DeFi endpoints on 10 EVM chains, for people and AI agents. **Remote MCP server, REST API, x402 v2 provider, and web app. No account, no API key.**
 
@@ -30,7 +30,7 @@ Or add to your `mcpServers` JSON config (see [llms-install.md](llms-install.md))
 | `POST /v1/safe-build` | **$0.005** (`5000`) | Unsigned swap calldata (0.15% fee) + live TxGuard pre-sign tx simulation & honeypot verdict; **omits `unsignedTx` if `BLOCK`** |
 
 - **Network:** Base (`eip155:8453`) · **Asset:** USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
-- **PayTo:** `0xf6C8EdA067CAd4784F1DfB0bf17498795D6C3D60` · **Facilitator:** `https://facilitator.payai.network`
+- **PayTo:** `0xf6C8EdA067CAd4784F1DfB0bf17498795D6C3D60` · **Facilitator:** `https://api.cdp.coinbase.com/platform/v2/x402` (Coinbase CDP, primary; PayAI `https://facilitator.payai.network` as fallback)
 - **Guarantee:** Pay-after-success (verify -> compute -> settle). Never charged if computation fails.
 
 ## MCP Tools

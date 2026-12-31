@@ -57,6 +57,7 @@ export interface ScanFundingCarryParams {
   symbols?: string[];
   exchanges?: string[];
   venue_mode?: "all" | "cross_exchange" | "same_exchange";
+  funding_interval_filter?: "all" | "1h_involved" | "clock_mismatch";
   min_net_8h_funding_pct?: number;
   min_gross_open_spread_pct?: number;
   max_breakeven_hold_hours?: number;
@@ -631,6 +632,7 @@ export class MarsEdgeCloudClient {
   async scanFundingCarry(params: ScanFundingCarryParams = {}) {
     const category = params.category ?? "all";
     const venueMode = params.venue_mode ?? "all";
+    const intervalFilter = params.funding_interval_filter ?? "all";
     const minNet8h = params.min_net_8h_funding_pct ?? 0.03;
     const minGrossSpread = params.min_gross_open_spread_pct ?? -0.15;
     const maxBreakevenHours = params.max_breakeven_hold_hours ?? 24;
@@ -671,6 +673,8 @@ export class MarsEdgeCloudClient {
     const maxRatio = snapshot.corporateActions?.maxPriceRatio ?? 1.5;
 
     const candidates: FundingCarryOpportunity[] = [];
+    let hourlyInvolvedCount = 0;
+    let clockMismatchCount = 0;
     const assetKeys = new Set([
       ...Object.keys(snapshot.assets || {}),
       ...Object.keys(snapshot.variants || {}),
@@ -730,6 +734,11 @@ export class MarsEdgeCloudClient {
             nowMs
           );
           if (!shortFund) continue;
+          const hasHourly =
+            longFund.interval_h === 1 || shortFund.interval_h === 1;
+          const isClockMismatch = longFund.interval_h !== shortFund.interval_h;
+          if (intervalFilter === "1h_involved" && !hasHourly) continue;
+          if (intervalFilter === "clock_mismatch" && !isClockMismatch) continue;
 
           const grossPct = ((shortQ.bid - longQ.ask) / longQ.ask) * 100;
           if (grossPct < minGrossSpread) continue;
@@ -773,6 +782,9 @@ export class MarsEdgeCloudClient {
           if (legDeltaMs > 3000) riskFlags.push("WIDE_LEG_DELTA");
           if (equity && asset.startsWith("US.") && equityOffHours)
             riskFlags.push("EQUITY_OFF_HOURS");
+
+          if (hasHourly) hourlyInvolvedCount += 1;
+          if (isClockMismatch) clockMismatchCount += 1;
 
           candidates.push({
             pair_id: `${asset}:${longVenue}|${longQ.instrument}->${shortVenue}|${shortQ.instrument}`,
@@ -854,6 +866,11 @@ export class MarsEdgeCloudClient {
         funding_venues_online: fundingDoc.venueCount,
         funding_contracts_tracked: fundingDoc.contractCount,
         matched_carry_pairs_total: candidates.length,
+        clock_asymmetry_summary: {
+          filter_applied: intervalFilter,
+          hourly_1h_involved_pairs: hourlyInvolvedCount,
+          cross_clock_mismatch_pairs: clockMismatchCount,
+        },
       },
       opportunities: candidates.slice(0, limit),
     };

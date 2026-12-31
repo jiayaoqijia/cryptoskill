@@ -1,0 +1,30 @@
+{
+ "x402": "1.0",
+ "name": "SwapRail",
+ "description": "Non-custodial best-price EVM token swaps and x402 DeFi intelligence across 10 chains, with live TxGuard pre-sign safety checks. Returns unsigned transactions only; the agent signs locally.",
+ "capabilities": [
+  "defi",
+  "swap",
+  "dex-aggregator",
+  "token-price",
+  "calldata-encoding",
+  "swap-safety",
+  "x402"
+ ],
+ "endpoint": "https://swaprail.txguard.app/v1/encode-call",
+ "pricing": {
+  "currency": "USDC",
+  "base": "0.001",
+  "unit": "request"
+ },
+ "payment": {
+  "address": "0xf6C8EdA067CAd4784F1DfB0bf17498795D6C3D60",
+  "chain": "base",
+  "networks": [
+   "eip155:8453"
+  ],
+  "facilitator": "https://api.cdp.coinbase.com/platform/v2/x402"
+ },
+ "website": "https://swaprail.txguard.app",
+ "documentation": "https://swaprail.txguard.app/docs"
+}

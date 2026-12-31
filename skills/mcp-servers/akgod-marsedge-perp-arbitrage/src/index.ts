@@ -354,6 +354,12 @@ export function createMarsEdgeMcpServer(
         .describe(
           "Include cross-exchange pairs, intra-exchange pairs (USDT vs USDC / HIP-3 pools), or all."
         ),
+      funding_interval_filter: z
+        .enum(["all", "1h_involved", "clock_mismatch"])
+        .default("all")
+        .describe(
+          "Filter by settlement clock structure: 'all' (default), '1h_involved' (at least one 1h leg such as Hyperliquid, Lighter, or dynamic 1h altcoin CEX), or 'clock_mismatch' (1h vs 8h/4h cross-clock carry)."
+        ),
       min_net_8h_funding_pct: z
         .number()
         .default(0.03)

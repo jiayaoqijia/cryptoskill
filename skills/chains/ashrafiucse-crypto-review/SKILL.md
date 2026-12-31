@@ -27,6 +27,37 @@ are safe (minimum pinned / negotiated); only TLSv1, TLSv1_1, and the
 SSL-family constants are findings. `initialize(keyBits)` with a variable
 needs a manual size check (§3 Length).
 
+## 1.5 — Crypto inventory sweep (CBOM discipline)
+
+The greps above only fire on primitives already known to be weak. Before
+judging hits, build the inventory: EVERY crypto call site, including
+strong and classical ones — crypto the sweep never sees (hand-rolled
+helpers, shadow constructs) is invisible to every known-bad grep. ToB
+Cryptogrep (2026-12): a point-in-time crypto bill of materials is the
+precondition for any disposition decision (post-quantum policy, key
+rotation, algorithm review). Census greps fire on SAFE library use BY
+DESIGN — they are the where-to-look list, not findings:
+
+```bash
+rg -n -i "from cryptography|import cryptography|Crypto\.|Cryptodome|javax\.crypto|java\.security|bouncycastle|crypto/rand|golang\.org/x/crypto|require\(['\"]crypto['\"]\)|require\(['\"]node:crypto['\"]\)|crypto\.subtle|CryptoKit|CommonCrypto|openssl|mbedtls|libsodium|tink|RustCrypto|System\.Security\.Cryptography" -g '!*.md' -g '!*.lock' -g '!*.sum' -g '!gradle.lockfile'
+rg -n -i "def\s+\w*(encrypt|decrypt|cipher|crypt)|function\s+\w*(encrypt|decrypt|cipher)" -g '!*.md'
+# find greps: hand-rolled XOR assembly with no library behind it (unknown-algorithm shapes);
+# bit-math noise (checksums, twiddling) is dispositioned by the finding gate below, not by the grep
+rg -n "\.append\(\s*\w+\s*\^" -g '*.py' -g '!*.md'
+rg -n "charCodeAt\([^)]*\)\s*\^" -g '{**/*.js,**/*.ts}' -g '!*.md'
+```
+
+Classify every hit: algorithm, operation, key source, purpose (§2 table).
+A census hit with NO library call behind it is an UNKNOWN-ALGORITHM
+finding: hand-rolled ciphers (XOR assembly loops — `append(ch ^ ...)` /
+`charCodeAt` arithmetic — bespoke "obfuscation", homebrew constructions)
+protecting real data are §3 custom crypto — HIGH by default even when no
+weak-primitive name matches. Post-quantum policy: classical asymmetric
+crypto (X25519, ECDH P-256, RSA-2048) is quantum-vulnerable BY POLICY —
+inventory rows get a PQ-radar note, never a severity finding on its own.
+The report's crypto section (§4) opens with this inventory table before
+any weakness rows.
+
 ## 2 — Judge each hit by purpose
 
 Context decides severity. The same MD5 is noise in a cache key and CRITICAL in a password hash.

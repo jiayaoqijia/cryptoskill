@@ -1,0 +1,26 @@
+{
+  "name": "marsedge-mcp",
+  "version": "1.2.0",
+  "description": "Zero-API-key MCP server, OpenAPI 3.0.3 tools, and quantitative skills for 1-second perpetual futures spread arbitrage, 13-venue bilateral funding carry APR, <=45m FUNDING_TRAP detection, 30-day ClickHouse order-book percentiles, and 4-leg net PnL simulation across 15 CEX & Perp DEX venues.",
+  "repository": "https://github.com/akgod/marsedge-mcp",
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "MarsEdge Perpetual Arbitrage MCP",
+    "shortDescription": "Zero-key 1s perpetual spread & funding carry arbitrage MCP + skills across 15 CEX & Perp DEX venues.",
+    "category": "Finance",
+    "capabilities": ["Interactive", "Read"],
+    "websiteURL": "https://marsedge.vip/en/spread/",
+    "privacyPolicyURL": "https://marsedge.vip/en/spread/methodology/",
+    "termsOfServiceURL": "https://marsedge.vip/en/spread/methodology/",
+    "defaultPrompt": [
+      "Scan actionable delta-neutral perpetual spread and funding carry opportunities across Binance, Hyperliquid, and 0%-fee Lighter",
+      "Check tokenized US stock perpetual spreads (NVDA, TSLA, AAPL, MSTR) and exclude <=45m FUNDING_TRAP hazards",
+      "Simulate 4-leg round-trip net PnL and annualized ROE for a $10,000 delta-neutral hedge"
+    ],
+    "brandColor": "#FF5A1F",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg"
+  }
+}

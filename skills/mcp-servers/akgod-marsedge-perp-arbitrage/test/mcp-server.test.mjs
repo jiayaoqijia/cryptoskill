@@ -198,6 +198,18 @@ test("Remote Streamable HTTP MCP server v1.2.0 serves 4 public tools, resources,
         (p) => p.name
       );
     assert.ok(simParams.includes("leverage"));
+    const carryParams =
+      openApiJson.paths["/api/agent/v1/funding-carry"].get.parameters.map(
+        (p) => p.name
+      );
+    assert.ok(carryParams.includes("funding_interval_filter"));
+
+    const serverCardResp = await fetch(
+      `http://127.0.0.1:${addr.port}/mcp/server-card`
+    );
+    assert.equal(serverCardResp.status, 200);
+    const serverCardJson = await serverCardResp.json();
+    assert.equal(serverCardJson.serverInfo.name, "vip.marsedge/marsedge");
 
     const glamaSubResp = await fetch(
       `http://127.0.0.1:${addr.port}/mcp/.well-known/glama.json`

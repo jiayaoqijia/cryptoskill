@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T18:27:00.829083+00:00",
+  "generated_at": "2026-12-31T00:40:47.586787+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -137868,7 +137868,7 @@
           "source": "extracted"
         },
         "requires_private_key": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -171437,7 +171437,7 @@
           "source": "extracted"
         },
         "requires_hosted_operator": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -171452,7 +171452,9 @@
           "source": "extracted"
         }
       },
-      "hosted_operators": []
+      "hosted_operators": [
+        "coinbase.com"
+      ]
     },
     "mcp-servers/idioma-swaprail-encode-call": {
       "name": "swaprail-encode-call",
@@ -308372,8 +308374,8 @@
       "can_browse_web": 468,
       "can_spawn_subagents": 458,
       "can_move_funds": 372,
-      "requires_private_key": 815,
-      "requires_hosted_operator": 509,
+      "requires_private_key": 816,
+      "requires_hosted_operator": 510,
       "uses_remote_install_script": 61,
       "mutable_remote_runtime": 973
     }

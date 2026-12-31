@@ -55,6 +55,7 @@ const SERVER_INFO_DOC = {
     binance_vs_hyperliquid: "https://marsedge.vip/en/spread/binance-hyperliquid-arbitrage/",
     bybit_okx_vs_hyperliquid: "https://marsedge.vip/en/spread/bybit-okx-hyperliquid-arbitrage/",
     binance_okx_bybit_cex: "https://marsedge.vip/en/spread/binance-okx-bybit-arbitrage/",
+    bitget_gate_mexc_kucoin_altcoins: "https://marsedge.vip/en/spread/bitget-gate-mexc-kucoin-arbitrage/",
     hyperliquid_lighter_0fee: "https://marsedge.vip/en/spread/hyperliquid-lighter-arbitrage/",
     lighter_cex_0fee_arbitrage: "https://marsedge.vip/en/spread/lighter-cex-zero-fee-arbitrage/",
     hyperliquid_hip3_multi_builder: "https://marsedge.vip/en/spread/hyperliquid-hip3-arbitrage/",
@@ -62,23 +63,34 @@ const SERVER_INFO_DOC = {
     tokenized_us_stock_perpetuals: "https://marsedge.vip/en/spread/us-stock-perpetuals/",
     us_stock_weekend_earnings_arbitrage: "https://marsedge.vip/en/spread/us-stock-weekend-earnings-arbitrage/",
     tokenized_gold_rwa_perpetuals: "https://marsedge.vip/en/spread/gold-rwa-perpetuals/",
+    paxg_xaut_weekend_gold_arbitrage: "https://marsedge.vip/en/spread/paxg-xaut-weekend-gold-arbitrage/",
     funding_trap_defense_radar: "https://marsedge.vip/en/spread/funding-trap-defense/",
+    funding_settlement_snapshot_ex_funding_drop: "https://marsedge.vip/en/spread/funding-settlement-snapshot-ex-funding-drop-arbitrage/",
     negative_funding_short_squeeze: "https://marsedge.vip/en/spread/negative-funding-rate-arbitrage/",
     dynamic_1h_altcoin_funding_switch: "https://marsedge.vip/en/spread/1h-interval-altcoin-funding-arbitrage/",
     premarket_and_new_listing_tge: "https://marsedge.vip/en/spread/pre-market-new-listing-arbitrage/",
+    upbit_listing_kimchi_perp_arbitrage: "https://marsedge.vip/en/spread/upbit-listing-kimchi-perp-funding-arbitrage/",
     maker_taker_and_legging_defense: "https://marsedge.vip/en/spread/maker-taker-execution/",
     liquidation_and_adl_risk_defense: "https://marsedge.vip/en/spread/liquidation-adl-risk-management/",
+    funding_portfolio_sizing_rebalancing: "https://marsedge.vip/en/spread/funding-arbitrage-portfolio-sizing/",
     stablecoin_susde_vs_diy_yield: "https://marsedge.vip/en/spread/delta-neutral-stablecoin-yield/",
+    yield_bearing_margin_bfusd_usde: "https://marsedge.vip/en/spread/yield-bearing-margin-bfusd-usde-arbitrage/",
     spot_perp_vs_perp_perp_roe: "https://marsedge.vip/en/spread/spot-perp-vs-perp-perp-arbitrage/",
     deepseek_qwen_doubao_ai_workflow: "https://marsedge.vip/en/spread/deepseek-qwen-doubao-arbitrage/",
     docker_perpetual_arbitrage_bots: "https://marsedge.vip/en/spread/docker-perpetual-arbitrage-bot/",
+    tradingview_webhook_vs_native_bot: "https://marsedge.vip/en/spread/tradingview-webhook-vs-native-arbitrage-bot/",
     polymarket_kalshi_event_arbitrage: "https://marsedge.vip/en/spread/polymarket-kalshi-event-arbitrage/",
     cursor_cherry_studio_lobechat_mcp: "https://marsedge.vip/en/spread/cursor-cherry-studio-lobechat-mcp/",
+    cli_agents_openclaw_mcp: "https://marsedge.vip/en/spread/claude-code-gemini-codex-openclaw-mcp/",
     openapi_coze_bailian_gpt_hub: "https://marsedge.vip/en/spread/openapi/",
     coze_dify_bailian_gpt_actions_tutorial: "https://marsedge.vip/en/spread/coze-dify-bailian-gpt-actions-arbitrage/",
+    langchain_crewai_pydanticai_mastra_agents: "https://marsedge.vip/en/spread/langchain-crewai-pydanticai-arbitrage-agent/",
     python_typescript_rest_api_guide: "https://marsedge.vip/en/spread/python-typescript-perpetual-arbitrage-api/",
+    google_colab_jupyter_notebook: "https://marsedge.vip/en/spread/google-colab-jupyter-perpetual-arbitrage/",
     n8n_telegram_webhook_alerts: "https://marsedge.vip/en/spread/n8n-telegram-arbitrage-alerts/",
     usdt_usdc_basis_arbitrage: "https://marsedge.vip/en/spread/usdt-usdc-basis-arbitrage/",
+    orderbook_vs_mark_price_backtest: "https://marsedge.vip/en/spread/perpetual-arbitrage-backtest-orderbook-vs-mark-price/",
+    vip_fee_tiers_bnb_hype_staking: "https://marsedge.vip/en/spread/vip-fee-tiers-bnb-hype-staking-arbitrage/",
     quant_formula_glossary: "https://marsedge.vip/en/spread/glossary/",
     self_hosted_execution_bot: "https://marsedge.vip/en/automation/",
   },
@@ -266,7 +278,9 @@ export function createMarsEdgeHttpServer() {
     if (
       path === "/.well-known/mcp/server-card.json" ||
       path === "/mcp/server-card" ||
-      path === "/mcp/server-card.json"
+      path === "/mcp/server-card.json" ||
+      path === "/discovery/resources" ||
+      path === "/mcp/discovery/resources"
     ) {
       res.writeHead(200, {
         "Content-Type": "application/json; charset=utf-8",

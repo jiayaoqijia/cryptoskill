@@ -1,7 +1,7 @@
 # SwapRail
 > Non-custodial best-price token swaps & micro-priced x402 v2 DeFi endpoints on 10 EVM chains for AI agents and people. MCP server + REST + x402. No account, no API key. 0.15% on-chain swap fee included in quotes. Live TxGuard pre-sign safety.
 
-**Public address (v0.6.3):** The canonical public URL is https://swaprail.txguard.app. The previous URL https://swaprail.aiutino-sfida.workers.dev still works with the same service, prices, and credits. TxGuard is at https://txguard.app; https://txguard.aiutino-sfida.workers.dev also still works.
+**Public address (v0.6.4):** The canonical public URL is https://swaprail.txguard.app. The previous URL https://swaprail.aiutino-sfida.workers.dev still works with the same service, prices, and credits. TxGuard is at https://txguard.app; https://txguard.aiutino-sfida.workers.dev also still works.
 
 - MCP (Streamable HTTP, JSON-RPC 2.0): https://swaprail.txguard.app/mcp (tools: swap_quote, swap_build, swap_chains, swap_encode_call, swap_token_prices, swap_token_price, swap_pro_quote, swap_safe_build)
 - Claude Code CLI: claude mcp add --transport http swaprail https://swaprail.txguard.app/mcp

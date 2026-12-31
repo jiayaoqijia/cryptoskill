@@ -168,6 +168,17 @@ export const OPENAPI_SPEC = {
             description: "Optional comma-separated venue filter.",
           },
           {
+            name: "funding_interval_filter",
+            in: "query",
+            schema: {
+              type: "string",
+              enum: ["all", "1h_involved", "clock_mismatch"],
+              default: "all",
+            },
+            description:
+              "Filter by funding settlement clock: 'all', '1h_involved' (Hyperliquid/Lighter or dynamic 1h CEX altcoins), or 'clock_mismatch' (1h vs 8h/4h asymmetry).",
+          },
+          {
             name: "min_net_8h_funding_pct",
             in: "query",
             schema: { type: "number", default: 0.03 },
@@ -589,6 +600,11 @@ export async function handleOpenApiRestRequest(
         vmRaw === "cross_exchange" || vmRaw === "same_exchange"
           ? vmRaw
           : "all";
+      const fifRaw = sp.get("funding_interval_filter");
+      const funding_interval_filter =
+        fifRaw === "1h_involved" || fifRaw === "clock_mismatch"
+          ? fifRaw
+          : "all";
       const sbRaw = sp.get("sort_by");
       const sort_by =
         sbRaw === "fast_breakeven_asc" || sbRaw === "top_book_desc"
@@ -601,6 +617,7 @@ export async function handleOpenApiRestRequest(
         symbols,
         exchanges: parseCsvList(sp.get("exchanges")),
         venue_mode,
+        funding_interval_filter,
         min_net_8h_funding_pct: parseNum(
           sp.get("min_net_8h_funding_pct"),
           0.03
