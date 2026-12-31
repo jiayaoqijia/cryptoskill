@@ -4,6 +4,7 @@
 
 [![Glama MCP Server](https://glama.ai/mcp/servers/akgod/marsedge-mcp/badges/score.svg)](https://glama.ai/mcp/servers/akgod/marsedge-mcp)
 [![Glama MCP Connector](https://glama.ai/mcp/connectors/vip.marsedge/marsedge/badges/score.svg)](https://glama.ai/mcp/connectors/vip.marsedge/marsedge)
+[![Agent-Native Services](https://img.shields.io/badge/Agent--Native-URL_Onboarding_%E2%AD%90-10B981)](https://theagentnative.com/services/marsedge-mcp/)
 [![Add to Claude](https://img.shields.io/badge/Add_to-Claude-D97757?logo=claude&logoColor=white)](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=MarsEdge&connectorUrl=https%3A%2F%2Fmarsedge.vip%2Fmcp)
 [![Install in Cursor](https://img.shields.io/badge/Install_in-Cursor-000000?logo=cursor&logoColor=white)](cursor://anysphere.cursor-deeplink/mcp/install?name=marsedge&config=eyJ1cmwiOiJodHRwczovL21hcnNlZGdlLnZpcC9tY3AifQ%3D%3D)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/akgod/marsedge-mcp/blob/main/notebooks/marsedge_perpetual_arbitrage_colab.ipynb)
@@ -21,8 +22,9 @@
 
 > **最新实战专题与免密钥量化工具**：
 > - **[Google Colab / Jupyter 一键运行永续套利 Notebook（免代理解决币安 `451` / Bybit `403`）](./notebooks/marsedge_perpetual_arbitrage_colab.ipynb)**（[中文网页指南](https://marsedge.vip/spread/google-colab-jupyter-perpetual-arbitrage/)）
-> - **[LangChain / PydanticAI / CrewAI / OpenAI Agents / Mastra 免密钥接入指南（`$0` 无 `x402` 付费墙）](./docs/LANGCHAIN_CREWAI_PYDANTICAI_AGENTS.md)**（[中文专页](https://marsedge.vip/spread/langchain-crewai-pydanticai-arbitrage-agent/)）
+> - **[LangChain / PydanticAI / CrewAI / OpenAI Agents / Mastra 免密钥接入指南（`$0` 无 `x402` 付费墙）](./docs/LANGCHAIN_CREWAI_PYDANTICAI_AGENTS.md)**（[中文专页](https://marsedge.vip/spread/langchain-crewai-pydanticai-arbitrage-agent/)） · **[Vercel AI SDK (`@ai-sdk/mcp`) / Next.js Edge / Cloudflare Workers 接入指南](./docs/VERCEL_AI_SDK_CLOUDFLARE_WORKERS_MCP.md)**（[中文专页](https://marsedge.vip/spread/vercel-ai-sdk-nextjs-cloudflare-workers-mcp-arbitrage/)）
 > - **[VIP 手续费等级、币安合约 `BNB` 九折与 `HYPE` 质押折扣 vs `0%` 费率 Lighter 4 腿盈亏平衡矩阵](https://marsedge.vip/spread/vip-fee-tiers-bnb-hype-staking-arbitrage/)** · **[`PAXG` vs `XAUT` 周末 COMEX 休市黄金套利](https://marsedge.vip/spread/paxg-xaut-weekend-gold-arbitrage/)** · **[`BFUSD` / `LDUSDT` / `USDe` 计息保证金三重收益叠加](https://marsedge.vip/spread/yield-bearing-margin-bfusd-usde-arbitrage/)** · **[30 天 1 秒真实盘口分位数 vs 标记价格回测](https://marsedge.vip/spread/perpetual-arbitrage-backtest-orderbook-vs-mark-price/)**
+> - **[熊市与低/负费率全天候套利](https://marsedge.vip/spread/bear-market-low-funding-perpetual-arbitrage/)** · **[币本位 `COIN-M`（`1/P` 凸性）vs U 本位线性套利](https://marsedge.vip/spread/coin-m-inverse-vs-usdt-linear-perpetual-arbitrage/)** · **[季度交割合约（`07:30–08:00 UTC` TWAP）vs 永续套利](https://marsedge.vip/spread/quarterly-delivery-futures-vs-perpetual-arbitrage/)** · **[套利机器人 API Key、`Hyperliquid Agent Wallet` 与 Passkey 安全架构](https://marsedge.vip/spread/arbitrage-bot-api-key-security-hyperliquid-agent-wallet/)** · **[跨所套利 `USDC/USDT` Arbitrum · Hyperliquid · Lighter 跨链调仓](https://marsedge.vip/spread/cross-chain-usdc-usdt-arbitrum-hyperliquid-lighter-rebalancing/)**
 
 ---
 

@@ -49,7 +49,7 @@ description: Operate PolyBot safely - read Polymarket data, check strategies and
 
 ## Approvals and audit
 
-- `polybot mcp pending` lists live orders waiting for a human; `polybot mcp audit --tail 20` shows recent agent actions (`data/mcp_audit.jsonl`). Both are safe to run; the first creates an empty `data/mcp_approvals.json` if there is none.
+- `polybot mcp pending` lists live orders waiting for a human; `polybot mcp audit --tail 20` shows recent agent actions (`data/mcp_audit.jsonl`). Listing pending orders marks expired approvals in the SQLite state database.
 - `polybot mcp status` currently fails with `KeyError: 'errors'` when there is no audit log yet ([#75](https://github.com/cryptuon/polybot/issues/75)). Prefer `get_config` plus `polybot mcp pending`.
 
 ## Known limits

@@ -223,10 +223,10 @@ test("Remote Streamable HTTP MCP server v1.2.0 serves 4 public tools, resources,
     const venuesJson = await venuesResp.json();
     assert.equal(venuesJson.venues.length, 15);
 
-    const badHistResp = await fetch(
-      `http://127.0.0.1:${addr.port}/api/agent/v1/pair-history?symbol=BTC`
+    const notFoundRestResp = await fetch(
+      `http://127.0.0.1:${addr.port}/api/agent/v1/unknown-route`
     );
-    assert.equal(badHistResp.status, 400);
+    assert.equal(notFoundRestResp.status, 404);
 
     const discResp = await fetch(baseUrl, {
       method: "POST",

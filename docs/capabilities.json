@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T00:40:47.586787+00:00",
+  "generated_at": "2026-12-31T06:34:09.968983+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -137830,7 +137830,7 @@
     },
     "mcp-servers/akgod-marsedge-perp-arbitrage": {
       "name": "marsedge-perp-arbitrage",
-      "execution_model": "unknown",
+      "execution_model": "router_orchestrator",
       "capabilities": {
         "auto_invocable": {
           "value": null,
@@ -284504,6 +284504,130 @@
       },
       "hosted_operators": []
     },
+    "trading/bankrbot-official-base-rooms": {
+      "name": "base-rooms",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
+    "trading/bankrbot-official-base-rooms-buddies": {
+      "name": "base-rooms-buddies",
+      "execution_model": "read_only",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "trading/bankrbot-official-based-mining": {
       "name": "based-mining",
       "execution_model": "read_only",
@@ -297210,6 +297334,68 @@
       },
       "hosted_operators": []
     },
+    "trading/tullman17-coder-pqc-crypto-transition": {
+      "name": "pqc-crypto-transition",
+      "execution_model": "local_executor",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "trading/unifai-trading-suite": {
       "name": "unifai-trading-suite",
       "execution_model": "unknown",
@@ -308353,31 +308539,31 @@
     }
   },
   "summary": {
-    "discovered": 4955,
-    "processed": 4955,
+    "discovered": 4958,
+    "processed": 4958,
     "skipped_no_skill_md": 0,
     "execution_models": {
-      "read_only": 3363,
-      "router_orchestrator": 283,
-      "unknown": 660,
+      "read_only": 3365,
+      "router_orchestrator": 284,
+      "unknown": 659,
       "analysis_only": 310,
       "unsigned_tx_builder": 133,
-      "local_executor": 124,
+      "local_executor": 125,
       "installer_bootstrap": 60,
       "custodial_executor": 22
     },
     "capability_counts": {
       "auto_invocable": 3,
-      "can_execute_shell": 1998,
-      "can_install_code": 973,
-      "can_write_files": 380,
-      "can_browse_web": 468,
+      "can_execute_shell": 2000,
+      "can_install_code": 974,
+      "can_write_files": 381,
+      "can_browse_web": 469,
       "can_spawn_subagents": 458,
-      "can_move_funds": 372,
-      "requires_private_key": 816,
+      "can_move_funds": 373,
+      "requires_private_key": 818,
       "requires_hosted_operator": 510,
       "uses_remote_install_script": 61,
-      "mutable_remote_runtime": 973
+      "mutable_remote_runtime": 974
     }
   }
 }

@@ -554,7 +554,7 @@ export async function handleOpenApiRestRequest(
         sbRaw === "gross_spread_desc" || sbRaw === "top_book_desc"
           ? sbRaw
           : "deviation_desc";
-      const symbols = parseCsvList(sp.get("symbols"));
+      const symbols = parseCsvList(sp.get("symbols") ?? sp.get("symbol"));
       onEvent("rest:spreads", symbols || []);
       const data = await cloud.scanSpreads({
         category,
@@ -574,7 +574,7 @@ export async function handleOpenApiRestRequest(
         ),
         min_top_book_usdt: Math.max(
           0,
-          parseNum(sp.get("min_top_book_usdt"), 500)!
+          parseNum(sp.get("min_top_book_usdt") ?? sp.get("min_depth_usd"), 500)!
         ),
         executable_only: parseBool(sp.get("executable_only"), true),
         exclude_funding_traps: parseBool(
@@ -610,7 +610,7 @@ export async function handleOpenApiRestRequest(
         sbRaw === "fast_breakeven_asc" || sbRaw === "top_book_desc"
           ? sbRaw
           : "apr_desc";
-      const symbols = parseCsvList(sp.get("symbols"));
+      const symbols = parseCsvList(sp.get("symbols") ?? sp.get("symbol"));
       onEvent("rest:funding-carry", symbols || []);
       const data = await cloud.scanFundingCarry({
         category,
@@ -636,7 +636,7 @@ export async function handleOpenApiRestRequest(
         ),
         min_top_book_usdt: Math.max(
           0,
-          parseNum(sp.get("min_top_book_usdt"), 500)!
+          parseNum(sp.get("min_top_book_usdt") ?? sp.get("min_depth_usd"), 500)!
         ),
         executable_only: parseBool(sp.get("executable_only"), true),
         exclude_funding_traps: parseBool(
@@ -654,27 +654,17 @@ export async function handleOpenApiRestRequest(
     }
 
     if (path === "/api/agent/v1/pair-history") {
-      const noQuery = Array.from(sp.keys()).length === 0;
-      const symbol = noQuery ? "BTC" : (sp.get("symbol") || "").trim();
-      const long_exchange = noQuery
-        ? "lighter"
-        : (sp.get("long_exchange") || "").trim();
-      const short_exchange = noQuery
-        ? "hyperliquid"
-        : (sp.get("short_exchange") || "").trim();
-      if (!symbol || !long_exchange || !short_exchange) {
-        sendJson(
-          res,
-          method,
-          400,
-          {
-            error: "missing_required_parameters",
-            required: ["symbol", "long_exchange", "short_exchange"],
-          },
-          10
-        );
-        return true;
-      }
+      const symbol =
+        (sp.get("symbol") ?? sp.get("symbols")?.split(",")[0] ?? "").trim() ||
+        "BTC";
+      const long_exchange =
+        (sp.get("long_exchange") ?? sp.get("long_venue") ?? "").trim() ||
+        "lighter";
+      const defaultShort =
+        long_exchange.toLowerCase() === "hyperliquid" ? "binance" : "hyperliquid";
+      const short_exchange =
+        (sp.get("short_exchange") ?? sp.get("short_venue") ?? "").trim() ||
+        defaultShort;
       onEvent("rest:pair-history", [symbol.toUpperCase()]);
       const data = await cloud.getPairHistory({
         symbol,
@@ -682,7 +672,7 @@ export async function handleOpenApiRestRequest(
         long_contract: sp.get("long_contract")?.trim() || undefined,
         short_exchange,
         short_contract: sp.get("short_contract")?.trim() || undefined,
-        window: parseWindow(sp.get("window"), "7d"),
+        window: parseWindow(sp.get("window") ?? sp.get("period"), "7d"),
         event_threshold_pct: parseNum(sp.get("event_threshold_pct"), 0.25)!,
       });
       sendJson(res, method, 200, data, 10);
@@ -690,27 +680,21 @@ export async function handleOpenApiRestRequest(
     }
 
     if (path === "/api/agent/v1/simulate-pnl") {
-      const noQuery = Array.from(sp.keys()).length === 0;
-      const symbol = noQuery ? "BTC" : (sp.get("symbol") || "").trim();
-      const long_exchange = noQuery
-        ? "lighter"
-        : (sp.get("long_exchange") || "").trim();
-      const short_exchange = noQuery
-        ? "hyperliquid"
-        : (sp.get("short_exchange") || "").trim();
-      if (!symbol || !long_exchange || !short_exchange) {
-        sendJson(
-          res,
-          method,
-          400,
-          {
-            error: "missing_required_parameters",
-            required: ["symbol", "long_exchange", "short_exchange"],
-          },
-          10
-        );
-        return true;
-      }
+      const symbol =
+        (sp.get("symbol") ?? sp.get("symbols")?.split(",")[0] ?? "").trim() ||
+        "BTC";
+      const long_exchange =
+        (sp.get("long_exchange") ?? sp.get("long_venue") ?? "").trim() ||
+        "lighter";
+      const defaultShort =
+        long_exchange.toLowerCase() === "hyperliquid" ? "binance" : "hyperliquid";
+      const short_exchange =
+        (sp.get("short_exchange") ?? sp.get("short_venue") ?? "").trim() ||
+        defaultShort;
+      const holdingHoursAlias = parseNum(sp.get("holding_hours"));
+      const resolvedHoldingMins =
+        parseNum(sp.get("expected_holding_mins")) ??
+        (holdingHoursAlias !== undefined ? holdingHoursAlias * 60 : 60);
       onEvent("rest:simulate-pnl", [symbol.toUpperCase()]);
       const data = await cloud.simulateNetPnl({
         symbol,
@@ -723,7 +707,8 @@ export async function handleOpenApiRestRequest(
           parseNum(
             sp.get("per_leg_usdt") ??
               sp.get("notional_per_leg_usdt") ??
-              sp.get("notional_usdt"),
+              sp.get("notional_usdt") ??
+              sp.get("notional_usd"),
             1000
           )!
         ),
@@ -733,7 +718,7 @@ export async function handleOpenApiRestRequest(
         ),
         expected_holding_mins: Math.min(
           10080,
-          Math.max(0, Math.trunc(parseNum(sp.get("expected_holding_mins"), 60)!))
+          Math.max(0, Math.trunc(resolvedHoldingMins))
         ),
         target_exit_spread_pct: parseNum(sp.get("target_exit_spread_pct")),
         long_fee_bps: parseNum(sp.get("long_fee_bps")),
