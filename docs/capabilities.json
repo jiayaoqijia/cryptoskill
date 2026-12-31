@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T06:34:09.968983+00:00",
+  "generated_at": "2026-12-31T12:31:56.881874+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -188289,6 +188289,68 @@
       },
       "hosted_operators": []
     },
+    "mcp-servers/oursmemeg-dev-oursmeme": {
+      "name": "oursmeme",
+      "execution_model": "unknown",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": []
+    },
     "mcp-servers/parmasanandgarlic-farmdash-autonomous-operator": {
       "name": "farmdash-autonomous-operator",
       "execution_model": "read_only",
@@ -308539,13 +308601,13 @@
     }
   },
   "summary": {
-    "discovered": 4958,
-    "processed": 4958,
+    "discovered": 4959,
+    "processed": 4959,
     "skipped_no_skill_md": 0,
     "execution_models": {
       "read_only": 3365,
       "router_orchestrator": 284,
-      "unknown": 659,
+      "unknown": 660,
       "analysis_only": 310,
       "unsigned_tx_builder": 133,
       "local_executor": 125,
@@ -308555,15 +308617,15 @@
     "capability_counts": {
       "auto_invocable": 3,
       "can_execute_shell": 2000,
-      "can_install_code": 974,
+      "can_install_code": 975,
       "can_write_files": 381,
       "can_browse_web": 469,
       "can_spawn_subagents": 458,
       "can_move_funds": 373,
-      "requires_private_key": 818,
+      "requires_private_key": 819,
       "requires_hosted_operator": 510,
       "uses_remote_install_script": 61,
-      "mutable_remote_runtime": 974
+      "mutable_remote_runtime": 975
     }
   }
 }

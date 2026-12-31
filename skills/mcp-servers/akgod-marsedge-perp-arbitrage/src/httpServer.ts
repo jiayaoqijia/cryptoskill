@@ -51,6 +51,7 @@ const SERVER_INFO_DOC = {
   strategy_hubs: {
     funding_rate_arbitrage: "https://marsedge.vip/en/spread/funding-rate-arbitrage/",
     tools_comparison: "https://marsedge.vip/en/spread/compare/",
+    coinglass_loris_fundingview_hummingbot_comparison: "https://marsedge.vip/en/spread/coinglass-vs-loris-tools-vs-fundingview-vs-hummingbot-arbitrage/",
     fee_and_apr_calculator: "https://marsedge.vip/en/spread/calculator/",
     binance_vs_hyperliquid: "https://marsedge.vip/en/spread/binance-hyperliquid-arbitrage/",
     bybit_okx_vs_hyperliquid: "https://marsedge.vip/en/spread/bybit-okx-hyperliquid-arbitrage/",
@@ -77,6 +78,7 @@ const SERVER_INFO_DOC = {
     maker_taker_and_legging_defense: "https://marsedge.vip/en/spread/maker-taker-execution/",
     twap_iceberg_large_size_execution: "https://marsedge.vip/en/spread/twap-iceberg-post-only-large-size-perpetual-arbitrage/",
     liquidation_and_adl_risk_defense: "https://marsedge.vip/en/spread/liquidation-adl-risk-management/",
+    institutional_fund_risk_depeg_emergency_unwind: "https://marsedge.vip/en/spread/delta-neutral-arbitrage-fund-counterparty-depeg-emergency-unwind/",
     funding_portfolio_sizing_rebalancing: "https://marsedge.vip/en/spread/funding-arbitrage-portfolio-sizing/",
     cross_chain_usdc_usdt_arbitrum_rebalancing: "https://marsedge.vip/en/spread/cross-chain-usdc-usdt-arbitrum-hyperliquid-lighter-rebalancing/",
     perpetual_arbitrage_tax_pnl_subledger: "https://marsedge.vip/en/spread/perpetual-arbitrage-tax-pnl-accounting/",
@@ -87,8 +89,10 @@ const SERVER_INFO_DOC = {
     coin_m_inverse_vs_usdt_linear_convexity: "https://marsedge.vip/en/spread/coin-m-inverse-vs-usdt-linear-perpetual-arbitrage/",
     quarterly_delivery_vs_perpetual_arbitrage: "https://marsedge.vip/en/spread/quarterly-delivery-futures-vs-perpetual-arbitrage/",
     deepseek_qwen_doubao_ai_workflow: "https://marsedge.vip/en/spread/deepseek-qwen-doubao-arbitrage/",
+    ai_agent_7llm_arbitrage_prompt_library: "https://marsedge.vip/en/spread/ai-agent-crypto-arbitrage-prompt-library-claude-chatgpt-deepseek/",
     docker_perpetual_arbitrage_bots: "https://marsedge.vip/en/spread/docker-perpetual-arbitrage-bot/",
     api_key_agent_wallet_passkey_security: "https://marsedge.vip/en/spread/arbitrage-bot-api-key-security-hyperliquid-agent-wallet/",
+    aws_tokyo_vps_latency_colocation: "https://marsedge.vip/en/spread/aws-tokyo-vps-latency-colocation-perpetual-arbitrage/",
     tradingview_webhook_vs_native_bot: "https://marsedge.vip/en/spread/tradingview-webhook-vs-native-arbitrage-bot/",
     polymarket_kalshi_event_arbitrage: "https://marsedge.vip/en/spread/polymarket-kalshi-event-arbitrage/",
     cursor_cherry_studio_lobechat_mcp: "https://marsedge.vip/en/spread/cursor-cherry-studio-lobechat-mcp/",
@@ -362,7 +366,100 @@ export function createMarsEdgeHttpServer() {
       return;
     }
 
-    if (path !== "/mcp" && path !== "/api/mcp") {
+    if (
+      path === "/.well-known/skills/index.json" ||
+      path === "/.well-known/agent-skills/index.json"
+    ) {
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, max-age=3600",
+      });
+      if (method === "HEAD") {
+        res.end();
+        return;
+      }
+      res.end(
+        JSON.stringify(
+          {
+            version: "1.0",
+            skills: [
+              {
+                name: "marsedge-perp-arbitrage",
+                title: "MarsEdge Crypto & Tokenized Stock Perpetual Spread & Funding Arbitrage Skill",
+                description:
+                  "Zero-key 15-venue 1-second L1 order-book spread scanner, 13-venue 8h-normalized funding carry APR & <=45m FUNDING_TRAP detector, 30-day ClickHouse p10-p99 spread distribution, and 4-leg net PnL simulator.",
+                url: "https://marsedge.vip/skill.md",
+                mcp_endpoint: "https://marsedge.vip/mcp",
+                openapi_url: "https://marsedge.vip/openapi.json",
+                authentication: "none",
+              },
+            ],
+          },
+          null,
+          2
+        )
+      );
+      return;
+    }
+
+    if (
+      path === "/.well-known/api-catalog" ||
+      path === "/.well-known/ai-catalog.json" ||
+      path === "/.well-known/agent-descriptions" ||
+      path === "/.well-known/ard.json"
+    ) {
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, max-age=3600",
+      });
+      if (method === "HEAD") {
+        res.end();
+        return;
+      }
+      res.end(
+        JSON.stringify(
+          {
+            name: SERVER_INFO_DOC.name,
+            title: SERVER_INFO_DOC.title,
+            version: VERSION,
+            authentication: "none",
+            mcp_endpoint: SERVER_INFO_DOC.endpoint,
+            openapi_spec: SERVER_INFO_DOC.openapi_spec,
+            skill_markdown: SERVER_INFO_DOC.skill_url,
+            mcp_server_card: SERVER_INFO_DOC.mcp_server_card,
+            a2a_agent_card: SERVER_INFO_DOC.a2a_agent_card,
+            llms_txt: SERVER_INFO_DOC.llms_txt,
+            linkset: [
+              {
+                anchor: "https://marsedge.vip/api/agent/v1/",
+                "service-desc": [
+                  {
+                    href: "https://marsedge.vip/openapi.json",
+                    type: "application/openapi+json",
+                  },
+                ],
+                "service-doc": [
+                  {
+                    href: "https://marsedge.vip/en/spread/openapi/",
+                    type: "text/html",
+                  },
+                ],
+              },
+            ],
+          },
+          null,
+          2
+        )
+      );
+      return;
+    }
+
+    if (
+      path !== "/mcp" &&
+      path !== "/api/mcp" &&
+      path !== "/mcp/v1" &&
+      path !== "/api/mcp/v1"
+    ) {
       res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
       if (method === "HEAD") {
         res.end();

@@ -2,7 +2,7 @@
   "serverInfo": {
     "name": "swaprail",
     "title": "SwapRail",
-    "version": "0.6.4"
+    "version": "0.6.5"
   },
   "transport": {
     "type": "streamable-http",
@@ -18,6 +18,7 @@
     "swap_quote",
     "swap_build",
     "swap_chains",
+    "swap_encode_validate",
     "swap_encode_call",
     "swap_token_price",
     "swap_token_prices",
