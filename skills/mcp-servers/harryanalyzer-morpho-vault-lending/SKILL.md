@@ -43,6 +43,23 @@ Use this skill when an agent wants to compare Morpho lending vaults, inspect a w
    - Check `warning_level`, `warnings`, `transactions[]`, and (on withdraw) `simulation.passed`. If `simulation.passed` is `false` or `null`, do not assume the exit will succeed.
    - The user's own wallet signs and broadcasts; funds move directly between the user's wallet and the Morpho vault.
 
+## Solana: Kamino Earn Vaults (`chain=solana`)
+
+The same four tools and routes work on Solana with `chain=solana`, a Kamino Earn vault address and a Solana wallet (Base58, case-sensitive):
+
+```text
+GET https://analyzer.finance/api/v1/agent-sales/x402/lend-vaults?chain=solana&asset=USDC&sort=apy&limit=5
+GET https://analyzer.finance/api/v1/agent-sales/x402/lend-deposit?chain=solana&vault=<vault>&wallet=<wallet>&amount=5000000
+GET https://analyzer.finance/api/v1/agent-sales/x402/lend-position?chain=solana&vault=<vault>&wallet=<wallet>
+GET https://analyzer.finance/api/v1/agent-sales/x402/lend-withdraw?chain=solana&vault=<vault>&wallet=<wallet>&amount=max
+```
+
+- `amount` stays in atomic units of the vault token (`5000000` = 5 USDC, `1000000000` = 1 SOL). A SOL vault takes SOL from the wallet: the transaction wraps it.
+- The deposit and the withdraw answer hold **one unsigned versioned transaction in base64** at `transactions[0].transaction`. The transaction service of Kamino builds it. Analyzer delivers it only after it checked every instruction: one signer (the wallet), the vault and the amount of the request, the token accounts of the wallet itself, and no other transfer. `transactions[0].instructions` lists the decoded steps.
+- The transaction holds a recent blockhash: sign and send it within about one minute, or ask again. No approval step exists on Solana. The wallet pays the network fee in SOL.
+- Rates, sizes, share price and the position come from the Kamino API. `withdrawable_now` is `null` on Solana; `simulation.passed` of the withdraw says if it works now.
+- Anyone can create a Kamino vault. Check `total_assets.usd`, the fees and the warnings before a deposit.
+
 ## Wallet & Safety Rules
 
 - Connect via MCP (`https://analyzer.finance/api/v1/agent-sales/mcp` or `npx -y analyzer-agent-mcp`), `X-Credit-Token`, or `x402 v2` across 9 mainnet chains.

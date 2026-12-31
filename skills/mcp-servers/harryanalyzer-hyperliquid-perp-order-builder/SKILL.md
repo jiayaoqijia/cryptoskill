@@ -35,6 +35,16 @@ Use this skill when an agent needs to inspect a Hyperliquid account, calculate r
    - Review `warnings`, `expires_at`, and order size/price before signing the returned EIP-712 payload locally.
    - Submit the returned exchange body directly to Hyperliquid from your own agent/wallet.
 
+## Solana: Pacifica (`venue: "pacifica"`)
+
+Every tool and route above also takes `venue: "pacifica"` for Pacifica, a perp venue on Solana. `wallet` is then the Solana address of the account (Base58, case-sensitive), and `GET /perps/account` takes `&venue=pacifica`.
+
+- The answer holds `sign.message`, the exact text to sign with the Solana key (Ed25519, `signMessage`), and `submit.body` with a place for the Base58 signature. Post the body to `submit.url` unchanged.
+- `size` must be a multiple of the lot size and a price a multiple of the tick size of the market; a wrong value is rejected with `422` and the nearest valid value.
+- A `stop_market` or `take_profit_market` order is set on an open position and its `side` is the closing side. `build_perp_leverage` sets the leverage only; the margin mode is not changed.
+- Pacifica takes a message only from an account that made its first deposit on the venue. `GET /api/v1/agent-sales/perps` says if Pacifica mainnet is open on Analyzer; the Pacifica testnet is open.
+- A builder fee applies on Pacifica only when `fee.builder` in the answer names a builder code.
+
 ## Wallet & Safety Rules
 
 - Connect via MCP (`https://analyzer.finance/api/v1/agent-sales/mcp` or `npx -y analyzer-agent-mcp`) or HTTP (`https://analyzer.finance/api/v1/agent-sales/perps`).

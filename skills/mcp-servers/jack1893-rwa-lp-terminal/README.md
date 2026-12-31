@@ -27,25 +27,25 @@ Built for AI agents (Antigravity, ChatGPT, Codex, Claude, Cursor, Windsurf, Open
 ### Live Daily RWA LP Leaderboard (Auto-Updated via GitHub Actions)
 
 <!-- LIVE-POOLS-START -->
-> Last auto-sync: **2026-12-30 16:45 UTC** · Source: [`https://rwalp.app/ai`](https://rwalp.app/ai) & [`https://rwalp.app/api/pools.json`](https://rwalp.app/api/pools.json) (all fees are Net LP Fees after live protocol fee switches).
+> Last auto-sync: **2026-12-31 17:07 UTC** · Source: [`https://rwalp.app/ai`](https://rwalp.app/ai) & [`https://rwalp.app/api/pools.json`](https://rwalp.app/api/pools.json) (all fees are Net LP Fees after live protocol fee switches).
 
 **Top 5 Wide V3 Pools (TVL >= $20K · Passive ±20% Net `$/1k`)**
 
 | Pair | Chain | Venue | TVL | 24h $/1k | 7d $/1k | Conc | Proto Cut | AI Brief |
 | --- | --- | --- | ---: | ---: | ---: | --- | ---: | --- |
-| [COINx/USDC](https://rwalp.app/stock/coin) | solana | Raydium | $682.0K | $44.79 | **$61.33** | 2.2x | 16% | [Brief](https://rwalp.app/ai/coin) |
-| [SPCXon/WETH](https://rwalp.app/stock/spcx) | ethereum | Uniswap V3 | $1.20M | $1.79 | **$31.91** | 1x | 16.67% | [Brief](https://rwalp.app/ai/spcx) |
-| [HOODx/USDC](https://rwalp.app/stock/hood) | solana | Raydium | $754.7K | $1.50 | **$21.81** | 1.5x | 16% | [Brief](https://rwalp.app/ai/hood) |
-| [SPCXon/USDC](https://rwalp.app/stock/spcx) | ethereum | Uniswap V3 | $27.1K | $6.18 | **$20.87** | 7.4x | 16.67% | [Brief](https://rwalp.app/ai/spcx) |
-| [TSLAB/USDT](https://rwalp.app/stock/tsla) | bsc | PancakeSwap V3 | $28.9K | $2.37 | **$17.65** | 11x | 32% | [Brief](https://rwalp.app/ai/tsla) |
+| [SPCXon/WETH](https://rwalp.app/stock/spcx) | ethereum | Uniswap V3 | $1.20M | $1.66 | **$30.16** | 1x | 16.67% | [Brief](https://rwalp.app/ai/spcx) |
+| [TSLAB/USDT](https://rwalp.app/stock/tsla) | bsc | PancakeSwap V3 | $29.0K | $3.64 | **$20.72** | 11x | 32% | [Brief](https://rwalp.app/ai/tsla) |
+| [SPCXon/USDC](https://rwalp.app/stock/spcx) | ethereum | Uniswap V3 | $27.0K | $1.40 | **$17.78** | 7.4x | 16.67% | [Brief](https://rwalp.app/ai/spcx) |
+| [BNCB/USDT](https://rwalp.app/stock/bnc) | bsc | PancakeSwap V3 | $68.3K | $1.39 | **$16.92** | 0.3x | 34% | [Brief](https://rwalp.app/ai/bnc) |
+| [MSTR/USDG](https://rwalp.app/stock/mstr) | robinhood | Aero | $29.7K | $4.72 | **$15.04** | 18x | 0% | [Brief](https://rwalp.app/ai/mstr) |
 
 **Top 3 Metric Oracle AMM Pools (0% Fixed Fee · 7d 5m Post-Trade Markout)**
 
 | Pair | Chain | TVL | 24h Vol | 7d Markout $/1k | 7d Total Markout |
 | --- | --- | ---: | ---: | ---: | ---: |
-| [USO/USDG](https://rwalp.app/stock/uso) | robinhood | $2.5K | $172.8K | **+$168.76** | +$421.44 |
-| [BNCB/USDT](https://rwalp.app/stock/bnc) | bsc | $7.6K | $183.2K | **+$41.65** | +$318.44 |
-| [BNCB/USDT](https://rwalp.app/stock/bnc) | bsc | $3.7K | $19.9K | **+$35.80** | +$132.39 |
+| [BNCB/USDT](https://rwalp.app/stock/bnc) | bsc | $7.9K | $66.8K | **+$29.93** | +$267.32 |
+| [BNCB/USDT](https://rwalp.app/stock/bnc) | bsc | $3.7K | $24.6K | **+$29.83** | +$141.30 |
+| [BNCB/USDT](https://rwalp.app/stock/bnc) | bsc | $203.7K | $1.07M | **+$20.97** | +$4292.85 |
 <!-- LIVE-POOLS-END -->
 
 ### Embeddable Live Yield Badges (SVG)

@@ -21,11 +21,11 @@ This skill tells you how to use it well: check for free, show the price, pay onl
 | `derivatives` | Funding, open interest, basis and funding-rate gaps across 7 perpetual venues | $0.05 |
 | `token_security` | A scam-risk check of an EVM, Arc or Solana token before a swap: a warning level (none, warning, severe) and each finding. It warns, and the buyer decides | $0.02 |
 | `prediction_arb` | Polymarket and Kalshi price gaps, search and 24-hour movers | $0.05 |
-| `address_risk`, `seller_check` | Flags of one EVM address, or a read of another x402 seller before a payment. Findings only | $0.01 |
+| `address_risk`, `seller_check` | Flags of one EVM or Solana address, or a read of another x402 seller before a payment. Findings only | $0.01 |
 | `funding`, `indicators`, `movers`, `prediction_search`, `yields` | Funding of one coin on each venue, indicator values, market movers, prediction markets by text, DeFi pools by yield | $0.01 |
 | `correlation`, `market_regime` | Correlation and risk of 2 to 10 markets, or one read of the whole market | $0.02 |
 | `stablecoins`, `gas` | Stablecoin prices and peg deviation, or gas price and USD cost on 8 EVM chains | $0.005 |
-| `lend_vaults`, `lend_position` | Morpho V1/V1.1/V2 lending vaults for a token & chain (TVL, 7d/30d net APY, fee), or on-chain wallet position & withdrawable liquidity (7 chains) | $0.01 |
+| `lend_vaults`, `lend_position` | Morpho V1/V1.1/V2 lending vaults for a token & chain (TVL, 7d/30d net APY, fee), or on-chain wallet position & withdrawable liquidity (7 chains); Kamino Earn vaults on Solana with `chain=solana` | $0.01 |
 | `lend_deposit`, `lend_withdraw` | Unsigned `approve` and ERC-4626 `deposit` / `withdraw` / `redeem` transactions for the buyer's wallet (zero custody, 0% yield share) | $0.02 |
 | `stock_quote`, `stock_indicators`, `stock_correlation` | Yahoo Finance stock, ETF and index quotes ($0.005, 1–5 tickers), closed-candle indicators ($0.01, `1h`/`1d`/`1w`), and correlation/beta matrix ($0.02, 2–10 tickers) | $0.005 – $0.02 |
 | `predict_order` | Unsigned Polymarket CLOB order, EIP-712 typed data (EOA / Proxy / Safe / Deposit Wallet) and POST body | $0.02 |
@@ -168,9 +168,9 @@ GET /x402/prediction-search?query=fed+rate                    Polymarket and Kal
 GET /x402/yields?asset=USDC&chain=base                        DeFi pools by yield
 GET /x402/stablecoins                                         stablecoin prices and peg deviation
 GET /x402/gas                                                 gas price and USD cost on 8 EVM chains
-GET /x402/address-risk?chain=base&address=0x...               flags of one EVM address
+GET /x402/address-risk?chain=base&address=0x...               flags of one EVM or Solana address
 GET /x402/seller-check?url=https://...                        another x402 seller, read before a payment
-GET /x402/lend-vaults?chain=base&asset=USDC                   Morpho lending vaults with 7d/30d net APY
+GET /x402/lend-vaults?chain=base&asset=USDC                   Morpho vaults (Kamino Earn with chain=solana), 7d/30d APY
 GET /x402/lend-deposit?chain=base&vault=0x...&wallet=0x...&amount=5000000
 GET /x402/lend-position?chain=base&vault=0x...&wallet=0x...
 GET /x402/lend-withdraw?chain=base&vault=0x...&wallet=0x...&amount=max

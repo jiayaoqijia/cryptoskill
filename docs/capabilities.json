@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T12:31:56.881874+00:00",
+  "generated_at": "2026-12-31T18:26:10.015251+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -170402,7 +170402,7 @@
     },
     "mcp-servers/harryanalyzer-morpho-vault-lending": {
       "name": "morpho-vault-lending",
-      "execution_model": "unsigned_tx_builder",
+      "execution_model": "local_executor",
       "capabilities": {
         "auto_invocable": {
           "value": null,
@@ -170440,7 +170440,7 @@
           "source": "extracted"
         },
         "requires_private_key": {
-          "value": false,
+          "value": true,
           "confidence": "medium",
           "source": "extracted"
         },
@@ -308609,8 +308609,8 @@
       "router_orchestrator": 284,
       "unknown": 660,
       "analysis_only": 310,
-      "unsigned_tx_builder": 133,
-      "local_executor": 125,
+      "unsigned_tx_builder": 132,
+      "local_executor": 126,
       "installer_bootstrap": 60,
       "custodial_executor": 22
     },
@@ -308622,7 +308622,7 @@
       "can_browse_web": 469,
       "can_spawn_subagents": 458,
       "can_move_funds": 373,
-      "requires_private_key": 819,
+      "requires_private_key": 820,
       "requires_hosted_operator": 510,
       "uses_remote_install_script": 61,
       "mutable_remote_runtime": 975
