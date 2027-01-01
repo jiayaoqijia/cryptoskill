@@ -114,7 +114,7 @@ The full input schema is in the docstring of `scripts/labels.py`. Inputs:
       change settings to improve results, and count every setting tried as a trial
 - [ ] Check the label balance by regime and the dropped_* counts
 - [ ] Meta-labels: score only out-of-sample probabilities (purged CV, book ch. 7)
-- [ ] Pass label_start / label_end to point-in-time-audit (purge and embargo)
+- [ ] Pass label start / end times to purged-cross-validation (purge and embargo)
 - [ ] Report (section 6)
 ```
 
@@ -182,8 +182,8 @@ The full input schema is in the docstring of `scripts/labels.py`. Inputs:
 These come from the book and are not computed here:
 - **Sample weights:** uniqueness, return attribution, time decay, class weights.
 - **The sequential bootstrap:** both in ch. 4.
-- **Averaging active bets and discretising sizes:** ch. 10.
-- **Purged and embargoed cross-validation:** ch. 7, and `point-in-time-audit`.
+- **Averaging active bets and discretising sizes:** ch. 10, in `bet-sizing`.
+- **Purged and embargoed cross-validation:** ch. 7, and `purged-cross-validation`.
 
 The book notes that return-attribution weights don't work with a neutral (0) class. That is a reason to think twice about `vertical_label: "zero"`.
 

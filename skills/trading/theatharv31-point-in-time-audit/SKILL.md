@@ -42,7 +42,7 @@ For each fitted or chosen element, confirm it uses only information up to its ow
 
 ## 4. Purge and embargo overlapping labels
 
-When labels span time, cross-validation leaks through overlapping windows (López de Prado, 2018, ch. 7). Use the helper's `purge` section to list the training samples whose label window overlaps the test window (purge), and those starting within the embargo period after it (embargo).
+When labels span time, cross-validation leaks through overlapping windows (López de Prado, 2018, ch. 7). Use the helper's `purge` section to list the training samples whose label window overlaps the test window (purge), and those starting within the embargo period after it (embargo). This checks one test window; to build whole k-fold, walk-forward or CPCV splits, or audit existing ones, use `purged-cross-validation`.
 
 ```json
 {"purge": {"test_start": "...", "test_end": "...", "embargo_seconds": 86400,

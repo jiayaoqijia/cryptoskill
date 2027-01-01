@@ -17,6 +17,7 @@ The correction is only as honest as the family it is given.
 - **Include earlier rounds.** If the test period was looked at and the strategy changed afterwards, that period is now development data.
 - **Note dependence.** Variants that differ only slightly are strongly correlated. Bonferroni and Holm stay valid but become conservative. Say so.
 - **If the full history of trials is lost, say so.** A table of winners only can't support a claim about the whole search.
+- **A log of every backtest** (`backtest-pitfalls`, `trials` section) gives N and V and writes the `sharpe` input for section 3.
 
 ## 2. Fixed family with p-values: adjust them
 
