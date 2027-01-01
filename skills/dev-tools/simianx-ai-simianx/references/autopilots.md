@@ -80,7 +80,11 @@ below resumes from the event cursor and checks `expires_at`, when present, befor
 | `limit` | ≤ 200 |
 | `stream=1` | server-sent events instead (`id:` = cursor, `event:` = type; `event: reconnect` → reconnect with the last id) |
 
-Event types: `autopilot.started`, `autopilot.stopped` (`data.reason`: requested | insufficient_points), `autopilot.paused_budget`,
+Event types: `autopilot.started`, `autopilot.stopped` (`data.reason`: requested | insufficient_points | budget_exceeded), `autopilot.paused_budget`
+(`data.remaining_points` when the account's points ran out; `data.reason: budget_exceeded` with `window` today | month,
+`budget_points`, `key`, `key_name`, `budget_resets_at` and `edit_key_url` when the key that started it spent its own
+budget: the account may still have points; say which key and when it starts over; it does not restart by itself; a
+key the user revoked caps nothing),
 `autopilot.config_updated`, `autopilot.action` (what the API was told to do by hand: `data.action`, `data.agent` for runs), `analysis.completed` (`data.agent`, `data.conclusion`, `data.proposal` for the decision agent, `data.points`),
 `analysis.failed`, `signal.fired` (a long/short proposal: side, confidence, entry_price, stop_loss, take_profit; `expires_at` set),
 `position.changed` (`data.operation`: open | add | reduce | close | close_and_reverse | update_sl | update_tp | update_both |
@@ -94,7 +98,8 @@ Cursors are stable for 7 days (the stream holds the recent tail; older cursors a
 - `GET /v1/autopilots/{id}/analyses?agent=decision&limit=20&before=<timestamp>&include=text`
   (rows with `agent: "gate"` are decision candles that were skipped: by the timing gate, chase protection or
   `extension_guard`; `?agent=decision` lists them with the decisions. `gate` is not a filter value of
-  its own: `?agent=gate` is 400 `invalid_parameter`)
+  its own: `?agent=gate` is 400 `invalid_parameter`). `before` pages back: pass the `cursor` the last page
+  returned, or a time in unix seconds, unix milliseconds or ISO 8601 (`2026-12-17T11:10:00Z`).
 - `GET /v1/autopilots/{id}/positions?status=open|closed&limit=20` (positions with their operations; the AI's hold checks
   are summed per position as `holds` and `last_hold`, `include=holds` lists them all)
 - `GET /v1/autopilots/{id}` and `…/positions` also carry `data.capital`: the paper balance it started with and what it

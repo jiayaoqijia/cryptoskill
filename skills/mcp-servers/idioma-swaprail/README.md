@@ -1,6 +1,6 @@
 # SwapRail
 
-**Public address (v0.6.5):** The canonical public URL is https://swaprail.txguard.app. The previous URL https://swaprail.aiutino-sfida.workers.dev still works with the same service, prices, and credits. TxGuard is at https://txguard.app; https://txguard.aiutino-sfida.workers.dev also still works.
+**Public address (v0.6.6):** The canonical public URL is https://swaprail.txguard.app. The previous URL https://swaprail.aiutino-sfida.workers.dev still works with the same service, prices, and credits. TxGuard is at https://txguard.app; https://txguard.aiutino-sfida.workers.dev also still works.
 
 Non-custodial best-price token swaps and micro-priced **x402 v2** DeFi endpoints on 10 EVM chains, for people and AI agents. **Remote MCP server, REST API, x402 v2 provider, and web app. No account, no API key.**
 
@@ -95,7 +95,7 @@ Includes 3 ready-to-run skills (`swaprail-safe-swap`, `swaprail-token-prices`, `
 - **Coinbase AgentKit:** `adapters/agentkit-swaprail-provider.ts`
 - **Vercel AI SDK:** `adapters/vercel-ai-swaprail.ts`
 
-## Batch calldata encoding and free validation (v0.6.5)
+## Batch calldata encoding and free validation (v0.6.6)
 
 - POST https://swaprail.txguard.app/v1/encode-validate validates a single request or a batch for free and returns the exact price. It does not return calldata.
 - POST https://swaprail.txguard.app/v1/encode-call costs 0.001 USDC (1 credit) for one call, or 0.003 USDC (3 credits) for 2-10 calls sent together in `calls`.

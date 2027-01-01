@@ -46,7 +46,7 @@ Open `ws_url` with the same key the session was created with:
 
 ```
 Authorization: Bearer simx_live_…        (header; no Origin header is needed for a key)
-X-SimianX-Skill: 1.0.22
+X-SimianX-Skill: 1.0.23
 ```
 
 A reconnect needs no cursor: the session's unacked frames come first (`data.replay: true`). Every frame is JSON:
@@ -105,6 +105,9 @@ open for presence. `scripts/follow_run.py live <id>` is the HTTP fallback (`refe
   an unknown key, or a key without the `analysis:run` scope (the close reason says which): do not reconnect. Read `GET /v1/live/sessions/{id}`; if it is `ended`, tell
   the user why (`ended_reason`) and offer a new session or an autopilot.
 - A `session_end` frame (reason `stopped`, `agent_left`, `never_connected`) also means the session is over.
+- **Close 1008** = one address sent too much over all its sockets (more than 600 frames or 256 KB in 10 seconds, or more
+  than 60 sockets open), **1009** = one frame over 64 KB. Send nothing but `{"ack": id}` frames and keep one socket per
+  session; wait 10 s before you reconnect, and do not reconnect in a loop.
 - Never send pings or keep-alives; the open socket is your presence.
 
 ## What to say

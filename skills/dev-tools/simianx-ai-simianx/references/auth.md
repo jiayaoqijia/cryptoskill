@@ -32,7 +32,9 @@ GET /v1/auth/link/{link_id}?wait=30        # long-poll: returns at once on a dec
 ```
 
 `approved` is answered once: the token is deleted the moment you read it. `expired` also covers an unknown link id
-and a result that was already collected. A link lives **24 hours**, and an approved key that you have not collected
+and a result that was already collected. A path that holds no link id at all (`/v1/auth/link/=30`: PowerShell read
+`$id?wait=30` as a variable `id?wait`; write `${id}?wait=30`) is `400 link_id_invalid`: fix the address and poll
+the same link, do not create a new one. A link lives **24 hours**, and an approved key that you have not collected
 yet waits **24 hours** too, so a user who approves and comes back to you later still gets through: keep the
 `link_id` and poll the same link again on their next message; do not create a new one. Keep calling
 `?wait=30` back to back until the status is decided; each call's `notify` tells you what to do next. If your platform

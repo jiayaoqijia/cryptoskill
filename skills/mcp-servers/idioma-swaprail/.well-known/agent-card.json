@@ -2,9 +2,11 @@
   "name": "SwapRail",
   "description": "Non-custodial best-price EVM token swaps, ultra-fast ABI calldata encoding, batch token pricing, prepaid Credit Pass, and micro-priced x402 v2 DeFi endpoints across 10 chains for AI agents. MCP + A2A + REST + x402, live TxGuard pre-sign safety.",
   "url": "https://swaprail.txguard.app/a2a",
-  "version": "0.6.5",
+  "version": "0.6.6",
   "protocolVersion": "0.3.0",
   "documentationUrl": "https://swaprail.txguard.app/docs",
+  "x402Discovery": "https://swaprail.txguard.app/.well-known/x402",
+  "securityTxt": "https://swaprail.txguard.app/.well-known/security.txt",
   "iconUrl": "https://swaprail.txguard.app/logo-400.png",
   "provider": {
     "organization": "SwapRail",
