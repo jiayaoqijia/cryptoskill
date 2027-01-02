@@ -1,21 +1,21 @@
 ---
 name: crypto-token-risk-check
-description: Check an EVM, Arc or Solana token for honeypot signs, buy/sell taxes, impersonator risk and DEX liquidity ($0.02), screen a recipient wallet address ($0.01), inspect another x402 seller before paying ($0.01), or get a free Relay swap/bridge quote with built-in receiving-token risk warnings via Analyzer Finance. Free validation and swap quotes; risk checks are paid per call over x402 v2 (9 mainnet chains) or X-Credit-Token.
+description: Check an EVM, Arc or Solana token for honeypot signs, buy/sell taxes, impersonator risk and DEX liquidity ($0.02), screen a recipient EVM or Solana wallet address ($0.01), inspect another x402 seller before paying ($0.01), or get a free LI.FI swap/bridge quote with built-in receiving-token risk warnings via Analyzer Finance. Free validation and swap quotes; risk checks are paid per call over x402 v2 (9 mainnet chains) or X-Credit-Token.
 license: MIT
 ---
 
 # Crypto Token, Wallet & Seller Risk Check
 
-Use this skill before an agent swaps a token, transfers funds to an unknown EVM address, or pays another x402 seller. Analyzer Finance returns objective findings and a `warning_level` (`none`, `warning`, `severe`) — it warns and the caller decides. It never guarantees a token or address is safe and never submits transactions on your behalf.
+Use this skill before an agent swaps a token, transfers funds to an unknown EVM or Solana address, or pays another x402 seller. Analyzer Finance returns objective findings and a `warning_level` (`none`, `warning`, `severe`) — it warns and the caller decides. It never guarantees a token or address is safe and never submits transactions on your behalf.
 
 ## Endpoints & MCP Tools
 
 | Task | MCP Tool | HTTP Route | Price |
 |---|---|---|---|
 | Token scam-risk & DEX liquidity (EVM, Arc, Solana) | `buy_token_security` | `GET /api/v1/agent-sales/x402/token-security` | `$0.02` |
-| EVM wallet address risk (GoPlus sanctions/phishing/scam) | `buy_address_risk` | `GET /api/v1/agent-sales/x402/address-risk` | `$0.01` |
+| EVM or Solana wallet address risk (GoPlus sanctions/phishing/scam) | `buy_address_risk` | `GET /api/v1/agent-sales/x402/address-risk` | `$0.01` |
 | Inspect another x402 seller before paying it | `buy_seller_check` | `GET /api/v1/agent-sales/x402/seller-check` | `$0.01` |
-| Free Relay swap/bridge quote + token check | `quote_swap` | `POST /api/v1/agent-sales/swap/quote` | Free (`35 bps` swap fee) |
+| Free LI.FI swap/bridge quote + token check (Relay paused) | `quote_swap` | `POST /api/v1/agent-sales/swap/quote` | Free (`35 bps` swap fee) |
 | Free validation & live prices | `list_offers`, `validate_input` | `GET /api/v1/agent-sales/catalog` | Free |
 
 ## Workflow

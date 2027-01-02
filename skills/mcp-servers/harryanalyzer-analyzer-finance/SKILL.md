@@ -1,6 +1,6 @@
 ---
 name: analyzer-finance
-description: Test a crypto trading idea on history before risking money, run market & scam-risk checks, read stock/ETF indicators, or build non-custodial Morpho lending, Polymarket and Hyperliquid perp orders through the Analyzer Finance API (31 products & services, 56 MCP tools, 9 mainnet chains). Use this skill whenever the user wants to backtest a strategy or entry rule on crypto futures, tune stop-loss and take-profit levels, compare perpetual funding rates or open interest across 7 venues (Binance, Bybit, OKX, Bitget, Hyperliquid, dYdX, Lighter), check a token, wallet address or x402 seller for risk before a payment, read DeFi yields, Morpho vaults, stablecoin pegs, network fees, or stock/ETF quotes and correlations, scan closed-candle signals, look for Polymarket and Kalshi price gaps, or build unsigned Morpho, Polymarket, Hyperliquid perp, or Relay swap transactions. Validation, samples, swap quotes and perp builders are free; data and tests are paid per call in stablecoins over x402 v2 or via prepaid X-Credit-Token.
+description: Test a crypto trading idea on history before risking money, run market & scam-risk checks, read stock/ETF indicators, or build non-custodial Morpho/Kamino lending, Polymarket and Hyperliquid/Pacifica perp orders through the Analyzer Finance API (31 products & services, 56 MCP tools, 9 mainnet chains). Use this skill whenever the user wants to backtest a strategy or entry rule on crypto futures, tune stop-loss and take-profit levels, compare perpetual funding rates or open interest across 7 venues (Binance, Bybit, OKX, Bitget, Hyperliquid, dYdX, Lighter), check a token, wallet address or x402 seller for risk before a payment, read DeFi yields, Morpho or Kamino (Solana) vaults, stablecoin pegs, network fees, or stock/ETF quotes and correlations, scan closed-candle signals, look for Polymarket and Kalshi price gaps, or build unsigned Morpho/Kamino, Polymarket, Hyperliquid/Pacifica perp, or LI.FI swap transactions. Validation, samples, swap quotes and perp builders are free; data and tests are paid per call in stablecoins over x402 v2 or via prepaid X-Credit-Token.
 license: MIT
 ---
 
@@ -24,13 +24,13 @@ This skill tells you how to use it well: check for free, show the price, pay onl
 | `address_risk`, `seller_check` | Flags of one EVM or Solana address, or a read of another x402 seller before a payment. Findings only | $0.01 |
 | `funding`, `indicators`, `movers`, `prediction_search`, `yields` | Funding of one coin on each venue, indicator values, market movers, prediction markets by text, DeFi pools by yield | $0.01 |
 | `correlation`, `market_regime` | Correlation and risk of 2 to 10 markets, or one read of the whole market | $0.02 |
-| `stablecoins`, `gas` | Stablecoin prices and peg deviation, or gas price and USD cost on 8 EVM chains | $0.005 |
+| `stablecoins`, `gas` | Stablecoin prices and peg deviation, or network fees and USD cost on 8 EVM chains and Solana | $0.005 |
 | `lend_vaults`, `lend_position` | Morpho V1/V1.1/V2 lending vaults for a token & chain (TVL, 7d/30d net APY, fee), or on-chain wallet position & withdrawable liquidity (7 chains); Kamino Earn vaults on Solana with `chain=solana` | $0.01 |
 | `lend_deposit`, `lend_withdraw` | Unsigned `approve` and ERC-4626 `deposit` / `withdraw` / `redeem` transactions for the buyer's wallet (zero custody, 0% yield share) | $0.02 |
 | `stock_quote`, `stock_indicators`, `stock_correlation` | Yahoo Finance stock, ETF and index quotes ($0.005, 1–5 tickers), closed-candle indicators ($0.01, `1h`/`1d`/`1w`), and correlation/beta matrix ($0.02, 2–10 tickers) | $0.005 – $0.02 |
 | `predict_order` | Unsigned Polymarket CLOB order, EIP-712 typed data (EOA / Proxy / Safe / Deposit Wallet) and POST body | $0.02 |
 | `alerts_plan` | 7-day ($19) or 30-day ($79) alert plan: up to 50 rules across 8 rule kinds with signed HMAC webhooks and 30-day feed | $19 / $79 |
-| `perps/*`, `swap/quote`, `tools/position-size` | Free unsigned Hyperliquid mainnet/testnet perp order builders (`0.025%` venue fill builder fee), free Relay swap quote with receiving-token scam check (`35 bps` swap fee), and arithmetic position sizing | Free |
+| `perps/*`, `swap/quote`, `tools/position-size` | Free unsigned Hyperliquid and Pacifica (Solana) mainnet/testnet perp order builders (`0.025%` venue fill builder fee), free LI.FI swap quote with receiving-token scam check (`35 bps` swap fee; Relay temporarily paused), and arithmetic position sizing | Free |
 
 Prices can change. The live catalog is the source of truth, and the free validation call returns the exact price of a request. If a number in this file differs from the catalog, the catalog is right.
 
@@ -43,7 +43,7 @@ These limits decide whether the tool fits the job. State the ones that apply bef
 - **Sweeps.** Stop-loss and take-profit values are shared by long and short. One sweep holds 2 to 250 combinations.
 - **History.** One day to two years per request, counted in completed UTC days. Timeframes for tests are `5m`, `15m`, `30m`, `1h`, `4h` and `1d`.
 - **What a result is.** A historical, in-sample test (`"basis": "historical_in_sample"`). It is not a forecast and not advice. A loss, or zero trades, is a valid result.
-- **Non-custodial.** Analyzer never holds keys or funds and never submits an order to an exchange. Morpho lending, Polymarket order, Hyperliquid perp, and Relay swap endpoints return unsigned transactions or EIP-712 messages that the buyer's own wallet reviews, signs and broadcasts.
+- **Non-custodial.** Analyzer never holds keys or funds and never submits an order to an exchange. Morpho and Kamino lending, Polymarket order, Hyperliquid and Pacifica perp, and LI.FI swap endpoints return unsigned transactions or signed-message payloads that the buyer's own wallet reviews, signs and broadcasts.
 - **Terms.** A sale is final once payment settles. Output is licensed for internal analysis only, not for redistribution. Read the live terms before the first purchase.
 
 ## Workflow
@@ -80,7 +80,7 @@ Pick the route your host supports.
 |---|---|---|
 | MCP tools (56) | The host speaks MCP | Add `https://analyzer.finance/api/v1/agent-sales/mcp` (Streamable HTTP, `v1.6.0`), or run `npx -y analyzer-agent-mcp` (stdio). Free tools: `list_offers`, `list_products`, `get_sample`, `get_terms`, `validate_input`, `validate_strategy`, `position_size`, `quote_swap`, `get_swap_status`, `build_perp_order`, `build_perp_close`, `build_perp_cancel`, `build_perp_leverage`, `build_perp_fee_approval`, `get_perp_account`. Paid 1-step tools: all 26 `buy_<product>` tools (`buy_backtest`, `buy_optimization`, `buy_signal`, `buy_snapshot`, `buy_derivatives`, `buy_token_security`, `buy_prediction_arb`, `buy_funding`, `buy_indicators`, `buy_lend_vaults`, `buy_lend_deposit`, `buy_stock_quote`, `buy_predict_order`, etc.) plus `buy_alert_plan` and alert-rule tools. Order tools: `get_status`, `get_result`, `get_receipt`, `get_outcome`. A paid tool called with no `payment_signature` returns the payment challenge and charges nothing. |
 | Prepaid credit | The host cannot sign a payment | The user buys a pack once ($5, $25 or $100) with one x402 payment to `/api/v1/agent-sales/x402/credits` (or in the browser at `/agents/products/credits/`, or via `examples/credit_pack_x402.py`) and passes the token through the environment as `ANALYZER_CREDIT_TOKEN`. Send it as the `X-Credit-Token` header on any paid call. The stdio MCP bridge reads the same variable. |
-| x402 v2 (9 chains / 14 options) | You have an x402 client and a funded wallet | Call any of the 28 `/api/v1/agent-sales/x402/*` endpoints. It answers `402` with a `PAYMENT-REQUIRED` header listing every active network (Base, Solana, BNB Smart Chain, Arbitrum, Polygon, Avalanche, Robinhood Chain, Circle Arc plain + Gateway, OKX X Layer `USDG`/`USDT0`/`USDC`). Sign one option and repeat the same request with `PAYMENT-SIGNATURE`. Standard x402 v2 clients such as `@x402/fetch` do both steps. In Python: `pip install "analyzer-agent-api[evm]"`. |
+| x402 v2 (9 chains / 14 options) | You have an x402 client and a funded wallet | Call any of the 28 `/api/v1/agent-sales/x402/*` endpoints. It answers `402` with the same 14 payment options in both the `PAYMENT-REQUIRED` header and JSON body (on calls with input, `extensions.bazaar` stays in the JSON body only; calls without input include it in the header too): Base, Solana, BNB Smart Chain (`USDT`/`USDC`/`USD1`), Arbitrum, Polygon, Avalanche, Robinhood Chain (`USDG`), Circle Arc (plain `USDC` v2 and Circle Gateway `GatewayWalletBatched` v1), and OKX X Layer (`USDG`/`USDT0`/`USDC`). Pick an entry from `accepts[]` by network, asset, and payment method (`extra.name` distinguishes Arc's two `USDC` options), sign it, and repeat the same request with `PAYMENT-SIGNATURE`. Standard x402 v2 clients such as `@x402/fetch` do both steps. In Python: `pip install "analyzer-agent-api[evm]"`. |
 
 Paid endpoints take the request body directly, with no `product_input` wrapper:
 
@@ -98,7 +98,7 @@ Wallet rules. They protect the user, so keep them even when the user is in a hur
 
 - Use a dedicated wallet that holds only a few dollars of stablecoin. Never ask the user to paste a seed phrase or a main-wallet key into the chat.
 - Read keys and credit tokens from environment variables (for example `EVM_PRIVATE_KEY` or `ANALYZER_CREDIT_TOKEN`). Do not print them and do not write them into files.
-- On Base and Solana the buyer needs only USDC. No gas token is needed.
+- No native gas token is needed on Base, Solana, Arbitrum, Polygon, Avalanche, Robinhood Chain, Arc, X Layer, or BSC `USD1` (only BSC `USDT`/`USDC` need a one-time Permit2 approval).
 
 ### 4. Wait for long jobs
 
@@ -167,7 +167,7 @@ GET /x402/market-regime                                       one read of the wh
 GET /x402/prediction-search?query=fed+rate                    Polymarket and Kalshi markets by text
 GET /x402/yields?asset=USDC&chain=base                        DeFi pools by yield
 GET /x402/stablecoins                                         stablecoin prices and peg deviation
-GET /x402/gas                                                 gas price and USD cost on 8 EVM chains
+GET /x402/gas                                                 network fee and USD cost on 8 EVM chains and Solana
 GET /x402/address-risk?chain=base&address=0x...               flags of one EVM or Solana address
 GET /x402/seller-check?url=https://...                        another x402 seller, read before a payment
 GET /x402/lend-vaults?chain=base&asset=USDC                   Morpho vaults (Kamino Earn with chain=solana), 7d/30d APY
@@ -178,11 +178,11 @@ GET /x402/stock-quote?symbols=AAPL,MSFT,SPY                   1 to 5 stock/ETF/i
 GET /x402/stock-indicators?symbol=AAPL&timeframe=1d           stock RSI, MACD, EMA, ATR, bands, VWAP
 GET /x402/stock-correlation?symbols=AAPL,MSFT,SPY             stock correlation, drawdown & beta
 GET /x402/predict-order?token_id=...&side=buy&price=0.52&size=10&max_cost_usd=6&maker=0x...
-POST /perps/order                                             free unsigned Hyperliquid mainnet/testnet order
-POST /swap/quote                                              free Relay quote + receiving-token risk check
+POST /perps/order                                             free unsigned Hyperliquid or Pacifica (Solana) order
+POST /swap/quote                                              free LI.FI quote + receiving-token risk check (Relay paused)
 ```
 
-A market-wide signal scan that matches no symbol answers `409` and costs nothing.
+A valid signal check on a quiet candle (including market-wide scans that match no symbol) still settles and returns `matched: false` (`matched_count: 0`) at the same `$0.02` price; check `GET /catalog` first for free live event counts.
 
 For explicit date windows, short entries, fees, slippage and the full `run` object, read the OpenAPI schema. Do not guess a field name: validation is free.
 
