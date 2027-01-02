@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T00:41:51.582776+00:00",
+  "generated_at": "2027-01-02T06:31:58.345885+00:00",
   "extractor_version": "0.3.1",
   "taxonomy_version": 1,
   "hostlist_version": "2026-09-06",
@@ -30127,6 +30127,70 @@
         }
       },
       "hosted_operators": []
+    },
+    "chains/ahmedsalama101-nexora-global-intelligence": {
+      "name": "nexora-global-intelligence",
+      "execution_model": "installer_bootstrap",
+      "capabilities": {
+        "auto_invocable": {
+          "value": null,
+          "confidence": "low",
+          "source": "unknown"
+        },
+        "can_execute_shell": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_install_code": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_write_files": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_browse_web": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_spawn_subagents": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "can_move_funds": {
+          "value": false,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_private_key": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "requires_hosted_operator": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "uses_remote_install_script": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        },
+        "mutable_remote_runtime": {
+          "value": true,
+          "confidence": "medium",
+          "source": "extracted"
+        }
+      },
+      "hosted_operators": [
+        "binance.com"
+      ]
     },
     "chains/aptos-official-agent": {
       "name": "aptos-agent",
@@ -308725,8 +308789,8 @@
     }
   },
   "summary": {
-    "discovered": 4961,
-    "processed": 4961,
+    "discovered": 4962,
+    "processed": 4962,
     "skipped_no_skill_md": 0,
     "execution_models": {
       "read_only": 3367,
@@ -308735,21 +308799,21 @@
       "analysis_only": 310,
       "unsigned_tx_builder": 132,
       "local_executor": 126,
-      "installer_bootstrap": 60,
+      "installer_bootstrap": 61,
       "custodial_executor": 22
     },
     "capability_counts": {
       "auto_invocable": 3,
-      "can_execute_shell": 2000,
-      "can_install_code": 975,
+      "can_execute_shell": 2001,
+      "can_install_code": 976,
       "can_write_files": 381,
       "can_browse_web": 469,
       "can_spawn_subagents": 458,
       "can_move_funds": 373,
-      "requires_private_key": 820,
-      "requires_hosted_operator": 510,
-      "uses_remote_install_script": 61,
-      "mutable_remote_runtime": 975
+      "requires_private_key": 821,
+      "requires_hosted_operator": 511,
+      "uses_remote_install_script": 62,
+      "mutable_remote_runtime": 976
     }
   }
 }

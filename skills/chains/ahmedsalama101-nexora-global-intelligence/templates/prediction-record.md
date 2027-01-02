@@ -1,0 +1,31 @@
+# Prediction Record
+
+- prediction_id:
+- schema_version: 1
+- created_at_utc:
+- created_by:
+- system_version:
+- entity_id:
+- market_or_metric:
+- forecast_statement:
+- outcome_variable:
+- forecast_type: Binary | Categorical | Directional | Point
+- probability: null
+- confidence_label: Low | Medium | High | null
+- horizon_start_utc:
+- horizon_end_utc:
+- resolution_rule:
+- resolution_source:
+- baseline_or_base_rate:
+- baseline_source:
+- registration_evidence_refs: []
+- status: OPEN | RESOLVED | EXPIRED | CANCELLED_WITH_REASON | DISPUTED | INELIGIBLE_POST_HOC
+- outcome:
+- resolved_at_utc:
+- resolution_evidence_refs: []
+- metric_name:
+- metric_value:
+- eligibility_notes:
+- exclusion_or_cancellation_reason:
+- immutable_original_statement:
+- append_only_amendments: []

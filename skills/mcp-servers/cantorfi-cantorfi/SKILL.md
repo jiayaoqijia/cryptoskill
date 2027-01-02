@@ -13,6 +13,17 @@ other MCP client.
 The server reads the chain and returns **unsigned** transactions. It never holds a key and never sends anything: the wallet of
 the person or of the agent signs. Each tool's description starts with its price.
 
+## The one-hour pass
+
+One payment of 0.015 USDC with x402 opens every tool for one hour; then it is paid again. Call any tool without `pass`: the answer
+gives the price and how to pay.
+
+Pay with your own wallet: sign the payment of the answer (USDC on Base, no gas) and make the same call again with it. The answer
+brings `pass`. If you hold no wallet, say so to the person: they connect the one they like to you, and you pay with it. Never ask
+them for a key.
+
+Give `pass` with every call until `passExpiresAt`. Show it to nobody else: whoever holds it uses the hour.
+
 ## Steps
 
 1. **Read.** `cantorfi_vaults` for rates, limits and available liquidity, and `cantorfi_position` with the wallet for what it
